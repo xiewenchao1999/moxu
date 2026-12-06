@@ -8,6 +8,12 @@ import {
   normalizeListInput,
   propertyFieldsFor,
   propertyTargetPath,
+  propertyLinkKey,
+  candidateSelected,
+  relationValueMatches,
+  relationInputKey,
+  safeKnownFields,
+  removeCandidateValue,
   suggestOrder,
   unknownPropertyFields,
   type PropertyField,
@@ -50,6 +56,23 @@ describe("Chinese property schema", () => {
     expect(propertyFieldsFor("project").map((f) => f.key)).toEqual(expect.arrayContaining(["chapterFolder", "exportFolder", "dailyGoal", "premise"]));
     expect(propertyFieldsFor("foreshadow").map((f) => f.key)).toEqual(expect.arrayContaining(["planted", "payoff", "deadline", "status"]));
     expect(propertyFieldsFor("arc").map((f) => f.key)).toEqual(expect.arrayContaining(["goal", "conflict", "outcome", "order", "status"]));
+  });
+
+  it("provides Chinese controls for evidence-linked change records", () => {
+    expect(kindFromType("change")).toBe("change");
+    const fields = propertyFieldsFor("change");
+    const byKey = new Map(fields.map((field) => [field.key, field]));
+    expect(byKey.get("status")?.options).toEqual(expect.arrayContaining([
+      { value: "planned", label: expect.stringContaining("计划中") },
+      { value: "actual", label: expect.stringContaining("成稿事实") },
+    ]));
+    expect(byKey.get("chapter")).toMatchObject({ control: "relation", relation: "chapter" });
+    expect(byKey.get("characters")).toMatchObject({ control: "relation-list", relation: "character" });
+    expect(byKey.get("prior")).toMatchObject({ control: "relation-list", relation: "change" });
+    expect(byKey.get("evidence")?.control).toBe("text");
+    expect(byKey.get("plan")?.group).toBe("planning");
+    expect(byKey.get("consequence")?.group).toBe("actual");
+    expect(fields.every((field) => /[一-鿿]/.test(field.label))).toBe(true);
   });
 
   it("keeps an unknown legacy enum visible instead of silently replacing it", () => {
@@ -131,9 +154,85 @@ describe("draft normalization and differential saves", () => {
     expect(isSafePropertyValue(characters, undefined)).toBe(true);
   });
 
-  it("uses the note filename for wikilinks while displaying a separate title", () => {
-    expect(propertyTargetPath("雾港/正文/第1章 雨夜归港.md")).toBe("第1章 雨夜归港");
-    expect(propertyTargetPath("雾港/人物/林澈.md")).toBe("林澈");
+  it("uses full vault-relative link targets to distinguish same-named notes", () => {
+    expect(propertyTargetPath("雾港/正文/第1章 雨夜归港.md")).toBe("雾港/正文/第1章 雨夜归港");
+    expect(propertyTargetPath("雾港/人物/林澈.md")).toBe("雾港/人物/林澈");
+    expect(propertyLinkKey("[[雾港/人物/林澈|阿澈]]")).toBe("雾港/人物/林澈");
+    expect(propertyLinkKey("[[林澈#过往]]")).toBe("林澈");
+  });
+
+  it("does not select or remove the wrong same-named candidate", () => {
+    const first = { value: "甲/林澈", label: "林澈" };
+    const second = { value: "乙/林澈", label: "林澈" };
+    const values = ["[[甲/林澈]]", "[[乙/林澈]]"];
+    expect(candidateSelected(values, first)).toBe(true);
+    expect(candidateSelected(values, second)).toBe(true);
+    expect(candidateSelected(["[[甲/林澈]]"], second)).toBe(false);
+    expect(removeCandidateValue(values, first)).toEqual(["[[乙/林澈]]"]);
+    expect(removeCandidateValue(values, second)).toEqual(["[[甲/林澈]]"]);
+  });
+
+  it("never lets resolved form values hide unsafe original list items", () => {
+    const fields = propertyFieldsFor("change");
+    const fm = {
+      characters: ["[[林澈]]", 7, { path: "[[阿照]]", role: "视角" }],
+      prior: ["[[旧变化]]"],
+    };
+    const safe = safeKnownFields(fields, fm, []);
+    expect(safe.find((field) => field.key === "characters")?.control).toBe("readonly");
+    expect(safe.find((field) => field.key === "prior")?.control).toBe("relation-list");
+  });
+
+  it("matches newly added same-basename links by full path, not basename", () => {
+    expect(relationValueMatches("乙/林澈", "甲/林澈")).toBe(false);
+    expect(relationValueMatches("甲/林澈", "甲/林澈")).toBe(true);
+    expect(relationValueMatches("[[甲/林澈|别名]]", "甲/林澈")).toBe(true);
+  });
+
+  it("uses an already resolved full path even when raw legacy links share a basename", () => {
+    const real = { value: "雾港/人物/林澈", label: "林澈" };
+    const namesake = { value: "雾港/人物乙/林澈", label: "另一个林澈" };
+    const resolved = ["雾港/人物/林澈"];
+    expect(candidateSelected(resolved, real, [real, namesake])).toBe(true);
+    expect(candidateSelected(resolved, namesake, [real, namesake])).toBe(false);
+    expect(removeCandidateValue(resolved, namesake, [real, namesake])).toEqual(resolved);
+  });
+
+  it("preserves each anchor/alias item independently and deletes by stable origin identity", () => {
+    const fields = propertyFieldsFor("change");
+    const original = [
+      { raw: "[[A#原因|旧称]]", resolved: "书/变化/A.md" },
+      { raw: "[[A#后果|另一锚点]]", resolved: "书/变化/A.md" },
+    ];
+    const both = {
+      prior: [
+        { originIndex: 0, ...original[0] },
+        { originIndex: 1, ...original[1] },
+      ],
+    };
+    const values = changedPropertyValues(fields, both, new Set(["prior"]), { prior: original });
+    expect(values.prior).toEqual(["[[A#原因|旧称]]", "[[A#后果|另一锚点]]"]);
+
+    const afterDeleteFirst = changedPropertyValues(fields, {
+      prior: [{ originIndex: 1, ...original[1] }],
+    }, new Set(["prior"]), { prior: original });
+    expect(afterDeleteFirst.prior).toEqual(["[[A#后果|另一锚点]]"]);
+
+    const withNew = changedPropertyValues(fields, {
+      prior: [...both.prior, "书/变化/B#新位置|新称"],
+    }, new Set(["prior"]), { prior: original });
+    expect(withNew.prior).toEqual(["[[A#原因|旧称]]", "[[A#后果|另一锚点]]", "[[书/变化/B#新位置|新称]]"]);
+
+    expect(relationInputKey("[[A#原因|旧称]]")).not.toBe(relationInputKey("[[A#后果|新称]]"));
+  });
+
+  it("does not resurrect a replaced single-relation anchor from the old raw value", () => {
+    const fields = propertyFieldsFor("change");
+    const original = [{ raw: "[[A#原因|旧称]]", resolved: "书/变化/A.md" }];
+    const unchanged = changedPropertyValues(fields, { chapter: "书/变化/A" }, new Set(["chapter"]), { chapter: original });
+    expect(unchanged.chapter).toBe("[[A#原因|旧称]]");
+    const changedAnchor = changedPropertyValues(fields, { chapter: "书/变化/A#新锚点" }, new Set(["chapter"]), { chapter: original });
+    expect(changedAnchor.chapter).toBe("[[书/变化/A#新锚点]]");
   });
 
   it("suggests stable ten-step ordering from the current manuscript sequence", () => {

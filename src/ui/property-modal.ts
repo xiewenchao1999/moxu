@@ -1,16 +1,20 @@
 import { App, Modal, Notice, Setting } from "obsidian";
 import {
+  candidateSelected,
   changedPropertyValues,
   ensureCurrentOption,
-  isSafePropertyValue,
   kindFromType,
+  safeKnownFields,
   propertyFieldsFor,
   propertyGroupLabel,
+  propertyLinkKey,
+  relationInputKey,
+  type EditableRelationItem,
   unknownPropertyFields,
   type PropertyField,
   type PropertyKind,
 } from "../domain/property-schema";
-import { linkTarget, normalizeStringList, scalarString } from "../domain/properties";
+import { normalizeStringList, scalarString } from "../domain/properties";
 import { TextPromptModal } from "./modals";
 
 export interface PropertyTarget {
@@ -19,6 +23,8 @@ export interface PropertyTarget {
   kind: PropertyKind;
   mtime?: number;
   values: Record<string, unknown>;
+  originalValues?: Record<string, unknown>;
+  relationOrigins?: Record<string, import("../domain/types").RelationOrigin[]>;
   unsupportedProperties?: string[];
 }
 
@@ -44,10 +50,14 @@ export interface PropertyModalOptions {
 }
 
 function displayValue(field: PropertyField, value: unknown): unknown {
-  if (field.control === "relation-list" || field.control === "list") return normalizeStringList(value);
+  if (field.control === "relation-list") {
+    if (Array.isArray(value)) return value;
+    return normalizeStringList(value);
+  }
+  if (field.control === "list") return normalizeStringList(value);
   if (field.control === "relation") {
-    if (typeof value === "string") return linkTarget(value);
-    if (Array.isArray(value)) return normalizeStringList(value).map(linkTarget).join("、");
+    if (typeof value === "string") return propertyLinkKey(value);
+    if (Array.isArray(value)) return normalizeStringList(value).map(propertyLinkKey).join("、");
     return value == null ? "" : "复杂结构（只读）";
   }
   return value ?? "";
@@ -74,20 +84,11 @@ export class PropertyCenterModal extends Modal {
   override onOpen() {
     this.modalEl.addClass("moxu-property-modal");
     const values = this.target.values;
-    const kind = this.target.kind === "unknown" ? rawKind(values) : this.target.kind;
-    const blocked = new Set(this.target.unsupportedProperties ?? []);
-    const known = propertyFieldsFor(kind).map((field) => {
-      const value = values[field.key];
-      const wrongShape = field.complex && !isSafePropertyValue(field, value);
-      if (!blocked.has(field.key) && !wrongShape) return field;
-      return {
-        ...field,
-        control: "readonly" as const,
-        help: "旧值的结构不能安全转换为当前控件；为避免删除其中内容，此项只读。请在 Obsidian 属性面板或文本模式整理。",
-      };
-    });
+    const original = this.target.originalValues ?? values;
+    const kind = this.target.kind === "unknown" ? rawKind(original) : this.target.kind;
+    const known = safeKnownFields(propertyFieldsFor(kind), original, this.target.unsupportedProperties ?? []);
     const knownKeys = new Set(known.map((field) => field.key));
-    const unknown = unknownPropertyFields(values, knownKeys);
+    const unknown = unknownPropertyFields(original, knownKeys);
     this.fields = [...known, ...unknown];
     this.original = Object.fromEntries(this.fields.map((field) => [field.key, displayValue(field, values[field.key])]));
     this.drafts = { ...this.original };
@@ -257,8 +258,12 @@ export class PropertyCenterModal extends Modal {
     });
   }
 
+  private removedRelations = new Map<string, EditableRelationItem[]>();
+
   private renderList(setting: Setting, field: PropertyField) {
-    const values = normalizeStringList(this.drafts[field.key]);
+    const values: unknown[] = field.control === "relation-list" && Array.isArray(this.drafts[field.key])
+      ? [...this.drafts[field.key] as unknown[]]
+      : normalizeStringList(this.drafts[field.key]);
     this.drafts[field.key] = values;
     const wrap = setting.controlEl.createDiv({ cls: "moxu-value-editor" });
     const candidates = this.options.candidates?.(field) ?? [];
@@ -267,7 +272,23 @@ export class PropertyCenterModal extends Modal {
       chips.empty();
       values.forEach((value, index) => {
         const chip = chips.createSpan({ cls: "moxu-value-chip" });
-        const label = field.control === "relation" || field.control === "relation-list" ? linkTarget(value) : value;
+        const editable = value as EditableRelationItem;
+        const linkText = typeof value === "object" && value !== null
+          ? editable.value ?? editable.resolved ?? editable.raw
+          : value;
+        const linkKey = propertyLinkKey(linkText);
+        const base = linkKey.split("/").pop();
+        const sameBasename = values.filter((item) => {
+          const candidate = item as EditableRelationItem;
+          return propertyLinkKey(typeof item === "object" && item !== null ? candidate.value ?? candidate.resolved ?? candidate.raw : item).split("/").pop() === base;
+        }).length > 1;
+        const directory = linkKey.split("/").slice(0, -1).join("/");
+        const anchor = typeof value === "object" && value !== null && editable.raw.includes("#")
+          ? ` · ${editable.raw.split("#")[1]?.split("|")[0]?.replace(/\]\]$/, "") ?? ""}`
+          : "";
+        const label = field.control === "relation" || field.control === "relation-list"
+          ? `${base}${anchor}${sameBasename && directory ? ` · ${directory}` : ""}`
+          : String(value);
         chip.createSpan({ text: label });
         const remove = chip.createEl("button", { text: "×", attr: { "aria-label": `移除 ${label}` } });
         remove.addEventListener("click", () => {
@@ -292,16 +313,24 @@ export class PropertyCenterModal extends Modal {
         const query = filter.value.trim().toLocaleLowerCase();
         for (const candidate of candidates) {
           if (query && !candidate.label.toLocaleLowerCase().includes(query)) continue;
-          const checked = values.some((value) => linkTarget(value) === linkTarget(candidate.value));
+          const checked = candidateSelected(values, candidate, candidates);
           const label = options.createEl("label", { cls: "moxu-multi-option" });
           const checkbox = label.createEl("input", { attr: { type: "checkbox" } });
           checkbox.checked = checked;
           checkbox.addEventListener("change", () => {
+            const removalKey = `${field.key}:${candidate.value}`;
             if (checkbox.checked) {
-              if (!values.some((value) => linkTarget(value) === linkTarget(candidate.value))) values.push(candidate.value);
+              const restore = this.removedRelations.get(removalKey) ?? [];
+              if (restore.length) values.push(...restore.splice(0));
+              else if (!candidateSelected(values, candidate, candidates)) values.push(candidate.value);
+              this.removedRelations.delete(removalKey);
             } else {
-              const index = values.findIndex((value) => linkTarget(value) === linkTarget(candidate.value));
-              if (index >= 0) values.splice(index, 1);
+              const removed = values.filter((item) => candidateSelected([item], candidate, candidates));
+              if (removed.length) {
+                this.removedRelations.set(removalKey, removed as EditableRelationItem[]);
+                const remaining = values.filter((item) => !candidateSelected([item], candidate, candidates));
+                values.splice(0, values.length, ...remaining);
+              }
             }
             this.markDirty(field);
             drawChips();
@@ -326,7 +355,11 @@ export class PropertyCenterModal extends Modal {
       },
     });
     const datalist = inputRow.createEl("datalist", { attr: { id: `moxu-candidates-${field.key}` } });
-    for (const candidate of candidates) datalist.createEl("option", { value: candidate.value, text: candidate.label });
+    for (const candidate of candidates) {
+      const sameLabel = candidates.filter((item) => item.label === candidate.label).length > 1;
+      const directory = candidate.value.split("/").slice(0, -1).join("/");
+      datalist.createEl("option", { value: candidate.value, text: sameLabel && directory ? `${candidate.label} · ${directory}` : candidate.label });
+    }
     const add = () => {
       const raw = input.value.trim();
       if (!raw) return;
@@ -336,7 +369,9 @@ export class PropertyCenterModal extends Modal {
       for (const item of items) {
         const value = field.relation ? item.replace(/^\[\[|\]\]$/g, "") : item;
         if (field.control === "relation") values.splice(0, values.length, value);
-        else if (!values.some((existing) => field.relation ? linkTarget(existing) === linkTarget(value) : existing === value)) values.push(value);
+        else if (!values.some((existing) => field.relation
+          ? relationInputKey(typeof existing === "object" && existing !== null ? (existing as EditableRelationItem).raw ?? (existing as EditableRelationItem).value : existing) === relationInputKey(value)
+          : existing === value)) values.push(value);
       }
       input.value = "";
       this.markDirty(field);
@@ -349,7 +384,11 @@ export class PropertyCenterModal extends Modal {
     if (candidates.length) {
       const select = inputRow.createEl("select", { attr: { "aria-label": `从现有${field.label}选择` } });
       select.createEl("option", { text: "从现有笔记选择…", value: "" });
-      for (const candidate of candidates) select.createEl("option", { text: candidate.label, value: candidate.value });
+      for (const candidate of candidates) {
+        const sameLabel = candidates.filter((item) => item.label === candidate.label).length > 1;
+        const directory = candidate.value.split("/").slice(0, -1).join("/");
+        select.createEl("option", { text: sameLabel && directory ? `${candidate.label} · ${directory}` : candidate.label, value: candidate.value });
+      }
       select.addEventListener("change", () => {
         if (!select.value) return;
         input.value = select.value;
@@ -368,7 +407,7 @@ export class PropertyCenterModal extends Modal {
   private async save(startWriting = false) {
     if (!this.dirty.size) { new Notice("没有修改，未写入文件。"); this.close(); return; }
     try {
-      const values = changedPropertyValues(this.fields, this.drafts, this.dirty);
+      const values = changedPropertyValues(this.fields, this.drafts, this.dirty, this.target.relationOrigins);
       if (!Object.keys(values).length) { new Notice("没有可保存的修改。"); return; }
       this.saveButton!.disabled = true;
       await this.options.onSave(this.target.path, values, this.target.mtime);

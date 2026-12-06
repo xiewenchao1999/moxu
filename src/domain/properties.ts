@@ -20,7 +20,8 @@ export const EDITABLE_TEXT_PROPERTIES = [
   "rule", "cost", "limit", "outline", "goal", "conflict", "outcome",
   "hook", "information", "premise", "status", "arc", "planted", "payoff",
   "deadline", "title", "type", "order", "plannedWordCount", "dailyGoal",
-  "chapterFolder", "exportFolder",
+  "chapterFolder", "exportFolder", "chapter", "evidence", "pressure",
+  "options", "plan", "choice", "inaction", "action", "consequence", "after",
 ] as const;
 
 export function unsupportedTextProperties(

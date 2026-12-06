@@ -1,0 +1,43 @@
+filters:
+  and:
+    - 'type == "change"'
+    - 'file.inFolder("雾港")'
+properties:
+  status:
+    displayName: 记录性质
+  chapter:
+    displayName: 来源章节
+  characters:
+    displayName: 相关人物
+  evidence:
+    displayName: 正文定位
+  choice:
+    displayName: 实际选择
+  consequence:
+    displayName: 直接后果
+  after:
+    displayName: 之后状态
+  prior:
+    displayName: 显式前因
+views:
+  - type: table
+    name: 人物变化
+    order:
+      - file.name
+      - status
+      - chapter
+      - characters
+      - choice
+      - consequence
+      - after
+  - type: table
+    name: 计划与事实
+    filters:
+      and:
+        - 'status == "actual"'
+    order:
+      - file.name
+      - chapter
+      - evidence
+      - action
+      - cost

@@ -22,6 +22,15 @@
 
 本轮借鉴的是交互原则，没有复制这些项目的源代码或引入其 schema 依赖。
 
+## 第四轮：人物驱动与多种故事结构
+
+- [Story Grid：How to Write Scenes](https://storygrid.com/articles/scenes)：作为一种编辑分析框架，场景可关注人物在压力/危机中的选择、行动、风险与代价，以及场景结束时的价值转变。墨序只把这些维度拆成可留空的记录，不把“五命令”当成每章必须齐全的表单。
+- [UW-Milwaukee《Fiction Writing》Plotting](https://uwm.pressbooks.pub/fictionwriting/chapter/chapter-two/)：场景可以回答一个问题同时引出新问题，场景之间可形成因果链；教材同时介绍多种情节形状，说明不存在唯一故事结构。
+- 人物驱动写法的公开资料常强调误判/错误信念、压力下的选择和结尾行为变化，例如 [NovelOS 的人物弧说明](https://novelos.studio/blog/how-to-write-a-character-arc/)。这类来源属于写作建议而非实证定律，因此没有据此制作“人物弧完整度”评分，也没有声称填写字段就能改善作品。
+- 同类 Obsidian 项目 Longform、StoryLine 等此前已调研；本轮没有发现可直接证明“自动识别人物变化正确”的文件优先实现。没有复制源代码，也没有把 AI 推断引入插件。
+
+本轮原始材料缺口仍在：没有用户真实正文、私人大纲或修改稿。使用的是示例《雾港》、旧稿夹具、现有 YAML 和公开方法资料；因此只能验证记录与检索机制，不能证明它适配某位真实作者的写作习惯或提升文学质量。
+
 ## Obsidian 官方能力
 
 - [Properties](https://help.obsidian.md/properties)：原生 YAML 属性、类型与 wikilink。

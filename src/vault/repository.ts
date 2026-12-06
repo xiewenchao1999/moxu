@@ -2,7 +2,9 @@ import { App, TFile, TFolder, normalizePath } from "obsidian";
 import { parseFrontmatter, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
 import { countWords, extractWikilinks, plainTitle } from "../domain/manuscript";
 import { assertSupportedProperties, finiteOrder, linkTarget, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
+import { propertyLinkKey, propertyTargetPath } from "../domain/property-schema";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord, VaultIssue } from "../domain/types";
+import type { ChangeRecord } from "../domain/changes";
 
 export interface VaultSnapshot {
   project: ProjectRecord;
@@ -10,6 +12,7 @@ export interface VaultSnapshot {
   entities: EntityRecord[];
   threads: ForeshadowRecord[];
   arcs: ArcRecord[];
+  changes: ChangeRecord[];
   invalid: VaultIssue[];
 }
 
@@ -56,6 +59,40 @@ export class NovelRepository {
 
   frontmatter(file: TFile): Record<string, unknown> {
     return this.metadata.getFileCache(file)?.frontmatter ?? {};
+  }
+
+  private relationForm(file: TFile, fm: Record<string, unknown>, keys: string[]) {
+    const formValues: Record<string, unknown> = { ...fm };
+    const origins: Record<string, import("../domain/types").RelationOrigin[]> = {};
+    for (const key of keys) {
+      const rawValue = fm[key];
+      const scalar = typeof rawValue === "string" || typeof rawValue === "number" || typeof rawValue === "boolean";
+      const values = Array.isArray(rawValue) ? rawValue : [rawValue];
+      // Unsafe shapes stay in frontmatter for read-only rendering. Do not
+      // flatten or filter them into a smaller editable list.
+      if (!scalar && rawValue !== null && rawValue !== undefined && !Array.isArray(rawValue)) continue;
+      if (Array.isArray(rawValue) && !values.every((item) => typeof item === "string")) continue;
+      if (rawValue === null || rawValue === undefined) continue;
+      const entries = values.filter((value): value is string => typeof value === "string").map((raw) => {
+        const resolvedPath = this.resolveLink(raw, file.path);
+        return {
+          raw,
+          resolved: resolvedPath && !resolvedPath.startsWith("missing:") ? resolvedPath : undefined,
+        };
+      });
+      origins[key] = entries;
+      formValues[key] = entries.map((origin, originIndex) => ({
+        ...origin,
+        originIndex,
+        value: origin.resolved ? propertyTargetPath(origin.resolved) : propertyLinkKey(origin.raw),
+      }));
+      if (!Array.isArray(rawValue)) {
+        formValues[key] = entries[0]
+          ? entries[0].resolved ? propertyTargetPath(entries[0].resolved) : propertyLinkKey(entries[0].raw)
+          : "";
+      }
+    }
+    return { formValues, relationOrigins: origins };
   }
 
   isInside(path: string, folder: string): boolean {
@@ -112,6 +149,7 @@ export class NovelRepository {
     const entities: EntityRecord[] = [];
     const threads: ForeshadowRecord[] = [];
     const arcs: ArcRecord[] = [];
+    const changes: ChangeRecord[] = [];
     const invalid: VaultSnapshot["invalid"] = [];
     const exportInsideChapters = this.isInside(project.exportFolder, project.chapterFolder);
     if (normalizePath(project.exportFolder) === normalizePath(project.chapterFolder)) {
@@ -168,6 +206,7 @@ export class NovelRepository {
       if (parseError?.startsWith("frontmatter 缺少单独的 --- 结束行")) parseError = undefined;
       if (isChapter && parseError) invalid.push({ path: file.path, message: parseError });
       if (isChapter && this.isInside(file.path, project.chapterFolder)) {
+        const relationForm = this.relationForm(file, fm, ["pov", "characters", "location", "arc"]);
         const links = extractWikilinks(raw ?? "");
         const cacheLinks = this.metadata.getFileCache(file)?.links ?? [];
         const unresolved = cacheLinks
@@ -197,10 +236,12 @@ export class NovelRepository {
           body: raw ?? "",
           readError,
           frontmatter: fm,
+          ...relationForm,
           mtime: versionBefore,
           size: file.stat.size,
         });
       } else if (type === "foreshadow") {
+        const relationForm = this.relationForm(file, fm, ["planted", "payoff"]);
         threads.push({
           path: file.path,
           title: scalarString(fm.title) ?? file.basename,
@@ -211,6 +252,7 @@ export class NovelRepository {
           links: extractWikilinks(raw ?? ""),
           summary: scalarString(fm.summary),
           frontmatter: fm,
+          ...relationForm,
           mtime: versionBefore,
         });
       } else if (type === "character" || type === "location" || type === "background" || type === "entity" || type === "faction" || type === "item" || type === "rule") {
@@ -249,10 +291,38 @@ export class NovelRepository {
           mtime: versionBefore,
           links: extractWikilinks(raw ?? ""),
         });
+      } else if (type === "change") {
+        const relationForm = this.relationForm(file, fm, ["chapter", "characters", "prior"]);
+        const chapter = resolveProperty(fm.chapter);
+        const characters = normalizeStringList(fm.characters).map((value) => resolveProperty(value) ?? linkTarget(value));
+        const prior = normalizeStringList(fm.prior).map((value) => resolveProperty(value) ?? linkTarget(value));
+        changes.push({
+          path: file.path,
+          title: scalarString(fm.title) ?? file.basename,
+          status: scalarString(fm.status) ?? "",
+          chapter,
+          evidence: scalarString(fm.evidence),
+          characters,
+          pressure: scalarString(fm.pressure),
+          options: scalarString(fm.options),
+          plan: scalarString(fm.plan),
+          choice: scalarString(fm.choice),
+          inaction: scalarString(fm.inaction),
+          action: scalarString(fm.action),
+          consequence: scalarString(fm.consequence),
+          cost: scalarString(fm.cost),
+          after: scalarString(fm.after),
+          prior,
+          unsupportedProperties: unsupportedTextProperties(fm),
+          frontmatter: fm,
+          ...relationForm,
+          mtime: versionBefore,
+          links: extractWikilinks(raw ?? ""),
+        });
       }
     }));
 
-    return { project, chapters, entities, threads, arcs, invalid };
+    return { project, chapters, entities, threads, arcs, changes, invalid };
   }
 
   async updateProperty(path: string, key: string, value: unknown, expectedMtime?: number): Promise<void> {

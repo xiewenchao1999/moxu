@@ -1,3 +1,10 @@
+export interface RelationOrigin {
+  /** Original scalar YAML text, retained verbatim when an item is not removed. */
+  raw: string;
+  /** Obsidian-resolved vault path when the link exists. */
+  resolved?: string;
+}
+
 export type ChapterStatus = "outlined" | "draft" | "revising" | "final" | "archived";
 export type ForeshadowStatus = "open" | "paid" | "abandoned";
 
@@ -37,6 +44,8 @@ export interface ChapterRecord {
   readError?: string;
   unsupportedProperties?: string[];
   frontmatter?: Record<string, unknown>;
+  formValues?: Record<string, unknown>;
+  relationOrigins?: Record<string, RelationOrigin[]>;
   mtime: number;
   size: number;
   issues?: string[];
@@ -52,6 +61,8 @@ export interface ForeshadowRecord {
   links: string[];
   summary?: string;
   frontmatter?: Record<string, unknown>;
+  formValues?: Record<string, unknown>;
+  relationOrigins?: Record<string, RelationOrigin[]>;
   mtime?: number;
 }
 
@@ -73,6 +84,8 @@ export interface EntityRecord {
   status?: string;
   unsupportedProperties?: string[];
   frontmatter?: Record<string, unknown>;
+  formValues?: Record<string, unknown>;
+  relationOrigins?: Record<string, RelationOrigin[]>;
   mtime: number;
   links: string[];
 }
@@ -87,6 +100,8 @@ export interface ArcRecord {
   status: string;
   unsupportedProperties?: string[];
   frontmatter?: Record<string, unknown>;
+  formValues?: Record<string, unknown>;
+  relationOrigins?: Record<string, RelationOrigin[]>;
   mtime: number;
   links: string[];
 }
@@ -107,7 +122,10 @@ export interface ContinuityIssue {
     | "missing-order"
     | "duplicate-order"
     | "invalid-yaml"
-    | "missing-entity";
+    | "missing-entity"
+    | "missing-change-chapter"
+    | "broken-change-prior"
+    | "change-cycle";
   severity: "info" | "warning";
   path: string;
   message: string;

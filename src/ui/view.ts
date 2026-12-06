@@ -3,11 +3,12 @@ import type MoxuPlugin from "../../main";
 import { analyzeContinuity } from "../domain/continuity";
 import { sortChapters } from "../domain/manuscript";
 import { arcProgress, planningCompletion, planningContext } from "../domain/planning";
+import { analyzeChangeContinuity, changeContext, changesForCharacter, type ChangeRecord } from "../domain/changes";
 import type { ChapterRecord, ContinuityIssue, EntityRecord, ForeshadowRecord, ProjectRecord } from "../domain/types";
 import { icon } from "./icons";
 
 export const VIEW_TYPE_MOXU = "moxu-writing-view";
-type Tab = "chapters" | "outline" | "bible" | "context" | "threads" | "checks";
+type Tab = "chapters" | "outline" | "changes" | "bible" | "context" | "threads" | "checks";
 
 export class MoxuView extends ItemView {
   private tab: Tab = "chapters";
@@ -15,6 +16,7 @@ export class MoxuView extends ItemView {
   private visibleLimit = 100;
   private busy = false;
   private project?: ProjectRecord;
+  private changeCharacter?: string;
 
   constructor(leaf: WorkspaceLeaf, private plugin: MoxuPlugin) {
     super(leaf);
@@ -132,6 +134,7 @@ export class MoxuView extends ItemView {
     const tabs: { id: Tab; label: string; count?: number }[] = [
       { id: "chapters", label: "章节", count: chapters.length },
       { id: "outline", label: "大纲", count: snapshot.arcs.length || undefined },
+      { id: "changes", label: "变化", count: snapshot.changes.filter((change) => change.status === "actual").length || undefined },
       { id: "bible", label: "设定", count: snapshot.entities.length },
       { id: "context", label: "上下文", count: snapshot.entities.length },
       { id: "threads", label: "伏笔", count: snapshot.threads.filter((t) => t.status === "open").length },
@@ -157,6 +160,7 @@ export class MoxuView extends ItemView {
       }
     }
     if (this.tab === "outline") this.renderOutline(content, chapters);
+    if (this.tab === "changes") this.renderChanges(content, chapters);
     if (this.tab === "bible") this.renderBible(content);
     if (this.tab === "context") this.renderContext(content, chapters);
     if (this.tab === "threads") this.renderThreads(content);
@@ -358,8 +362,121 @@ export class MoxuView extends ItemView {
     }
   }
 
+  private renderChanges(parent: HTMLElement, chapters: ChapterRecord[]) {
+    const snapshot = this.plugin.snapshot!;
+    const characters = snapshot.entities.filter((entity) => entity.kind === "character");
+    const toolbar = parent.createDiv({ cls: "moxu-toolbar" });
+    toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "记录选择、代价与之后的不同" });
+    const add = toolbar.createEl("button", { cls: "moxu-button", text: "新变化" });
+    add.prepend(icon("plus", 14));
+    add.addEventListener("click", () => void this.plugin.createChange());
+
+    const filters = parent.createDiv({ cls: "moxu-change-filters" });
+    filters.createSpan({ text: "人物" });
+    const select = filters.createEl("select", { attr: { "aria-label": "按人物筛选变化" } });
+    select.createEl("option", { text: "全部人物", value: "" });
+    for (const character of characters) {
+      select.createEl("option", {
+        text: character.title,
+        value: character.path,
+        attr: this.changeCharacter === character.path ? { selected: "" } : {},
+      });
+    }
+    if (this.changeCharacter && !characters.some((entity) => entity.path === this.changeCharacter)) {
+      select.createEl("option", { text: this.plugin.repo.displayTitle(this.changeCharacter), value: this.changeCharacter, attr: { selected: "" } });
+    }
+    select.addEventListener("change", () => { this.changeCharacter = select.value || undefined; this.render(); });
+    filters.createSpan({ cls: "moxu-muted", text: "可按人物筛选；章节顺序只用于查找，不代表故事时间。" });
+
+    const changes = this.changeCharacter
+      ? changesForCharacter(snapshot.changes, this.changeCharacter)
+      : [...snapshot.changes];
+    const order = new Map(sortChapters(chapters).map((chapter, index) => [chapter.path, index]));
+    changes.sort((a, b) => {
+      const ai = a.chapter && !a.chapter.startsWith("missing:") ? order.get(a.chapter) : undefined;
+      const bi = b.chapter && !b.chapter.startsWith("missing:") ? order.get(b.chapter) : undefined;
+      return (ai ?? Number.MAX_SAFE_INTEGER) - (bi ?? Number.MAX_SAFE_INTEGER) || a.title.localeCompare(b.title, "zh-CN");
+    });
+
+    if (!changes.length) {
+      this.emptyState(
+        parent,
+        this.changeCharacter ? "这个人物还没有变化记录" : "还没有人物变化记录",
+        "可从本章的一次选择、一次有意不行动或一次认知变化开始。无需填满所有字段，也不必每章都有记录。",
+      );
+      return;
+    }
+
+    const list = parent.createDiv({ cls: "moxu-change-list" });
+    for (const change of changes) {
+      const card = list.createEl("article", { cls: `moxu-change-card change-${change.status}` });
+      const head = card.createDiv({ cls: "moxu-change-head" });
+      const title = head.createEl("button", { cls: "moxu-link moxu-change-title", text: change.title });
+      title.addEventListener("click", () => this.plugin.editChange(change));
+      head.createSpan({
+        cls: `moxu-change-kind ${change.status === "actual" ? "is-actual" : "is-planned"}`,
+        text: change.status === "actual" ? "成稿事实" : change.status === "planned" ? "计划中" : change.status ? `旧状态：${change.status}` : "未设置状态",
+      });
+      const source = card.createDiv({ cls: "moxu-change-source" });
+      if (change.chapter && !change.chapter.startsWith("missing:")) {
+        const chapterButton = source.createEl("button", { cls: "moxu-link", text: `来源：${this.plugin.repo.displayTitle(change.chapter)}` });
+        chapterButton.addEventListener("click", () => void this.plugin.repo.open(change.chapter!));
+      } else {
+        source.createSpan({ cls: "moxu-soft-warning", text: change.chapter ? `来源未解析：${change.chapter.slice(8)}` : "尚未指定来源章节" });
+      }
+      if (change.evidence) source.createSpan({ text: `定位：${change.evidence}` });
+
+      if (change.characters.length) {
+        const people = card.createDiv({ cls: "moxu-change-people" });
+        for (const reference of change.characters) {
+          const name = reference.startsWith("missing:") ? reference.slice(8) : this.plugin.repo.displayTitle(reference);
+          const person = people.createEl("button", { cls: "moxu-chip", text: name, attr: { "aria-label": `只看 ${name} 的变化` } });
+          person.addEventListener("click", () => { this.changeCharacter = reference; this.render(); });
+        }
+      }
+
+      const details = change.status === "actual"
+        ? [
+            ["压力", change.pressure], ["实际选择", change.choice], ["有意不行动", change.inaction],
+            ["可观察行动", change.action], ["直接后果", change.consequence], ["代价", change.cost],
+            ["之后", change.after],
+          ] as const
+        : change.status === "planned"
+          ? [["压力", change.pressure], ["计划", change.plan], ["可选做法", change.options]] as const
+          : [
+              ["压力", change.pressure], ["计划", change.plan], ["实际选择", change.choice],
+              ["直接后果", change.consequence], ["之后", change.after],
+            ] as const;
+      for (const [label, value] of details) {
+        if (!value) continue;
+        const row = card.createDiv({ cls: "moxu-change-detail" });
+        row.createSpan({ text: label });
+        row.createEl("p", { text: value });
+      }
+      if (change.prior.length) {
+        const prior = card.createDiv({ cls: "moxu-change-prior" });
+        prior.createSpan({ text: "显式前因" });
+        for (const reference of change.prior) {
+          const record = snapshot.changes.find((item) => item.path === reference);
+          const button = prior.createEl("button", {
+            cls: "moxu-link",
+            text: record?.title ?? (reference.startsWith("missing:") ? reference.slice(8) : reference),
+          });
+          button.addEventListener("click", () => {
+            if (record) this.plugin.editChange(record);
+            else new Notice("找不到这条前因记录；可在“核对”中查看。");
+          });
+        }
+      }
+      const actions = card.createDiv({ cls: "moxu-change-actions" });
+      actions.createEl("button", { cls: "moxu-link", text: "编辑中文属性" }).addEventListener("click", () => this.plugin.editChange(change));
+      actions.createEl("button", { cls: "moxu-link", text: "打开原笔记" }).addEventListener("click", () => void this.plugin.repo.open(change.path));
+    }
+  }
+
   private renderBible(parent: HTMLElement) {
-    const entities = this.plugin.snapshot!.entities;
+    const snapshot = this.plugin.snapshot!;
+    const entities = snapshot.entities;
     const toolbar = parent.createDiv({ cls: "moxu-toolbar moxu-bible-tools" });
     toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "设定服务于选择与代价" });
     const addEntity = toolbar.createEl("button", { cls: "moxu-button", text: "新建设定" });
@@ -399,6 +516,19 @@ export class MoxuView extends ItemView {
         const head = card.createDiv({ cls: "moxu-entity-card-head" });
         const open = head.createEl("button", { cls: "moxu-link moxu-entity-title", text: entity.title });
         open.addEventListener("click", () => void this.plugin.repo.open(entity.path));
+        const changeCount = changesForCharacter(snapshot.changes, entity.path).length;
+        if (entity.kind === "character") {
+          const changes = head.createEl("button", { cls: "moxu-link", text: changeCount ? `变化 ${changeCount}` : "记变化" });
+          changes.addEventListener("click", () => {
+            if (changeCount) {
+              this.changeCharacter = entity.path;
+              this.tab = "changes";
+              this.render();
+            } else {
+              void this.plugin.createChange(undefined, entity.path);
+            }
+          });
+        }
         const edit = head.createEl("button", { cls: "moxu-link", text: "编辑要点" });
         edit.addEventListener("click", () => void this.plugin.editEntity(entity));
         const detail = entity.desire || entity.rule || entity.summary || entity.state;
@@ -426,6 +556,7 @@ export class MoxuView extends ItemView {
       .filter((e): e is EntityRecord => !!e);
     const location = snapshot.entities.find((e) => e.path === active.location);
     const planning = planningContext(active, chapters, snapshot.entities, snapshot.arcs);
+    const changes = changeContext(active, snapshot.changes);
     const wrap = parent.createDiv({ cls: "moxu-context" });
     const switcher = wrap.createDiv({ cls: "moxu-context-chapter" });
     switcher.createSpan({ text: "当前章节" });
@@ -462,6 +593,8 @@ export class MoxuView extends ItemView {
       editPlan.addEventListener("click", () => void this.plugin.openOutline(active));
     }
 
+    this.contextChanges(wrap, active, changes.plans, changes.actual, changes.unclassified, changes.prior);
+
     if (planning.rules.length) {
       const rules = wrap.createEl("section", { cls: "moxu-card" });
       rules.createEl("h3", { text: "本章明确关联的规则" });
@@ -487,6 +620,38 @@ export class MoxuView extends ItemView {
       row.setAttribute("tabindex", "0");
       row.addEventListener("keydown", (event) => { if (event.key === "Enter") void this.plugin.editChapterProperties(active, key); });
     }
+  }
+
+  private contextChanges(parent: HTMLElement, chapter: ChapterRecord, plans: ChangeRecord[], actual: ChangeRecord[], unclassified: ChangeRecord[], prior: ChangeRecord[]) {
+    const section = parent.createEl("section", { cls: "moxu-card moxu-context-changes" });
+    const head = section.createDiv({ cls: "moxu-section-heading" });
+    head.createEl("h3", { text: "人物选择与变化" });
+    const add = head.createEl("button", { cls: "moxu-link", text: "+ 记录一次变化" });
+    add.addEventListener("click", () => void this.plugin.createChange(chapter));
+    const renderGroup = (label: string, records: ChangeRecord[], empty: string) => {
+      const group = section.createDiv({ cls: "moxu-change-context-group" });
+      group.createEl("h4", { text: label });
+      if (!records.length) {
+        group.createEl("p", { cls: "moxu-muted", text: empty });
+        return;
+      }
+      for (const change of records) {
+        const button = group.createEl("button", { cls: "moxu-entity moxu-context-change" });
+        const body = button.createSpan({ cls: "moxu-entity-body" });
+        body.createEl("strong", { text: change.title });
+        const text = change.status === "actual"
+          ? [change.choice ?? change.inaction, change.consequence, change.after].filter(Boolean).join("；")
+          : change.status === "planned"
+            ? change.plan ?? change.pressure ?? change.options
+            : [change.plan, change.choice, change.consequence].filter(Boolean).join("；");
+        if (text) body.createSpan({ text });
+        button.addEventListener("click", () => this.plugin.editChange(change));
+      }
+    };
+    renderGroup("本章计划", plans, "没有计划记录；可直接写正文，不必先填。");
+    renderGroup("本章成稿事实", actual, "写完后可记录实际选择与后果；插件不会替你判断正文是否已经证明它。");
+    renderGroup("未区分计划/事实", unclassified, "");
+    renderGroup("显式前因（仅成稿事实）", prior, "没有显式连接的前因。这里不按上一章顺序自动推测。");
   }
 
   private entityByName(pathOrName: string): EntityRecord | undefined {
@@ -559,7 +724,10 @@ export class MoxuView extends ItemView {
     if (!snapshot) return [];
     const unresolved: Record<string, string[]> = {};
     for (const c of snapshot.chapters) unresolved[c.path] = c.unresolvedLinks ?? [];
-    return analyzeContinuity(snapshot.chapters, snapshot.threads, unresolved, this.plugin.settings.overdueThreshold);
+    return [
+      ...analyzeContinuity(snapshot.chapters, snapshot.threads, unresolved, this.plugin.settings.overdueThreshold),
+      ...analyzeChangeContinuity(snapshot.changes, snapshot.chapters),
+    ];
   }
 
   private renderChecks(parent: HTMLElement) {

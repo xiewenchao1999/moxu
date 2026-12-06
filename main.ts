@@ -6,6 +6,7 @@ import { assertExportable, compileManuscript, safeFileName, uniquePath } from ".
 import { toWikilink } from "./src/domain/properties";
 import { countWords, sortChapters } from "./src/domain/manuscript";
 import { applyPremiseSave } from "./src/domain/planning";
+import { changeNoteTemplate, type ChangeRecord } from "./src/domain/changes";
 import { SessionWordTracker } from "./src/domain/word-tracker";
 import { SnapshotGate } from "./src/vault/snapshot-gate";
 import { MoxuView, VIEW_TYPE_MOXU } from "./src/ui/view";
@@ -56,6 +57,8 @@ export default class MoxuPlugin extends Plugin {
     this.addCommand({ id: "open-moxu", name: "打开墨序写作台", callback: () => void this.activateView() });
     this.addCommand({ id: "new-chapter", name: "新建章节", callback: () => void this.createChapter() });
     this.addCommand({ id: "new-thread", name: "新建伏笔", callback: () => void this.createForeshadow() });
+    this.addCommand({ id: "new-change", name: "新建人物变化记录", callback: () => void this.createChange() });
+    this.addCommand({ id: "chapter-changes", name: "为当前章节记录人物选择与变化", callback: () => void this.createChangeForActiveChapter() });
     this.addCommand({ id: "reorder", name: "整理章节顺序（预览后写入 order）", callback: () => void this.openReorder() });
     this.addCommand({ id: "export", name: "导出干净 Markdown 手稿", callback: () => void this.exportManuscript() });
     this.addCommand({ id: "chapter-properties", name: "编辑当前章节全部属性（中文表单）", callback: () => void this.editActiveChapter() });
@@ -260,6 +263,7 @@ export default class MoxuPlugin extends Plugin {
     if (!snapshot || !field.relation) return [];
     if (field.relation === "chapter") return sortChapters(snapshot.chapters).map((chapter) => ({ value: propertyTargetPath(chapter.path), label: chapter.title }));
     if (field.relation === "arc") return snapshot.arcs.map((arc) => ({ value: propertyTargetPath(arc.path), label: arc.title }));
+    if (field.relation === "change") return snapshot.changes.map((change) => ({ value: propertyTargetPath(change.path), label: change.title, hint: change.choice ?? change.consequence }));
     return snapshot.entities
       .filter((entity) => field.relation === "entity" || entity.kind === field.relation || (field.relation === "character" && entity.kind === "character"))
       .map((entity) => ({ value: propertyTargetPath(entity.path), label: entity.title, hint: entity.summary }));
@@ -324,7 +328,9 @@ export default class MoxuPlugin extends Plugin {
       title: chapter.title,
       kind: chapter.frontmatter?.type === undefined || chapter.frontmatter?.type === null ? "unknown" : "chapter",
       mtime: chapter.mtime,
-      values: { ...chapter.frontmatter, wordCount: chapter.wordCount },
+      values: { ...(chapter.formValues ?? chapter.frontmatter), wordCount: chapter.wordCount },
+      originalValues: chapter.frontmatter,
+      relationOrigins: chapter.relationOrigins,
       unsupportedProperties: chapter.unsupportedProperties,
     }, {
       title: `章节属性 · ${chapter.title}`,
@@ -361,7 +367,8 @@ export default class MoxuPlugin extends Plugin {
   async editArc(arc: ArcRecord) {
     this.openPropertyCenter({
       path: arc.path, title: arc.title, kind: "arc", mtime: arc.mtime,
-      values: arc.frontmatter ?? {}, unsupportedProperties: arc.unsupportedProperties,
+      values: arc.formValues ?? arc.frontmatter ?? {}, originalValues: arc.frontmatter,
+      relationOrigins: arc.relationOrigins, unsupportedProperties: arc.unsupportedProperties,
     }, { title: `卷 / 故事弧 · ${arc.title}` });
   }
 
@@ -388,21 +395,59 @@ export default class MoxuPlugin extends Plugin {
   async editEntity(entity: EntityRecord) {
     this.openPropertyCenter({
       path: entity.path, title: entity.title, kind: entity.kind, mtime: entity.mtime,
-      values: entity.frontmatter ?? {}, unsupportedProperties: entity.unsupportedProperties,
+      values: entity.formValues ?? entity.frontmatter ?? {}, originalValues: entity.frontmatter,
+      relationOrigins: entity.relationOrigins, unsupportedProperties: entity.unsupportedProperties,
     }, { title: `${entity.kind === "character" ? "人物" : "设定"} · ${entity.title}` });
   }
 
   editThread(thread: ForeshadowRecord) {
     this.openPropertyCenter({
       path: thread.path, title: thread.title, kind: "foreshadow", mtime: thread.mtime,
-      values: thread.frontmatter ?? {},
+      values: thread.formValues ?? thread.frontmatter ?? {}, originalValues: thread.frontmatter,
+      relationOrigins: thread.relationOrigins,
     }, { title: `伏笔 · ${thread.title}` });
+  }
+
+  editChange(change: ChangeRecord, focusKey?: string) {
+    this.openPropertyCenter({
+      path: change.path, title: change.title, kind: "change", mtime: change.mtime,
+      values: change.formValues ?? change.frontmatter ?? {}, originalValues: change.frontmatter,
+      relationOrigins: change.relationOrigins, unsupportedProperties: change.unsupportedProperties,
+    }, { title: `人物变化 · ${change.title}`, focusKey });
+  }
+
+  async createChange(chapter?: ChapterRecord, characterPath?: string) {
+    const project = this.requireProject();
+    const ordered = sortChapters(this.snapshot?.chapters ?? []);
+    const source = chapter ?? ordered.find((item) => item.path === this.app.workspace.getActiveFile()?.path);
+    new TextPromptModal(this.app, "新建人物变化记录", "记录名称（例如：林澈交出信件）", "", async (title) => {
+      const folder = `${project.folder}/变化`;
+      const safe = title.replace(/[\\/:*?"<>|]/g, "-");
+      const path = `${folder}/${safe}.md`;
+      if (this.repo.fileExists(path)) throw new Error("同名变化记录已存在，请换一个更具体的名称。");
+      const chapterLink = source ? `[[${propertyTargetPath(source.path)}]]` : undefined;
+      const characterLink = characterPath ? `[[${propertyTargetPath(characterPath)}]]` : undefined;
+      await this.repo.create(path, changeNoteTemplate(title, chapterLink, characterLink));
+      await this.reloadSnapshot();
+      this.notifyProjectChanged();
+      const created = this.snapshot?.changes.find((item) => item.path === path);
+      if (created) this.editChange(created, "plan");
+      new Notice("变化记录已创建；计划与成稿事实请在“记录性质”中区分。");
+    }).open();
+  }
+
+  private async createChangeForActiveChapter() {
+    const active = this.app.workspace.getActiveFile();
+    const chapter = this.snapshot?.chapters.find((item) => item.path === active?.path);
+    if (!chapter) { new Notice("请先打开一个章节，或在“变化”页选择来源章节。"); return; }
+    await this.createChange(chapter);
   }
 
   editProject(project: ProjectRecord) {
     this.openPropertyCenter({
       path: project.path, title: project.title, kind: "project", mtime: project.mtime,
       values: { ...project.frontmatter, folder: project.folder },
+      originalValues: project.frontmatter,
     }, {
       title: `作品属性 · ${project.title}`,
       onAfterSave: async () => {
@@ -466,6 +511,8 @@ export default class MoxuPlugin extends Plugin {
     if (arc) { this.editArc(arc); return; }
     const thread = this.snapshot?.threads.find((item) => item.path === file.path);
     if (thread) { this.editThread(thread); return; }
+    const change = this.snapshot?.changes.find((item) => item.path === file.path);
+    if (change) { this.editChange(change); return; }
     if (file.path === this.currentProject?.path) { this.editProject(this.currentProject); return; }
 
     const versionBefore = file.stat.mtime;
@@ -487,7 +534,7 @@ export default class MoxuPlugin extends Plugin {
       title: file.basename,
       kind: kindFromType(fm.type),
       mtime: versionBefore,
-      values: fm,
+      values: fm, originalValues: fm,
     }, { title: `笔记属性 · ${file.basename}` });
   }
 
@@ -569,7 +616,8 @@ export default class MoxuPlugin extends Plugin {
     const chapterBase = `filters:\n  and:\n    - ${chapterFilter}\n    - 'file.ext == "md"'\nproperties:\n  order:\n    displayName: 顺序\n  status:\n    displayName: 状态\n  pov:\n    displayName: 视角\n  characters:\n    displayName: 人物\n  summary:\n    displayName: 摘要\nviews:\n  - type: table\n    name: 手稿\n    order:\n      - file.name\n      - order\n      - status\n      - pov\n      - characters\n      - summary\n  - type: kanban\n    name: 修订看板\n    groupBy:\n      property: note.status\n      direction: ASC\n    order:\n      - file.name\n      - order\n      - summary\n`;
     const outlineBase = `filters:\n  and:\n    - ${chapterFilter}\n    - 'file.ext == "md"'\nproperties:\n  order:\n    displayName: 顺序\n  status:\n    displayName: 写作状态\n  arc:\n    displayName: 所属卷\n  outline:\n    displayName: 章纲\n  summary:\n    displayName: 实际摘要\n  information:\n    displayName: 信息变化\nviews:\n  - type: table\n    name: 章纲\n    order:\n      - file.name\n      - order\n      - status\n      - arc\n      - outline\n      - summary\n  - type: kanban\n    name: 章纲到正文\n    groupBy:\n      property: note.status\n      direction: ASC\n    order:\n      - file.name\n      - arc\n      - outline\n`;
     const threadBase = `filters:\n  and:\n    - 'type == "foreshadow"'\n    - '${`file.inFolder(${JSON.stringify(root)})`}'\nproperties:\n  status:\n    displayName: 状态\n  planted:\n    displayName: 埋设\n  payoff:\n    displayName: 兑现\n  deadline:\n    displayName: 计划兑现\nviews:\n  - type: table\n    name: 伏笔\n    order:\n      - file.name\n      - status\n      - planted\n      - payoff\n      - deadline\n`;
-    for (const [name, content] of [["chapters.base", chapterBase], ["outline.base", outlineBase], ["threads.base", threadBase]] as const) {
+    const changeBase = `filters:\n  and:\n    - 'type == "change"'\n    - 'file.inFolder(${JSON.stringify(root)})'\nproperties:\n  status:\n    displayName: 记录性质\n  chapter:\n    displayName: 来源章节\n  characters:\n    displayName: 相关人物\n  evidence:\n    displayName: 正文定位\n  choice:\n    displayName: 实际选择\n  consequence:\n    displayName: 直接后果\n  after:\n    displayName: 之后状态\n  prior:\n    displayName: 显式前因\nviews:\n  - type: table\n    name: 人物变化\n    order:\n      - file.name\n      - status\n      - chapter\n      - characters\n      - choice\n      - consequence\n      - after\n  - type: table\n    name: 计划与事实\n    filters:\n      and:\n        - 'status == "actual"'\n    order:\n      - file.name\n      - chapter\n      - evidence\n      - action\n      - cost\n`;
+    for (const [name, content] of [["chapters.base", chapterBase], ["outline.base", outlineBase], ["threads.base", threadBase], ["changes.base", changeBase]] as const) {
       const path = `${root}/${name}`;
       if (this.repo.fileExists(path)) continue;
       await this.repo.create(path, content);

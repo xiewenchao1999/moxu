@@ -24,7 +24,11 @@ function scanRepo(paths: Record<string, string>, options: { delayRead?: (path: s
   };
   const metadataCache = {
     getFileCache: () => ({ links: [], frontmatter: options.cacheFm }),
-    getFirstLinkpathDest: () => undefined,
+    getFirstLinkpathDest: (link: string) => {
+      const target = link.split(/[|#]/)[0].split("/").pop()?.replace(/\.md$/i, "");
+      const path = [...files.keys()].find((candidate) => candidate.split("/").pop()?.replace(/\.md$/i, "") === target);
+      return path ? { path } : undefined;
+    },
   };
   const app = { vault, metadataCache } as never;
   return { repo: new NovelRepository(app), files, paths };
@@ -50,6 +54,84 @@ describe("repository scan boundaries", () => {
     const snapshot = await repo.loadSnapshot(project);
     expect(snapshot.chapters.map((chapter) => chapter.path)).toEqual(["书/第一章.md"]);
     expect(snapshot.entities).toHaveLength(1);
+  });
+
+  it("loads multiple evidence-linked change notes and preserves unresolved prior references", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/第一章.md": "---\ntype: chapter\n---\n正文\n",
+      "书/人物/林澈.md": "---\ntype: character\n---\n",
+      "书/变化/交出信.md": `---
+type: change
+title: 交出信
+status: actual
+chapter: "[[第一章]]"
+evidence: "码头对峙"
+characters: ["[[林澈]]"]
+choice: 她交出信
+consequence: 阿照被迫开口
+after: 双方不再隐瞒
+prior: ["[[旧变化]]"]
+---
+正文备注保留。
+`,
+    });
+    const snapshot = await repo.loadSnapshot(project);
+    expect(snapshot.changes).toHaveLength(1);
+    expect(snapshot.changes[0]).toMatchObject({
+      title: "交出信", status: "actual", chapter: "书/正文/第一章.md",
+      evidence: "码头对峙", choice: "她交出信", consequence: "阿照被迫开口",
+      after: "双方不再隐瞒", prior: ["missing:旧变化"],
+    });
+    expect(snapshot.changes[0].characters).toEqual(["书/人物/林澈.md"]);
+    expect((snapshot.changes[0].formValues?.characters as Array<{ value: string }>).map((item) => item.value)).toEqual(["书/人物/林澈"]);
+    expect((snapshot.changes[0].formValues?.prior as Array<{ value: string }>).map((item) => item.value)).toEqual(["旧变化"]);
+    expect(snapshot.changes[0].frontmatter?.characters).toEqual(["[[林澈]]"]);
+    expect(snapshot.changes[0].frontmatter?.type).toBe("change");
+  });
+
+  it("does not normalize complex character lists into editable safe form values", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/变化/复杂.md": `---
+type: change
+chapter: null
+characters:
+  - "[[林澈]]"
+  - 7
+  - path: "[[阿照]]"
+    role: 视角
+prior: []
+---
+`,
+    });
+    const snapshot = await repo.loadSnapshot(project);
+    const change = snapshot.changes[0];
+    expect(change.frontmatter?.characters).toHaveLength(3);
+    const formCharacters = change.formValues?.characters as unknown[];
+    expect(formCharacters).toHaveLength(3);
+    expect(formCharacters[1]).toBe(7);
+    expect(formCharacters[2]).toMatchObject({ path: "[[阿照]]", role: "视角" });
+    expect(change.relationOrigins?.characters).toBeUndefined();
+  });
+
+  it("resolves aliases and anchors while retaining their exact original link text", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/变化/前因.md": "---\ntype: change\n---\n",
+      "书/变化/后果.md": `---
+type: change
+prior: ["[[书/变化/前因#原因|旧称]]"]
+---
+`,
+    });
+    const snapshot = await repo.loadSnapshot(project);
+    const change = snapshot.changes.find((item) => item.path === "书/变化/后果.md")!;
+    expect(change.relationOrigins?.prior?.[0]).toMatchObject({
+      raw: "[[书/变化/前因#原因|旧称]]",
+      resolved: "书/变化/前因.md",
+    });
+    expect((change.formValues?.prior as Array<{ value: string }>).map((item) => item.value)).toEqual(["书/变化/前因"]);
   });
 
   it("refuses identical chapter and export folders instead of recursively exporting", async () => {

@@ -1,4 +1,5 @@
 import { toWikilink } from "./properties";
+import type { RelationOrigin } from "./types";
 
 export type PropertyControl =
   | "text" | "textarea" | "number" | "select" | "relation"
@@ -19,7 +20,7 @@ export interface PropertyField {
   control: PropertyControl;
   group: PropertyGroup;
   options?: PropertyOption[];
-  relation?: "character" | "location" | "entity" | "arc" | "chapter";
+  relation?: "character" | "location" | "entity" | "arc" | "chapter" | "change";
   rows?: number;
   min?: number;
   max?: number;
@@ -32,7 +33,7 @@ export interface PropertyField {
 }
 
 export type PropertyKind =
-  | "project" | "chapter" | "foreshadow" | "arc"
+  | "project" | "chapter" | "foreshadow" | "arc" | "change"
   | "character" | "location" | "background" | "faction" | "item" | "rule" | "entity"
   | "unknown";
 
@@ -46,6 +47,7 @@ const TYPE_OPTIONS: PropertyOption[] = [
   { value: "rule", label: "世界规则" },
   { value: "arc", label: "卷 / 故事弧" },
   { value: "foreshadow", label: "伏笔" },
+  { value: "change", label: "人物变化记录" },
   { value: "project", label: "作品索引" },
   { value: "entity", label: "其他设定" },
 ];
@@ -93,6 +95,10 @@ const STATUS = {
     { value: "drafting", label: "写作中" },
     { value: "completed", label: "已完成" },
     { value: "abandoned", label: "已放弃" },
+  ],
+  change: [
+    { value: "planned", label: "计划中（尚未当成正文事实）" },
+    { value: "actual", label: "成稿事实（正文已发生）" },
   ],
   entity: [
     { value: "active", label: "活跃 / 生效" },
@@ -179,6 +185,25 @@ const ENTITY_COMMON: PropertyField[] = [
   AREA("summary", "一句话说明", "它与当前故事、人物选择或核心冲突有什么关系。", "basic", 2),
 ];
 
+const CHANGE_FIELDS: PropertyField[] = [
+  TITLE_FIELD,
+  { key: "status", label: "记录性质", control: "select", group: "basic", options: STATUS.change, allowCustom: true, help: "计划只用于构思；只有正文确实写出后，才应由你标为“成稿事实”。" },
+  RELATION("chapter", "来源章节", "chapter", "这条选择或变化发生在哪一章；不要求每章只有一条记录。"),
+  TEXT("evidence", "正文定位", "可填写场景名、小标题、段落关键词或块 ID；只用于人工回溯，插件不会据此自动验证正文。"),
+  RELATION("characters", "相关人物", "character", "可选择一个或多个受到影响、作出选择的人物。", true),
+  AREA("pressure", "具体压力 / 处境", "什么使选择变得困难；安静章节也可以只记录认知或关系的细微变化。", "basic", 2),
+  AREA("options", "可选做法", "当时实际存在的两个或多个方向；不构成“必须两难”的要求。", "planning", 2),
+  AREA("plan", "计划中的选择", "只写准备怎么写；不会作为已发生事实进入后续上下文。", "planning", 2),
+  AREA("choice", "实际选择", "正文已经写出的选择；也可以记录有意的不行动。", "actual", 2),
+  AREA("inaction", "有意不行动", "如果人物没有行动，记录他/她回避了什么、默认接受了什么。", "actual", 2),
+  AREA("action", "可观察行动", "人物具体做了或说了什么，使读者能够辨认这个选择。", "actual", 2),
+  AREA("consequence", "直接后果", "行动立即改变了什么；不必推断主题或人物弧光。", "actual", 2),
+  AREA("cost", "付出的代价", "失去、牺牲或承担了什么；没有明确代价可留空。", "actual", 2),
+  AREA("after", "之后的局面 / 状态", "此后哪些信息、关系、资源、位置或边界已经不同。", "actual", 3),
+  RELATION("prior", "显式前因记录", "change", "只链接确实影响本条的先前变化；不按章节顺序自动猜测，支持插叙和多线叙事。", true),
+  TYPE_FIELD,
+];
+
 const CHARACTER_FIELDS: PropertyField[] = [
   ...ENTITY_COMMON,
   AREA("desire", "外在欲望", "此刻想得到什么、完成什么。", "basic", 2),
@@ -209,7 +234,7 @@ const SIMPLE_ENTITY_FIELDS: PropertyField[] = [
 ];
 
 export function kindFromType(type: unknown): PropertyKind {
-  if (type === "project" || type === "chapter" || type === "foreshadow" || type === "arc") return type;
+  if (type === "project" || type === "chapter" || type === "foreshadow" || type === "arc" || type === "change") return type;
   if (type === "character" || type === "location" || type === "background" || type === "faction" || type === "item" || type === "rule" || type === "entity") return type;
   return "unknown";
 }
@@ -221,6 +246,7 @@ export function propertyFieldsFor(kind: PropertyKind): PropertyField[] {
   if (kind === "chapter") return [...CHAPTER_FIELDS, ALIASES_FIELD];
   if (kind === "foreshadow") return FORESHADOW_FIELDS;
   if (kind === "arc") return ARC_FIELDS;
+  if (kind === "change") return CHANGE_FIELDS;
   if (kind === "character") return CHARACTER_FIELDS;
   if (kind === "rule" || kind === "faction" || kind === "item") return WORLD_FIELDS;
   if (kind === "location" || kind === "background" || kind === "entity") return SIMPLE_ENTITY_FIELDS;
@@ -251,7 +277,75 @@ export function canEditPropertyKey(key: string): boolean {
 }
 
 export function propertyTargetPath(path: string): string {
-  return path.split("/").pop()?.replace(/\.md$/i, "") ?? path;
+  return path.replace(/\.md$/i, "");
+}
+
+export function propertyLinkKey(value: unknown): string {
+  let text = String(value ?? "").trim();
+  const wiki = /^\[\[([^\]]+)\]\]$/.exec(text);
+  if (wiki) text = wiki[1];
+  return text.split("|")[0].split("#")[0].trim().replace(/\.md$/i, "");
+}
+
+interface CandidateValue {
+  value: string;
+}
+
+export function relationInputKey(value: unknown): string {
+  let text = String(value ?? "").trim();
+  const wiki = /^\[\[([^\]]+)\]\]$/.exec(text);
+  if (wiki) text = wiki[1];
+  return text.trim().replace(/\.md(?=[#|]|$)/i, "");
+}
+
+export function relationValueMatches(value: unknown, candidate: unknown): boolean {
+  const actual = propertyLinkKey(value);
+  const expected = propertyLinkKey(candidate);
+  if (!actual || !expected) return false;
+  if (actual === expected) return true;
+  // A basename is only a legacy fallback when both sides are bare names. Once
+  // a full vault path is known, never merge same-named notes.
+  return !actual.includes("/") && !expected.includes("/") && actual === expected.split("/").pop();
+}
+
+function relationDisplayValue(value: unknown): string {
+  if (isEditableRelationItem(value)) return value.value ?? value.resolved ?? value.raw;
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const origin = value as RelationOrigin;
+    return origin.resolved ?? origin.raw;
+  }
+  return String(value ?? "");
+}
+
+function candidateMatches(value: unknown, candidate: CandidateValue): boolean {
+  return relationValueMatches(relationDisplayValue(value), candidate.value);
+}
+
+export function candidateSelected(values: readonly unknown[], candidate: CandidateValue, _all: readonly CandidateValue[] = [candidate]): boolean {
+  return values.some((value) => candidateMatches(value, candidate));
+}
+
+export function removeCandidateValue(values: readonly unknown[], candidate: CandidateValue, _all: readonly CandidateValue[] = [candidate]): unknown[] {
+  return values.filter((value) => !candidateMatches(value, candidate));
+}
+
+/** Apply shape protection to the ORIGINAL YAML, never to normalized form values. */
+export function safeKnownFields(
+  fields: readonly PropertyField[],
+  original: Record<string, unknown>,
+  blocked: readonly string[],
+): PropertyField[] {
+  const blockedSet = new Set(blocked);
+  return fields.map((field) => {
+    const value = original[field.key];
+    const wrongShape = field.complex && !isSafePropertyValue(field, value);
+    if (!blockedSet.has(field.key) && !wrongShape) return field;
+    return {
+      ...field,
+      control: "readonly" as const,
+      help: "旧值的结构不能安全转换为当前控件；为避免删除其中内容，此项只读。请在 Obsidian 属性面板或文本模式整理。",
+    };
+  });
 }
 
 export function unknownPropertyFields(
@@ -285,6 +379,23 @@ export function unknownPropertyFields(
     });
 }
 
+function originValue(origin: RelationOrigin): string {
+  const raw = origin.raw.trim();
+  // Existing scalar links may be quoted in YAML; the writer will quote the
+  // emitted string as needed. Preserve wiki syntax, not YAML quote characters.
+  return raw.replace(/^(["'])(.*)\1$/s, "$2");
+}
+
+export interface EditableRelationItem extends RelationOrigin {
+  originIndex: number;
+  value?: string;
+}
+
+function isEditableRelationItem(value: unknown): value is EditableRelationItem {
+  return !!value && typeof value === "object" && !Array.isArray(value)
+    && Number.isInteger((value as EditableRelationItem).originIndex);
+}
+
 export function normalizeListInput(values: unknown[]): string[] {
   return [...new Set(values.map((value) => String(value).trim()).filter(Boolean))];
 }
@@ -303,6 +414,7 @@ export function changedPropertyValues(
   fields: readonly PropertyField[],
   drafts: Record<string, unknown>,
   dirty: ReadonlySet<string>,
+  origins: Readonly<Record<string, RelationOrigin[]>> = {},
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const field of fields) {
@@ -318,13 +430,37 @@ export function changedPropertyValues(
       continue;
     }
     if (field.control === "list" || field.control === "relation-list") {
-      const list = normalizeListInput(Array.isArray(raw) ? raw : String(raw ?? "").split(/[,，、;；\n]/));
-      result[field.key] = field.control === "relation-list" ? list.map((item) => toWikilink(item)) : list;
+      if (field.control === "relation-list") {
+        const previous = origins[field.key] ?? [];
+        const rawItems = Array.isArray(raw) ? raw : String(raw ?? "").split(/[,，、;；\n]/);
+        const emitted: string[] = [];
+        const newKeys = new Set<string>();
+        for (const item of rawItems) {
+          if (isEditableRelationItem(item)) {
+            const origin = previous[item.originIndex];
+            if (origin) emitted.push(originValue(origin));
+            continue;
+          }
+          const text = String(item ?? "").trim();
+          if (!text) continue;
+          const key = relationInputKey(text);
+          if (newKeys.has(key)) continue;
+          newKeys.add(key);
+          emitted.push(toWikilink(text));
+        }
+        result[field.key] = emitted;
+      } else {
+        result[field.key] = normalizeListInput(Array.isArray(raw) ? raw : String(raw ?? "").split(/[,，、;；\n]/));
+      }
       continue;
     }
     if (field.control === "relation") {
       const value = Array.isArray(raw) ? String(raw[0] ?? "").trim() : String(raw ?? "").trim();
-      result[field.key] = value ? toWikilink(value) : null;
+      const previous = origins[field.key] ?? [];
+      const origin = previous.find((item) => relationValueMatches(item.resolved ?? item.raw, value));
+      const unchangedTarget = origin && propertyLinkKey(origin.resolved ?? origin.raw) === propertyLinkKey(value)
+        && !relationInputKey(value).includes("#") && !relationInputKey(value).includes("|");
+      result[field.key] = value ? (origin && unchangedTarget ? originValue(origin) : toWikilink(value)) : null;
       continue;
     }
     const value = String(raw ?? "").trim();

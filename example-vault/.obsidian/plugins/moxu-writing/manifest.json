@@ -3,7 +3,7 @@
   "name": "墨序 · Moxu",
   "version": "0.1.0",
   "minAppVersion": "1.8.7",
-  "description": "以原生 Markdown、属性和双链组织长篇手稿：章节顺序、写作上下文、伏笔核对与干净导出。无账号、无网络、无正文数据库。",
+  "description": "文件优先的中文长篇小说写作台：章节顺序、章纲、人物变化、写作上下文、伏笔核对与干净导出。无账号、无网络、无正文数据库。",
   "author": "Moxu",
   "isDesktopOnly": false
 }

@@ -57,6 +57,53 @@ describe("repository property write safety", () => {
     expect(file.raw).toContain("[[阿照]]");
   });
 
+  it("updates only confirmed change fields and preserves prior, characters and prose", async () => {
+    const file = chapter(`---
+type: change
+title: 旧标题
+status: planned
+chapter: "[[第一章]]"
+characters:
+  - "[[林澈]]"
+prior: ["[[旧变化]]"]
+choice: null
+consequence: null
+reviewer: 保留我
+---
+# 变化笔记
+
+这段原文摘录和正文不能被属性保存覆盖。
+`, 10);
+    const { repo } = repositoryWith([file]);
+    await repo.updateProperties(file.path, {
+      status: "actual",
+      choice: "她交出信",
+      consequence: "阿照开口",
+    }, 10);
+    expect(file.raw).toContain('status: "actual"');
+    expect(file.raw).toContain("她交出信");
+    expect(file.raw).toContain("阿照开口");
+    expect(file.raw).toContain("[[旧变化]]");
+    expect(file.raw).toContain("[[林澈]]");
+    expect(file.raw).toContain("reviewer: 保留我");
+    expect(file.raw).toContain("这段原文摘录和正文不能被属性保存覆盖。");
+  });
+
+  it("refuses to flatten an array-valued change chapter", async () => {
+    const file = chapter(`---
+type: change
+chapter:
+  - "[[第一章]]"
+  - "[[第二章]]"
+choice: null
+---
+正文
+`);
+    const { repo } = repositoryWith([file]);
+    await expect(repo.updateProperty(file.path, "chapter", "[[第一章]]")).rejects.toThrow(/chapter/);
+    expect(file.raw).toContain("[[第二章]]");
+  });
+
   it("rejects a stale expected mtime before transforming the file", async () => {
     const file = chapter(`---\nsummary: 旧摘要\n---\n正文\n`, 11);
     const { repo, vault } = repositoryWith([file]);

@@ -37,7 +37,7 @@ export class MoxuSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("生成原生 Bases 视图")
-      .setDesc("在作品文件夹写入 chapters.base 与 threads.base。需要 Obsidian 1.9+ 的 Bases 核心功能；不影响旧稿。")
+      .setDesc("在作品文件夹写入 chapters.base、outline.base、threads.base 与 changes.base。需要支持 Bases 的 Obsidian 版本；不影响旧稿。")
       .addButton((button) => button.setButtonText("生成视图").onClick(async () => {
         await this.plugin.generateBases();
         button.setButtonText("已生成");
