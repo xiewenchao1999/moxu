@@ -1,0 +1,131 @@
+export type ChapterStatus = "outlined" | "draft" | "revising" | "final" | "archived";
+export type ForeshadowStatus = "open" | "paid" | "abandoned";
+
+export interface ProjectRecord {
+  path: string;
+  folder: string;
+  title: string;
+  chapterFolder: string;
+  exportFolder: string;
+  dailyGoal: number;
+  premise?: string;
+  frontmatter?: Record<string, unknown>;
+  mtime?: number;
+}
+
+export interface ChapterRecord {
+  path: string;
+  title: string;
+  order?: number;
+  status: string;
+  pov?: string;
+  characters: string[];
+  location?: string;
+  summary?: string;
+  outline?: string;
+  goal?: string;
+  conflict?: string;
+  outcome?: string;
+  hook?: string;
+  arc?: string;
+  information?: string;
+  plannedWordCount?: number;
+  links: string[];
+  unresolvedLinks?: string[];
+  wordCount: number;
+  body: string;
+  readError?: string;
+  unsupportedProperties?: string[];
+  frontmatter?: Record<string, unknown>;
+  mtime: number;
+  size: number;
+  issues?: string[];
+}
+
+export interface ForeshadowRecord {
+  path: string;
+  title: string;
+  status: string;
+  planted?: string;
+  payoff?: string;
+  deadline?: string;
+  links: string[];
+  summary?: string;
+  frontmatter?: Record<string, unknown>;
+  mtime?: number;
+}
+
+export interface EntityRecord {
+  path: string;
+  title: string;
+  kind: "character" | "location" | "background" | "entity" | "faction" | "item" | "rule";
+  aliases: string[];
+  summary?: string;
+  state?: string;
+  desire?: string;
+  fear?: string;
+  flaw?: string;
+  boundary?: string;
+  voice?: string;
+  rule?: string;
+  cost?: string;
+  limit?: string;
+  status?: string;
+  unsupportedProperties?: string[];
+  frontmatter?: Record<string, unknown>;
+  mtime: number;
+  links: string[];
+}
+
+export interface ArcRecord {
+  path: string;
+  title: string;
+  order?: number;
+  goal?: string;
+  conflict?: string;
+  outcome?: string;
+  status: string;
+  unsupportedProperties?: string[];
+  frontmatter?: Record<string, unknown>;
+  mtime: number;
+  links: string[];
+}
+
+export interface VaultIssue {
+  path: string;
+  message: string;
+}
+
+export interface ContinuityIssue {
+  code:
+    | "foreshadow-overdue"
+    | "payoff-status"
+    | "missing-payoff"
+    | "missing-plant"
+    | "payoff-before-plant"
+    | "broken-link"
+    | "missing-order"
+    | "duplicate-order"
+    | "invalid-yaml"
+    | "missing-entity";
+  severity: "info" | "warning";
+  path: string;
+  message: string;
+  evidence?: string;
+  chapterPath?: string;
+}
+
+export interface ReorderUpdate {
+  path: string;
+  from: number | null;
+  to: number;
+}
+
+export interface ReorderPlan {
+  updates: ReorderUpdate[];
+  unchanged: number;
+}
+
+export interface WordCountOptions {
+  mode: "mixed" | "characters";
+}

@@ -1,0 +1,50 @@
+import { App, PluginSettingTab, Setting } from "obsidian";
+import type MoxuPlugin from "../../main";
+
+export class MoxuSettingTab extends PluginSettingTab {
+  constructor(app: App, private plugin: MoxuPlugin) { super(app, plugin); }
+
+  override display(): void {
+    const { containerEl } = this;
+    containerEl.empty();
+    containerEl.createEl("h2", { text: "墨序 · 写作台" });
+    containerEl.createEl("p", { cls: "moxu-settings-note", text: "无账号、无网络请求、无遥测。正文只从你的 vault 读取；插件设置不保存正文。" });
+
+    new Setting(containerEl).setName("当前作品").setDesc("工作台命令默认打开此作品。也可在顶部切换。").addDropdown((dropdown) => {
+      for (const project of this.plugin.projects) dropdown.addOption(project.path, project.title);
+      dropdown.setValue(this.plugin.settings.activeProject ?? "");
+      dropdown.onChange(async (value) => { await this.plugin.selectProject(value); });
+    });
+
+    new Setting(containerEl)
+      .setName("伏笔提醒阈值")
+      .setDesc("埋设后跨过多少章仍未登记兑现时提醒。仅作结构提示，不判断情节对错。")
+      .addSlider((slider) => slider.setLimits(3, 40, 1).setValue(this.plugin.settings.overdueThreshold).setDynamicTooltip().onChange(async (value) => {
+        this.plugin.settings.overdueThreshold = value;
+        await this.plugin.saveSettings();
+      }));
+
+    new Setting(containerEl)
+      .setName("每日字数目标")
+      .setDesc("作品索引中的 dailyGoal 优先；这里用于新建作品和缺失值。")
+      .addText((text) => text.setPlaceholder("1000").setValue(String(this.plugin.settings.defaultDailyGoal)).onChange(async (value) => {
+        const n = Number(value);
+        if (Number.isFinite(n) && n > 0) {
+          this.plugin.settings.defaultDailyGoal = Math.floor(n);
+          await this.plugin.saveSettings();
+        }
+      }));
+
+    new Setting(containerEl)
+      .setName("生成原生 Bases 视图")
+      .setDesc("在作品文件夹写入 chapters.base 与 threads.base。需要 Obsidian 1.9+ 的 Bases 核心功能；不影响旧稿。")
+      .addButton((button) => button.setButtonText("生成视图").onClick(async () => {
+        await this.plugin.generateBases();
+        button.setButtonText("已生成");
+      }));
+
+    new Setting(containerEl)
+      .setName("数据与卸载")
+      .setDesc("卸载插件不会删除章节、人物、伏笔、order 或导出文件。作品索引与 Bases 也是普通 Markdown/YAML。");
+  }
+}

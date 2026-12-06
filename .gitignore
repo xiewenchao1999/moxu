@@ -1,0 +1,23 @@
+# Dependencies and local caches
+node_modules/
+.vitest/
+coverage/
+
+# Build extras and test artifacts
+main.js.map
+*.zip
+test-results/
+.playwright/
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Obsidian workspace state (example vault content is kept)
+example-vault/.obsidian/workspace.json
+example-vault/.obsidian/workspace-mobile.json

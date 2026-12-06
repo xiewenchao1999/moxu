@@ -1,0 +1,36 @@
+filters:
+  and:
+    - file.inFolder("雾港/正文")
+    - 'file.ext == "md"'
+properties:
+  order:
+    displayName: 顺序
+  status:
+    displayName: 写作状态
+  arc:
+    displayName: 所属卷
+  outline:
+    displayName: 章纲
+  summary:
+    displayName: 实际摘要
+  information:
+    displayName: 信息变化
+views:
+  - type: table
+    name: 章纲
+    order:
+      - file.name
+      - order
+      - status
+      - arc
+      - outline
+      - summary
+  - type: kanban
+    name: 章纲到正文
+    groupBy:
+      property: note.status
+      direction: ASC
+    order:
+      - file.name
+      - arc
+      - outline

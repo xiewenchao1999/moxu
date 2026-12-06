@@ -1,0 +1,24 @@
+{
+  "name": "moxu-obsidian",
+  "version": "0.1.0",
+  "private": true,
+  "description": "墨序：文件优先的 Obsidian 长篇小说写作台",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

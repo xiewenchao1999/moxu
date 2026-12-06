@@ -1,0 +1,22 @@
+filters:
+  and:
+    - 'type == "foreshadow"'
+    - 'file.inFolder("雾港")'
+properties:
+  status:
+    displayName: 状态
+  planted:
+    displayName: 埋设
+  payoff:
+    displayName: 兑现
+  deadline:
+    displayName: 计划兑现
+views:
+  - type: table
+    name: 伏笔
+    order:
+      - file.name
+      - status
+      - planted
+      - payoff
+      - deadline
