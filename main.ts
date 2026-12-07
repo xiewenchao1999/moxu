@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, TFolder } from "obsidian";
+import { Notice, Plugin, TFile, TFolder, WorkspaceItem, WorkspaceLeaf } from "obsidian";
 import { NovelRepository, type VaultSnapshot } from "./src/vault/repository";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord } from "./src/domain/types";
 import { planReorder } from "./src/domain/continuity";
@@ -30,6 +30,7 @@ interface MoxuSettings {
   defaultDailyGoal: number;
   countMode: "mixed" | "characters";
   followActiveNote: boolean;
+  autoOpenCompanion: boolean;
 }
 
 const DEFAULT_SETTINGS: MoxuSettings = {
@@ -37,6 +38,7 @@ const DEFAULT_SETTINGS: MoxuSettings = {
   defaultDailyGoal: 1000,
   countMode: "mixed",
   followActiveNote: true,
+  autoOpenCompanion: true,
 };
 
 export default class MoxuPlugin extends Plugin {
@@ -57,7 +59,9 @@ export default class MoxuPlugin extends Plugin {
     this.addRibbonIcon("book-open", "打开墨序写作台", () => void this.activateView());
     this.addSettingTab(new MoxuSettingTab(this.app, this));
 
-    this.addCommand({ id: "open-moxu", name: "打开墨序写作台", callback: () => void this.activateView() });
+    this.addCommand({ id: "open-moxu", name: "打开墨序写作台（主区域）", callback: () => void this.activateView() });
+    this.addCommand({ id: "open-companion", name: "打开写作伴侣（右侧边栏）", callback: () => void this.openCompanion() });
+    this.addCommand({ id: "writing-mode", name: "进入写作模式（正文 + 写作伴侣）", callback: () => void this.enterWritingMode() });
     this.addCommand({ id: "new-project", name: "新建作品", callback: () => void this.createProject() });
     this.addCommand({ id: "adopt-project", name: "接管现有作品", callback: () => void this.adoptProject() });
     this.addCommand({ id: "new-chapter", name: "新建章节", callback: () => void this.createChapter() });
@@ -105,8 +109,13 @@ export default class MoxuPlugin extends Plugin {
       if (file instanceof TFile) this.trackWords(file);
     }));
     this.app.workspace.onLayoutReady(() => {
-      void this.initializeProjects().then(() => {
-        if (this.settings.activeProject) return this.activateView(false);
+      void this.initializeProjects().then(async () => {
+        if (!this.settings.activeProject) return;
+        // A restored workbench may already exist in the main area; the writing
+        // companion is separate and should still be available beside the prose.
+        const hasCompanion = this.app.workspace.getLeavesOfType(VIEW_TYPE_MOXU)
+          .some((leaf) => this.isLeafInSidebar(leaf));
+        if (!hasCompanion && this.settings.autoOpenCompanion) await this.openCompanion(false);
       }).catch((error) => {
         console.error("Moxu: initialization failed", error);
       });
@@ -127,6 +136,11 @@ export default class MoxuPlugin extends Plugin {
 
   async setFollowActiveNote(value: boolean) {
     this.settings.followActiveNote = value;
+    await this.saveSettings();
+  }
+
+  async setAutoOpenCompanion(value: boolean) {
+    this.settings.autoOpenCompanion = value;
     await this.saveSettings();
   }
 
@@ -197,16 +211,141 @@ export default class MoxuPlugin extends Plugin {
     return next;
   }
 
+  /** The full planning workbench belongs in the main area, not the narrow sidebar. */
   async activateView(focus = true) {
     const { workspace } = this.app;
-    let leaf = workspace.getLeavesOfType(VIEW_TYPE_MOXU)[0];
+    let leaf = workspace.getLeavesOfType(VIEW_TYPE_MOXU).find((candidate) => !this.isLeafInSidebar(candidate));
+    if (!leaf) {
+      leaf = workspace.getLeaf("tab");
+      await leaf.setViewState({ type: VIEW_TYPE_MOXU, active: focus });
+    }
+    if (focus) await workspace.revealLeaf(leaf);
+    return leaf;
+  }
+
+  /** The compact writing companion lives in the right sidebar beside the prose. */
+  async openCompanion(focus = true) {
+    const { workspace } = this.app;
+    let leaf = workspace.getLeavesOfType(VIEW_TYPE_MOXU).find((candidate) => this.isLeafInSidebar(candidate));
     if (!leaf) {
       const right = workspace.getRightLeaf(false);
       if (!right) return;
       leaf = right;
       await leaf.setViewState({ type: VIEW_TYPE_MOXU, active: true });
     }
-    if (focus) await workspace.revealLeaf(leaf);
+    workspace.rightSplit.expand();
+    if (focus) {
+      await workspace.revealLeaf(leaf);
+      return leaf;
+    }
+    // Reveal the companion so it is the visible sidebar tab, then return focus
+    // to the editor the writer was actually using.
+    const editor = workspace.getMostRecentLeaf(workspace.rootSplit);
+    await workspace.revealLeaf(leaf);
+    if (editor && editor !== leaf) await workspace.revealLeaf(editor);
+    return leaf;
+  }
+
+  isLeafInSidebar(leaf: WorkspaceLeaf): boolean {
+    let item: WorkspaceItem | null = leaf;
+    while (item) {
+      if (item === this.app.workspace.rightSplit || item === this.app.workspace.leftSplit) return true;
+      item = item.parent ?? null;
+    }
+    return false;
+  }
+
+  private leafFile(leaf: WorkspaceLeaf | null): TFile | undefined {
+    return (leaf?.view as unknown as { file?: TFile } | undefined)?.file;
+  }
+
+  /**
+   * Open a note in the main area. A new tab keeps the active chapter and the
+   * workbench alive; letting `getLeaf(false)` pick the sidebar leaf would
+   * replace the writing companion itself.
+   */
+  async openNote(path: string): Promise<void> {
+    const file = this.app.vault.getFileByPath(path);
+    if (!file) {
+      new Notice(`找不到笔记：${path}`);
+      return;
+    }
+    const existing = this.app.workspace.getLeavesOfType("markdown")
+      .find((leaf) => !this.isLeafInSidebar(leaf) && this.leafFile(leaf)?.path === path);
+    if (existing) {
+      await this.app.workspace.revealLeaf(existing);
+      return;
+    }
+    const leaf = this.app.workspace.getLeaf("tab");
+    await leaf.openFile(file);
+    await this.app.workspace.revealLeaf(leaf);
+  }
+
+  /** Navigate the current main-area chapter editor when possible, else open a tab. */
+  async openChapter(path: string): Promise<void> {
+    const file = this.app.vault.getFileByPath(path);
+    if (!file) {
+      new Notice(`找不到章节：${path}`);
+      return;
+    }
+    const existing = this.app.workspace.getLeavesOfType("markdown")
+      .find((leaf) => !this.isLeafInSidebar(leaf) && this.leafFile(leaf)?.path === path);
+    if (existing) {
+      await this.app.workspace.revealLeaf(existing);
+      return;
+    }
+    const project = this.currentProject;
+    const recent = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
+    const currentPath = this.leafFile(recent)?.path;
+    if (recent && currentPath && project && this.repo.isInside(currentPath, project.chapterFolder)) {
+      await recent.openFile(file);
+      await this.app.workspace.revealLeaf(recent);
+      return;
+    }
+    await this.openNote(path);
+  }
+
+  async openNoteInSplit(path: string): Promise<void> {
+    const file = this.app.vault.getFileByPath(path);
+    if (!file) {
+      new Notice(`找不到笔记：${path}`);
+      return;
+    }
+    const main = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
+    const leaf = main
+      ? this.app.workspace.createLeafBySplit(main, "vertical")
+      : this.app.workspace.getLeaf("split");
+    await leaf.openFile(file);
+    await this.app.workspace.revealLeaf(leaf);
+  }
+
+  /** One command that prepares the actual writing layout. */
+  async enterWritingMode(): Promise<void> {
+    if (!this.currentProject) {
+      await this.activateView();
+      return;
+    }
+    const snapshot = this.snapshot ?? await this.reloadSnapshot();
+    const ordered = sortChapters(snapshot?.chapters ?? []);
+    const active = this.app.workspace.getActiveFile();
+    const target = ordered.find((chapter) => chapter.path === active?.path) ?? ordered[0];
+    const companion = await this.openCompanion(false);
+    if (companion?.view instanceof MoxuView) companion.view.showWriteTab();
+    if (!target) {
+      new Notice("作品里还没有章节；可以先在大纲中新建一章。");
+      await this.activateView();
+      return;
+    }
+    const existing = this.app.workspace.getLeavesOfType("markdown")
+      .find((leaf) => !this.isLeafInSidebar(leaf) && this.leafFile(leaf)?.path === target.path);
+    if (existing) await this.app.workspace.revealLeaf(existing);
+    else await this.openChapter(target.path);
+  }
+
+  /** Right-click a chapter: show its plan and cast in the sidebar without leaving the note. */
+  async showChapterInCompanion(path: string): Promise<void> {
+    const companion = await this.openCompanion(true);
+    if (companion?.view instanceof MoxuView) companion.view.focusChapter(path);
   }
 
   /** The project that owns a path, if any. */
@@ -287,7 +426,7 @@ export default class MoxuPlugin extends Plugin {
       const file = await this.repo.create(path, content);
       await this.reloadSnapshot();
       this.notifyProjectChanged();
-      await this.repo.open(file.path);
+      await this.openChapter(file.path);
     }).open();
   }
 
@@ -366,7 +505,7 @@ export default class MoxuPlugin extends Plugin {
         await this.reloadSnapshot();
         this.notifyProjectChanged();
       },
-      onOpenNote: (path) => this.repo.open(path),
+      onOpenNote: (path) => this.openNote(path),
       onWrite: options.onWrite,
       saveLabel: options.saveLabel,
     }).open();
@@ -385,7 +524,7 @@ export default class MoxuPlugin extends Plugin {
     }, {
       title: `章节属性 · ${chapter.title}`,
       focusKey,
-      onWrite: write ? async () => { await this.repo.open(chapter.path); } : undefined,
+      onWrite: write ? async () => { await this.openChapter(chapter.path); } : undefined,
       saveLabel: write ? "保存章纲" : "保存修改",
     });
   }
@@ -677,7 +816,7 @@ export default class MoxuPlugin extends Plugin {
     const base = safeFileName(`${activeProject.title}-手稿`);
     const path = uniquePath(activeProject.exportFolder, base, ".md", (candidate) => this.repo.fileExists(candidate));
     const file = await this.repo.create(path, markdown);
-    await this.repo.open(file.path, true);
+    await this.openNote(file.path);
     new Notice(`已导出 ${chapters.length} 章：${path}`, 7000);
   }
 

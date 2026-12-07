@@ -30,6 +30,13 @@ export class MoxuSettingTab extends PluginSettingTab {
       }));
 
     new Setting(containerEl)
+      .setName("启动时自动打开写作伴侣")
+      .setDesc("启动后若已选择作品，在右侧边栏打开本章上下文。关闭后仍可从命令面板或作品菜单手动打开。")
+      .addToggle((toggle) => toggle.setValue(this.plugin.settings.autoOpenCompanion).onChange(async (value) => {
+        await this.plugin.setAutoOpenCompanion(value);
+      }));
+
+    new Setting(containerEl)
       .setName("伏笔提醒阈值")
       .setDesc("埋设后跨过多少章仍未登记兑现时提醒。仅作结构提示，不判断情节对错。")
       .addSlider((slider) => slider.setLimits(3, 40, 1).setValue(this.plugin.settings.overdueThreshold).setDynamicTooltip().onChange(async (value) => {

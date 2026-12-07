@@ -1,12 +1,16 @@
 .moxu-view {
   --moxu-rail: 2.4rem;
   --moxu-gap: 12px;
-  --moxu-radius: 10px;
+  --moxu-radius: 12px;
+  --moxu-radius-sm: 8px;
+  --moxu-line: var(--background-modifier-border);
   padding: 0;
   overflow: hidden;
   color: var(--text-normal);
   background: var(--background-secondary);
-  font-size: var(--font-ui-small);
+  font-family: var(--font-interface);
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .moxu-shell {
@@ -17,8 +21,7 @@
 }
 
 .moxu-header {
-  padding: 18px 18px 10px;
-  border-bottom: 1px solid var(--border-color);
+  padding: 14px 16px 0;
   background: var(--background-primary);
 }
 
@@ -46,14 +49,15 @@
 
 .moxu-project-select {
   min-width: 0;
-  max-width: 210px;
+  max-width: 240px;
   border: 0;
   background: transparent;
   color: var(--text-normal);
-  font-size: var(--font-ui-medium);
+  font-size: 15px;
   font-weight: 650;
+  letter-spacing: -0.01em;
   padding: 3px 22px 3px 4px;
-  border-radius: 6px;
+  border-radius: 7px;
 }
 
 .moxu-project-select:hover,
@@ -93,8 +97,8 @@
 .moxu-stats {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 12px 0 8px;
+  gap: 22px;
+  padding: 12px 0 11px;
 }
 
 .moxu-stat {
@@ -138,10 +142,15 @@
 .moxu-tabs {
   display: flex;
   gap: 2px;
-  padding: 0 12px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--moxu-line);
   background: var(--background-primary);
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+.moxu-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .moxu-tab {
@@ -149,26 +158,36 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 10px;
   border: 0;
   border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 8px 8px 0 0;
   color: var(--text-muted);
   background: transparent;
   box-shadow: none;
   white-space: nowrap;
 }
 
+.moxu-tab .moxu-icon {
+  opacity: 0.65;
+}
+
 .moxu-tab:hover {
   color: var(--text-normal);
-  background: transparent;
+  background: var(--background-modifier-hover);
 }
 
 .moxu-tab.is-active {
   color: var(--text-normal);
   border-bottom-color: var(--text-accent);
+  background: color-mix(in srgb, var(--text-accent) 7%, transparent);
   font-weight: 600;
+}
+
+.moxu-tab.is-active .moxu-icon {
+  color: var(--text-accent);
+  opacity: 1;
 }
 
 .moxu-count {
@@ -178,8 +197,14 @@
   background: var(--background-modifier-hover);
   color: var(--text-muted);
   font-size: 10px;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+.moxu-tab.is-active .moxu-count {
+  background: color-mix(in srgb, var(--text-accent) 16%, transparent);
+  color: var(--text-accent);
 }
 
 .moxu-main {
@@ -187,27 +212,34 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 12px;
+  padding: 16px;
+}
+
+.moxu-page {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
 }
 
 .moxu-toolbar {
   position: sticky;
-  top: -12px;
+  top: -16px;
   z-index: 2;
   flex-wrap: wrap;
-  padding: 0 0 10px;
+  padding: 0 0 12px;
   background: var(--background-secondary);
 }
 
 .moxu-search {
   flex: 1 1 130px;
   min-width: 0;
-  height: 30px;
-  padding: 4px 9px;
+  height: 32px;
+  padding: 4px 10px;
   border: 1px solid var(--border-color);
-  border-radius: 7px;
+  border-radius: var(--moxu-radius-sm);
   background: var(--background-primary);
   color: var(--text-normal);
+  font-size: 12px;
 }
 
 .moxu-button {
@@ -215,13 +247,14 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 30px;
-  padding: 4px 9px;
+  min-height: 32px;
+  padding: 4px 10px;
   border: 1px solid var(--border-color);
-  border-radius: 7px;
+  border-radius: var(--moxu-radius-sm);
   background: var(--background-primary);
   color: var(--text-normal);
   box-shadow: none;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -232,9 +265,10 @@
 .moxu-toolbar-title {
   flex: 1;
   margin: 4px 0 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .moxu-chapter-list,
@@ -247,23 +281,24 @@
 
 .moxu-chapter {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 6px;
-  padding: 11px 10px 10px 6px;
-  border: 1px solid transparent;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 8px;
+  padding: 13px 13px 12px 8px;
+  border: 1px solid var(--moxu-line);
   border-radius: var(--moxu-radius);
   background: var(--background-primary);
   cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
+  transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
 }
 
 .moxu-chapter:hover {
   border-color: var(--background-modifier-border-hover);
+  background: var(--background-primary-alt, var(--background-primary));
 }
 
 .moxu-chapter.is-active {
   border-color: var(--text-accent);
-  box-shadow: inset 2px 0 0 var(--text-accent);
+  box-shadow: inset 3px 0 0 var(--text-accent);
 }
 
 .moxu-chapter:focus-visible,
@@ -304,9 +339,9 @@
 
 .moxu-chapter h3 {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
-  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
@@ -354,33 +389,38 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
-  margin-top: 5px;
+  margin-top: 6px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
 .moxu-chapter-summary {
   display: -webkit-box;
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.65;
+  font-size: 12px;
+  line-height: 1.7;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+
+.moxu-chapter-summary.moxu-chapter-outline {
+  color: var(--text-normal);
+  opacity: 0.82;
 }
 
 .moxu-beats {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  margin-top: 7px;
-  padding-left: 8px;
+  margin-top: 8px;
+  padding-left: 9px;
   border-left: 2px solid var(--background-modifier-border);
   color: var(--text-muted);
-  font-size: 10px;
-  line-height: 1.55;
+  font-size: 11px;
+  line-height: 1.6;
 }
 
 .moxu-soft-warning {
@@ -1359,6 +1399,816 @@
   gap: 8px;
   margin: 2px 0 12px;
   font-size: 11px;
+}
+
+/* ---------------------------------------------------------------------------
+   Writing companion: the sidebar surface used while the prose is open.
+   --------------------------------------------------------------------------- */
+
+.moxu-writing-button {
+  color: var(--text-accent);
+  border-color: color-mix(in srgb, var(--text-accent) 30%, var(--border-color));
+}
+
+.moxu-writing-button:hover {
+  background: color-mix(in srgb, var(--text-accent) 10%, transparent);
+}
+
+.moxu-compact-stats {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  padding: 5px 0 11px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-goal-compact {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  max-width: none;
+  height: 2px;
+  margin: 0;
+}
+
+.moxu-write {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.moxu-lookup {
+  position: sticky;
+  top: -16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius);
+  background: var(--background-primary);
+  color: var(--text-muted);
+  box-shadow: 0 8px 18px -16px var(--background-modifier-box-shadow);
+}
+
+.moxu-lookup-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: 12px;
+}
+
+.moxu-lookup-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.moxu-write-hero {
+  padding: 15px 15px 14px;
+  border: 1px solid var(--moxu-line);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--text-accent) 4%, transparent), transparent 58%),
+    var(--background-primary);
+}
+
+.moxu-write-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.moxu-chapter-nav {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 1px;
+}
+
+.moxu-chapter-nav .moxu-icon-button:disabled {
+  opacity: 0.28;
+}
+
+.moxu-chapter-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.moxu-chapter-select:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-write-heading h2 {
+  margin: 8px 0 6px;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.moxu-write-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.moxu-write-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.moxu-write-actions .moxu-primary,
+.moxu-write-actions .moxu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.moxu-write-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(258px, 316px);
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.moxu-write-main,
+.moxu-write-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.moxu-panel {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius);
+  background: var(--background-primary);
+}
+
+.moxu-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.moxu-panel-head h3 {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+}
+
+.moxu-panel-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 9px;
+}
+
+.moxu-panel-actions .moxu-link,
+.moxu-panel-foot-link {
+  font-size: 11px;
+}
+
+.moxu-panel-foot-link {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.moxu-plan-outline {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-left: 2px solid color-mix(in srgb, var(--text-accent) 45%, transparent);
+  border-radius: 0 var(--moxu-radius-sm) var(--moxu-radius-sm) 0;
+  background: var(--background-secondary);
+  font-size: 13px;
+  line-height: 1.75;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+
+.moxu-plan-outline:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-plan-outline.is-empty {
+  color: var(--text-muted);
+}
+
+.moxu-plan-rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--moxu-line);
+}
+
+.moxu-plan-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--moxu-line) 65%, transparent);
+  cursor: pointer;
+}
+
+.moxu-plan-row:last-child {
+  border-bottom: 0;
+}
+
+.moxu-plan-row > span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.moxu-plan-row p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.moxu-plan-row:hover p {
+  color: var(--text-accent);
+}
+
+.moxu-previous-link {
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.moxu-previous-summary,
+.moxu-summary-text {
+  display: -webkit-box;
+  margin: 7px 0 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.75;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.moxu-subhead {
+  margin: 9px 2px 3px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.moxu-ref {
+  min-width: 0;
+  border-radius: 9px;
+}
+
+.moxu-ref + .moxu-ref {
+  margin-top: 2px;
+}
+
+.moxu-ref-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+}
+
+.moxu-ref-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-ref-row > .moxu-icon {
+  flex: 0 0 auto;
+  margin-top: 5px;
+  margin-left: auto;
+  color: var(--text-muted);
+  transition: transform 120ms ease;
+}
+
+.moxu-ref.is-open .moxu-ref-row > .moxu-icon {
+  transform: rotate(180deg);
+}
+
+.moxu-ref-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.moxu-ref-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.moxu-ref-role {
+  padding: 0 5px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text-accent) 12%, transparent);
+  color: var(--text-accent);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.moxu-ref-hint {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.moxu-ref-detail {
+  padding: 2px 9px 9px 43px;
+}
+
+.moxu-kv {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 4px 9px;
+  font-size: 11px;
+}
+
+.moxu-kv-label {
+  color: var(--text-muted);
+}
+
+.moxu-kv-value {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.moxu-ref-excerpt {
+  max-height: 168px;
+  margin: 9px 0 0;
+  padding: 8px 9px;
+  overflow: auto;
+  border-radius: var(--moxu-radius-sm);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.moxu-ref-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.moxu-thread-row {
+  padding: 8px 9px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-sm);
+  cursor: pointer;
+}
+
+.moxu-thread-row + .moxu-thread-row {
+  margin-top: 6px;
+}
+
+.moxu-thread-row:hover {
+  border-color: var(--background-modifier-border-hover);
+  background: var(--background-modifier-hover);
+}
+
+.moxu-thread-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.moxu-thread-row-title {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.moxu-thread-row-text {
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.moxu-thread-row-role {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--text-accent);
+  font-size: 10px;
+}
+
+.moxu-change-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 7px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.moxu-change-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-change-row-title {
+  min-width: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.moxu-lookup-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.moxu-lookup-group h3 {
+  margin: 0 0 5px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+
+.moxu-result {
+  padding: 9px 10px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-sm);
+  background: var(--background-primary);
+}
+
+.moxu-result + .moxu-result {
+  margin-top: 6px;
+}
+
+.moxu-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.moxu-result-head strong {
+  min-width: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.moxu-result-kind {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.moxu-result-text {
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.moxu-result-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.moxu-bible-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 10px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-sm);
+  background: var(--background-primary);
+  color: var(--text-muted);
+}
+
+.moxu-bible-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.moxu-bible-search:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.moxu-bible-summary {
+  display: flex;
+  align-items: center;
+  padding: 7px 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.moxu-bible-summary::-webkit-details-marker {
+  display: none;
+}
+
+.moxu-bible-summary::before {
+  content: "▸";
+  margin-right: 6px;
+  color: var(--text-faint);
+  transition: transform 120ms ease;
+}
+
+.moxu-bible-group[open] > .moxu-bible-summary::before {
+  transform: rotate(90deg);
+}
+
+.moxu-bible-group > .moxu-entity-card {
+  margin-left: 2px;
+}
+
+.moxu-outline-row.is-active {
+  border-color: var(--text-accent);
+  box-shadow: inset 3px 0 0 var(--text-accent);
+}
+
+.moxu-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.moxu-welcome-quick {
+  max-width: 100%;
+  margin-top: 10px;
+  white-space: normal;
+}
+
+.moxu-welcome {
+  justify-content: flex-start;
+  padding-top: min(16vh, 120px);
+}
+
+.moxu-welcome h1 {
+  font-family: var(--font-text);
+  font-size: 22px;
+}
+
+.moxu-welcome-mark {
+  width: 58px;
+  height: 58px;
+  font-size: 28px;
+}
+
+/* ---------------------------------------------------------------------------
+   Narrow sidebar layout. The same view becomes a compact writing companion
+   instead of a squeezed copy of the full workbench.
+   --------------------------------------------------------------------------- */
+
+.moxu-view.is-compact .moxu-header {
+  padding: 9px 9px 0;
+}
+
+.moxu-view.is-compact .moxu-title-group {
+  gap: 4px;
+}
+
+.moxu-view.is-compact .moxu-project-select {
+  max-width: 132px;
+  font-size: 14px;
+  padding-right: 15px;
+}
+
+.moxu-view.is-compact .moxu-header-actions {
+  gap: 1px;
+}
+
+.moxu-view.is-compact .moxu-icon-button {
+  width: 26px;
+  height: 26px;
+}
+
+.moxu-view.is-compact .moxu-stats {
+  display: none;
+}
+
+.moxu-view.is-compact .moxu-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px 6px 7px;
+  border-bottom: 0;
+  overflow: visible;
+}
+
+.moxu-view.is-compact .moxu-tab {
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.moxu-view.is-compact .moxu-tab.is-active {
+  background: color-mix(in srgb, var(--text-accent) 12%, transparent);
+}
+
+.moxu-view.is-compact .moxu-tab .moxu-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.moxu-view.is-compact .moxu-count {
+  display: none;
+}
+
+.moxu-view.is-compact .moxu-main {
+  padding: 10px;
+}
+
+.moxu-view.is-compact .moxu-page {
+  max-width: none;
+}
+
+.moxu-view.is-compact .moxu-toolbar {
+  top: -10px;
+  padding-bottom: 8px;
+}
+
+.moxu-view.is-compact .moxu-toolbar-title {
+  flex-basis: 100%;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.moxu-view.is-compact .moxu-chapter {
+  grid-template-columns: 22px minmax(0, 1fr);
+  padding: 10px 9px 9px 6px;
+}
+
+.moxu-view.is-compact .moxu-chapter h3 {
+  font-size: 13px;
+}
+
+.moxu-view.is-compact .moxu-chapter-meta {
+  gap: 3px 8px;
+  font-size: 10px;
+}
+
+.moxu-view.is-compact .moxu-chapter-summary {
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.moxu-view.is-compact .moxu-beats {
+  display: none;
+}
+
+.moxu-view.is-compact .moxu-footer {
+  justify-content: flex-end;
+  padding: 5px 10px;
+}
+
+.moxu-view.is-compact .moxu-footer > span {
+  display: none;
+}
+
+.moxu-view.is-compact .moxu-write {
+  gap: 9px;
+}
+
+.moxu-view.is-compact .moxu-lookup {
+  position: static;
+  padding: 5px 9px;
+}
+
+.moxu-view.is-compact .moxu-write-hero {
+  padding: 11px 11px 10px;
+  border-radius: 12px;
+}
+
+.moxu-view.is-compact .moxu-write-heading h2 {
+  margin-top: 6px;
+  font-size: 17px;
+}
+
+.moxu-view.is-compact .moxu-write-actions {
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.moxu-view.is-compact .moxu-write-actions .moxu-primary,
+.moxu-view.is-compact .moxu-write-actions .moxu-button {
+  min-height: 30px;
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.moxu-view.is-compact .moxu-write-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+.moxu-view.is-compact .moxu-write-main,
+.moxu-view.is-compact .moxu-write-rail {
+  gap: 9px;
+}
+
+.moxu-view.is-compact .moxu-panel {
+  padding: 11px;
+}
+
+.moxu-view.is-compact .moxu-plan-outline {
+  font-size: 12px;
+}
+
+.moxu-view.is-compact .moxu-ref-detail {
+  padding-left: 9px;
+}
+
+.moxu-view.is-compact .moxu-outline-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.moxu-view.is-compact .moxu-outline-actions {
+  justify-content: flex-start;
+}
+
+.moxu-view.is-compact .moxu-outline-arc {
+  max-width: 132px;
 }
 
 @media (max-width: 420px) {
