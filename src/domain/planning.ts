@@ -7,6 +7,54 @@ export interface ArcGroup {
   missing?: string;
 }
 
+export interface FolderCandidate {
+  path: string;
+  markdownCount: number;
+}
+
+/** Folders a new project gets in one step, so later notes never need mkdir. */
+export const PROJECT_SUBFOLDERS = ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "导出"] as const;
+
+/**
+ * Rank existing folders as chapter-folder candidates for a project folder.
+ * Export folders and empty folders never win; direct children rank first.
+ */
+export function rankChapterFolders(candidates: readonly FolderCandidate[], projectFolder: string): FolderCandidate[] {
+  const root = projectFolder.replace(/^\/+|\/+$/g, "");
+  const exportFolder = root ? `${root}/导出` : "导出";
+  const direct = (path: string) => root !== "" && path.startsWith(`${root}/`) && !path.slice(root.length + 1).includes("/");
+  return candidates
+    .filter((candidate) => candidate.markdownCount > 0
+      && candidate.path !== exportFolder
+      && !candidate.path.startsWith(`${exportFolder}/`))
+    .map((candidate) => ({ ...candidate, score: (direct(candidate.path) ? 100000 : 0) + candidate.markdownCount }))
+    .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path, "zh-CN"))
+    .map(({ path, markdownCount }) => ({ path, markdownCount }));
+}
+
+/** Next order value for a new chapter: after the highest known order. */
+export function nextChapterOrder(chapters: readonly { order?: number }[]): number {
+  const max = Math.max(0, ...chapters.map((chapter) => chapter.order ?? 0));
+  return Math.max(max + 10, (chapters.length + 1) * 10);
+}
+
+/**
+ * Values for an inline outline save. Returns {} when nothing changed, so an
+ * untouched paragraph never rewrites YAML. An empty chapter that receives its
+ * first outline without an explicit status becomes "outlined".
+ */
+export function outlineSaveValues(
+  chapter: { outline?: string; summary?: string; wordCount?: number; frontmatter?: Record<string, unknown> },
+  text: string,
+): Record<string, unknown> {
+  const outline = text.trim();
+  if (outline === (chapter.outline ?? "").trim()) return {};
+  const values: Record<string, unknown> = { outline: outline || null };
+  const rawStatus = chapter.frontmatter?.status;
+  if (outline && !chapter.summary && (chapter.wordCount ?? 0) === 0 && !rawStatus) values.status = "outlined";
+  return values;
+}
+
 export function arcProgress(chapters: ChapterRecord[], arcs: ArcRecord[]): ArcGroup[] {
   const sorted = sortChapters(chapters);
   const groups: ArcGroup[] = [...arcs]
