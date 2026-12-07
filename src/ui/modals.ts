@@ -1,6 +1,7 @@
-import { App, FuzzySuggestModal, Modal, Notice, Setting, TFile } from "obsidian";
+import { App, FuzzySuggestModal, Modal, Notice, Setting, type TextComponent } from "obsidian";
 import type { ChapterRecord, ForeshadowRecord } from "../domain/types";
 import type { NovelRepository } from "../vault/repository";
+import { rankChapterFolders } from "../domain/planning";
 
 export class TextPromptModal extends Modal {
   private value: string;
@@ -56,16 +57,75 @@ export class TextPromptModal extends Modal {
   }
 }
 
-export class ProjectModal extends Modal {
-  private title = "";
-  private folder = "";
-  private chapterFolder = "";
-  constructor(app: App, private repo: NovelRepository, private mode: "new" | "adopt", private onSubmit: (title: string, folder: string, chapterFolder: string) => Promise<void>) {
+export class FolderSuggestModal extends FuzzySuggestModal<string> {
+  constructor(app: App, private folders: string[], private onChoose: (folder: string) => void) {
     super(app);
+  }
+  getItems() { return this.folders; }
+  getItemText(item: string) { return item || "vault 根目录"; }
+  onChooseItem(item: string) { this.onChoose(item); }
+}
+
+export interface ProjectModalPrefill {
+  title?: string;
+  folder?: string;
+  chapterFolder?: string;
+}
+
+export class ProjectModal extends Modal {
+  private title: string;
+  private folder: string;
+  private chapterFolder: string;
+  private folderTouched: boolean;
+  private chapterTouched: boolean;
+  private scaffold = true;
+  private syncing = false;
+  private titleInput?: TextComponent;
+  private folderInput?: TextComponent;
+  private chapterInput?: TextComponent;
+
+  constructor(
+    app: App,
+    private repo: NovelRepository,
+    private mode: "new" | "adopt",
+    private onSubmit: (title: string, folder: string, chapterFolder: string, scaffold: boolean) => Promise<void>,
+    prefill: ProjectModalPrefill = {},
+  ) {
+    super(app);
+    this.title = prefill.title ?? "";
+    this.folder = prefill.folder ?? "";
+    this.chapterFolder = prefill.chapterFolder ?? (this.folder ? `${this.folder}/正文` : "");
+    this.folderTouched = !!prefill.folder;
+    this.chapterTouched = !!prefill.chapterFolder;
+  }
+
+  private clean(path: string): string {
+    return path.trim().replace(/^\/+|\/+$/g, "");
+  }
+
+  /** Keep derived defaults in sync without marking fields as user-edited. */
+  private sync() {
+    this.syncing = true;
+    this.titleInput?.setValue(this.title);
+    this.folderInput?.setValue(this.folder);
+    this.chapterInput?.setValue(this.chapterFolder);
+    this.syncing = false;
+  }
+
+  private rankedCandidates() {
+    return rankChapterFolders(this.repo.folderCandidates(), this.folder);
+  }
+
+  /** Adopt mode: prefer an existing Markdown folder over a guessed 正文 path. */
+  private autoPickChapterFolder() {
+    if (this.mode !== "adopt" || this.chapterTouched || !this.folder) return;
+    const best = this.rankedCandidates()[0];
+    if (best) this.chapterFolder = best.path;
   }
 
   override onOpen() {
     const { contentEl, titleEl } = this;
+    this.autoPickChapterFolder();
     titleEl.setText(this.mode === "adopt" ? "接管现有作品（默认不修改旧稿）" : "新建作品");
     contentEl.createEl("p", {
       cls: "moxu-modal-note",
@@ -74,12 +134,74 @@ export class ProjectModal extends Modal {
         : "作品索引、正文、人物、地点、伏笔和导出将放在同一个文件夹。",
     });
 
-    new Setting(contentEl).setName("作品名").addText((text) => text.setPlaceholder("例如：雾港").onChange((v) => { this.title = v; }));
-    new Setting(contentEl).setName("作品文件夹").setDesc("相对于 vault 根目录，例如 小说/雾港").addText((text) => text.setPlaceholder("小说/雾港").onChange((v) => {
-      this.folder = v;
-      if (!this.chapterFolder) this.chapterFolder = `${v}/正文`;
+    const folderListId = "moxu-project-folders";
+    const folderList = contentEl.createEl("datalist", { attr: { id: folderListId } });
+    for (const path of this.repo.folderPaths()) folderList.createEl("option", { value: path, text: path || "vault 根目录" });
+
+    new Setting(contentEl).setName("作品名").addText((text) => {
+      this.titleInput = text;
+      text.setPlaceholder("例如：雾港").setValue(this.title);
+      text.onChange((value) => {
+        if (this.syncing) return;
+        this.title = value;
+        if (!this.folderTouched) this.folder = this.clean(value);
+        if (!this.chapterTouched) this.chapterFolder = this.folder ? `${this.folder}/正文` : "";
+        this.sync();
+        this.renderCandidates();
+      });
+    });
+
+    new Setting(contentEl).setName("作品文件夹").setDesc("相对于 vault 根目录，例如 小说/雾港").addText((text) => {
+      this.folderInput = text;
+      text.setPlaceholder("小说/雾港").setValue(this.folder);
+      text.inputEl.setAttribute("list", folderListId);
+      text.onChange((value) => {
+        if (this.syncing) return;
+        this.folderTouched = true;
+        this.folder = this.clean(value);
+        if (!this.chapterTouched) this.chapterFolder = this.folder ? `${this.folder}/正文` : "";
+        this.sync();
+        this.renderCandidates();
+      });
+    }).addExtraButton((button) => button.setIcon("folder").setTooltip("从现有文件夹选择").onClick(() => {
+      new FolderSuggestModal(this.app, this.repo.folderPaths(), (path) => {
+        this.folderTouched = true;
+        this.folder = this.clean(path);
+        if (!this.chapterTouched) {
+          const best = this.rankedCandidates()[0];
+          this.chapterFolder = this.mode === "adopt" && best ? best.path : (this.folder ? `${this.folder}/正文` : "");
+        }
+        this.sync();
+        this.renderCandidates();
+      }).open();
     }));
-    new Setting(contentEl).setName("正文文件夹").setDesc("可填已有文件夹，例如 旧稿/章节；无需移动文件").addText((text) => text.setPlaceholder("小说/雾港/正文").onChange((v) => { this.chapterFolder = v; }));
+
+    new Setting(contentEl).setName("正文文件夹").setDesc("可填已有文件夹，例如 旧稿/章节；无需移动文件").addText((text) => {
+      this.chapterInput = text;
+      text.setPlaceholder("小说/雾港/正文").setValue(this.chapterFolder);
+      text.onChange((value) => {
+        if (this.syncing) return;
+        this.chapterTouched = true;
+        this.chapterFolder = this.clean(value);
+      });
+    }).addExtraButton((button) => button.setIcon("folder").setTooltip("从现有文件夹选择").onClick(() => {
+      const options = this.repo.folderPaths();
+      new FolderSuggestModal(this.app, options, (path) => {
+        this.chapterTouched = true;
+        this.chapterFolder = this.clean(path);
+        this.sync();
+      }).open();
+    }));
+
+    this.candidatesEl = contentEl.createDiv({ cls: "moxu-folder-candidates" });
+    this.renderCandidates();
+
+    if (this.mode === "new") {
+      new Setting(contentEl)
+        .setName("一次建好标准目录与 Bases 视图")
+        .setDesc("创建 正文、人物、地点、世界观、伏笔、变化、卷弧、导出 目录，并写入 chapters/outline/threads/changes.base。旧稿不会被改动。")
+        .addToggle((toggle) => toggle.setValue(this.scaffold).onChange((value) => { this.scaffold = value; }));
+    }
 
     const buttons = contentEl.createDiv({ cls: "modal-button-container" });
     buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
@@ -95,7 +217,7 @@ export class ProjectModal extends Modal {
       }
       create.disabled = true;
       try {
-        await this.onSubmit(this.title.trim(), this.folder.trim().replace(/^\/+|\/+$/g, ""), this.chapterFolder.trim().replace(/^\/+|\/+$/g, ""));
+        await this.onSubmit(this.title.trim(), this.folder, this.chapterFolder, this.scaffold);
         this.close();
       } catch (error) {
         new Notice(error instanceof Error ? error.message : String(error), 8000);
@@ -103,67 +225,28 @@ export class ProjectModal extends Modal {
       }
     });
   }
-}
 
-export class ChapterEditorModal extends Modal {
-  private values: Record<string, string>;
-  constructor(
-    app: App,
-    private chapter: ChapterRecord,
-    _repo: NovelRepository,
-    private onSave: (values: Record<string, unknown>) => Promise<void>,
-    focusKey?: string,
-  ) {
-    super(app);
-    this.values = {
-      summary: chapter.summary ?? "",
-      goal: chapter.goal ?? "",
-      conflict: chapter.conflict ?? "",
-      outcome: chapter.outcome ?? "",
-      hook: chapter.hook ?? "",
-    };
-    this.focusKey = focusKey;
-  }
-  private focusKey?: string;
+  private candidatesEl?: HTMLElement;
 
-  override onOpen() {
-    const { contentEl, titleEl } = this;
-    titleEl.setText(`章节卡片 · ${this.chapter.title}`);
-    contentEl.createEl("p", { cls: "moxu-modal-note", text: "全部字段可选。它们写入本章 YAML，不进入小说正文，也不会被导出。" });
-    const fields: { key: string; name: string; desc: string; multiline?: boolean }[] = [
-      { key: "summary", name: "本章摘要", desc: "发生了什么、留下什么；供下一章快速回顾", multiline: true },
-      { key: "goal", name: "具体目标", desc: "视角人物此刻想完成什么" },
-      { key: "conflict", name: "阻力", desc: "什么在阻止他；不是必填的“冲突公式”", multiline: true },
-      { key: "outcome", name: "结果与代价", desc: "成功、失败、yes-but，或新的麻烦", multiline: true },
-      { key: "hook", name: "下一章牵引", desc: "尚未回答的具体问题", multiline: true },
-    ];
-    const inputs: HTMLTextAreaElement[] = [];
-    for (const field of fields) {
-      new Setting(contentEl).setName(field.name).setDesc(field.desc).addTextArea((text) => {
-        text.inputEl.rows = field.multiline ? 3 : 2;
-        text.inputEl.addClass("moxu-textarea");
-        text.setValue(this.values[field.key]);
-        text.onChange((v) => { this.values[field.key] = v; });
-        if (field.key === this.focusKey) inputs.push(text.inputEl);
+  /** Offer detected Markdown folders so the chapter folder rarely needs typing. */
+  private renderCandidates() {
+    const container = this.candidatesEl;
+    if (!container) return;
+    container.empty();
+    const candidates = this.rankedCandidates().slice(0, 4);
+    if (!candidates.length) return;
+    container.createSpan({ cls: "moxu-muted", text: "检测到已有 Markdown 目录：" });
+    for (const candidate of candidates) {
+      const button = container.createEl("button", {
+        cls: "moxu-link",
+        text: `${candidate.path || "vault 根目录"}（${candidate.markdownCount} 篇）`,
+      });
+      button.addEventListener("click", () => {
+        this.chapterTouched = true;
+        this.chapterFolder = candidate.path;
+        this.sync();
       });
     }
-    new Setting(contentEl)
-      .setName("视角与人物")
-      .setDesc("请直接在 Obsidian 属性面板编辑 pov、characters、location；值使用 [[双链]]。本插件不会改写你的关系结构。");
-    const buttons = contentEl.createDiv({ cls: "modal-button-container" });
-    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
-    const save = buttons.createEl("button", { cls: "mod-cta", text: "保存属性" });
-    save.addEventListener("click", async () => {
-      save.disabled = true;
-      try {
-        await this.onSave(this.values);
-        this.close();
-      } catch (error) {
-        new Notice(error instanceof Error ? error.message : String(error), 8000);
-        save.disabled = false;
-      }
-    });
-    setTimeout(() => inputs[0]?.focus(), 40);
   }
 }
 
@@ -239,18 +322,4 @@ export class ConfirmModal extends Modal {
       catch (error) { new Notice(error instanceof Error ? error.message : String(error), 9000); ok.disabled = false; }
     });
   }
-}
-
-export async function waitForMetadata(repo: NovelRepository, file: TFile, key: string, expected: unknown): Promise<void> {
-  const deadline = Date.now() + 2500;
-  while (Date.now() < deadline) {
-    const raw = await repo.read(file);
-    const { parseFrontmatter } = await import("../domain/frontmatter");
-    const fm = parseFrontmatter(raw);
-    const actual = fm?.[key];
-    const equal = JSON.stringify(actual) === JSON.stringify(expected) || String(actual ?? "") === String(expected ?? "");
-    if (equal) return;
-    await new Promise((resolve) => setTimeout(resolve, 60));
-  }
-  throw new Error(`已写入文件，但 Obsidian 尚未确认属性 ${key}；请重启或检查 YAML。`);
 }

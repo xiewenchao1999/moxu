@@ -122,6 +122,7 @@ export class MoxuView extends ItemView {
     const actions = titleRow.createDiv({ cls: "moxu-header-actions" });
     this.iconButton(actions, "refresh", "刷新", () => void this.refresh());
     this.iconButton(actions, "export", "导出干净 Markdown", () => void this.plugin.exportManuscript());
+    const more = this.iconButton(actions, "more-horizontal", "作品与更多操作", () => this.projectMenu(more));
 
     const stats = header.createDiv({ cls: "moxu-stats" });
     this.stat(stats, "手稿", `${total.toLocaleString()} 字`);
@@ -186,6 +187,64 @@ export class MoxuView extends ItemView {
     return button;
   }
 
+  private showMenu(menu: Menu, anchor: HTMLElement) {
+    const rect = anchor.getBoundingClientRect();
+    menu.showAtMouseEvent(new MouseEvent("click", { clientX: rect.left, clientY: rect.bottom }));
+  }
+
+  /** Everything project-level in one place, so the palette is not required. */
+  private projectMenu(anchor: HTMLElement) {
+    const menu = new Menu();
+    menu.addItem((item) => item.setTitle("新建作品").onClick(() => void this.plugin.createProject()));
+    menu.addItem((item) => item.setTitle("接管现有作品").onClick(() => void this.plugin.adoptProject()));
+    menu.addItem((item) => item.setTitle("生成 Bases 视图").onClick(() => void this.plugin.generateBases()));
+    if (this.project) menu.addItem((item) => item.setTitle("作品设置").onClick(() => this.plugin.editProject(this.project!)));
+    menu.addItem((item) => item.setTitle("跟随当前笔记所在作品")
+      .setChecked(this.plugin.settings.followActiveNote)
+      .onClick(() => void this.plugin.setFollowActiveNote(!this.plugin.settings.followActiveNote)));
+    this.showMenu(menu, anchor);
+  }
+
+  /** Inline outline editor: one field, no modal, prose untouched. */
+  private editOutlineInline(paragraph: HTMLElement, chapter: ChapterRecord) {
+    const main = paragraph.parentElement;
+    if (!main) return;
+    const wrap = main.createDiv({ cls: "moxu-inline-outline" });
+    const editor = wrap.createEl("textarea", {
+      cls: "moxu-textarea",
+      attr: { rows: "3", "aria-label": `${chapter.title} 的章纲` },
+    });
+    editor.value = chapter.outline ?? "";
+    wrap.createEl("p", { cls: "moxu-muted", text: "Ctrl/⌘+Enter 或失焦保存，Esc 取消；只写入 outline，不改正文。" });
+    paragraph.replaceWith(wrap);
+    let done = false;
+    const commit = async () => {
+      if (done) return;
+      done = true;
+      try {
+        await this.plugin.saveOutline(chapter, editor.value);
+        this.render();
+      } catch (error) {
+        done = false;
+        new Notice(error instanceof Error ? error.message : String(error), 9000);
+        editor.focus();
+      }
+    };
+    const cancel = () => {
+      if (done) return;
+      done = true;
+      this.render();
+    };
+    editor.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      if (event.key === "Escape") { event.preventDefault(); cancel(); }
+      else if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) { event.preventDefault(); void commit(); }
+    });
+    editor.addEventListener("blur", () => void commit());
+    wrap.addEventListener("click", (event) => event.stopPropagation());
+    editor.focus();
+  }
+
   private renderWelcome(root: HTMLElement) {
     const wrap = root.createDiv({ cls: "moxu-welcome" });
     wrap.createDiv({ cls: "moxu-welcome-mark", text: "墨" });
@@ -195,6 +254,17 @@ export class MoxuView extends ItemView {
     primary.addEventListener("click", () => void this.plugin.adoptProject());
     const secondary = wrap.createEl("button", { cls: "moxu-secondary", text: "新建作品" });
     secondary.addEventListener("click", () => void this.plugin.createProject());
+    const active = this.app.workspace.getActiveFile();
+    if (active?.parent && !this.plugin.projectForPath(active.path)) {
+      const quick = wrap.createEl("button", {
+        cls: "moxu-secondary",
+        text: `接管当前文件夹：${active.parent.path || "vault 根目录"}`,
+      });
+      quick.addEventListener("click", () => void this.plugin.adoptProject({
+        folder: active.parent!.path,
+        title: active.parent!.name,
+      }));
+    }
     const hints = wrap.createDiv({ cls: "moxu-welcome-hints" });
     hints.createSpan({ text: "章节 = 正文文件夹中的 Markdown" });
     hints.createSpan({ text: "关系 = [[双链]] + frontmatter" });
@@ -337,6 +407,8 @@ export class MoxuView extends ItemView {
         const edit = head.createEl("button", { cls: "moxu-link", text: "编辑卷目标" });
         edit.addEventListener("click", () => void this.plugin.editArc(group.arc));
       }
+      const addHere = head.createEl("button", { cls: "moxu-link", text: "在此卷新建章节" });
+      addHere.addEventListener("click", () => void this.plugin.createChapter({ arcPath: group.arc.path || undefined }));
       if (group.missing) section.createEl("p", { cls: "moxu-soft-warning", text: `找不到卷 [[${group.missing}]]；这些章节暂归入未分卷，不会丢失。` });
       if (group.arc.goal) section.createEl("p", { cls: "moxu-arc-goal", text: group.arc.goal });
       const list = section.createDiv({ cls: "moxu-outline-list" });
@@ -351,11 +423,25 @@ export class MoxuView extends ItemView {
         badges.createSpan({ cls: completion.hasActualSummary ? "is-ready" : "moxu-muted", text: completion.hasActualSummary ? "已摘要" : "未摘要" });
         if (completion.hasProse) badges.createSpan({ text: `${chapter.wordCount} 字` });
         const text = chapter.outline || chapter.goal || chapter.summary || "只有标题；可以先写一句计划，也可以直接开始正文。";
-        main.createEl("p", { cls: chapter.outline || chapter.goal || chapter.summary ? "" : "moxu-muted", text: text.slice(0, 220) });
+        const paragraph = main.createEl("p", { cls: chapter.outline || chapter.goal || chapter.summary ? "" : "moxu-muted", text: text.slice(0, 220) });
         const open = () => void this.plugin.openOutline(chapter);
         main.addEventListener("click", open);
         main.addEventListener("keydown", (event) => { if (event.key === "Enter") open(); });
         const actions = row.createDiv({ cls: "moxu-outline-actions" });
+        const arcSelect = actions.createEl("select", { cls: "moxu-outline-arc", attr: { "aria-label": `${chapter.title} 所属卷` } });
+        arcSelect.createEl("option", { text: "未分卷", value: "" });
+        if (chapter.arc?.startsWith("missing:")) {
+          arcSelect.createEl("option", { text: `${chapter.arc.slice(8)}（未找到）`, value: chapter.arc, attr: { selected: "" } });
+        }
+        for (const arc of snapshot.arcs) {
+          arcSelect.createEl("option", { text: arc.title, value: arc.path, attr: chapter.arc === arc.path ? { selected: "" } : {} });
+        }
+        arcSelect.addEventListener("change", () => {
+          if (arcSelect.value.startsWith("missing:")) { arcSelect.value = chapter.arc ?? ""; return; }
+          void this.plugin.setChapterArc(chapter, arcSelect.value);
+        });
+        const outlineButton = actions.createEl("button", { cls: "moxu-button", text: chapter.outline ? "改章纲" : "写章纲" });
+        outlineButton.addEventListener("click", () => this.editOutlineInline(paragraph, chapter));
         const write = actions.createEl("button", { cls: "moxu-button", text: "写作" });
         write.addEventListener("click", () => void this.plugin.repo.open(chapter.path));
       }

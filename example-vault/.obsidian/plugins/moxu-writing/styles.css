@@ -1322,6 +1322,45 @@
   box-shadow: none;
 }
 
+.moxu-outline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.moxu-outline-arc {
+  max-width: 118px;
+  height: 26px;
+  padding: 2px 4px;
+  font-size: 10px;
+}
+
+.moxu-inline-outline {
+  margin-top: 6px;
+}
+
+.moxu-inline-outline .moxu-textarea {
+  min-height: 56px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.moxu-inline-outline p {
+  margin: 4px 0 0;
+  font-size: 9px;
+}
+
+.moxu-folder-candidates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 12px;
+  font-size: 11px;
+}
+
 @media (max-width: 420px) {
   .moxu-header { padding: 13px 12px 8px; }
   .moxu-stats { gap: 12px; }

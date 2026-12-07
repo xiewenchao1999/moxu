@@ -4,6 +4,7 @@ import { countWords, extractWikilinks, plainTitle } from "../domain/manuscript";
 import { assertSupportedProperties, finiteOrder, linkTarget, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
 import { propertyLinkKey, propertyTargetPath } from "../domain/property-schema";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord, VaultIssue } from "../domain/types";
+import type { FolderCandidate } from "../domain/planning";
 import type { ChangeRecord } from "../domain/changes";
 
 export interface VaultSnapshot {
@@ -102,6 +103,23 @@ export class NovelRepository {
 
   markdownFiles(folder: string): TFile[] {
     return this.vault.getMarkdownFiles().filter((f) => this.isInside(f.path, folder));
+  }
+
+  /** Every folder path in the vault, root included as "". */
+  folderPaths(): string[] {
+    return this.vault.getAllLoadedFiles()
+      .filter((item): item is TFolder => item instanceof TFolder)
+      .map((folder) => normalizePath(folder.path));
+  }
+
+  /** Folders that directly contain Markdown, with their file counts. */
+  folderCandidates(): FolderCandidate[] {
+    const counts = new Map<string, number>();
+    for (const file of this.vault.getMarkdownFiles()) {
+      const parent = normalizePath(file.parent?.path ?? "");
+      counts.set(parent, (counts.get(parent) ?? 0) + 1);
+    }
+    return [...counts.entries()].map(([path, markdownCount]) => ({ path, markdownCount }));
   }
 
   async findProjects(freshPaths: readonly string[] = []): Promise<ProjectRecord[]> {
@@ -369,10 +387,6 @@ export class NovelRepository {
     const file = this.vault.getFileByPath(path);
     if (!file) throw new Error(`文件不存在：${path}`);
     return this.app.workspace.getLeaf(newLeaf ? "split" : false).openFile(file);
-  }
-
-  leafPath(path: string): string | undefined {
-    return this.app.workspace.getActiveFile()?.path === path ? path : undefined;
   }
 
   displayTitle(path: string): string {

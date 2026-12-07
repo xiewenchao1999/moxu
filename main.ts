@@ -1,11 +1,11 @@
-import { Notice, Plugin, TFile } from "obsidian";
+import { Notice, Plugin, TFile, TFolder } from "obsidian";
 import { NovelRepository, type VaultSnapshot } from "./src/vault/repository";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord } from "./src/domain/types";
 import { planReorder } from "./src/domain/continuity";
 import { assertExportable, compileManuscript, safeFileName, uniquePath } from "./src/domain/export";
 import { toWikilink } from "./src/domain/properties";
 import { countWords, sortChapters } from "./src/domain/manuscript";
-import { applyPremiseSave } from "./src/domain/planning";
+import { applyPremiseSave, nextChapterOrder, outlineSaveValues, PROJECT_SUBFOLDERS } from "./src/domain/planning";
 import { changeNoteTemplate, type ChangeRecord } from "./src/domain/changes";
 import { SessionWordTracker } from "./src/domain/word-tracker";
 import { SnapshotGate } from "./src/vault/snapshot-gate";
@@ -18,6 +18,7 @@ import {
   ReorderModal,
   TextPromptModal,
   ThreadSuggestModal,
+  type ProjectModalPrefill,
 } from "./src/ui/modals";
 import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from "./src/ui/property-modal";
 import { kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
@@ -28,12 +29,14 @@ interface MoxuSettings {
   overdueThreshold: number;
   defaultDailyGoal: number;
   countMode: "mixed" | "characters";
+  followActiveNote: boolean;
 }
 
 const DEFAULT_SETTINGS: MoxuSettings = {
   overdueThreshold: 8,
   defaultDailyGoal: 1000,
   countMode: "mixed",
+  followActiveNote: true,
 };
 
 export default class MoxuPlugin extends Plugin {
@@ -55,12 +58,15 @@ export default class MoxuPlugin extends Plugin {
     this.addSettingTab(new MoxuSettingTab(this.app, this));
 
     this.addCommand({ id: "open-moxu", name: "打开墨序写作台", callback: () => void this.activateView() });
+    this.addCommand({ id: "new-project", name: "新建作品", callback: () => void this.createProject() });
+    this.addCommand({ id: "adopt-project", name: "接管现有作品", callback: () => void this.adoptProject() });
     this.addCommand({ id: "new-chapter", name: "新建章节", callback: () => void this.createChapter() });
     this.addCommand({ id: "new-thread", name: "新建伏笔", callback: () => void this.createForeshadow() });
     this.addCommand({ id: "new-change", name: "新建人物变化记录", callback: () => void this.createChange() });
     this.addCommand({ id: "chapter-changes", name: "为当前章节记录人物选择与变化", callback: () => void this.createChangeForActiveChapter() });
     this.addCommand({ id: "reorder", name: "整理章节顺序（预览后写入 order）", callback: () => void this.openReorder() });
     this.addCommand({ id: "export", name: "导出干净 Markdown 手稿", callback: () => void this.exportManuscript() });
+    this.addCommand({ id: "generate-bases", name: "生成原生 Bases 视图", callback: () => void this.generateBases() });
     this.addCommand({ id: "chapter-properties", name: "编辑当前章节全部属性（中文表单）", callback: () => void this.editActiveChapter() });
     this.addCommand({ id: "note-properties", name: "编辑当前笔记属性（中文表单）", callback: () => void this.editActiveProperties() });
     this.addCommand({ id: "edit-project", name: "编辑当前作品属性", callback: () => this.editProjectFromCurrent() });
@@ -73,7 +79,28 @@ export default class MoxuPlugin extends Plugin {
     this.addCommand({ id: "new-rule", name: "新建世界规则", callback: () => void this.createEntity("rule") });
     this.addCommand({ id: "edit-premise", name: "编辑故事前提", callback: () => void this.editPremise() });
 
-    this.registerEvent(this.app.workspace.on("file-open", (file) => this.trackWords(file)));
+    // File-tree entries replace most command-palette trips: the folder or note
+    // the writer is already looking at becomes the target.
+    this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => {
+      if (file instanceof TFolder) {
+        menu.addItem((item) => item.setTitle("墨序：在此新建作品").onClick(() => void this.createProject({ folder: file.path, title: file.name })));
+        menu.addItem((item) => item.setTitle("墨序：接管此文件夹为作品").onClick(() => void this.adoptProject({ folder: file.path, title: file.name })));
+        return;
+      }
+      if (!(file instanceof TFile) || file.extension !== "md") return;
+      menu.addItem((item) => item.setTitle("墨序：编辑中文属性").onClick(() => void this.editProperties(file)));
+      if (!this.projectForPath(file.path)) {
+        menu.addItem((item) => item.setTitle("墨序：接管所在文件夹为作品").onClick(() => void this.adoptProject({
+          folder: file.parent?.path ?? "",
+          title: file.parent?.name ?? file.basename,
+        })));
+      }
+    }));
+
+    this.registerEvent(this.app.workspace.on("file-open", (file) => {
+      this.trackWords(file);
+      void this.followActiveNote(file);
+    }));
     this.registerEvent(this.app.vault.on("modify", (file) => {
       if (file instanceof TFile) this.trackWords(file);
     }));
@@ -96,6 +123,11 @@ export default class MoxuPlugin extends Plugin {
 
   async saveSettings() {
     await this.saveData(this.settings);
+  }
+
+  async setFollowActiveNote(value: boolean) {
+    this.settings.followActiveNote = value;
+    await this.saveSettings();
   }
 
   todayWords(projectPath: string): number {
@@ -177,49 +209,65 @@ export default class MoxuPlugin extends Plugin {
     if (focus) await workspace.revealLeaf(leaf);
   }
 
-  async createProject() {
-    new ProjectModal(this.app, this.repo, "new", async (title, folder, chapterFolder) => {
-      if (!this.repo.folderExists(folder)) await this.repo.createFolder(folder);
-      await this.repo.createFolder(chapterFolder);
-      const safe = title.replace(/[\\/:*?"<>|]/g, "-");
-      const indexPath = `${folder}/${safe}.md`;
-      if (this.repo.fileExists(indexPath)) throw new Error("同名作品索引已存在，请换一个作品名。");
-      const project: ProjectRecord = {
-        path: indexPath,
-        folder,
-        title,
-        chapterFolder,
-        exportFolder: `${folder}/导出`,
-        dailyGoal: this.settings.defaultDailyGoal,
-      };
-      const content = `---\ntype: project\ntitle: ${JSON.stringify(title)}\nchapterFolder: ${JSON.stringify(chapterFolder)}\nexportFolder: ${JSON.stringify(project.exportFolder)}\ndailyGoal: ${project.dailyGoal}\npremise: null\n---\n# ${title}\n\n这里是作品首页。你可以自由添加梗概、主要人物、写作约定和链接。\n\n- 正文文件夹：\`${chapterFolder}\`\n- 章节使用 \`type: chapter\` 才会被识别；未标记时，正文文件夹内的 Markdown 也会自动作为旧稿读取。\n- 在墨序写作台整理顺序、查看上下文、登记伏笔并导出。\n`;
-      await this.repo.create(indexPath, content);
-      this.projects = [project, ...this.projects.filter((p) => p.path !== indexPath)];
-      await this.selectProject(indexPath);
-      await this.generateBases();
-      await this.activateView();
-      new Notice("作品已创建；旧章节未被改动。");
-    }).open();
+  /** The project that owns a path, if any. */
+  projectForPath(path: string): ProjectRecord | undefined {
+    return this.projects.find((project) => project.path === path
+      || this.repo.isInside(path, project.folder)
+      || this.repo.isInside(path, project.chapterFolder));
   }
 
-  async adoptProject() {
-    new ProjectModal(this.app, this.repo, "adopt", async (title, folder, chapterFolder) => {
-      if (!this.repo.folderExists(folder)) throw new Error("作品文件夹不存在，请先选择已有目录。");
-      const safe = title.replace(/[\\/:*?"<>|]/g, "-");
-      const indexPath = `${folder}/${safe}.md`;
-      if (this.repo.fileExists(indexPath)) throw new Error("同名作品索引已存在，请换一个作品名。");
-      const exportFolder = `${folder}/导出`;
-      const content = `---\ntype: project\ntitle: ${JSON.stringify(title)}\nchapterFolder: ${JSON.stringify(chapterFolder)}\nexportFolder: ${JSON.stringify(exportFolder)}\ndailyGoal: ${this.settings.defaultDailyGoal}\npremise: null\n---\n# ${title}\n\n由墨序只读接管。原有正文、属性和链接没有被批量修改。\n`;
-      await this.repo.create(indexPath, content);
-      const project: ProjectRecord = {
-        path: indexPath, folder, title, chapterFolder, exportFolder,
-        dailyGoal: this.settings.defaultDailyGoal,
-      };
-      this.projects = [project, ...this.projects.filter((p) => p.path !== indexPath)];
-      await this.selectProject(indexPath);
-      await this.activateView();
-      new Notice(`已读取 ${this.snapshot?.chapters.length ?? 0} 章；旧稿保持原样。`, 6000);
-    }).open();
+  /** Keep the writing desk on the project whose notes the writer just opened. */
+  private async followActiveNote(file: TFile | null) {
+    if (!file || !this.settings.followActiveNote) return;
+    const owner = this.projectForPath(file.path);
+    if (!owner || owner.path === this.currentProject?.path) return;
+    try {
+      await this.selectProject(owner.path);
+    } catch (error) {
+      console.error("Moxu: following the active note failed", error);
+    }
+  }
+
+  async createProject(prefill: ProjectModalPrefill = {}) {
+    new ProjectModal(this.app, this.repo, "new", (title, folder, chapterFolder, scaffold) =>
+      this.writeProject("new", title, folder, chapterFolder, scaffold), prefill).open();
+  }
+
+  async adoptProject(prefill: ProjectModalPrefill = {}) {
+    new ProjectModal(this.app, this.repo, "adopt", (title, folder, chapterFolder) =>
+      this.writeProject("adopt", title, folder, chapterFolder, false), prefill).open();
+  }
+
+  private async writeProject(mode: "new" | "adopt", title: string, folder: string, chapterFolder: string, scaffold: boolean) {
+    if (mode === "adopt" && !this.repo.folderExists(folder)) throw new Error("作品文件夹不存在，请先选择已有目录。");
+    const safe = title.replace(/[\\/:*?"<>|]/g, "-");
+    const indexPath = `${folder}/${safe}.md`;
+    if (this.repo.fileExists(indexPath)) throw new Error("同名作品索引已存在，请换一个作品名。");
+    const exportFolder = `${folder}/导出`;
+    if (mode === "new") {
+      await this.repo.createFolder(folder);
+      await this.repo.createFolder(chapterFolder);
+    }
+    const body = mode === "adopt"
+      ? "由墨序只读接管。原有正文、属性和链接没有被批量修改。\n"
+      : `这里是作品首页。你可以自由添加梗概、主要人物、写作约定和链接。\n\n- 正文文件夹：\`${chapterFolder}\`\n- 章节使用 \`type: chapter\` 才会被识别；未标记时，正文文件夹内的 Markdown 也会自动作为旧稿读取。\n- 在墨序写作台整理顺序、查看上下文、登记伏笔并导出。\n`;
+    const content = `---\ntype: project\ntitle: ${JSON.stringify(title)}\nchapterFolder: ${JSON.stringify(chapterFolder)}\nexportFolder: ${JSON.stringify(exportFolder)}\ndailyGoal: ${this.settings.defaultDailyGoal}\npremise: null\n---\n# ${title}\n\n${body}`;
+    await this.repo.create(indexPath, content);
+    const project: ProjectRecord = {
+      path: indexPath, folder, title, chapterFolder, exportFolder,
+      dailyGoal: this.settings.defaultDailyGoal,
+    };
+    this.projects = [project, ...this.projects.filter((p) => p.path !== indexPath)];
+    await this.selectProject(indexPath);
+    if (mode === "new" && scaffold) {
+      // Standard folders up front: later notes never need a mkdir detour.
+      for (const name of PROJECT_SUBFOLDERS) await this.repo.createFolder(`${folder}/${name}`);
+      await this.generateBases();
+    }
+    await this.activateView();
+    new Notice(mode === "adopt"
+      ? `已读取 ${this.snapshot?.chapters.length ?? 0} 章；旧稿保持原样。`
+      : "作品已创建；旧章节未被改动。", 6000);
   }
 
   requireProject(): ProjectRecord {
@@ -227,16 +275,15 @@ export default class MoxuPlugin extends Plugin {
     return this.currentProject;
   }
 
-  async createChapter() {
+  async createChapter(options: { arcPath?: string } = {}) {
     const project = this.requireProject();
     new TextPromptModal(this.app, "新建章节", "章节名", `第${(this.snapshot?.chapters.length ?? 0) + 1}章`, async (title) => {
       const safe = title.replace(/[\\/:*?"<>|]/g, "-");
       const path = `${project.chapterFolder}/${safe}.md`;
       if (this.repo.fileExists(path)) throw new Error("同名章节已存在，请换一个名称或直接打开旧章节。");
-      const ordered = sortChapters(this.snapshot?.chapters ?? []);
-      const maxOrder = Math.max(0, ...ordered.map((c) => c.order ?? 0));
-      const order = Math.max(maxOrder + 10, (ordered.length + 1) * 10);
-      const content = `---\ntype: chapter\ntitle: ${JSON.stringify(title)}\norder: ${order}\nstatus: draft\ncharacters: []\n---\n# ${title}\n\n`;
+      const order = nextChapterOrder(sortChapters(this.snapshot?.chapters ?? []));
+      const arc = options.arcPath ? `\narc: ${JSON.stringify(`[[${propertyTargetPath(options.arcPath)}]]`)}` : "";
+      const content = `---\ntype: chapter\ntitle: ${JSON.stringify(title)}\norder: ${order}\nstatus: draft\ncharacters: []${arc}\n---\n# ${title}\n\n`;
       const file = await this.repo.create(path, content);
       await this.reloadSnapshot();
       this.notifyProjectChanged();
@@ -290,13 +337,15 @@ export default class MoxuPlugin extends Plugin {
       folders: this.folders(),
       suggestOrder: (item) => suggestOrder(sortChapters(this.snapshot?.chapters ?? []), item.path),
       onSave: async (path, values, mtime) => {
+        let createdFolder: string | undefined;
         for (const key of ["chapterFolder", "exportFolder"]) {
           if (typeof values[key] === "string") {
             const folder = values[key].trim().replace(/^\/+|\/+$/g, "");
-            // Export folders may not exist yet: export creates them. The
-            // manuscript source folder, however, must already exist.
+            // A folder the writer typed explicitly is created for them instead of
+            // sending them to the file tree; nothing existing is moved.
             if (key === "chapterFolder" && folder && !this.repo.folderExists(folder)) {
-              throw new Error(`正文文件夹不存在：${folder}。请填写完整的 vault 相对路径，或先在文件树中新建文件夹。`);
+              await this.repo.createFolder(folder);
+              createdFolder = folder;
             }
             values[key] = folder;
           }
@@ -310,6 +359,7 @@ export default class MoxuPlugin extends Plugin {
           values.status = "outlined";
         }
         await this.repo.updateProperties(path, values, mtime);
+        if (createdFolder) new Notice(`已创建正文文件夹：${createdFolder}`);
       },
       onAfterSave: async () => {
         await options.onAfterSave?.();
@@ -479,6 +529,22 @@ export default class MoxuPlugin extends Plugin {
     this.notifyProjectChanged();
   }
 
+  /** Inline outline save: writes only the outline field, never the prose. */
+  async saveOutline(chapter: ChapterRecord, text: string) {
+    const values = outlineSaveValues(chapter, text);
+    if (!Object.keys(values).length) return;
+    await this.repo.updateProperties(chapter.path, values, chapter.mtime);
+    await this.reloadSnapshot();
+    this.notifyProjectChanged();
+  }
+
+  /** Reassign a chapter to another arc (or to 未分卷) without opening a form. */
+  async setChapterArc(chapter: ChapterRecord, arcPath: string) {
+    const value = arcPath ? toWikilink(propertyTargetPath(arcPath)) : null;
+    if ((chapter.arc ?? "") === (arcPath || "")) return;
+    await this.updateChapter(chapter, "arc", value);
+  }
+
   async updateThread(thread: ForeshadowRecord, key: string, value: unknown) {
     await this.repo.updateProperty(thread.path, key, value, thread.mtime);
     await this.reloadSnapshot();
@@ -501,8 +567,14 @@ export default class MoxuPlugin extends Plugin {
   }
 
   async editActiveProperties() {
-    const file = this.app.workspace.getActiveFile();
+    await this.editProperties();
+  }
+
+  async editProperties(file = this.app.workspace.getActiveFile()) {
     if (!file) { new Notice("请先打开一篇 Markdown 笔记。"); return; }
+    // A note from another project needs its own snapshot before the form opens.
+    const owner = this.projectForPath(file.path);
+    if (owner && owner.path !== this.currentProject?.path) await this.selectProject(owner.path);
     const chapter = this.snapshot?.chapters.find((item) => item.path === file.path);
     if (chapter) { await this.editChapterProperties(chapter); return; }
     const entity = this.snapshot?.entities.find((item) => item.path === file.path);

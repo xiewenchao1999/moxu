@@ -1,13 +1,22 @@
 # 验证记录
 
-日期：2026-12-05；第二轮筹备/大纲加固、第三轮中文属性中心与第四轮人物变化闭环完成于 2026-12-06。
+日期：2026-12-05；第二轮筹备/大纲加固、第三轮中文属性中心与第四轮人物变化闭环完成于 2026-12-06；第五轮“少命令、自动化入口”完成于 2026-12-07。
 
 ## 自动化
 
+- 第五轮最终：`npm test` 为 13 个测试文件、111 项通过；`npm run typecheck`、`npm run build`、`node --check main.js` 通过，压缩 `main.js` 约 230 KB。
 - 第四轮最终：`npm test` 为 12 个测试文件、102 项通过；`npm run typecheck`、`npm run build`、`node --check main.js` 通过，压缩 `main.js` 约 223 KB。
 - 第三轮时为 11 个测试文件、79 项通过；第二轮及以前的历史结果保留如下。
 - `node --check main.js`：通过。
-- 覆盖：YAML 新增/替换/清空、多行列表、块标量、行内与独立注释、缩进键、BOM/CRLF、非法 YAML、复杂键、flow map、锚点/别名拒绝、正文保持、中英文计数、链接别名、自然排序、缺失/重复 order、重排完整性、伏笔阈值与倒序、断链、确定性导出、防覆盖、字数增量、卷分组、最小上下文、前提项目切换、非法文本字段保护、mtime 过期、读取期间修改、旧 metadata cache 回混、导出目录隔离。
+- 覆盖：YAML 新增/替换/清空、多行列表、块标量、行内与独立注释、缩进键、BOM/CRLF、非法 YAML、复杂键、flow map、锚点/别名拒绝、正文保持、中英文计数、链接别名、自然排序、缺失/重复 order、重排完整性、伏笔阈值与倒序、断链、确定性导出、防覆盖、字数增量、卷分组、最小上下文、前提项目切换、非法文本字段保护、mtime 过期、读取期间修改、旧 metadata cache 回混、导出目录隔离、章节目录候选排序、下一章 order、行内章纲差异写入、目录 Markdown 计数。
+
+## 第五轮：少命令与自动化入口
+
+新增 `tests/automation.test.ts`（9 项）：章节目录候选排序（直接子目录优先、排除导出目录与空目录）、`nextChapterOrder`、行内章纲写入（未改动不写、空章首纲标 `outlined`、已有状态/正文不覆盖、清空写 `null`）、标准目录清单、`folderCandidates` 直接子目录计数。
+
+本轮删除不可达代码：`src/ui/planning-modals.ts`（`ChapterOutlineModal`/`EntityEditorModal`/`ArcEditorModal`）、`ChapterEditorModal`、`waitForMetadata`、`NovelRepository.leafPath`；`grep` 确认无残留引用。
+
+**本轮未做真实 Obsidian 点击验收**：文件树右键菜单、写作台右上角菜单、行内章纲编辑、卷内新建章节、跟随当前笔记、目录选择器与候选按钮仅通过类型检查、构建和纯函数测试验证，尚未在 Obsidian 1.15.1 桌面端实际点击；移动端同样未验证。
 
 ## 独立代码审查与加固
 
