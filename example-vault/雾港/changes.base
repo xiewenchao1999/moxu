@@ -1,7 +1,7 @@
 filters:
   and:
-    - 'type == "change"'
-    - 'file.inFolder("雾港")'
+    - type == "change"
+    - file.inFolder("雾港")
 properties:
   status:
     displayName: 记录性质
@@ -34,7 +34,7 @@ views:
     name: 计划与事实
     filters:
       and:
-        - 'status == "actual"'
+        - status == "actual"
     order:
       - file.name
       - chapter

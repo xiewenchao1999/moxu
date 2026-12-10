@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, TFolder, WorkspaceItem, WorkspaceLeaf } from "obsidian";
+import { Notice, Plugin, TFile, TFolder, WorkspaceLeaf } from "obsidian";
 import { NovelRepository, type VaultSnapshot } from "./src/vault/repository";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord } from "./src/domain/types";
 import { planReorder } from "./src/domain/continuity";
@@ -23,6 +23,7 @@ import {
 import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from "./src/ui/property-modal";
 import { kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
 import { parseFrontmatter } from "./src/domain/frontmatter";
+import { selectionDraft } from "./src/ui/interaction-model";
 
 interface MoxuSettings {
   activeProject?: string;
@@ -82,6 +83,31 @@ export default class MoxuPlugin extends Plugin {
     this.addCommand({ id: "new-background", name: "新建故事背景", callback: () => void this.createEntity("background") });
     this.addCommand({ id: "new-rule", name: "新建世界规则", callback: () => void this.createEntity("rule") });
     this.addCommand({ id: "edit-premise", name: "编辑故事前提", callback: () => void this.editPremise() });
+    this.addCommand({
+      id: "selection-to-change",
+      name: "将选中文字记为人物变化证据",
+      editorCallback: (editor, ctx) => void this.createChangeFromSelection(editor.getSelection(), ctx.file?.path),
+    });
+    this.addCommand({
+      id: "selection-to-entity",
+      name: "用选中文字新建人物",
+      editorCallback: (editor) => void this.createEntityFromSelection("character", editor.getSelection()),
+    });
+
+    this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, ctx) => {
+      const draft = selectionDraft(editor.getSelection());
+      menu.addSeparator();
+      menu.addItem((item) => item
+        .setTitle("墨序：记为变化证据")
+        .setIcon("git-compare")
+        .setDisabled(!draft)
+        .onClick(() => void this.createChangeFromSelection(editor.getSelection(), ctx.file?.path)));
+      menu.addItem((item) => item
+        .setTitle("墨序：用选区新建人物")
+        .setIcon("user-plus")
+        .setDisabled(!draft)
+        .onClick(() => void this.createEntityFromSelection("character", editor.getSelection())));
+    }));
 
     // File-tree entries replace most command-palette trips: the folder or note
     // the writer is already looking at becomes the target.
@@ -247,12 +273,7 @@ export default class MoxuPlugin extends Plugin {
   }
 
   isLeafInSidebar(leaf: WorkspaceLeaf): boolean {
-    let item: WorkspaceItem | null = leaf;
-    while (item) {
-      if (item === this.app.workspace.rightSplit || item === this.app.workspace.leftSplit) return true;
-      item = item.parent ?? null;
-    }
-    return false;
+    return leaf.getRoot() !== this.app.workspace.rootSplit;
   }
 
   private leafFile(leaf: WorkspaceLeaf | null): TFile | undefined {
@@ -264,7 +285,7 @@ export default class MoxuPlugin extends Plugin {
    * workbench alive; letting `getLeaf(false)` pick the sidebar leaf would
    * replace the writing companion itself.
    */
-  async openNote(path: string): Promise<void> {
+  async openNote(path: string, preferSplit = false): Promise<void> {
     const file = this.app.vault.getFileByPath(path);
     if (!file) {
       new Notice(`找不到笔记：${path}`);
@@ -276,7 +297,9 @@ export default class MoxuPlugin extends Plugin {
       await this.app.workspace.revealLeaf(existing);
       return;
     }
-    const leaf = this.app.workspace.getLeaf("tab");
+    const leaf = preferSplit
+      ? this.app.workspace.getLeaf("split")
+      : this.app.workspace.getLeaf("tab");
     await leaf.openFile(file);
     await this.app.workspace.revealLeaf(leaf);
   }
@@ -467,6 +490,7 @@ export default class MoxuPlugin extends Plugin {
     onWrite?: () => Promise<void>;
     saveLabel?: string;
     onAfterSave?: () => Promise<void> | void;
+    reloadTarget?: () => Promise<PropertyTarget | undefined>;
   } = {}) {
     new PropertyCenterModal(this.app, {
       target,
@@ -506,9 +530,38 @@ export default class MoxuPlugin extends Plugin {
         this.notifyProjectChanged();
       },
       onOpenNote: (path) => this.openNote(path),
+      reloadTarget: options.reloadTarget ?? (() => this.reloadPropertyTarget(target.path)),
       onWrite: options.onWrite,
       saveLabel: options.saveLabel,
     }).open();
+  }
+
+  private async reloadPropertyTarget(path: string): Promise<PropertyTarget | undefined> {
+    await this.reloadSnapshot(true);
+    const snapshot = this.snapshot;
+    if (!snapshot) return undefined;
+    const chapter = snapshot.chapters.find((item) => item.path === path);
+    const thread = snapshot.threads.find((item) => item.path === path);
+    const entity = snapshot.entities.find((item) => item.path === path);
+    const arc = snapshot.arcs.find((item) => item.path === path);
+    const change = snapshot.changes.find((item) => item.path === path);
+    const project = this.currentProject?.path === path ? this.currentProject : undefined;
+    const record = chapter ?? thread ?? entity ?? arc ?? change;
+    if (!record && !project) return undefined;
+    return {
+      path,
+      title: record?.title ?? project!.title,
+      kind: chapter ? "chapter" : thread ? "foreshadow" : entity?.kind ?? (arc ? "arc" : change ? "change" : "project"),
+      mtime: record?.mtime ?? project?.mtime,
+      values: {
+        ...(record?.formValues ?? record?.frontmatter ?? project?.frontmatter ?? {}),
+        ...(chapter ? { wordCount: chapter.wordCount } : {}),
+        ...(project ? { folder: project.folder } : {}),
+      },
+      originalValues: record?.frontmatter ?? project?.frontmatter,
+      relationOrigins: record?.relationOrigins,
+      unsupportedProperties: record && "unsupportedProperties" in record ? record.unsupportedProperties : undefined,
+    };
   }
 
   async editChapterProperties(chapter: ChapterRecord, focusKey?: string, write = false) {
@@ -561,10 +614,10 @@ export default class MoxuPlugin extends Plugin {
     }, { title: `卷 / 故事弧 · ${arc.title}` });
   }
 
-  async createEntity(kind: "character" | "location" | "background" | "faction" | "item" | "rule" = "character") {
+  async createEntity(kind: "character" | "location" | "background" | "faction" | "item" | "rule" = "character", initialName = "") {
     const project = this.requireProject();
     const labels = { character: "人物", location: "地点", background: "故事背景", faction: "势力", item: "物品", rule: "世界规则" };
-    new TextPromptModal(this.app, `新建${labels[kind]}`, "名称", "", async (title) => {
+    new TextPromptModal(this.app, `新建${labels[kind]}`, "名称", initialName, async (title) => {
       const folder = kind === "character" ? "人物" : kind === "location" ? "地点" : "世界观";
       const path = `${project.folder}/${folder}/${title.replace(/[\\/:*?"<>|]/g, "-")}.md`;
       if (this.repo.fileExists(path)) throw new Error("同名设定笔记已存在。");
@@ -605,22 +658,51 @@ export default class MoxuPlugin extends Plugin {
     }, { title: `人物变化 · ${change.title}`, focusKey });
   }
 
-  async createChange(chapter?: ChapterRecord, characterPath?: string) {
+  private async createEntityFromSelection(kind: "character", selection: string) {
+    const draft = selectionDraft(selection);
+    if (!draft) {
+      new Notice("请先在正文中选中一段文字；插件不会猜测人物名称。");
+      return;
+    }
+    await this.createEntity(kind, draft.suggestedName);
+  }
+
+  private async createChangeFromSelection(selection: string, sourcePath?: string) {
+    const draft = selectionDraft(selection);
+    if (!draft) {
+      new Notice("请先在正文中选中要作为证据的文字。");
+      return;
+    }
+    const chapter = this.snapshot?.chapters.find((item) => item.path === sourcePath);
+    if (!chapter) {
+      new Notice("请先在当前作品的章节正文中选择证据；其他笔记不会自动作为变化来源。");
+      return;
+    }
+    await this.createChange(chapter, undefined, draft.evidence);
+  }
+
+  async createChange(chapter?: ChapterRecord, characterPath?: string, initialEvidence?: string) {
     const project = this.requireProject();
     const ordered = sortChapters(this.snapshot?.chapters ?? []);
     const source = chapter ?? ordered.find((item) => item.path === this.app.workspace.getActiveFile()?.path);
-    new TextPromptModal(this.app, "新建人物变化记录", "记录名称（例如：林澈交出信件）", "", async (title) => {
+    const draft = initialEvidence !== undefined ? selectionDraft(initialEvidence) : null;
+    new TextPromptModal(this.app, "新建人物变化记录", "记录名称（例如：林澈交出信件）", draft?.suggestedName ?? "", async (title) => {
       const folder = `${project.folder}/变化`;
       const safe = title.replace(/[\\/:*?"<>|]/g, "-");
       const path = `${folder}/${safe}.md`;
       if (this.repo.fileExists(path)) throw new Error("同名变化记录已存在，请换一个更具体的名称。");
       const chapterLink = source ? `[[${propertyTargetPath(source.path)}]]` : undefined;
       const characterLink = characterPath ? `[[${propertyTargetPath(characterPath)}]]` : undefined;
-      await this.repo.create(path, changeNoteTemplate(title, chapterLink, characterLink));
+      let template = changeNoteTemplate(title, chapterLink, characterLink);
+      if (draft) {
+        const evidenceYaml = `evidence: ${JSON.stringify(draft.evidence)}\n`;
+        template = template.replace("evidence: null\n", evidenceYaml);
+      }
+      await this.repo.create(path, template);
       await this.reloadSnapshot();
       this.notifyProjectChanged();
       const created = this.snapshot?.changes.find((item) => item.path === path);
-      if (created) this.editChange(created, "plan");
+      if (created) this.editChange(created, draft ? "evidence" : "plan");
       new Notice("变化记录已创建；计划与成稿事实请在“记录性质”中区分。");
     }).open();
   }

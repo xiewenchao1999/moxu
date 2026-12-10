@@ -1,7 +1,7 @@
 filters:
   and:
     - file.inFolder("雾港/正文")
-    - 'file.ext == "md"'
+    - file.ext == "md"
 properties:
   order:
     displayName: 顺序
@@ -28,7 +28,7 @@ views:
   - type: kanban
     name: 章纲到正文
     groupBy:
-      property: note.status
+      property: status
       direction: ASC
     order:
       - file.name

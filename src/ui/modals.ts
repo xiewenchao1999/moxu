@@ -2,9 +2,14 @@ import { App, FuzzySuggestModal, Modal, Notice, Setting, type TextComponent } fr
 import type { ChapterRecord, ForeshadowRecord } from "../domain/types";
 import type { NovelRepository } from "../vault/repository";
 import { rankChapterFolders } from "../domain/planning";
+import { guardDraftClose, requestModalClose } from "./draft-guard";
+import { isImeComposing } from "./interaction-model";
 
 export class TextPromptModal extends Modal {
   private value: string;
+  private initialValue: string;
+  private saving = false;
+  private closedWithDraft = false;
   constructor(
     app: App,
     private title: string,
@@ -15,9 +20,11 @@ export class TextPromptModal extends Modal {
   ) {
     super(app);
     this.value = initial;
+    this.initialValue = initial;
   }
 
   override onOpen() {
+    guardDraftClose(this, () => this.value !== this.initialValue, () => this.saving);
     const { contentEl, titleEl } = this;
     titleEl.setText(this.title);
     contentEl.createEl("label", { cls: "moxu-field-label", text: this.label });
@@ -32,6 +39,7 @@ export class TextPromptModal extends Modal {
     input.addEventListener("input", () => { this.value = input.value; });
     input.addEventListener("keydown", (event) => {
       const keyEvent = event as KeyboardEvent;
+      if (isImeComposing(keyEvent)) return;
       if (keyEvent.key === "Enter" && (!this.multiline || (keyEvent.metaKey || keyEvent.ctrlKey))) {
         event.preventDefault();
         void submitAction();
@@ -39,21 +47,35 @@ export class TextPromptModal extends Modal {
     });
     const buttons = contentEl.createDiv({ cls: "modal-button-container" });
     const cancel = buttons.createEl("button", { text: "取消" });
-    cancel.addEventListener("click", () => this.close());
+    cancel.addEventListener("click", () => requestModalClose(this));
     const submit = buttons.createEl("button", { cls: "mod-cta", text: "保存" });
     const submitAction = async () => {
-      if (!this.value.trim()) { new Notice("内容不能为空"); return; }
+      if (this.saving) return;
+      if (!this.value.trim()) { new Notice("内容不能为空"); input.focus(); return; }
+      this.saving = true;
       submit.disabled = true;
       try {
         await this.onSubmit(this.value.trim());
+        this.value = this.initialValue;
+        this.closedWithDraft = true;
         this.close();
       } catch (error) {
         new Notice(error instanceof Error ? error.message : String(error), 8000);
         submit.disabled = false;
+        input.focus();
+      } finally {
+        this.saving = false;
       }
     };
     submit.addEventListener("click", () => void submitAction());
     setTimeout(() => input.focus(), 30);
+  }
+
+  override onClose() {
+    if (this.value !== this.initialValue && !this.saving && !this.closedWithDraft) {
+      new Notice("已取消创建，名称没有保存；需要时请重新输入。", 5000);
+    }
+    super.onClose();
   }
 }
 

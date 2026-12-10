@@ -1,126 +1,165 @@
+/* ---------------------------------------------------------------------------
+   Tenth round: theme-adaptive tokens.
+
+   Declared on body so modals (which live outside the view) resolve them, and
+   repeated on the view so a theme that redefines --font-ui-small or
+   --radius-* on an ancestor of the view is still honoured.
+
+   Font sizes scale with the theme UI font size; the lower bound is the
+   current pixel value, so the default theme keeps its exact sizes.
+   Corner radii take the larger of the current value and the theme radius, so
+   rounder themes such as Baseline are followed while the default theme and
+   Minimal stay exactly as they are.
+   --------------------------------------------------------------------------- */
+body,
+.moxu-view {
+  --moxu-fs-base: var(--font-ui-small, 13px);
+  --moxu-fs-9: clamp(9px, calc(var(--moxu-fs-base) * 9 / 13), 12.15px);
+  --moxu-fs-10: clamp(10px, calc(var(--moxu-fs-base) * 10 / 13), 13.5px);
+  --moxu-fs-11: clamp(11px, calc(var(--moxu-fs-base) * 11 / 13), 14.85px);
+  --moxu-fs-12: clamp(12px, calc(var(--moxu-fs-base) * 12 / 13), 16.2px);
+  --moxu-fs-13: clamp(13px, calc(var(--moxu-fs-base) * 13 / 13), 17.55px);
+  --moxu-fs-14: clamp(14px, calc(var(--moxu-fs-base) * 14 / 13), 18.9px);
+  --moxu-fs-15: clamp(15px, calc(var(--moxu-fs-base) * 15 / 13), 20.25px);
+  --moxu-fs-16: clamp(16px, calc(var(--moxu-fs-base) * 16 / 13), 21.6px);
+  --moxu-fs-17: clamp(17px, calc(var(--moxu-fs-base) * 17 / 13), 22.95px);
+  --moxu-fs-18: clamp(18px, calc(var(--moxu-fs-base) * 18 / 13), 24.3px);
+  --moxu-fs-20: clamp(20px, calc(var(--moxu-fs-base) * 20 / 13), 27px);
+  --moxu-fs-21: clamp(21px, calc(var(--moxu-fs-base) * 21 / 13), 28.35px);
+  --moxu-fs-22: clamp(22px, calc(var(--moxu-fs-base) * 22 / 13), 29.7px);
+  --moxu-fs-25: clamp(25px, calc(var(--moxu-fs-base) * 25 / 13), 33.75px);
+  --moxu-fs-28: clamp(28px, calc(var(--moxu-fs-base) * 28 / 13), 37.8px);
+
+  --moxu-radius-badge: max(4px, var(--radius-s, 4px));
+  --moxu-radius-option: max(5px, var(--radius-s, 5px));
+  --moxu-radius-row: max(7px, var(--radius-s, 7px));
+  --moxu-radius-sm: max(8px, var(--radius-m, 8px));
+  --moxu-radius-md: max(9px, var(--radius-m, 9px));
+  --moxu-radius: max(12px, var(--radius-l, 12px));
+  --moxu-radius-lg: max(14px, var(--radius-l, 14px));
+}
+
 .moxu-view {
   --moxu-rail: 2.4rem;
   --moxu-gap: 12px;
-  --moxu-radius: 12px;
-  --moxu-radius-sm: 8px;
   --moxu-line: var(--background-modifier-border);
   padding: 0;
   overflow: hidden;
   color: var(--text-normal);
   background: var(--background-secondary);
   font-family: var(--font-interface);
-  font-size: 13px;
+  font-size: var(--moxu-fs-13);
   line-height: 1.55;
 }
 
-.moxu-shell {
+:is(.moxu-view, .modal) .moxu-shell {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
 }
 
-.moxu-header {
+:is(.moxu-view, .modal) .moxu-header {
   padding: 14px 16px 0;
   background: var(--background-primary);
 }
 
-.moxu-title-row,
-.moxu-toolbar,
-.moxu-section-heading,
-.moxu-thread-head,
-.moxu-thread-chain,
-.moxu-title-group,
-.moxu-header-actions {
+:is(.moxu-view, .modal) .moxu-title-row,
+:is(.moxu-view, .modal) .moxu-toolbar,
+:is(.moxu-view, .modal) .moxu-section-heading,
+:is(.moxu-view, .modal) .moxu-thread-head,
+:is(.moxu-view, .modal) .moxu-thread-chain,
+:is(.moxu-view, .modal) .moxu-title-group,
+:is(.moxu-view, .modal) .moxu-header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.moxu-title-row {
+:is(.moxu-view, .modal) .moxu-title-row {
   justify-content: space-between;
   gap: 10px;
 }
 
-.moxu-title-group {
+:is(.moxu-view, .modal) .moxu-title-group {
   min-width: 0;
   color: var(--text-muted);
 }
 
-.moxu-project-select {
+:is(.moxu-view, .modal) .moxu-project-select {
   min-width: 0;
   max-width: 240px;
   border: 0;
   background: transparent;
   color: var(--text-normal);
-  font-size: 15px;
+  font-size: var(--moxu-fs-15);
   font-weight: 650;
   letter-spacing: -0.01em;
   padding: 3px 22px 3px 4px;
-  border-radius: 7px;
+  border-radius: var(--moxu-radius-row);
 }
 
-.moxu-project-select:hover,
+:is(.moxu-view, .modal) .moxu-project-select:hover,
 .moxu-project-select:focus-visible {
   background: var(--background-modifier-hover);
 }
 
-.moxu-header-actions {
+:is(.moxu-view, .modal) .moxu-header-actions {
   flex: 0 0 auto;
 }
 
-.moxu-icon-button {
+:is(.moxu-view, .modal) .moxu-icon-button {
   display: inline-grid;
   place-items: center;
   width: 28px;
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--moxu-radius-row);
   color: var(--text-muted);
   background: transparent;
   box-shadow: none;
 }
 
-.moxu-icon-button:hover {
+:is(.moxu-view, .modal) .moxu-icon-button:hover {
   color: var(--text-normal);
   background: var(--background-modifier-hover);
 }
 
-.moxu-icon {
+:is(.moxu-view, .modal) .moxu-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
 }
 
-.moxu-stats {
+:is(.moxu-view, .modal) .moxu-stats {
   display: flex;
   align-items: center;
   gap: 22px;
   padding: 12px 0 11px;
 }
 
-.moxu-stat {
+:is(.moxu-view, .modal) .moxu-stat {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 48px;
 }
 
-.moxu-stat > span {
+:is(.moxu-view, .modal) .moxu-stat > span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   letter-spacing: 0.08em;
 }
 
-.moxu-stat strong {
-  font-size: 13px;
+:is(.moxu-view, .modal) .moxu-stat strong {
+  font-size: var(--moxu-fs-13);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.moxu-goal {
+:is(.moxu-view, .modal) .moxu-goal {
   flex: 1;
   max-width: 100px;
   height: 3px;
@@ -130,7 +169,7 @@
   overflow: hidden;
 }
 
-.moxu-goal-fill {
+:is(.moxu-view, .modal) .moxu-goal-fill {
   display: block;
   height: 100%;
   min-width: 2px;
@@ -139,7 +178,7 @@
   transition: width 240ms ease;
 }
 
-.moxu-tabs {
+:is(.moxu-view, .modal) .moxu-tabs {
   display: flex;
   gap: 2px;
   padding: 0 10px;
@@ -149,11 +188,11 @@
   scrollbar-width: none;
 }
 
-.moxu-tabs::-webkit-scrollbar {
+:is(.moxu-view, .modal) .moxu-tabs::-webkit-scrollbar {
   display: none;
 }
 
-.moxu-tab {
+:is(.moxu-view, .modal) .moxu-tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -162,52 +201,52 @@
   padding: 6px 10px;
   border: 0;
   border-bottom: 2px solid transparent;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--moxu-radius-sm) var(--moxu-radius-sm) 0 0;
   color: var(--text-muted);
   background: transparent;
   box-shadow: none;
   white-space: nowrap;
 }
 
-.moxu-tab .moxu-icon {
+:is(.moxu-view, .modal) .moxu-tab .moxu-icon {
   opacity: 0.65;
 }
 
-.moxu-tab:hover {
+:is(.moxu-view, .modal) .moxu-tab:hover {
   color: var(--text-normal);
   background: var(--background-modifier-hover);
 }
 
-.moxu-tab.is-active {
+:is(.moxu-view, .modal) .moxu-tab.is-active {
   color: var(--text-normal);
   border-bottom-color: var(--text-accent);
   background: color-mix(in srgb, var(--text-accent) 7%, transparent);
   font-weight: 600;
 }
 
-.moxu-tab.is-active .moxu-icon {
+:is(.moxu-view, .modal) .moxu-tab.is-active .moxu-icon {
   color: var(--text-accent);
   opacity: 1;
 }
 
-.moxu-count {
+:is(.moxu-view, .modal) .moxu-count {
   min-width: 17px;
   padding: 1px 5px;
   border-radius: 99px;
   background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
-.moxu-tab.is-active .moxu-count {
+:is(.moxu-view, .modal) .moxu-tab.is-active .moxu-count {
   background: color-mix(in srgb, var(--text-accent) 16%, transparent);
   color: var(--text-accent);
 }
 
-.moxu-main {
+:is(.moxu-view, .modal) .moxu-main {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -215,13 +254,13 @@
   padding: 16px;
 }
 
-.moxu-page {
+:is(.moxu-view, .modal) .moxu-page {
   width: 100%;
   max-width: 980px;
   margin: 0 auto;
 }
 
-.moxu-toolbar {
+:is(.moxu-view, .modal) .moxu-toolbar {
   position: sticky;
   top: -16px;
   z-index: 2;
@@ -230,56 +269,56 @@
   background: var(--background-secondary);
 }
 
-.moxu-search {
+:is(.moxu-view, .modal) .moxu-search {
   flex: 1 1 130px;
   min-width: 0;
   height: 32px;
   padding: 4px 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-radius: var(--moxu-radius-sm);
   background: var(--background-primary);
   color: var(--text-normal);
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
 }
 
-.moxu-button {
+:is(.moxu-view, .modal) .moxu-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   min-height: 32px;
   padding: 4px 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-radius: var(--moxu-radius-sm);
   background: var(--background-primary);
   color: var(--text-normal);
   box-shadow: none;
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   white-space: nowrap;
 }
 
-.moxu-button:hover {
+:is(.moxu-view, .modal) .moxu-button:hover {
   background: var(--background-modifier-hover);
 }
 
-.moxu-toolbar-title {
+:is(.moxu-view, .modal) .moxu-toolbar-title {
   flex: 1;
   margin: 4px 0 8px;
-  font-size: 14px;
+  font-size: var(--moxu-fs-14);
   line-height: 1.5;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 
-.moxu-chapter-list,
-.moxu-thread-list,
-.moxu-issue-list {
+:is(.moxu-view, .modal) .moxu-chapter-list,
+:is(.moxu-view, .modal) .moxu-thread-list,
+:is(.moxu-view, .modal) .moxu-issue-list {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.moxu-chapter {
+:is(.moxu-view, .modal) .moxu-chapter {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
   gap: 8px;
@@ -291,12 +330,12 @@
   transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
 }
 
-.moxu-chapter:hover {
+:is(.moxu-view, .modal) .moxu-chapter:hover {
   border-color: var(--background-modifier-border-hover);
   background: var(--background-primary-alt, var(--background-primary));
 }
 
-.moxu-chapter.is-active {
+:is(.moxu-view, .modal) .moxu-chapter.is-active {
   border-color: var(--text-accent);
   box-shadow: inset 3px 0 0 var(--text-accent);
 }
@@ -310,108 +349,108 @@
   outline-offset: 2px;
 }
 
-.moxu-chapter-rail {
+:is(.moxu-view, .modal) .moxu-chapter-rail {
   padding-top: 2px;
   text-align: center;
 }
 
-.moxu-chapter-index {
+:is(.moxu-view, .modal) .moxu-chapter-index {
   color: var(--text-faint);
   font-family: var(--font-monospace);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   font-variant-numeric: tabular-nums;
 }
 
-.moxu-chapter-main {
+:is(.moxu-view, .modal) .moxu-chapter-main {
   min-width: 0;
 }
 
-.moxu-chapter-title-line {
+:is(.moxu-view, .modal) .moxu-chapter-title-line {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
 
-.moxu-chapter-title-line h3 {
+:is(.moxu-view, .modal) .moxu-chapter-title-line h3 {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.moxu-chapter h3 {
+:is(.moxu-view, .modal) .moxu-chapter h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--moxu-fs-14);
   line-height: 1.5;
   font-weight: 650;
   overflow-wrap: anywhere;
 }
 
-.moxu-chapter-outline-button {
+:is(.moxu-view, .modal) .moxu-chapter-outline-button {
   flex: 0 0 auto;
   padding: 0 2px;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   white-space: nowrap;
 }
 
-.moxu-status {
+:is(.moxu-view, .modal) .moxu-status {
   flex: 0 0 auto;
   min-height: 20px;
   padding: 1px 7px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-radius: 99px;
   background: transparent;
   color: var(--text-muted);
   box-shadow: none;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   line-height: 1.4;
 }
 
-.moxu-status:hover {
+:is(.moxu-view, .modal) .moxu-status:hover {
   background: var(--background-modifier-hover);
 }
 
-.status-final,
-.status-paid {
+:is(.moxu-view, .modal) .status-final,
+:is(.moxu-view, .modal) .status-paid {
   color: var(--text-success, var(--color-green));
   border-color: color-mix(in srgb, var(--text-success, var(--color-green)) 35%, transparent);
 }
 
-.status-revising {
+:is(.moxu-view, .modal) .status-revising {
   color: var(--text-accent);
   border-color: color-mix(in srgb, var(--text-accent) 35%, transparent);
 }
 
-.status-archived,
-.status-abandoned {
+:is(.moxu-view, .modal) .status-archived,
+:is(.moxu-view, .modal) .status-abandoned {
   opacity: 0.65;
 }
 
-.moxu-chapter-meta {
+:is(.moxu-view, .modal) .moxu-chapter-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
   margin-top: 6px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.5;
 }
 
-.moxu-chapter-summary {
+:is(.moxu-view, .modal) .moxu-chapter-summary {
   display: -webkit-box;
   margin: 8px 0 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   line-height: 1.7;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
-.moxu-chapter-summary.moxu-chapter-outline {
+:is(.moxu-view, .modal) .moxu-chapter-summary.moxu-chapter-outline {
   color: var(--text-normal);
   opacity: 0.82;
 }
 
-.moxu-beats {
+:is(.moxu-view, .modal) .moxu-beats {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -419,33 +458,33 @@
   padding-left: 9px;
   border-left: 2px solid var(--background-modifier-border);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.6;
 }
 
-.moxu-soft-warning {
+:is(.moxu-view, .modal) .moxu-soft-warning {
   color: var(--text-warning);
 }
 
-.moxu-load-more {
+:is(.moxu-view, .modal) .moxu-load-more {
   width: 100%;
   margin-top: 4px;
 }
 
-.moxu-footer {
+:is(.moxu-view, .modal) .moxu-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 7px 14px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--background-modifier-border);
   color: var(--text-muted);
   background: var(--background-primary);
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
   line-height: 1.4;
 }
 
-.moxu-link {
+:is(.moxu-view, .modal) .moxu-link {
   display: inline;
   min-width: 0;
   padding: 0;
@@ -458,18 +497,18 @@
   overflow-wrap: anywhere;
 }
 
-.moxu-link:hover {
+:is(.moxu-view, .modal) .moxu-link:hover {
   color: var(--text-accent-hover);
   background: transparent;
   text-decoration: underline;
 }
 
-.moxu-footer .moxu-link {
+:is(.moxu-view, .modal) .moxu-footer .moxu-link {
   flex: 0 0 auto;
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
 }
 
-.moxu-welcome {
+:is(.moxu-view, .modal) .moxu-welcome {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -480,87 +519,87 @@
   overflow-y: auto;
 }
 
-.moxu-welcome-mark {
+:is(.moxu-view, .modal) .moxu-welcome-mark {
   display: grid;
   place-items: center;
   width: 52px;
   height: 52px;
   margin-bottom: 16px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: 14px;
+  border-radius: var(--moxu-radius-lg);
   color: var(--text-normal);
   background: var(--background-primary);
-  font-family: var(--font-serif);
-  font-size: 25px;
+  font-family: var(--font-serif, serif);
+  font-size: var(--moxu-fs-25);
 }
 
-.moxu-welcome h1 {
+:is(.moxu-view, .modal) .moxu-welcome h1 {
   margin: 0 0 10px;
-  font-size: 20px;
+  font-size: var(--moxu-fs-20);
   font-weight: 650;
   letter-spacing: -0.02em;
 }
 
-.moxu-welcome > p {
+:is(.moxu-view, .modal) .moxu-welcome > p {
   max-width: 380px;
   margin: 0 0 20px;
   color: var(--text-muted);
   line-height: 1.8;
 }
 
-.moxu-welcome > button {
+:is(.moxu-view, .modal) .moxu-welcome > button {
   min-width: 150px;
   margin: 4px;
 }
 
-.moxu-primary {
+:is(.moxu-view, .modal) .moxu-primary {
   min-height: 34px;
 }
 
-.moxu-secondary {
+:is(.moxu-view, .modal) .moxu-secondary {
   min-height: 34px;
 }
 
-.moxu-welcome-hints {
+:is(.moxu-view, .modal) .moxu-welcome-hints {
   display: flex;
   flex-direction: column;
   gap: 5px;
   margin-top: 24px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-empty {
+:is(.moxu-view, .modal) .moxu-empty {
   padding: 30px 18px;
   text-align: center;
   color: var(--text-muted);
 }
 
-.moxu-empty h2,
-.moxu-empty h3 {
+:is(.moxu-view, .modal) .moxu-empty h2,
+:is(.moxu-view, .modal) .moxu-empty h3 {
   margin: 10px 0 6px;
   color: var(--text-normal);
-  font-size: 14px;
+  font-size: var(--moxu-fs-14);
 }
 
-.moxu-empty p {
+:is(.moxu-view, .modal) .moxu-empty p {
   max-width: 340px;
   margin: 0 auto;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.8;
 }
 
-.moxu-context {
+:is(.moxu-view, .modal) .moxu-context {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.moxu-context {
+:is(.moxu-view, .modal) .moxu-context {
   min-width: 0;
 }
 
-.moxu-context-chapter {
+:is(.moxu-view, .modal) .moxu-context-chapter {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -568,44 +607,44 @@
   color: var(--text-muted);
 }
 
-.moxu-context-chapter select {
+:is(.moxu-view, .modal) .moxu-context-chapter select {
   min-width: 0;
   max-width: 65%;
 }
 
-.moxu-section-heading h2 {
+:is(.moxu-view, .modal) .moxu-section-heading h2 {
   flex: 1;
   margin: 4px 0;
-  font-size: 13px;
+  font-size: var(--moxu-fs-13);
 }
 
-.moxu-card {
+:is(.moxu-view, .modal) .moxu-card {
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-radius: var(--moxu-radius);
   background: var(--background-primary);
 }
 
-.moxu-card h3 {
+:is(.moxu-view, .modal) .moxu-card h3 {
   margin: 0 0 8px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
 
-.moxu-card p {
+:is(.moxu-view, .modal) .moxu-card p {
   margin: 6px 0;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
-.moxu-muted {
+:is(.moxu-view, .modal) .moxu-muted {
   color: var(--text-muted);
 }
 
-.moxu-entity {
+:is(.moxu-view, .modal) .moxu-entity {
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -615,17 +654,17 @@
   white-space: normal;
   padding: 7px 3px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--moxu-radius-row);
   background: transparent;
   box-shadow: none;
   text-align: left;
 }
 
-.moxu-entity:hover {
+:is(.moxu-view, .modal) .moxu-entity:hover {
   background: var(--background-modifier-hover);
 }
 
-.moxu-entity-avatar {
+:is(.moxu-view, .modal) .moxu-entity-avatar {
   display: grid;
   place-items: center;
   flex: 0 0 28px;
@@ -634,10 +673,10 @@
   border-radius: 50%;
   background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-family: var(--font-serif);
+  font-family: var(--font-serif, serif);
 }
 
-.moxu-entity-body {
+:is(.moxu-view, .modal) .moxu-entity-body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -646,17 +685,17 @@
   overflow-wrap: anywhere;
 }
 
-.moxu-entity-body strong {
-  font-size: 12px;
+:is(.moxu-view, .modal) .moxu-entity-body strong {
+  font-size: var(--moxu-fs-12);
 }
 
-.moxu-entity-body > span {
+:is(.moxu-view, .modal) .moxu-entity-body > span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   line-height: 1.6;
 }
 
-.moxu-hook {
+:is(.moxu-view, .modal) .moxu-hook {
   margin-top: 8px;
   padding: 8px 9px;
   border-left: 2px solid var(--text-accent);
@@ -665,30 +704,30 @@
   line-height: 1.65;
 }
 
-.moxu-craft-row {
+:is(.moxu-view, .modal) .moxu-craft-row {
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr);
   gap: 8px;
   padding: 8px 4px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--background-modifier-border);
   cursor: pointer;
 }
 
-.moxu-craft-row:first-of-type {
+:is(.moxu-view, .modal) .moxu-craft-row:first-of-type {
   border-top: 0;
 }
 
-.moxu-craft-row > span {
+:is(.moxu-view, .modal) .moxu-craft-row > span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-craft-row p {
+:is(.moxu-view, .modal) .moxu-craft-row p {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-premise {
+:is(.moxu-view, .modal) .moxu-premise {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -696,18 +735,18 @@
   padding: 10px 12px;
   border-left: 2px solid var(--text-accent);
   background: var(--background-primary);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--moxu-radius-sm) var(--moxu-radius-sm) 0;
 }
 
-.moxu-premise > span,
-.moxu-bible-group > h3 {
+:is(.moxu-view, .modal) .moxu-premise > span,
+:is(.moxu-view, .modal) .moxu-bible-group > h3 {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
 
-.moxu-premise .moxu-link {
+:is(.moxu-view, .modal) .moxu-premise .moxu-link {
   width: 100%;
   min-width: 0;
   white-space: normal;
@@ -716,54 +755,54 @@
   line-height: 1.65;
 }
 
-.moxu-arc-group {
+:is(.moxu-view, .modal) .moxu-arc-group {
   margin: 0 0 16px;
 }
 
-.moxu-arc-head {
+:is(.moxu-view, .modal) .moxu-arc-head {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 5px 2px;
 }
 
-.moxu-arc-head .moxu-link:first-child {
+:is(.moxu-view, .modal) .moxu-arc-head .moxu-link:first-child {
   color: var(--text-normal);
-  font-size: 13px;
+  font-size: var(--moxu-fs-13);
   font-weight: 650;
 }
 
-.moxu-arc-head .moxu-link:last-child {
+:is(.moxu-view, .modal) .moxu-arc-head .moxu-link:last-child {
   margin-left: auto;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-arc-goal {
+:is(.moxu-view, .modal) .moxu-arc-goal {
   margin: 0 0 7px;
   padding: 0 4px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.65;
 }
 
-.moxu-outline-list {
+:is(.moxu-view, .modal) .moxu-outline-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.moxu-outline-row {
+:is(.moxu-view, .modal) .moxu-outline-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
   padding: 9px 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 9px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--moxu-radius-md);
   background: var(--background-primary);
 }
 
-.moxu-outline-main {
+:is(.moxu-view, .modal) .moxu-outline-main {
   min-width: 0;
   cursor: pointer;
 }
@@ -773,94 +812,94 @@
   outline-offset: 3px;
 }
 
-.moxu-outline-title {
+:is(.moxu-view, .modal) .moxu-outline-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.moxu-outline-title h3 {
+:is(.moxu-view, .modal) .moxu-outline-title h3 {
   min-width: 0;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.moxu-outline-badges {
+:is(.moxu-view, .modal) .moxu-outline-badges {
   display: flex;
   flex: 0 1 auto;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
 }
 
-.moxu-outline-badges .is-ready {
+:is(.moxu-view, .modal) .moxu-outline-badges .is-ready {
   color: var(--text-success, var(--color-green));
 }
 
-.moxu-outline-main > p {
+:is(.moxu-view, .modal) .moxu-outline-main > p {
   display: -webkit-box;
   margin: 5px 0 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   line-height: 1.6;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
-.moxu-outline-actions .moxu-button {
+:is(.moxu-view, .modal) .moxu-outline-actions .moxu-button {
   min-height: 26px;
   padding: 3px 8px;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-bible-group {
+:is(.moxu-view, .modal) .moxu-bible-group {
   margin-bottom: 15px;
 }
 
-.moxu-bible-group > h3 {
+:is(.moxu-view, .modal) .moxu-bible-group > h3 {
   margin: 8px 2px;
 }
 
-.moxu-entity-card {
+:is(.moxu-view, .modal) .moxu-entity-card {
   padding: 10px 11px;
   margin-bottom: 7px;
-  border: 1px solid var(--border-color);
-  border-radius: 9px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--moxu-radius-md);
   background: var(--background-primary);
 }
 
-.moxu-entity-card-head {
+:is(.moxu-view, .modal) .moxu-entity-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
-.moxu-entity-title {
+:is(.moxu-view, .modal) .moxu-entity-title {
   color: var(--text-normal);
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   font-weight: 650;
 }
 
-.moxu-entity-card-head .moxu-link:last-child {
+:is(.moxu-view, .modal) .moxu-entity-card-head .moxu-link:last-child {
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-entity-card > p {
+:is(.moxu-view, .modal) .moxu-entity-card > p {
   margin: 6px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.65;
 }
 
-.moxu-entity-constraints {
+:is(.moxu-view, .modal) .moxu-entity-constraints {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -868,80 +907,80 @@
   padding-left: 8px;
   border-left: 2px solid var(--background-modifier-border);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   line-height: 1.55;
 }
 
-.moxu-current-plan {
+:is(.moxu-view, .modal) .moxu-current-plan {
   border-left: 2px solid var(--text-accent);
 }
 
-.moxu-change-filters {
+:is(.moxu-view, .modal) .moxu-change-filters {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 7px;
   margin-bottom: 10px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-change-filters select {
+:is(.moxu-view, .modal) .moxu-change-filters select {
   max-width: 45%;
 }
 
-.moxu-change-list {
+:is(.moxu-view, .modal) .moxu-change-list {
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
 
-.moxu-change-card {
+:is(.moxu-view, .modal) .moxu-change-card {
   min-width: 0;
   padding: 11px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--text-muted);
   border-radius: var(--moxu-radius);
   background: var(--background-primary);
 }
 
-.moxu-change-card.change-actual {
+:is(.moxu-view, .modal) .moxu-change-card.change-actual {
   border-left-color: var(--text-success, var(--color-green));
 }
 
-.moxu-change-head {
+:is(.moxu-view, .modal) .moxu-change-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
 
-.moxu-change-title {
+:is(.moxu-view, .modal) .moxu-change-title {
   flex: 1;
   min-width: 0;
   color: var(--text-normal);
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   font-weight: 650;
   text-align: left;
 }
 
-.moxu-change-kind {
+:is(.moxu-view, .modal) .moxu-change-kind {
   flex: 0 0 auto;
   padding: 2px 6px;
   border-radius: 99px;
   background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
 }
 
-.moxu-change-kind.is-actual {
+:is(.moxu-view, .modal) .moxu-change-kind.is-actual {
   color: var(--text-success, var(--color-green));
 }
 
-.moxu-change-source,
-.moxu-change-prior,
-.moxu-change-people,
-.moxu-change-actions {
+:is(.moxu-view, .modal) .moxu-change-source,
+:is(.moxu-view, .modal) .moxu-change-prior,
+:is(.moxu-view, .modal) .moxu-change-people,
+:is(.moxu-view, .modal) .moxu-change-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -949,139 +988,139 @@
   min-width: 0;
   margin-top: 6px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-change-source > span,
-.moxu-change-prior > span:first-child {
+:is(.moxu-view, .modal) .moxu-change-source > span,
+:is(.moxu-view, .modal) .moxu-change-prior > span:first-child {
   overflow-wrap: anywhere;
 }
 
-.moxu-chip {
+:is(.moxu-view, .modal) .moxu-chip {
   max-width: 100%;
   padding: 2px 8px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-radius: 99px;
   background: var(--background-secondary);
   box-shadow: none;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   white-space: normal;
 }
 
-.moxu-change-detail {
+:is(.moxu-view, .modal) .moxu-change-detail {
   display: grid;
   grid-template-columns: 62px minmax(0, 1fr);
   gap: 7px;
   margin-top: 7px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.65;
 }
 
-.moxu-change-detail > span {
+:is(.moxu-view, .modal) .moxu-change-detail > span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-change-detail p {
+:is(.moxu-view, .modal) .moxu-change-detail p {
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.moxu-change-prior button,
-.moxu-change-actions button {
-  font-size: 10px;
+:is(.moxu-view, .modal) .moxu-change-prior button,
+:is(.moxu-view, .modal) .moxu-change-actions button {
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-change-actions {
+:is(.moxu-view, .modal) .moxu-change-actions {
   justify-content: flex-end;
   padding-top: 7px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--background-modifier-border);
 }
 
-.moxu-change-context-group {
+:is(.moxu-view, .modal) .moxu-change-context-group {
   margin-top: 9px;
 }
 
-.moxu-change-context-group h4 {
+:is(.moxu-view, .modal) .moxu-change-context-group h4 {
   margin: 0 0 4px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   font-weight: 600;
 }
 
-.moxu-change-context-group > p {
+:is(.moxu-view, .modal) .moxu-change-context-group > p {
   margin: 3px 0;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   line-height: 1.6;
 }
 
-.moxu-context-change {
+:is(.moxu-view, .modal) .moxu-context-change {
   padding-left: 5px;
   border-left: 2px solid var(--background-modifier-border);
 }
 
-.moxu-thread {
+:is(.moxu-view, .modal) .moxu-thread {
   padding: 11px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--text-warning);
   border-radius: var(--moxu-radius);
   background: var(--background-primary);
 }
 
-.moxu-thread.thread-paid {
+:is(.moxu-view, .modal) .moxu-thread.thread-paid {
   border-left-color: var(--text-success, var(--color-green));
 }
 
-.moxu-thread.thread-abandoned {
+:is(.moxu-view, .modal) .moxu-thread.thread-abandoned {
   border-left-color: var(--text-faint);
 }
 
-.moxu-thread-title {
+:is(.moxu-view, .modal) .moxu-thread-title {
   flex: 1;
   color: var(--text-normal);
   font-weight: 600;
 }
 
-.moxu-thread-summary {
+:is(.moxu-view, .modal) .moxu-thread-summary {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.65;
 }
 
-.moxu-thread-chain {
+:is(.moxu-view, .modal) .moxu-thread-chain {
   flex-wrap: wrap;
   margin-top: 9px;
   color: var(--text-muted);
 }
 
-.moxu-thread-node {
+:is(.moxu-view, .modal) .moxu-thread-node {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 80px;
 }
 
-.moxu-thread-node > span {
+:is(.moxu-view, .modal) .moxu-thread-node > span {
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
 }
 
-.moxu-thread-node button {
-  font-size: 11px;
+:is(.moxu-view, .modal) .moxu-thread-node button {
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-issue {
+:is(.moxu-view, .modal) .moxu-issue {
   display: grid;
   grid-template-columns: 8px minmax(0, 1fr);
   gap: 9px;
   padding: 11px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-radius: var(--moxu-radius);
   background: var(--background-primary);
 }
 
-.moxu-issue-dot {
+:is(.moxu-view, .modal) .moxu-issue-dot {
   width: 7px;
   height: 7px;
   margin-top: 5px;
@@ -1089,41 +1128,41 @@
   background: var(--text-muted);
 }
 
-.severity-warning .moxu-issue-dot {
+:is(.moxu-view, .modal) .severity-warning .moxu-issue-dot {
   background: var(--text-warning);
 }
 
-.moxu-issue-body p {
+:is(.moxu-view, .modal) .moxu-issue-body p {
   margin: 0 0 7px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.7;
 }
 
-.moxu-issue-meta {
+:is(.moxu-view, .modal) .moxu-issue-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-modal-note,
-.moxu-settings-note {
+:is(.moxu-view, .modal) .moxu-modal-note,
+:is(.moxu-view, .modal) .moxu-settings-note {
   color: var(--text-muted);
   line-height: 1.7;
 }
 
-.moxu-field-label {
+:is(.moxu-view, .modal) .moxu-field-label {
   display: block;
   margin: 8px 0 5px;
   font-weight: 600;
 }
 
-.moxu-input {
+:is(.moxu-view, .modal) .moxu-input {
   width: 100%;
 }
 
-.moxu-textarea {
+:is(.moxu-view, .modal) .moxu-textarea {
   width: 100%;
   min-height: 64px;
   resize: vertical;
@@ -1134,66 +1173,66 @@
   max-height: min(86vh, 900px);
 }
 
-.moxu-property-modal .modal-content {
+:is(.moxu-view, .modal) .moxu-property-modal .modal-content {
   padding-bottom: 8px;
 }
 
-.moxu-property-group {
+:is(.moxu-view, .modal) .moxu-property-group {
   margin: 18px 0 4px;
   padding-bottom: 5px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--background-modifier-border);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   letter-spacing: 0.04em;
 }
 
-.moxu-property-field {
+:is(.moxu-view, .modal) .moxu-property-field {
   align-items: flex-start;
   padding: 10px 0;
 }
 
-.moxu-property-field .setting-item-info {
+:is(.moxu-view, .modal) .moxu-property-field .setting-item-info {
   flex: 1 1 42%;
   min-width: 150px;
 }
 
-.moxu-property-field .setting-item-control {
+:is(.moxu-view, .modal) .moxu-property-field .setting-item-control {
   flex: 1 1 58%;
   min-width: 0;
   flex-wrap: wrap;
 }
 
-.moxu-property-field .setting-item-control > input,
-.moxu-property-field .setting-item-control > select {
+:is(.moxu-view, .modal) .moxu-property-field .setting-item-control > input,
+:is(.moxu-view, .modal) .moxu-property-field .setting-item-control > select {
   width: 100%;
   max-width: 360px;
 }
 
-.moxu-property-field .moxu-textarea {
+:is(.moxu-view, .modal) .moxu-property-field .moxu-textarea {
   min-width: 0;
 }
 
-.moxu-property-old .setting-item-name::after {
+:is(.moxu-view, .modal) .moxu-property-old .setting-item-name::after {
   content: "旧";
   margin-left: 6px;
   padding: 0 5px;
-  border-radius: 4px;
+  border-radius: var(--moxu-radius-badge);
   background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
 }
 
-.moxu-advanced-toggle {
+:is(.moxu-view, .modal) .moxu-advanced-toggle {
   margin: 14px 0 4px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-value-editor {
+:is(.moxu-view, .modal) .moxu-value-editor {
   width: 100%;
   min-width: 0;
 }
 
-.moxu-value-chips {
+:is(.moxu-view, .modal) .moxu-value-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -1201,23 +1240,23 @@
   margin-bottom: 6px;
 }
 
-.moxu-value-chip {
+:is(.moxu-view, .modal) .moxu-value-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   max-width: 100%;
   padding: 2px 4px 2px 8px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--background-modifier-border);
   border-radius: 99px;
   background: var(--background-primary);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-value-chip > span {
+:is(.moxu-view, .modal) .moxu-value-chip > span {
   overflow-wrap: anywhere;
 }
 
-.moxu-value-chip button {
+:is(.moxu-view, .modal) .moxu-value-chip button {
   width: 18px;
   height: 18px;
   padding: 0;
@@ -1229,140 +1268,140 @@
   line-height: 1;
 }
 
-.moxu-value-chip button:hover {
+:is(.moxu-view, .modal) .moxu-value-chip button:hover {
   background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
-.moxu-multi-picker {
+:is(.moxu-view, .modal) .moxu-multi-picker {
   margin-bottom: 7px;
 }
 
-.moxu-multi-filter {
+:is(.moxu-view, .modal) .moxu-multi-filter {
   height: 28px;
   margin-bottom: 4px;
 }
 
-.moxu-multi-options {
+:is(.moxu-view, .modal) .moxu-multi-options {
   display: flex;
   flex-direction: column;
   max-height: 132px;
   overflow-y: auto;
-  border: 1px solid var(--border-color);
-  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--moxu-radius-row);
   padding: 3px;
 }
 
-.moxu-multi-option {
+:is(.moxu-view, .modal) .moxu-multi-option {
   display: flex;
   align-items: center;
   gap: 7px;
   padding: 4px 6px;
-  border-radius: 5px;
-  font-size: 11px;
+  border-radius: var(--moxu-radius-option);
+  font-size: var(--moxu-fs-11);
   cursor: pointer;
 }
 
-.moxu-multi-option:hover {
+:is(.moxu-view, .modal) .moxu-multi-option:hover {
   background: var(--background-modifier-hover);
 }
 
-.moxu-multi-option input {
+:is(.moxu-view, .modal) .moxu-multi-option input {
   flex: 0 0 auto;
   margin: 0;
 }
 
-.moxu-multi-option .moxu-muted {
+:is(.moxu-view, .modal) .moxu-multi-option .moxu-muted {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
 }
 
-.moxu-value-add {
+:is(.moxu-view, .modal) .moxu-value-add {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
   min-width: 0;
 }
 
-.moxu-value-add input {
+:is(.moxu-view, .modal) .moxu-value-add input {
   flex: 1 1 140px;
   min-width: 0;
   height: 30px;
 }
 
-.moxu-value-add select {
+:is(.moxu-view, .modal) .moxu-value-add select {
   flex: 1 1 130px;
   min-width: 0;
   max-width: 220px;
 }
 
-.moxu-value-add .moxu-button {
+:is(.moxu-view, .modal) .moxu-value-add .moxu-button {
   flex: 0 0 auto;
 }
 
-.moxu-property-actions {
+:is(.moxu-view, .modal) .moxu-property-actions {
   position: sticky;
   bottom: -8px;
   z-index: 3;
   margin: 16px -20px -8px;
   padding: 12px 20px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
 }
 
-.moxu-section-actions {
+:is(.moxu-view, .modal) .moxu-section-actions {
   display: flex;
   gap: 8px;
   flex: 0 0 auto;
 }
 
-.moxu-thread-props {
+:is(.moxu-view, .modal) .moxu-thread-props {
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-reorder-list {
+:is(.moxu-view, .modal) .moxu-reorder-list {
   max-height: min(52vh, 480px);
   overflow-y: auto;
   margin: 12px 0;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--moxu-radius-sm);
 }
 
-.moxu-reorder-row {
+:is(.moxu-view, .modal) .moxu-reorder-row {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   padding: 7px 9px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--background-modifier-border);
 }
 
-.moxu-reorder-row:last-child {
+:is(.moxu-view, .modal) .moxu-reorder-row:last-child {
   border-bottom: 0;
 }
 
-.moxu-reorder-index {
+:is(.moxu-view, .modal) .moxu-reorder-index {
   color: var(--text-muted);
   font-family: var(--font-monospace);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-reorder-actions {
+:is(.moxu-view, .modal) .moxu-reorder-actions {
   display: flex;
   gap: 4px;
 }
 
-.moxu-reorder-actions button {
+:is(.moxu-view, .modal) .moxu-reorder-actions button {
   padding: 3px 7px;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   box-shadow: none;
 }
 
-.moxu-outline-actions {
+:is(.moxu-view, .modal) .moxu-outline-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1370,51 +1409,51 @@
   gap: 5px;
 }
 
-.moxu-outline-arc {
+:is(.moxu-view, .modal) .moxu-outline-arc {
   max-width: 118px;
   height: 26px;
   padding: 2px 4px;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-inline-outline {
+:is(.moxu-view, .modal) .moxu-inline-outline {
   margin-top: 6px;
 }
 
-.moxu-inline-outline .moxu-textarea {
+:is(.moxu-view, .modal) .moxu-inline-outline .moxu-textarea {
   min-height: 56px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.6;
 }
 
-.moxu-inline-outline p {
+:is(.moxu-view, .modal) .moxu-inline-outline p {
   margin: 4px 0 0;
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
 }
 
-.moxu-folder-candidates {
+:is(.moxu-view, .modal) .moxu-folder-candidates {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin: 2px 0 12px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-/* ---------------------------------------------------------------------------
+:is(.moxu-view, .modal) /* ---------------------------------------------------------------------------
    Writing companion: the sidebar surface used while the prose is open.
    --------------------------------------------------------------------------- */
 
 .moxu-writing-button {
   color: var(--text-accent);
-  border-color: color-mix(in srgb, var(--text-accent) 30%, var(--border-color));
+  border-color: color-mix(in srgb, var(--text-accent) 30%, var(--background-modifier-border));
 }
 
-.moxu-writing-button:hover {
+:is(.moxu-view, .modal) .moxu-writing-button:hover {
   background: color-mix(in srgb, var(--text-accent) 10%, transparent);
 }
 
-.moxu-compact-stats {
+:is(.moxu-view, .modal) .moxu-compact-stats {
   position: relative;
   display: flex;
   align-items: center;
@@ -1422,11 +1461,11 @@
   gap: 3px 10px;
   padding: 5px 0 11px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   font-variant-numeric: tabular-nums;
 }
 
-.moxu-goal-compact {
+:is(.moxu-view, .modal) .moxu-goal-compact {
   position: absolute;
   right: 0;
   bottom: 4px;
@@ -1436,14 +1475,14 @@
   margin: 0;
 }
 
-.moxu-write {
+:is(.moxu-view, .modal) .moxu-write {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
 }
 
-.moxu-lookup {
+:is(.moxu-view, .modal) .moxu-lookup {
   position: sticky;
   top: -16px;
   z-index: 3;
@@ -1458,7 +1497,7 @@
   box-shadow: 0 8px 18px -16px var(--background-modifier-box-shadow);
 }
 
-.moxu-lookup-input {
+:is(.moxu-view, .modal) .moxu-lookup-input {
   flex: 1 1 auto;
   min-width: 0;
   height: 26px;
@@ -1467,7 +1506,7 @@
   background: transparent;
   box-shadow: none;
   color: var(--text-normal);
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
 }
 
 .moxu-lookup-input:focus {
@@ -1475,33 +1514,33 @@
   box-shadow: none;
 }
 
-.moxu-write-hero {
+:is(.moxu-view, .modal) .moxu-write-hero {
   padding: 15px 15px 14px;
   border: 1px solid var(--moxu-line);
-  border-radius: 14px;
+  border-radius: var(--moxu-radius-lg);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--text-accent) 4%, transparent), transparent 58%),
     var(--background-primary);
 }
 
-.moxu-write-top {
+:is(.moxu-view, .modal) .moxu-write-top {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
 
-.moxu-chapter-nav {
+:is(.moxu-view, .modal) .moxu-chapter-nav {
   display: flex;
   flex: 0 0 auto;
   gap: 1px;
 }
 
-.moxu-chapter-nav .moxu-icon-button:disabled {
+:is(.moxu-view, .modal) .moxu-chapter-nav .moxu-icon-button:disabled {
   opacity: 0.28;
 }
 
-.moxu-chapter-select {
+:is(.moxu-view, .modal) .moxu-chapter-select {
   flex: 1 1 auto;
   min-width: 0;
   height: 28px;
@@ -1510,52 +1549,52 @@
   background: transparent;
   box-shadow: none;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-chapter-select:hover {
+:is(.moxu-view, .modal) .moxu-chapter-select:hover {
   background: var(--background-modifier-hover);
 }
 
-.moxu-write-heading h2 {
+:is(.moxu-view, .modal) .moxu-write-heading h2 {
   margin: 8px 0 6px;
   color: var(--text-normal);
   font-family: var(--font-text);
-  font-size: 21px;
+  font-size: var(--moxu-fs-21);
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.moxu-write-meta {
+:is(.moxu-view, .modal) .moxu-write-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 10px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.6;
 }
 
-.moxu-write-actions {
+:is(.moxu-view, .modal) .moxu-write-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 13px;
 }
 
-.moxu-write-actions .moxu-primary,
-.moxu-write-actions .moxu-button {
+:is(.moxu-view, .modal) .moxu-write-actions .moxu-primary,
+:is(.moxu-view, .modal) .moxu-write-actions .moxu-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 34px;
   padding: 5px 12px;
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
 }
 
-.moxu-write-grid {
+:is(.moxu-view, .modal) .moxu-write-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(258px, 316px);
   align-items: start;
@@ -1563,15 +1602,15 @@
   min-width: 0;
 }
 
-.moxu-write-main,
-.moxu-write-rail {
+:is(.moxu-view, .modal) .moxu-write-main,
+:is(.moxu-view, .modal) .moxu-write-rail {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
 }
 
-.moxu-panel {
+:is(.moxu-view, .modal) .moxu-panel {
   min-width: 0;
   padding: 13px 14px;
   border: 1px solid var(--moxu-line);
@@ -1579,7 +1618,7 @@
   background: var(--background-primary);
 }
 
-.moxu-panel-head {
+:is(.moxu-view, .modal) .moxu-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1587,57 +1626,57 @@
   margin-bottom: 7px;
 }
 
-.moxu-panel-head h3 {
+:is(.moxu-view, .modal) .moxu-panel-head h3 {
   margin: 0;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   font-weight: 650;
   letter-spacing: 0.05em;
 }
 
-.moxu-panel-actions {
+:is(.moxu-view, .modal) .moxu-panel-actions {
   display: flex;
   flex: 0 0 auto;
   gap: 9px;
 }
 
-.moxu-panel-actions .moxu-link,
-.moxu-panel-foot-link {
-  font-size: 11px;
+:is(.moxu-view, .modal) .moxu-panel-actions .moxu-link,
+:is(.moxu-view, .modal) .moxu-panel-foot-link {
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-panel-foot-link {
+:is(.moxu-view, .modal) .moxu-panel-foot-link {
   display: inline-block;
   margin-top: 8px;
 }
 
-.moxu-plan-outline {
+:is(.moxu-view, .modal) .moxu-plan-outline {
   margin: 0 0 10px;
   padding: 8px 10px;
   border-left: 2px solid color-mix(in srgb, var(--text-accent) 45%, transparent);
   border-radius: 0 var(--moxu-radius-sm) var(--moxu-radius-sm) 0;
   background: var(--background-secondary);
-  font-size: 13px;
+  font-size: var(--moxu-fs-13);
   line-height: 1.75;
   cursor: text;
   overflow-wrap: anywhere;
 }
 
-.moxu-plan-outline:hover {
+:is(.moxu-view, .modal) .moxu-plan-outline:hover {
   background: var(--background-modifier-hover);
 }
 
-.moxu-plan-outline.is-empty {
+:is(.moxu-view, .modal) .moxu-plan-outline.is-empty {
   color: var(--text-muted);
 }
 
-.moxu-plan-rows {
+:is(.moxu-view, .modal) .moxu-plan-rows {
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--moxu-line);
 }
 
-.moxu-plan-row {
+:is(.moxu-view, .modal) .moxu-plan-row {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr);
   gap: 10px;
@@ -1646,62 +1685,62 @@
   cursor: pointer;
 }
 
-.moxu-plan-row:last-child {
+:is(.moxu-view, .modal) .moxu-plan-row:last-child {
   border-bottom: 0;
 }
 
-.moxu-plan-row > span {
+:is(.moxu-view, .modal) .moxu-plan-row > span {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-plan-row p {
+:is(.moxu-view, .modal) .moxu-plan-row p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
-.moxu-plan-row:hover p {
+:is(.moxu-view, .modal) .moxu-plan-row:hover p {
   color: var(--text-accent);
 }
 
-.moxu-previous-link {
+:is(.moxu-view, .modal) .moxu-previous-link {
   color: var(--text-normal);
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   font-weight: 600;
 }
 
-.moxu-previous-summary,
-.moxu-summary-text {
+:is(.moxu-view, .modal) .moxu-previous-summary,
+:is(.moxu-view, .modal) .moxu-summary-text {
   display: -webkit-box;
   margin: 7px 0 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   line-height: 1.75;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
 }
 
-.moxu-subhead {
+:is(.moxu-view, .modal) .moxu-subhead {
   margin: 9px 2px 3px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
 
-.moxu-ref {
+:is(.moxu-view, .modal) .moxu-ref {
   min-width: 0;
-  border-radius: 9px;
+  border-radius: var(--moxu-radius-md);
 }
 
-.moxu-ref + .moxu-ref {
+:is(.moxu-view, .modal) .moxu-ref + .moxu-ref {
   margin-top: 2px;
 }
 
-.moxu-ref-row {
+:is(.moxu-view, .modal) .moxu-ref-row {
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -1712,7 +1751,7 @@
   min-height: 0;
   padding: 7px 6px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--moxu-radius-md);
   background: transparent;
   box-shadow: none;
   line-height: 1.45;
@@ -1720,11 +1759,11 @@
   white-space: normal;
 }
 
-.moxu-ref-row:hover {
+:is(.moxu-view, .modal) .moxu-ref-row:hover {
   background: var(--background-modifier-hover);
 }
 
-.moxu-ref-row > .moxu-icon {
+:is(.moxu-view, .modal) .moxu-ref-row > .moxu-icon {
   flex: 0 0 auto;
   margin-top: 5px;
   margin-left: auto;
@@ -1732,11 +1771,11 @@
   transition: transform 120ms ease;
 }
 
-.moxu-ref.is-open .moxu-ref-row > .moxu-icon {
+:is(.moxu-view, .modal) .moxu-ref.is-open .moxu-ref-row > .moxu-icon {
   transform: rotate(180deg);
 }
 
-.moxu-ref-body {
+:is(.moxu-view, .modal) .moxu-ref-body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -1744,59 +1783,59 @@
   min-width: 0;
 }
 
-.moxu-ref-name {
+:is(.moxu-view, .modal) .moxu-ref-name {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   font-weight: 650;
   overflow-wrap: anywhere;
 }
 
-.moxu-ref-role {
+:is(.moxu-view, .modal) .moxu-ref-role {
   padding: 0 5px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--text-accent) 12%, transparent);
   color: var(--text-accent);
-  font-size: 9px;
+  font-size: var(--moxu-fs-9);
   font-weight: 500;
 }
 
-.moxu-ref-hint {
+:is(.moxu-view, .modal) .moxu-ref-hint {
   display: -webkit-box;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.55;
   overflow-wrap: anywhere;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
-.moxu-ref-detail {
+:is(.moxu-view, .modal) .moxu-ref-detail {
   padding: 2px 9px 9px 43px;
 }
 
-.moxu-kv {
+:is(.moxu-view, .modal) .moxu-kv {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
   gap: 4px 9px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-kv-label {
+:is(.moxu-view, .modal) .moxu-kv-label {
   color: var(--text-muted);
 }
 
-.moxu-kv-value {
+:is(.moxu-view, .modal) .moxu-kv-value {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
-.moxu-ref-excerpt {
+:is(.moxu-view, .modal) .moxu-ref-excerpt {
   max-height: 168px;
   margin: 9px 0 0;
   padding: 8px 9px;
@@ -1804,143 +1843,143 @@
   border-radius: var(--moxu-radius-sm);
   background: var(--background-secondary);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.75;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.moxu-ref-actions {
+:is(.moxu-view, .modal) .moxu-ref-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-thread-row {
+:is(.moxu-view, .modal) .moxu-thread-row {
   padding: 8px 9px;
   border: 1px solid var(--moxu-line);
   border-radius: var(--moxu-radius-sm);
   cursor: pointer;
 }
 
-.moxu-thread-row + .moxu-thread-row {
+:is(.moxu-view, .modal) .moxu-thread-row + .moxu-thread-row {
   margin-top: 6px;
 }
 
-.moxu-thread-row:hover {
+:is(.moxu-view, .modal) .moxu-thread-row:hover {
   border-color: var(--background-modifier-border-hover);
   background: var(--background-modifier-hover);
 }
 
-.moxu-thread-row-head {
+:is(.moxu-view, .modal) .moxu-thread-row-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.moxu-thread-row-title {
+:is(.moxu-view, .modal) .moxu-thread-row-title {
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.moxu-thread-row-text {
+:is(.moxu-view, .modal) .moxu-thread-row-text {
   margin: 5px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.65;
 }
 
-.moxu-thread-row-role {
+:is(.moxu-view, .modal) .moxu-thread-row-role {
   display: inline-block;
   margin-top: 5px;
   color: var(--text-accent);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-change-row {
+:is(.moxu-view, .modal) .moxu-change-row {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 7px;
-  border-radius: 7px;
+  border-radius: var(--moxu-radius-row);
   cursor: pointer;
 }
 
-.moxu-change-row:hover {
+:is(.moxu-view, .modal) .moxu-change-row:hover {
   background: var(--background-modifier-hover);
 }
 
-.moxu-change-row-title {
+:is(.moxu-view, .modal) .moxu-change-row-title {
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   overflow-wrap: anywhere;
 }
 
-.moxu-lookup-results {
+:is(.moxu-view, .modal) .moxu-lookup-results {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
 }
 
-.moxu-lookup-group h3 {
+:is(.moxu-view, .modal) .moxu-lookup-group h3 {
   margin: 0 0 5px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
   font-weight: 650;
   letter-spacing: 0.06em;
 }
 
-.moxu-result {
+:is(.moxu-view, .modal) .moxu-result {
   padding: 9px 10px;
   border: 1px solid var(--moxu-line);
   border-radius: var(--moxu-radius-sm);
   background: var(--background-primary);
 }
 
-.moxu-result + .moxu-result {
+:is(.moxu-view, .modal) .moxu-result + .moxu-result {
   margin-top: 6px;
 }
 
-.moxu-result-head {
+:is(.moxu-view, .modal) .moxu-result-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.moxu-result-head strong {
+:is(.moxu-view, .modal) .moxu-result-head strong {
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--moxu-fs-12);
   overflow-wrap: anywhere;
 }
 
-.moxu-result-kind {
+:is(.moxu-view, .modal) .moxu-result-kind {
   flex: 0 0 auto;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
 
-.moxu-result-text {
+:is(.moxu-view, .modal) .moxu-result-text {
   margin: 5px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   line-height: 1.65;
 }
 
-.moxu-result-actions {
+:is(.moxu-view, .modal) .moxu-result-actions {
   display: flex;
   gap: 12px;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
 
-.moxu-bible-search-row {
+:is(.moxu-view, .modal) .moxu-bible-search-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1952,7 +1991,7 @@
   color: var(--text-muted);
 }
 
-.moxu-bible-search {
+:is(.moxu-view, .modal) .moxu-bible-search {
   flex: 1 1 auto;
   min-width: 0;
   height: 34px;
@@ -1967,69 +2006,69 @@
   box-shadow: none;
 }
 
-.moxu-bible-summary {
+:is(.moxu-view, .modal) .moxu-bible-summary {
   display: flex;
   align-items: center;
   padding: 7px 2px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
   font-weight: 650;
   letter-spacing: 0.06em;
   cursor: pointer;
   list-style: none;
 }
 
-.moxu-bible-summary::-webkit-details-marker {
+:is(.moxu-view, .modal) .moxu-bible-summary::-webkit-details-marker {
   display: none;
 }
 
-.moxu-bible-summary::before {
+:is(.moxu-view, .modal) .moxu-bible-summary::before {
   content: "▸";
   margin-right: 6px;
   color: var(--text-faint);
   transition: transform 120ms ease;
 }
 
-.moxu-bible-group[open] > .moxu-bible-summary::before {
+:is(.moxu-view, .modal) .moxu-bible-group[open] > .moxu-bible-summary::before {
   transform: rotate(90deg);
 }
 
-.moxu-bible-group > .moxu-entity-card {
+:is(.moxu-view, .modal) .moxu-bible-group > .moxu-entity-card {
   margin-left: 2px;
 }
 
-.moxu-outline-row.is-active {
+:is(.moxu-view, .modal) .moxu-outline-row.is-active {
   border-color: var(--text-accent);
   box-shadow: inset 3px 0 0 var(--text-accent);
 }
 
-.moxu-welcome-actions {
+:is(.moxu-view, .modal) .moxu-welcome-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
 }
 
-.moxu-welcome-quick {
+:is(.moxu-view, .modal) .moxu-welcome-quick {
   max-width: 100%;
   margin-top: 10px;
   white-space: normal;
 }
 
-.moxu-welcome {
+:is(.moxu-view, .modal) .moxu-welcome {
   justify-content: flex-start;
   padding-top: min(16vh, 120px);
 }
 
-.moxu-welcome h1 {
+:is(.moxu-view, .modal) .moxu-welcome h1 {
   font-family: var(--font-text);
-  font-size: 22px;
+  font-size: var(--moxu-fs-22);
 }
 
-.moxu-welcome-mark {
+:is(.moxu-view, .modal) .moxu-welcome-mark {
   width: 58px;
   height: 58px;
-  font-size: 28px;
+  font-size: var(--moxu-fs-28);
 }
 
 /* ---------------------------------------------------------------------------
@@ -2037,34 +2076,474 @@
    instead of a squeezed copy of the full workbench.
    --------------------------------------------------------------------------- */
 
-.moxu-view.is-compact .moxu-header {
-  padding: 9px 9px 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@container moxu (max-width: 360px) {
+  :is(.moxu-view, .modal) .moxu-header { padding: 13px 12px 8px; }
+  :is(.moxu-view, .modal) .moxu-stats { gap: 12px; }
+  :is(.moxu-view, .modal) .moxu-goal { display: none; }
+  :is(.moxu-view, .modal) .moxu-main { padding: 9px; }
+  :is(.moxu-view, .modal) .moxu-footer > span { display: none; }
+  :is(.moxu-view, .modal) .moxu-footer { justify-content: flex-end; }
+  :is(.moxu-view, .modal) .moxu-chapter { grid-template-columns: 22px minmax(0, 1fr); }
+  :is(.moxu-view, .modal) .moxu-project-select { max-width: 145px; }
+  :is(.moxu-view, .modal) .moxu-craft-row { grid-template-columns: 1fr; gap: 3px; }
+  :is(.moxu-view, .modal) /* A very narrow pane must still never scroll sideways. */
+  .moxu-chapter-title-line { flex-wrap: wrap; row-gap: 4px; }
+  :is(.moxu-view, .modal) .moxu-toolbar { gap: 6px; }
+  :is(.moxu-view, .modal) .moxu-toolbar .moxu-button { flex: 1 1 auto; }
+  :is(.moxu-view, .modal) .moxu-write-actions .moxu-button,
+  :is(.moxu-view, .modal) .moxu-write-actions .moxu-primary { flex: 1 1 auto; }
+  :is(.moxu-view, .modal) .moxu-outline-arc-row { flex-wrap: wrap; }
+  :is(.moxu-view, .modal) .moxu-outline-arc-row select { flex: 1 1 110px; max-width: 100%; min-width: 0; }
+  :is(.moxu-view, .modal) .moxu-panel-head { flex-wrap: wrap; }
 }
 
-.moxu-view.is-compact .moxu-title-group {
-  gap: 4px;
+:is(.moxu-view, .modal) /* Eighth round: companion-first writing and two-pane outline planning. */
+.moxu-close-confirm {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 0 14px;
+  padding: 11px 12px;
+  border: 1px solid var(--text-warning);
+  border-radius: var(--moxu-radius-sm);
+  background: var(--background-primary);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--text-normal) 12%, transparent);
+}
+:is(.moxu-view, .modal) .moxu-close-confirm > strong { color: var(--text-warning); }
+:is(.moxu-view, .modal) .moxu-close-confirm > p { margin: 4px 0 7px; color: var(--text-muted); }
+
+:is(.moxu-view, .modal) .moxu-draft-recovery {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--text-accent) 45%, var(--moxu-line));
+  border-radius: var(--moxu-radius-sm);
+  background: color-mix(in srgb, var(--text-accent) 7%, var(--background-primary));
+}
+:is(.moxu-view, .modal) .moxu-draft-recovery p { margin: 4px 0 8px; color: var(--text-muted); }
+
+:is(.moxu-view, .modal) .moxu-save-conflict {
+  margin: 10px 0 16px;
+  padding: 12px;
+  border: 1px solid var(--text-warning);
+  border-radius: var(--moxu-radius-sm);
+  background: color-mix(in srgb, var(--text-warning) 8%, var(--background-primary));
 }
 
-.moxu-view.is-compact .moxu-project-select {
-  max-width: 132px;
-  font-size: 14px;
-  padding-right: 15px;
+:is(.moxu-view, .modal) .moxu-save-conflict > strong { color: var(--text-warning); }
+:is(.moxu-view, .modal) .moxu-save-conflict p { margin: 6px 0 9px; color: var(--text-muted); }
+:is(.moxu-view, .modal) .moxu-conflict-draft { font-family: var(--font-monospace); font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-inline-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 7px; }
+:is(.moxu-view, .modal) .moxu-inline-save-status { min-height: 1.4em; margin: 5px 0 0; color: var(--text-muted); font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-inline-save-status.is-error { color: var(--text-error); }
+:is(.moxu-view, .modal) .moxu-context-note { margin-left: auto; color: var(--text-faint); font-size: var(--moxu-fs-10); font-weight: 400; }
+:is(.moxu-view, .modal) .moxu-lookup-hint { margin: 10px 2px; font-size: var(--moxu-fs-11); }
+
+:is(.moxu-view, .modal) .moxu-companion-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: visible;
 }
 
-.moxu-view.is-compact .moxu-header-actions {
-  gap: 1px;
+:is(.moxu-view, .modal) .moxu-companion-tabs .moxu-tab { min-width: 0; padding-inline: 4px; }
+:is(.moxu-view, .modal) .moxu-companion-more { display: flex; flex-direction: column; gap: 12px; }
+:is(.moxu-view, .modal) .moxu-companion-more > p { margin: 0; font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-companion-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+:is(.moxu-view, .modal) .moxu-companion-tool {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 9px;
+  text-align: left;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-sm);
+  background: var(--background-primary);
+  box-shadow: none;
+}
+:is(.moxu-view, .modal) .moxu-companion-tool:hover { background: var(--background-modifier-hover); }
+:is(.moxu-view, .modal) .moxu-companion-tool .moxu-count { margin-left: auto; }
+:is(.moxu-view, .modal) .moxu-companion-actions { display: flex; flex-direction: column; gap: 7px; }
+:is(.moxu-view, .modal) .moxu-companion-actions .moxu-button { margin: 0; }
+
+:is(.moxu-view, .modal) .moxu-outline-workspace {
+  display: grid;
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  min-height: 0;
 }
 
-.moxu-view.is-compact .moxu-icon-button {
-  width: 26px;
-  height: 26px;
+:is(.moxu-view, .modal) .moxu-outline-pane {
+  position: sticky;
+  top: 0;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius);
+  background: var(--background-primary);
 }
 
-.moxu-view.is-compact .moxu-stats {
+:is(.moxu-view, .modal) .moxu-outline-filters { display: grid; gap: 7px; }
+:is(.moxu-view, .modal) .moxu-outline-filters .moxu-search { width: 100%; }
+:is(.moxu-view, .modal) .moxu-outline-filter-arc { width: 100%; min-width: 0; }
+:is(.moxu-view, .modal) .moxu-outline-count { margin: 8px 2px 3px; font-size: var(--moxu-fs-10); }
+:is(.moxu-view, .modal) .moxu-outline-list-scroll { min-height: 120px; }
+:is(.moxu-view, .modal) .moxu-outline-group { margin: 8px 0 0; padding: 0; border: 0; background: transparent; }
+:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head { gap: 5px; padding: 5px 2px; flex-wrap: wrap; }
+:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head h3,
+:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link:first-child { font-size: var(--moxu-fs-11); font-weight: 650; }
+:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link { font-size: var(--moxu-fs-10); }
+:is(.moxu-view, .modal) .moxu-outline-row {
+  display: block;
+  width: 100%;
+  margin: 0 0 3px;
+  padding: 7px 8px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: var(--moxu-radius-row);
+  background: transparent;
+  box-shadow: none;
+}
+:is(.moxu-view, .modal) .moxu-outline-row:hover { background: var(--background-modifier-hover); }
+:is(.moxu-view, .modal) .moxu-outline-row.is-active { box-shadow: inset 2px 0 var(--text-accent); }
+:is(.moxu-view, .modal) .moxu-outline-row.is-selected { border-color: color-mix(in srgb, var(--text-accent) 45%, var(--moxu-line)); background: color-mix(in srgb, var(--text-accent) 9%, var(--background-primary)); }
+:is(.moxu-view, .modal) .moxu-outline-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+:is(.moxu-view, .modal) .moxu-outline-title h3 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--moxu-fs-12); }
+:is(.moxu-view, .modal) .moxu-outline-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--background-modifier-border); }
+:is(.moxu-view, .modal) .moxu-outline-dot.is-ready { background: var(--text-accent); }
+:is(.moxu-view, .modal) .moxu-outline-row-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; color: var(--text-muted); font-size: var(--moxu-fs-10); }
+:is(.moxu-view, .modal) .moxu-empty-inline { padding: 10px 4px; color: var(--text-muted); font-size: var(--moxu-fs-11); }
+
+:is(.moxu-view, .modal) .moxu-outline-detail { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+:is(.moxu-view, .modal) .moxu-outline-detail-head { padding: 13px 14px; border: 1px solid var(--moxu-line); border-radius: var(--moxu-radius); background: var(--background-primary); }
+:is(.moxu-view, .modal) .moxu-outline-detail-title { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+:is(.moxu-view, .modal) .moxu-outline-detail-title h2 { margin: 0; font-size: var(--moxu-fs-18); line-height: 1.35; }
+:is(.moxu-view, .modal) .moxu-outline-detail-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+:is(.moxu-view, .modal) .moxu-outline-detail-actions .moxu-button,
+:is(.moxu-view, .modal) .moxu-outline-detail-actions .mod-cta { margin: 0; }
+:is(.moxu-view, .modal) .moxu-outline-arc-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; color: var(--text-muted); font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-outline-arc-row select { max-width: 230px; }
+:is(.moxu-view, .modal) .moxu-outline-editor-card { border-left: 3px solid var(--text-accent); }
+:is(.moxu-view, .modal) .moxu-outline-editor-card .moxu-plan-outline { cursor: text; }
+:is(.moxu-view, .modal) .moxu-outline-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+:is(.moxu-view, .modal) .moxu-outline-field { min-width: 0; }
+:is(.moxu-view, .modal) .moxu-outline-field.is-actual { border-color: color-mix(in srgb, var(--text-accent) 32%, var(--moxu-line)); }
+:is(.moxu-view, .modal) .moxu-outline-field p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+
+
+
+
+
+
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.moxu-view, .modal) .moxu-chapter,
+  :is(.moxu-view, .modal) .moxu-goal-fill { transition: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Ninth round: container-width layout tiers and a quieter, more modern surface.
+   Layout follows the view's own width, never the window's, so a wide window with
+   a narrow side pane still gets the companion layout.
+   --------------------------------------------------------------------------- */
+
+.moxu-view {
+  container-type: inline-size;
+  container-name: moxu;
+
+  --moxu-space-1: 4px;
+  --moxu-space-2: 8px;
+  --moxu-space-3: 12px;
+  --moxu-space-4: 16px;
+  --moxu-space-5: 20px;
+  --moxu-elev-1: 0 1px 2px color-mix(in srgb, var(--text-normal) 7%, transparent);
+  --moxu-elev-2: 0 10px 26px -14px color-mix(in srgb, var(--text-normal) 20%, transparent);
+  --moxu-ring: 2px solid color-mix(in srgb, var(--text-accent) 60%, transparent);
+  --moxu-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:is(.moxu-view, .modal) /* Header controls: both variants stay in the DOM, width decides which shows. */
+.moxu-open-main-button,
+:is(.moxu-view, .modal) .moxu-compact-stats {
   display: none;
 }
 
-.moxu-view.is-compact .moxu-tabs {
+:is(.moxu-view, .modal) /* Segmented navigation instead of underlined tabs. */
+.moxu-tabs {
+  gap: 4px;
+  padding: 6px 10px 8px;
+}
+
+:is(.moxu-view, .modal) .moxu-tab {
+  min-height: 34px;
+  padding: 5px 10px;
+  border-bottom: 0;
+  border-radius: var(--moxu-radius-sm);
+}
+
+:is(.moxu-view, .modal) .moxu-tab.is-active {
+  background: color-mix(in srgb, var(--text-accent) 12%, transparent);
+  box-shadow: inset 0 -2px 0 var(--text-accent);
+}
+
+:is(.moxu-view, .modal) .moxu-companion-tabs .moxu-tab.is-active {
+  box-shadow: inset 0 -2px 0 var(--text-accent);
+}
+
+:is(.moxu-view, .modal) /* Surfaces: hairline borders, one soft elevation step, no decoration. */
+.moxu-chapter,
+:is(.moxu-view, .modal) .moxu-panel,
+:is(.moxu-view, .modal) .moxu-entity-card,
+:is(.moxu-view, .modal) .moxu-change-card,
+:is(.moxu-view, .modal) .moxu-thread,
+:is(.moxu-view, .modal) .moxu-issue,
+:is(.moxu-view, .modal) .moxu-outline-pane,
+:is(.moxu-view, .modal) .moxu-outline-detail-head {
+  box-shadow: var(--moxu-elev-1);
+}
+
+:is(.moxu-view, .modal) .moxu-chapter:hover,
+:is(.moxu-view, .modal) .moxu-entity-card:hover {
+  box-shadow: var(--moxu-elev-2);
+}
+
+:is(.moxu-view, .modal) .moxu-chapter.is-active {
+  border-color: color-mix(in srgb, var(--text-accent) 40%, var(--moxu-line));
+}
+
+.moxu-view :focus-visible {
+  outline: var(--moxu-ring);
+  outline-offset: 1px;
+}
+
+:is(.moxu-view, .modal) .moxu-main {
+  scrollbar-width: thin;
+  scrollbar-color: var(--background-modifier-border) transparent;
+}
+
+:is(.moxu-view, .modal) .moxu-chapter,
+:is(.moxu-view, .modal) .moxu-tab,
+:is(.moxu-view, .modal) .moxu-button,
+:is(.moxu-view, .modal) .moxu-ref-row,
+:is(.moxu-view, .modal) .moxu-outline-row,
+:is(.moxu-view, .modal) .moxu-companion-tool {
+  transition:
+    background 140ms var(--moxu-ease),
+    border-color 140ms var(--moxu-ease),
+    box-shadow 140ms var(--moxu-ease),
+    color 140ms var(--moxu-ease);
+}
+
+:is(.moxu-view, .modal) /* Prose-like blocks keep a readable measure on ultra-wide panes. */
+.moxu-chapter-summary,
+:is(.moxu-view, .modal) .moxu-previous-summary,
+:is(.moxu-view, .modal) .moxu-summary-text,
+:is(.moxu-view, .modal) .moxu-plan-outline,
+:is(.moxu-view, .modal) .moxu-thread-summary,
+:is(.moxu-view, .modal) .moxu-change-detail p,
+:is(.moxu-view, .modal) .moxu-outline-field p {
+  max-width: 72ch;
+}
+
+/* regular: a half-screen pane. Labels collapse to icons before anything wraps. */
+@container moxu (min-width: 561px) and (max-width: 700px) {
+  :is(.moxu-view, .modal) .moxu-tab:not(.is-active) .moxu-tab-label {
+    display: none;
+  }
+
+  :is(.moxu-view, .modal) .moxu-tab {
+    padding-inline: 9px;
+  }
+
+  :is(.moxu-view, .modal) .moxu-stats {
+    gap: 14px;
+  }
+
+  :is(.moxu-view, .modal) .moxu-write-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(.moxu-view, .modal) .moxu-outline-workspace {
+    grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+  }
+}
+
+@container moxu (min-width: 701px) and (max-width: 900px) {
+  :is(.moxu-view, .modal) .moxu-page {
+    max-width: 900px;
+  }
+
+  :is(.moxu-view, .modal) .moxu-stats {
+    gap: 18px;
+  }
+}
+
+/* wide: use the width for comparison, not for longer lines. */
+@container moxu (min-width: 901px) {
+  :is(.moxu-view, .modal) .moxu-page {
+    max-width: 1180px;
+  }
+
+  :is(.moxu-view, .modal) .moxu-chapter-list,
+  :is(.moxu-view, .modal) .moxu-change-list,
+  :is(.moxu-view, .modal) .moxu-thread-list,
+  :is(.moxu-view, .modal) .moxu-issue-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px;
+  }
+
+  :is(.moxu-view, .modal) .moxu-outline-workspace {
+    grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  :is(.moxu-view, .modal) .moxu-outline-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :is(.moxu-view, .modal) .moxu-write-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 360px);
+    gap: 16px;
+  }
+}
+
+/* ultra: a maximized window on a desktop monitor. */
+@container moxu (min-width: 1301px) {
+  :is(.moxu-view, .modal) .moxu-page {
+    max-width: 1440px;
+  }
+
+  :is(.moxu-view, .modal) .moxu-main {
+    padding: 20px 24px;
+  }
+
+  :is(.moxu-view, .modal) .moxu-outline-workspace {
+    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  }
+
+  :is(.moxu-view, .modal) .moxu-outline-detail-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :is(.moxu-view, .modal) .moxu-write-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 400px);
+  }
+}
+
+/* Narrow pane: the compact companion rules, now keyed to the view width. */
+@container moxu (max-width: 560px) {
+  :is(.moxu-view, .modal) .moxu-writing-button,
+  :is(.moxu-view, .modal) .moxu-export-button,
+  :is(.moxu-view, .modal) .moxu-stats {
+    display: none;
+  }
+
+  :is(.moxu-view, .modal) .moxu-open-main-button {
+    display: inline-grid;
+  }
+
+  :is(.moxu-view, .modal) .moxu-compact-stats {
+    display: flex;
+  }
+  :is(.moxu-view, .modal) .moxu-header {
+  padding: 9px 9px 0;
+}
+  :is(.moxu-view, .modal) .moxu-title-group {
+  gap: 4px;
+}
+  :is(.moxu-view, .modal) .moxu-project-select {
+  max-width: 132px;
+  font-size: var(--moxu-fs-14);
+  padding-right: 15px;
+}
+  :is(.moxu-view, .modal) .moxu-header-actions {
+  gap: 1px;
+}
+  :is(.moxu-view, .modal) .moxu-icon-button {
+  width: 26px;
+  height: 26px;
+}
+  :is(.moxu-view, .modal) .moxu-stats {
+  display: none;
+}
+  :is(.moxu-view, .modal) .moxu-tabs:not(.is-companion-tabs) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
@@ -2072,158 +2551,137 @@
   border-bottom: 0;
   overflow: visible;
 }
-
-.moxu-view.is-compact .moxu-tab {
+  :is(.moxu-view, .modal) .moxu-tab {
   gap: 4px;
   min-height: 32px;
   padding: 4px 2px;
   border: 0;
-  border-radius: 7px;
-  font-size: 11px;
+  border-radius: var(--moxu-radius-row);
+  font-size: var(--moxu-fs-11);
 }
-
-.moxu-view.is-compact .moxu-tab.is-active {
+  :is(.moxu-view, .modal) .moxu-tab.is-active {
   background: color-mix(in srgb, var(--text-accent) 12%, transparent);
 }
-
-.moxu-view.is-compact .moxu-tab .moxu-icon {
+  :is(.moxu-view, .modal) .moxu-tab .moxu-icon {
   width: 13px;
   height: 13px;
 }
-
-.moxu-view.is-compact .moxu-count {
+  :is(.moxu-view, .modal) .moxu-count {
   display: none;
 }
-
-.moxu-view.is-compact .moxu-main {
+  :is(.moxu-view, .modal) .moxu-main {
   padding: 10px;
 }
-
-.moxu-view.is-compact .moxu-page {
+  :is(.moxu-view, .modal) .moxu-page {
   max-width: none;
 }
-
-.moxu-view.is-compact .moxu-toolbar {
+  :is(.moxu-view, .modal) .moxu-toolbar {
   top: -10px;
   padding-bottom: 8px;
 }
-
-.moxu-view.is-compact .moxu-toolbar-title {
+  :is(.moxu-view, .modal) .moxu-toolbar-title {
   flex-basis: 100%;
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--moxu-fs-13);
 }
-
-.moxu-view.is-compact .moxu-chapter {
+  :is(.moxu-view, .modal) .moxu-chapter {
   grid-template-columns: 22px minmax(0, 1fr);
   padding: 10px 9px 9px 6px;
 }
-
-.moxu-view.is-compact .moxu-chapter h3 {
-  font-size: 13px;
+  :is(.moxu-view, .modal) .moxu-chapter h3 {
+  font-size: var(--moxu-fs-13);
 }
-
-.moxu-view.is-compact .moxu-chapter-meta {
+  :is(.moxu-view, .modal) .moxu-chapter-meta {
   gap: 3px 8px;
-  font-size: 10px;
+  font-size: var(--moxu-fs-10);
 }
-
-.moxu-view.is-compact .moxu-chapter-summary {
-  font-size: 11px;
+  :is(.moxu-view, .modal) .moxu-chapter-summary {
+  font-size: var(--moxu-fs-11);
   line-height: 1.65;
 }
-
-.moxu-view.is-compact .moxu-beats {
+  :is(.moxu-view, .modal) .moxu-beats {
   display: none;
 }
-
-.moxu-view.is-compact .moxu-footer {
+  :is(.moxu-view, .modal) .moxu-footer {
   justify-content: flex-end;
   padding: 5px 10px;
 }
-
-.moxu-view.is-compact .moxu-footer > span {
+  :is(.moxu-view, .modal) .moxu-footer > span {
   display: none;
 }
-
-.moxu-view.is-compact .moxu-write {
+  :is(.moxu-view, .modal) .moxu-write {
   gap: 9px;
 }
-
-.moxu-view.is-compact .moxu-lookup {
+  :is(.moxu-view, .modal) .moxu-lookup {
   position: static;
   padding: 5px 9px;
 }
-
-.moxu-view.is-compact .moxu-write-hero {
+  :is(.moxu-view, .modal) .moxu-write-hero {
   padding: 11px 11px 10px;
-  border-radius: 12px;
+  border-radius: var(--moxu-radius);
 }
-
-.moxu-view.is-compact .moxu-write-heading h2 {
+  :is(.moxu-view, .modal) .moxu-write-heading h2 {
   margin-top: 6px;
-  font-size: 17px;
+  font-size: var(--moxu-fs-17);
 }
-
-.moxu-view.is-compact .moxu-write-actions {
+  :is(.moxu-view, .modal) .moxu-write-actions {
   gap: 6px;
   margin-top: 10px;
 }
-
-.moxu-view.is-compact .moxu-write-actions .moxu-primary,
-.moxu-view.is-compact .moxu-write-actions .moxu-button {
+  :is(.moxu-view, .modal) .moxu-write-actions .moxu-primary, :is(.moxu-view, .modal) .moxu-write-actions .moxu-button {
   min-height: 30px;
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: var(--moxu-fs-11);
 }
-
-.moxu-view.is-compact .moxu-write-grid {
+  :is(.moxu-view, .modal) .moxu-write-grid {
   grid-template-columns: minmax(0, 1fr);
   gap: 9px;
 }
-
-.moxu-view.is-compact .moxu-write-main,
-.moxu-view.is-compact .moxu-write-rail {
+  :is(.moxu-view, .modal) .moxu-write-main, :is(.moxu-view, .modal) .moxu-write-rail {
   gap: 9px;
 }
-
-.moxu-view.is-compact .moxu-panel {
+  :is(.moxu-view, .modal) .moxu-panel {
   padding: 11px;
 }
-
-.moxu-view.is-compact .moxu-plan-outline {
-  font-size: 12px;
+  :is(.moxu-view, .modal) .moxu-plan-outline {
+  font-size: var(--moxu-fs-12);
 }
-
-.moxu-view.is-compact .moxu-ref-detail {
+  :is(.moxu-view, .modal) .moxu-ref-detail {
   padding-left: 9px;
 }
-
-.moxu-view.is-compact .moxu-outline-row {
+  :is(.moxu-view, .modal) .moxu-outline-row {
   grid-template-columns: minmax(0, 1fr);
 }
-
-.moxu-view.is-compact .moxu-outline-actions {
+  :is(.moxu-view, .modal) .moxu-outline-actions {
   justify-content: flex-start;
 }
-
-.moxu-view.is-compact .moxu-outline-arc {
+  :is(.moxu-view, .modal) .moxu-outline-arc {
   max-width: 132px;
 }
+  :is(.moxu-view, .modal) .moxu-outline-workspace { grid-template-columns: minmax(0, 1fr); }
+  :is(.moxu-view, .modal) .moxu-outline-pane { position: static; }
+  :is(.moxu-view, .modal) .moxu-outline-list-scroll { max-height: 260px; overflow-y: auto; }
+  :is(.moxu-view, .modal) .moxu-outline-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  :is(.moxu-view, .modal) .moxu-outline-detail-title h2 { font-size: var(--moxu-fs-16); }
+  :is(.moxu-view, .modal) .moxu-outline-detail-actions .moxu-button, :is(.moxu-view, .modal) .moxu-outline-detail-actions .mod-cta { min-height: 32px; padding: 4px 9px; }
+}
 
-@media (max-width: 420px) {
-  .moxu-header { padding: 13px 12px 8px; }
-  .moxu-stats { gap: 12px; }
-  .moxu-goal { display: none; }
-  .moxu-main { padding: 9px; }
-  .moxu-footer > span { display: none; }
-  .moxu-footer { justify-content: flex-end; }
-  .moxu-chapter { grid-template-columns: 22px minmax(0, 1fr); }
-  .moxu-project-select { max-width: 145px; }
-  .moxu-craft-row { grid-template-columns: 1fr; gap: 3px; }
+@container moxu (min-width: 561px) {
+  :is(.moxu-view, .modal) .moxu-chapter-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .moxu-chapter,
-  .moxu-goal-fill { transition: none; }
+  :is(.moxu-view, .modal) .moxu-chapter,
+  :is(.moxu-view, .modal) .moxu-tab,
+  :is(.moxu-view, .modal) .moxu-button,
+  :is(.moxu-view, .modal) .moxu-ref-row,
+  :is(.moxu-view, .modal) .moxu-outline-row,
+  :is(.moxu-view, .modal) .moxu-companion-tool {
+    transition: none;
+  }
 }

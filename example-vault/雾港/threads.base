@@ -1,7 +1,7 @@
 filters:
   and:
-    - 'type == "foreshadow"'
-    - 'file.inFolder("雾港")'
+    - type == "foreshadow"
+    - file.inFolder("雾港")
 properties:
   status:
     displayName: 状态

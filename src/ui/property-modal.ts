@@ -16,6 +16,17 @@ import {
 } from "../domain/property-schema";
 import { normalizeStringList, scalarString } from "../domain/properties";
 import { TextPromptModal } from "./modals";
+import { copyTextToClipboard, guardDraftClose, requestModalClose } from "./draft-guard";
+import { isConcurrentModificationMessage } from "./interaction-model";
+
+interface PropertyDraftSnapshot {
+  values: Record<string, unknown>;
+  dirty: string[];
+  target: PropertyTarget;
+  at: number;
+}
+
+const draftRecovery = new Map<string, PropertyDraftSnapshot>();
 
 export interface PropertyTarget {
   path: string;
@@ -44,6 +55,7 @@ export interface PropertyModalOptions {
   title?: string;
   focusKey?: string;
   onAfterSave?: () => Promise<void> | void;
+  reloadTarget?: () => Promise<PropertyTarget | undefined>;
   onWrite?: () => Promise<void>;
   writeLabel?: string;
   saveLabel?: string;
@@ -75,6 +87,9 @@ export class PropertyCenterModal extends Modal {
   private target: PropertyTarget;
   private showAdvanced = false;
   private saveButton?: HTMLButtonElement;
+  private saving = false;
+  private conflict?: string;
+  private recovered?: PropertyDraftSnapshot;
 
   constructor(app: App, private options: PropertyModalOptions) {
     super(app);
@@ -82,7 +97,36 @@ export class PropertyCenterModal extends Modal {
   }
 
   override onOpen() {
+    guardDraftClose(this, () => this.dirty.size > 0, () => this.saving);
     this.modalEl.addClass("moxu-property-modal");
+    this.recovered = draftRecovery.get(this.target.path);
+    this.loadTarget();
+    if (this.recovered?.dirty.length) {
+      const knownKeys = new Set(this.fields.map((field) => field.key));
+      const recoverable = Object.fromEntries(Object.entries(this.recovered.values).filter(([key]) => knownKeys.has(key)));
+      this.drafts = { ...this.drafts, ...recoverable };
+      this.dirty = new Set(this.recovered.dirty.filter((key) => knownKeys.has(key) && key in recoverable));
+      this.render();
+    }
+  }
+
+  override onClose() {
+    if (this.dirty.size && !this.saving) {
+      draftRecovery.set(this.target.path, {
+        values: Object.fromEntries(this.dirtyKeys().map((key) => [key, this.drafts[key]])),
+        dirty: this.dirtyKeys(),
+        target: this.target,
+        at: Date.now(),
+      });
+    }
+    super.onClose();
+  }
+
+  private dirtyKeys(): string[] {
+    return [...this.dirty];
+  }
+
+  private loadTarget(): void {
     const values = this.target.values;
     const original = this.target.originalValues ?? values;
     const kind = this.target.kind === "unknown" ? rawKind(original) : this.target.kind;
@@ -106,6 +150,38 @@ export class PropertyCenterModal extends Modal {
       text: "只用中文界面修改你需要的项；保存时仅写入本次改动。未识别的旧字段会保留英文键名，复杂结构只读。正文不会被改写。",
     });
 
+    if (this.recovered?.dirty.length) {
+      const recovery = contentEl.createDiv({ cls: "moxu-draft-recovery", attr: { role: "status" } });
+      recovery.createEl("strong", { text: "已恢复上次未保存的输入" });
+      recovery.createEl("p", { text: "这些内容只暂存在当前 Obsidian 会话，尚未写入笔记。确认后再保存；放弃可清除这份恢复草稿。" });
+      recovery.createEl("button", {
+        cls: "moxu-button",
+        text: "清除恢复草稿",
+      }).addEventListener("click", () => {
+        draftRecovery.delete(this.target.path);
+        this.recovered = undefined;
+        this.dirty.clear();
+        this.loadTarget();
+      });
+    }
+
+    if (this.conflict) {
+      const box = contentEl.createDiv({ cls: "moxu-save-conflict", attr: { role: "alert" } });
+      box.createEl("strong", { text: "笔记已被其他操作修改，本次没有写入。" });
+      box.createEl("p", { text: "表单内容仍完整保留。可先复制本次草稿，再载入磁盘上的最新版本；不要用旧表单覆盖新内容。" });
+      const draftText = JSON.stringify(this.drafts, null, 2);
+      const textarea = box.createEl("textarea", {
+        cls: "moxu-textarea moxu-conflict-draft",
+        attr: { "aria-label": "未保存的属性草稿", readonly: "true", rows: "6" },
+      });
+      textarea.value = draftText;
+      const actions = box.createDiv({ cls: "moxu-inline-actions" });
+      actions.createEl("button", { text: "复制当前草稿" }).addEventListener("click", () => void copyTextToClipboard(draftText).catch(() => undefined));
+      if (this.options.reloadTarget) {
+        actions.createEl("button", { text: "放弃草稿并载入最新内容" }).addEventListener("click", () => void this.reloadLatest());
+      }
+    }
+
     const groups: Array<PropertyField["group"]> = ["basic", "planning", "actual", "advanced"];
     for (const group of groups) {
       const fields = this.fields.filter((field) => field.group === group);
@@ -128,7 +204,7 @@ export class PropertyCenterModal extends Modal {
       const open = buttons.createEl("button", { text: "打开原笔记" });
       open.addEventListener("click", () => void this.options.onOpenNote?.(this.target.path));
     }
-    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
+    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => requestModalClose(this));
     if (this.options.onWrite) {
       const write = buttons.createEl("button", { text: this.options.writeLabel ?? "保存并开始写作" });
       write.addEventListener("click", () => void this.save(true));
@@ -404,19 +480,54 @@ export class PropertyCenterModal extends Modal {
     return String(value);
   }
 
-  private async save(startWriting = false) {
-    if (!this.dirty.size) { new Notice("没有修改，未写入文件。"); this.close(); return; }
+  private async reloadLatest(): Promise<void> {
+    if (!this.options.reloadTarget || this.saving) return;
     try {
-      const values = changedPropertyValues(this.fields, this.drafts, this.dirty, this.target.relationOrigins);
-      if (!Object.keys(values).length) { new Notice("没有可保存的修改。"); return; }
-      this.saveButton!.disabled = true;
-      await this.options.onSave(this.target.path, values, this.target.mtime);
-      await this.options.onAfterSave?.();
-      this.close();
-      if (startWriting) await this.options.onWrite?.();
+      const latest = await this.options.reloadTarget();
+      if (!latest) throw new Error("重新读取失败：找不到这篇笔记。");
+      this.target = latest;
+      this.conflict = undefined;
+      this.dirty.clear();
+      this.loadTarget();
+      this.render();
+      new Notice("已载入最新内容；未保存的旧草稿已按你的选择放弃。", 7000);
     } catch (error) {
       new Notice(error instanceof Error ? error.message : String(error), 10000);
-      this.saveButton!.disabled = false;
+    }
+  }
+
+  private async save(startWriting = false) {
+    if (this.saving) return;
+    if (!this.dirty.size) { new Notice("没有修改，未写入文件。"); this.close(); return; }
+    const values = changedPropertyValues(this.fields, this.drafts, this.dirty, this.target.relationOrigins);
+    if (!Object.keys(values).length) { new Notice("没有可保存的修改。"); return; }
+
+    this.saving = true;
+    if (this.saveButton) this.saveButton.disabled = true;
+    try {
+      await this.options.onSave(this.target.path, values, this.target.mtime);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.conflict = isConcurrentModificationMessage(message) ? message : undefined;
+      new Notice(message, 10000);
+      this.saving = false;
+      if (this.saveButton) this.saveButton.disabled = false;
+      if (this.conflict) this.render();
+      return;
+    }
+
+    // The property write has landed. A later snapshot refresh failure must
+    // not leave the impression that saving failed or invite a duplicate write.
+    this.dirty.clear();
+    draftRecovery.delete(this.target.path);
+    this.saving = false;
+    this.close();
+    try {
+      await this.options.onAfterSave?.();
+      if (startWriting) await this.options.onWrite?.();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      new Notice(`属性已保存，但界面刷新失败：${message}`, 10000);
     }
   }
 }

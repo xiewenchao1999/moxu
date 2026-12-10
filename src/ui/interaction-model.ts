@@ -1,0 +1,156 @@
+export type ToolTab = "write" | "chapters" | "outline" | "changes" | "bible" | "threads" | "checks";
+
+export type CompanionTab = "write" | "lookup" | "more";
+
+export const TOOL_TABS: readonly ToolTab[] = [
+  "chapters",
+  "write",
+  "outline",
+  "changes",
+  "bible",
+  "threads",
+  "checks",
+];
+
+const TOOL_TAB_SET = new Set<string>(TOOL_TABS);
+const COMPANION_TAB_SET = new Set<string>(["write", "lookup", "more"]);
+
+const OUTLINE_SEARCH_FIELDS = [
+  "title",
+  "outline",
+  "summary",
+  "goal",
+  "conflict",
+  "outcome",
+  "hook",
+] as const;
+
+export interface OutlineSearchable {
+  path: string;
+  title: string;
+  outline?: string;
+  summary?: string;
+  goal?: string;
+  conflict?: string;
+  outcome?: string;
+  hook?: string;
+  arc?: string;
+}
+
+export function isToolTab(value: string | null | undefined): value is ToolTab {
+  return value != null && TOOL_TAB_SET.has(value);
+}
+
+export function isCompanionTab(value: string | null | undefined): value is CompanionTab {
+  return value != null && COMPANION_TAB_SET.has(value);
+}
+
+export function primaryNavigation(mode: "main" | "sidebar"): Array<ToolTab | "lookup" | "more"> {
+  if (mode === "main") {
+    return [...TOOL_TABS];
+  }
+  return ["write", "lookup", "more"];
+}
+
+export function resolveToolTab(value: string | null | undefined, fallback: ToolTab = "chapters"): ToolTab {
+  return isToolTab(value) ? value : fallback;
+}
+
+export function resolveCompanionTab(
+  value: string | null | undefined,
+  fallback: CompanionTab = "write",
+): CompanionTab {
+  return isCompanionTab(value) ? value : fallback;
+}
+
+function hasChapterPath(
+  chapters: readonly { path: string }[],
+  path: string | undefined,
+): path is string {
+  return path !== undefined && chapters.some((chapter) => chapter.path === path);
+}
+
+export function resolveOutlineChapterPath(
+  requested: string | undefined,
+  activePath: string | undefined,
+  chapters: readonly { path: string }[],
+): string | undefined {
+  if (hasChapterPath(chapters, requested)) {
+    return requested;
+  }
+  if (hasChapterPath(chapters, activePath)) {
+    return activePath;
+  }
+  return chapters[0]?.path;
+}
+
+function matchesArc(chapter: OutlineSearchable, arcPath: string | undefined): boolean {
+  if (arcPath === undefined || arcPath === "") {
+    return true;
+  }
+  if (arcPath === "__none__") {
+    return !chapter.arc;
+  }
+  if (arcPath === "__missing__") {
+    return chapter.arc?.startsWith("missing:") === true;
+  }
+  return chapter.arc === arcPath;
+}
+
+export function filterOutlineChapters<T extends OutlineSearchable>(
+  chapters: readonly T[],
+  query: string,
+  arcPath?: string,
+): T[] {
+  const needle = query.trim().toLowerCase();
+
+  return chapters.filter((chapter) => {
+    if (!matchesArc(chapter, arcPath)) {
+      return false;
+    }
+    if (needle === "") {
+      return true;
+    }
+    return OUTLINE_SEARCH_FIELDS.some((field) => {
+      const value = chapter[field];
+      return typeof value === "string" && value.toLowerCase().includes(needle);
+    });
+  });
+}
+
+export function closeDecision(dirty: boolean, saving: boolean): "allow" | "confirm" | "block" {
+  if (saving) {
+    return "block";
+  }
+  return dirty ? "confirm" : "allow";
+}
+
+export function isImeComposing(event: { isComposing?: boolean } | KeyboardEvent): boolean {
+  return event.isComposing === true;
+}
+
+export function selectionDraft(
+  selection: string | null | undefined,
+): { evidence: string; suggestedName: string } | null {
+  if (selection == null || selection.trim() === "") {
+    return null;
+  }
+
+  const firstLine = selection
+    .split(/\r\n|[\n\r\u2028\u2029]/)
+    .map((line) => line.trim())
+    .find((line) => line.length > 0);
+
+  if (firstLine === undefined) {
+    return null;
+  }
+
+  return {
+    evidence: selection,
+    suggestedName: firstLine.replace(/\s+/g, " ").slice(0, 80),
+  };
+}
+
+export function isConcurrentModificationMessage(message: string): boolean {
+  return /在读取后被修改|已在外部修改|读取期间文件发生变化/.test(message);
+}
