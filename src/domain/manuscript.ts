@@ -39,21 +39,25 @@ export function sortChapters(chapters: ChapterRecord[]): ChapterRecord[] {
   return copy.sort(compareChapters);
 }
 
-/** Remove scaffolding from prose while retaining ordinary Markdown. */
-export function extractBody(raw: string): string {
-  let body = raw;
+/** Return prose without its YAML region, preserving all Markdown syntax.
+ * An opening `---` may be a horizontal rule or prose, not YAML. Preserve the
+ * entire text unless the metadata parses as a safe key/value map. */
+export function manuscriptBody(raw: string): string {
   try {
     const candidate = splitDocument(raw);
     if (candidate.frontmatter !== null) {
       parseFrontmatter(raw);
-      body = candidate.body;
+      return candidate.body;
     }
   } catch {
-    // An opening `---` may be a horizontal rule or prose, not YAML. Preserve
-    // the entire text unless the metadata parses as a safe key/value map.
-    body = raw;
+    // Preserve an ambiguous opening horizontal rule and unparsed source.
   }
-  return normalizeProse(body);
+  return raw;
+}
+
+/** Remove scaffolding from prose while retaining ordinary Markdown. */
+export function extractBody(raw: string): string {
+  return normalizeProse(manuscriptBody(raw));
 }
 
 function stripAuthorCallouts(body: string): string {

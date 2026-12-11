@@ -1344,10 +1344,10 @@ body,
 
 :is(.moxu-view, .modal) .moxu-property-actions {
   position: sticky;
-  bottom: -8px;
+  bottom: 0;
   z-index: 3;
-  margin: 16px -20px -8px;
-  padding: 12px 20px;
+  margin: 16px 0 0;
+  padding: 12px 0 0;
   border-top: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
 }
@@ -2217,6 +2217,8 @@ body,
 }
 
 :is(.moxu-view, .modal) .moxu-companion-tabs .moxu-tab { min-width: 0; padding-inline: 4px; }
+:is(.moxu-view, .modal) .moxu-companion-back { display: flex; padding: 0 0 8px; }
+:is(.moxu-view, .modal) .moxu-companion-back .moxu-link { font-size: var(--moxu-fs-11); }
 :is(.moxu-view, .modal) .moxu-companion-more { display: flex; flex-direction: column; gap: 12px; }
 :is(.moxu-view, .modal) .moxu-companion-more > p { margin: 0; font-size: var(--moxu-fs-11); }
 :is(.moxu-view, .modal) .moxu-companion-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
@@ -2673,6 +2675,582 @@ body,
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+}
+
+/* 第十一轮：知识库分流。沿用主题变量，不引入新的颜色体系。 */
+:is(.moxu-view, .modal) .moxu-knowledge-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-metric {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  background: var(--background-secondary);
+}
+:is(.moxu-view, .modal) .moxu-knowledge-metric strong {
+  font-size: var(--moxu-fs-18, 18px);
+  line-height: 1.25;
+  color: var(--text-normal);
+}
+:is(.moxu-view, .modal) .moxu-knowledge-metric span {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-11, 11px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-warning {
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, var(--text-warning, var(--text-muted)) 38%, var(--background-modifier-border));
+  border-radius: var(--radius-s, 4px);
+  color: var(--text-normal);
+  background: color-mix(in srgb, var(--text-warning, var(--text-muted)) 8%, var(--background-primary));
+  font-size: var(--moxu-fs-12, 12px);
+}
+:is(.moxu-view, .modal) .moxu-knowledge-warning p { margin: 0; white-space: pre-wrap; }
+:is(.moxu-view, .modal) .moxu-knowledge-list { display: flex; flex-direction: column; gap: 9px; }
+:is(.moxu-view, .modal) .moxu-knowledge-note {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  background: var(--background-primary);
+}
+:is(.moxu-view, .modal) .moxu-knowledge-note.state-needs-review {
+  border-left: 3px solid var(--text-warning, var(--text-muted));
+}
+:is(.moxu-view, .modal) .moxu-knowledge-note-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-title {
+  max-width: 100%;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-state {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--background-secondary-alt);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-11, 11px);
+}
+:is(.moxu-view, .modal) .moxu-knowledge-state.is-overdue {
+  color: var(--text-warning, var(--text-muted));
+  background: color-mix(in srgb, var(--text-warning, var(--text-muted)) 10%, transparent);
+}
+:is(.moxu-view, .modal) .moxu-knowledge-summary {
+  margin: 7px 0;
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-12, 12px);
+  line-height: 1.65;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-11, 11px);
+}
+:is(.moxu-view, .modal) .moxu-knowledge-meta code {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-issues {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius-s, 4px);
+  background: color-mix(in srgb, var(--text-warning, var(--text-muted)) 7%, var(--background-secondary));
+}
+:is(.moxu-view, .modal) .moxu-knowledge-issues p {
+  margin: 2px 0;
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-11, 11px);
+  line-height: 1.55;
+}
+:is(.modal) .moxu-rule-diff {
+  max-height: min(46vh, 420px);
+  overflow: auto;
+  margin: 12px 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+}
+:is(.modal) .moxu-rule-diff-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  font-size: var(--moxu-fs-12, 12px);
+}
+:is(.modal) .moxu-rule-diff-row:last-child { border-bottom: 0; }
+:is(.modal) .moxu-rule-diff-row code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* The pane, not the window, determines the usable width. Modals have no
+   moxu container, so they retain viewport-based fallback rules. */
+@container moxu (max-width: 900px) {
+  .moxu-view .moxu-knowledge-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container moxu (max-width: 560px) {
+  .moxu-view .moxu-knowledge-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  :is(.modal) .moxu-knowledge-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  :is(.modal) .moxu-knowledge-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------------------
+   Twelfth round: desktop-native Obsidian integration.
+   Obsidian supplies type, palette, radii and control states; Moxu keeps its
+   information architecture without a second language of floating cards.
+   --------------------------------------------------------------------------- */
+
+.moxu-view {
+  --moxu-native-control-height: 28px;
+  --moxu-native-row-height: 30px;
+  --moxu-native-surface: var(--background-secondary);
+  --moxu-native-pane: var(--background-primary);
+  --moxu-native-selection: var(--background-modifier-hover);
+  --moxu-native-quiet-border: color-mix(in srgb, var(--background-modifier-border) 72%, transparent);
+  background: var(--moxu-native-surface);
+}
+
+.moxu-view.moxu-view-sidebar {
+  --moxu-native-surface: var(--background-primary);
+}
+
+:is(.moxu-view, .modal) .moxu-header {
+  padding: 8px 12px 0;
+  background: var(--moxu-native-surface);
+}
+
+:is(.moxu-view, .modal) .moxu-title-row { min-height: 28px; }
+:is(.moxu-view, .modal) .moxu-title-group { gap: 5px; min-height: 28px; }
+:is(.moxu-view, .modal) .moxu-title-group > .moxu-icon { width: 15px; height: 15px; color: var(--text-faint); }
+
+:is(.moxu-view, .modal) .moxu-project-select {
+  min-height: 26px;
+  padding: 2px 22px 2px 3px;
+  font-size: var(--moxu-fs-14);
+  font-weight: 500;
+  letter-spacing: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-s, 4px);
+}
+
+:is(.moxu-view, .modal) .moxu-header-actions { gap: 2px; }
+:is(.moxu-view, .modal) .moxu-icon-button { width: 26px; height: 26px; border-radius: var(--radius-s, 4px); }
+:is(.moxu-view, .modal) .moxu-icon-button .moxu-icon { width: 16px; height: 16px; }
+
+:is(.moxu-view, .modal) .moxu-stats { gap: 18px; padding: 5px 2px 8px; }
+:is(.moxu-view, .modal) .moxu-stat { min-width: 0; gap: 0; }
+:is(.moxu-view, .modal) .moxu-stat > span { font-size: var(--moxu-fs-10); letter-spacing: 0; line-height: 1.45; }
+:is(.moxu-view, .modal) .moxu-stat strong { font-size: var(--moxu-fs-12); font-weight: 500; line-height: 1.45; }
+:is(.moxu-view, .modal) .moxu-goal { max-width: 72px; height: 2px; align-self: center; margin-top: 8px; }
+:is(.moxu-view, .modal) .moxu-goal-fill { background: var(--text-muted); }
+
+:is(.moxu-view, .modal) .moxu-tabs {
+  gap: 1px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--moxu-native-quiet-border);
+  background: var(--moxu-native-surface);
+}
+
+:is(.moxu-view, .modal) .moxu-tab {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-s, 4px);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-12);
+  font-weight: 400;
+}
+
+:is(.moxu-view, .modal) .moxu-tab .moxu-icon { width: 14px; height: 14px; opacity: 0.72; }
+:is(.moxu-view, .modal) .moxu-tab:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+
+:is(.moxu-view, .modal) .moxu-tab.is-active,
+:is(.moxu-view, .modal) .moxu-companion-tabs .moxu-tab.is-active {
+  color: var(--text-normal);
+  background: var(--moxu-native-selection);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+:is(.moxu-view, .modal) .moxu-tab.is-active .moxu-icon,
+:is(.moxu-view, .modal) .moxu-tab.is-active .moxu-count { color: var(--text-muted); opacity: 1; }
+
+:is(.moxu-view, .modal) .moxu-count {
+  min-width: 15px;
+  padding: 0 4px;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: var(--moxu-fs-10);
+  line-height: 16px;
+}
+
+:is(.moxu-view, .modal) .moxu-tab.is-active .moxu-count { background: transparent; color: var(--text-faint); }
+:is(.moxu-view, .modal) .moxu-main { padding: 12px; background: var(--moxu-native-surface); }
+
+:is(.moxu-view, .modal) .moxu-toolbar {
+  top: -12px;
+  gap: 6px;
+  padding: 0 0 8px;
+  background: var(--moxu-native-surface);
+}
+
+:is(.moxu-view, .modal) .moxu-toolbar-title,
+:is(.moxu-view, .modal) .moxu-section-heading h2 {
+  margin: 2px 0 4px;
+  font-size: var(--moxu-fs-13);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:is(.moxu-view, .modal) .moxu-search {
+  height: 28px;
+  padding: 3px 8px;
+  border-color: var(--moxu-native-quiet-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--moxu-native-pane);
+  font-size: var(--moxu-fs-12);
+}
+
+:is(.moxu-view, .modal) .moxu-button,
+:is(.moxu-view, .modal) .moxu-write-actions .moxu-button {
+  min-height: 28px;
+  padding: 3px 8px;
+  border-color: var(--moxu-native-quiet-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--moxu-native-pane);
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-11);
+  font-weight: 400;
+}
+
+:is(.moxu-view, .modal) .moxu-button:hover { background: var(--background-modifier-hover); border-color: var(--background-modifier-border-hover); }
+
+:is(.moxu-view, .modal) .moxu-button.mod-cta,
+:is(.moxu-view, .modal) .moxu-writing-button {
+  color: var(--text-normal);
+  background: transparent;
+  border-color: var(--moxu-native-quiet-border);
+}
+
+:is(.moxu-view, .modal) .moxu-button.mod-cta:hover,
+:is(.moxu-view, .modal) .moxu-writing-button:hover { background: var(--background-modifier-hover); }
+
+:is(.moxu-view, .modal) .moxu-footer {
+  min-height: 25px;
+  padding: 4px 12px;
+  border-top-color: var(--moxu-native-quiet-border);
+  background: var(--moxu-native-surface);
+  color: var(--text-faint);
+  font-size: var(--moxu-fs-10);
+}
+
+:is(.moxu-view, .modal) .moxu-footer .moxu-link { color: var(--text-muted); font-size: var(--moxu-fs-10); }
+
+/* Row-based collections: grouping lines, not floating cards. */
+:is(.moxu-view, .modal) .moxu-chapter-list,
+:is(.moxu-view, .modal) .moxu-thread-list,
+:is(.moxu-view, .modal) .moxu-issue-list,
+:is(.moxu-view, .modal) .moxu-change-list {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--moxu-native-quiet-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--moxu-native-pane);
+}
+
+:is(.moxu-view, .modal) .moxu-chapter,
+:is(.moxu-view, .modal) .moxu-thread,
+:is(.moxu-view, .modal) .moxu-issue,
+:is(.moxu-view, .modal) .moxu-change-card {
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--moxu-native-quiet-border);
+  border-left: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:is(.moxu-view, .modal) .moxu-chapter:last-child,
+:is(.moxu-view, .modal) .moxu-thread:last-child,
+:is(.moxu-view, .modal) .moxu-issue:last-child,
+:is(.moxu-view, .modal) .moxu-change-card:last-child { border-bottom: 0; }
+
+:is(.moxu-view, .modal) .moxu-chapter:hover,
+:is(.moxu-view, .modal) .moxu-thread:hover,
+:is(.moxu-view, .modal) .moxu-change-card:hover { background: var(--background-modifier-hover); box-shadow: none; }
+
+:is(.moxu-view, .modal) .moxu-chapter.is-active {
+  border-color: transparent;
+  box-shadow: inset 2px 0 0 var(--text-muted);
+  background: var(--background-modifier-hover);
+}
+
+:is(.moxu-view, .modal) .moxu-chapter h3 { font-size: var(--moxu-fs-13); font-weight: 500; line-height: 1.45; }
+:is(.moxu-view, .modal) .moxu-chapter-index { font-size: var(--moxu-fs-10); color: var(--text-faint); }
+
+:is(.moxu-view, .modal) .moxu-chapter-meta,
+:is(.moxu-view, .modal) .moxu-chapter-summary {
+  margin-top: 3px;
+  font-size: var(--moxu-fs-11);
+  line-height: 1.55;
+}
+
+:is(.moxu-view, .modal) .moxu-chapter-summary { margin-top: 5px; }
+
+:is(.moxu-view, .modal) .moxu-status,
+:is(.moxu-view, .modal) .moxu-change-kind,
+:is(.moxu-view, .modal) .moxu-chip {
+  min-height: 18px;
+  padding: 0 6px;
+  border-color: transparent;
+  border-radius: var(--radius-s, 4px);
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-10);
+  line-height: 18px;
+}
+
+:is(.moxu-view, .modal) .status-final,
+:is(.moxu-view, .modal) .status-paid,
+:is(.moxu-view, .modal) .moxu-change-kind.is-actual { color: var(--text-muted); }
+:is(.moxu-view, .modal) .status-revising { color: var(--text-normal); }
+:is(.moxu-view, .modal) .moxu-change-card.change-actual { border-left: 0; }
+:is(.moxu-view, .modal) .moxu-change-title { font-size: var(--moxu-fs-12); font-weight: 500; }
+
+:is(.moxu-view, .modal) .moxu-panel,
+:is(.moxu-view, .modal) .moxu-entity-card,
+:is(.moxu-view, .modal) .moxu-outline-pane,
+:is(.moxu-view, .modal) .moxu-outline-detail-head {
+  border-color: var(--moxu-native-quiet-border);
+  border-radius: var(--radius-s, 4px);
+  box-shadow: none;
+}
+
+:is(.moxu-view, .modal) .moxu-panel { padding: 10px 12px; background: var(--moxu-native-pane); }
+:is(.moxu-view, .modal) .moxu-panel-head h3 { color: var(--text-muted); font-size: var(--moxu-fs-11); font-weight: 600; letter-spacing: 0; }
+:is(.moxu-view, .modal) .moxu-write-main,
+:is(.moxu-view, .modal) .moxu-write-rail { gap: 8px; }
+
+:is(.moxu-view, .modal) .moxu-plan-outline {
+  padding: 6px 8px;
+  border-left-width: 2px;
+  border-radius: 0 var(--radius-s, 4px) var(--radius-s, 4px) 0;
+  font-size: var(--moxu-fs-12);
+}
+
+/* Knowledge metrics become a compact table-like strip. */
+:is(.moxu-view, .modal) .moxu-knowledge-metrics {
+  gap: 0;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border: 1px solid var(--moxu-native-quiet-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--moxu-native-pane);
+}
+
+:is(.moxu-view, .modal) .moxu-knowledge-metric {
+  padding: 7px 9px;
+  border: 0;
+  border-right: 1px solid var(--moxu-native-quiet-border);
+  border-bottom: 1px solid var(--moxu-native-quiet-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+:is(.moxu-view, .modal) .moxu-knowledge-metric strong { font-size: var(--moxu-fs-14); font-weight: 500; }
+:is(.moxu-view, .modal) .moxu-knowledge-metric span {
+  font-size: var(--moxu-fs-10);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.4;
+}
+:is(.moxu-view, .modal) .moxu-knowledge-actions { gap: 5px; margin-bottom: 10px; }
+
+:is(.moxu-view, .modal) .moxu-knowledge-list {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--moxu-native-quiet-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--moxu-native-pane);
+}
+
+:is(.moxu-view, .modal) .moxu-knowledge-note {
+  padding: 9px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--moxu-native-quiet-border);
+  border-left: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:is(.moxu-view, .modal) .moxu-knowledge-note:last-child { border-bottom: 0; }
+:is(.moxu-view, .modal) .moxu-knowledge-note.state-needs-review { border-left: 2px solid var(--text-warning); padding-left: 9px; }
+:is(.moxu-view, .modal) .moxu-knowledge-title { font-size: var(--moxu-fs-12); font-weight: 500; }
+:is(.moxu-view, .modal) .moxu-knowledge-state { border-radius: var(--radius-s, 4px); background: var(--background-modifier-hover); font-size: var(--moxu-fs-10); }
+:is(.moxu-view, .modal) .moxu-knowledge-note-actions { gap: 5px; margin-top: 7px; }
+:is(.moxu-view, .modal) .moxu-knowledge-note-actions .moxu-button { min-height: 26px; }
+
+:is(.moxu-view, .modal) .moxu-companion-tools { gap: 2px; }
+
+:is(.moxu-view, .modal) .moxu-companion-tool {
+  min-height: 30px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: var(--radius-s, 4px);
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--moxu-fs-12);
+}
+
+:is(.moxu-view, .modal) .moxu-companion-tool:hover { background: var(--background-modifier-hover); box-shadow: none; }
+
+:is(.moxu-view, .modal) .moxu-welcome-mark {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-m, 8px);
+  font-size: var(--moxu-fs-21);
+  box-shadow: none;
+}
+
+:is(.moxu-view, .modal) .moxu-welcome h1 { font-size: var(--moxu-fs-18); font-weight: 600; letter-spacing: 0; }
+
+/* Compact project header: stats share the title row on wide panes. */
+@container moxu (min-width: 701px) {
+  .moxu-view:not(.moxu-view-sidebar) .moxu-header { padding-bottom: 2px; }
+  .moxu-view:not(.moxu-view-sidebar) .moxu-title-row { gap: 16px; }
+  .moxu-view:not(.moxu-view-sidebar) .moxu-stats {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0;
+  }
+  .moxu-view:not(.moxu-view-sidebar) .moxu-header-actions { margin-left: auto; }
+  .moxu-view:not(.moxu-view-sidebar) .moxu-goal { display: none; }
+}
+
+@container moxu (min-width: 901px) {
+  .moxu-view .moxu-chapter-list,
+  .moxu-view .moxu-change-list,
+  .moxu-view .moxu-thread-list,
+  .moxu-view .moxu-issue-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@container moxu (max-width: 700px) {
+  .moxu-view:not(.moxu-view-sidebar) .moxu-title-row { flex-wrap: wrap; }
+  .moxu-view:not(.moxu-view-sidebar) .moxu-stats {
+    order: 3;
+    flex-basis: 100%;
+    padding-bottom: 5px;
+  }
+}
+
+/* The writing companion is an Obsidian sidebar, not a stack of web cards. */
+.moxu-view.moxu-view-sidebar {
+  --moxu-native-pane: var(--background-primary);
+  --moxu-native-surface: var(--background-primary);
+}
+
+.moxu-view.moxu-view-sidebar .moxu-header { padding: 8px 10px 0; }
+.moxu-view.moxu-view-sidebar .moxu-main { padding: 8px 10px 12px; }
+.moxu-view.moxu-view-sidebar .moxu-footer { display: none; }
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero {
+  padding: 4px 2px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--moxu-native-quiet-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-heading h2 {
+  margin: 5px 0 3px;
+  font-family: var(--font-interface);
+  font-size: var(--moxu-fs-16);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-actions { margin-top: 8px; gap: 5px; }
+
+.moxu-view.moxu-view-sidebar .moxu-write-actions .moxu-primary,
+.moxu-view.moxu-view-sidebar .moxu-write-actions .moxu-button {
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: var(--moxu-fs-11);
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-main,
+.moxu-view.moxu-view-sidebar .moxu-write-rail { gap: 0; }
+
+.moxu-view.moxu-view-sidebar .moxu-panel {
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--moxu-native-quiet-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-panel:last-child { border-bottom: 0; }
+.moxu-view.moxu-view-sidebar .moxu-panel-head { margin-bottom: 5px; }
+.moxu-view.moxu-view-sidebar .moxu-panel-head h3 { font-size: var(--moxu-fs-11); }
+.moxu-view.moxu-view-sidebar .moxu-lookup {
+  top: -8px;
+  margin-bottom: 8px;
+  padding: 3px 8px;
+  border-color: var(--moxu-native-quiet-border);
+  border-radius: var(--radius-s, 4px);
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

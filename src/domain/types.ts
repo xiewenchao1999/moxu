@@ -18,6 +18,7 @@ export interface ProjectRecord {
   premise?: string;
   frontmatter?: Record<string, unknown>;
   mtime?: number;
+  contentSha256?: string;
 }
 
 export interface ChapterRecord {
@@ -49,6 +50,7 @@ export interface ChapterRecord {
   mtime: number;
   size: number;
   issues?: string[];
+  contentSha256?: string;
 }
 
 export interface ForeshadowRecord {
@@ -64,6 +66,7 @@ export interface ForeshadowRecord {
   formValues?: Record<string, unknown>;
   relationOrigins?: Record<string, RelationOrigin[]>;
   mtime?: number;
+  contentSha256?: string;
 }
 
 export interface EntityRecord {
@@ -88,6 +91,7 @@ export interface EntityRecord {
   relationOrigins?: Record<string, RelationOrigin[]>;
   mtime: number;
   links: string[];
+  contentSha256?: string;
 }
 
 export interface ArcRecord {
@@ -104,6 +108,7 @@ export interface ArcRecord {
   relationOrigins?: Record<string, RelationOrigin[]>;
   mtime: number;
   links: string[];
+  contentSha256?: string;
 }
 
 export interface VaultIssue {

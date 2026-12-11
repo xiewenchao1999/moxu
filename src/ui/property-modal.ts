@@ -18,6 +18,8 @@ import { normalizeStringList, scalarString } from "../domain/properties";
 import { TextPromptModal } from "./modals";
 import { copyTextToClipboard, guardDraftClose, requestModalClose } from "./draft-guard";
 import { isConcurrentModificationMessage } from "./interaction-model";
+import { defaultVocabulary } from "../knowledge/vocabulary";
+import type { Vocabulary } from "../knowledge/types";
 
 interface PropertyDraftSnapshot {
   values: Record<string, unknown>;
@@ -33,6 +35,7 @@ export interface PropertyTarget {
   title: string;
   kind: PropertyKind;
   mtime?: number;
+  contentSha256?: string;
   values: Record<string, unknown>;
   originalValues?: Record<string, unknown>;
   relationOrigins?: Record<string, import("../domain/types").RelationOrigin[]>;
@@ -47,10 +50,11 @@ export interface PropertyCandidate {
 
 export interface PropertyModalOptions {
   target: PropertyTarget;
+  vocabulary?: Vocabulary;
   candidates?: (field: PropertyField) => PropertyCandidate[];
   folders?: PropertyCandidate[];
   suggestOrder?: (target: PropertyTarget) => number | undefined;
-  onSave: (path: string, values: Record<string, unknown>, mtime?: number) => Promise<void>;
+  onSave: (path: string, values: Record<string, unknown>, expected?: { mtime?: number; contentSha256?: string }) => Promise<void>;
   onOpenNote?: (path: string) => Promise<void>;
   title?: string;
   focusKey?: string;
@@ -130,7 +134,7 @@ export class PropertyCenterModal extends Modal {
     const values = this.target.values;
     const original = this.target.originalValues ?? values;
     const kind = this.target.kind === "unknown" ? rawKind(original) : this.target.kind;
-    const known = safeKnownFields(propertyFieldsFor(kind), original, this.target.unsupportedProperties ?? []);
+    const known = safeKnownFields(propertyFieldsFor(kind, this.options.vocabulary ?? defaultVocabulary()), original, this.target.unsupportedProperties ?? []);
     const knownKeys = new Set(known.map((field) => field.key));
     const unknown = unknownPropertyFields(original, knownKeys);
     this.fields = [...known, ...unknown];
@@ -272,6 +276,15 @@ export class PropertyCenterModal extends Modal {
         for (const folder of this.options.folders) list.createEl("option", { value: folder.value, text: folder.label });
         setting.controlEl.querySelector("input")?.setAttribute("list", datalistId);
       }
+      return;
+    }
+    if (field.control === "date") {
+      setting.addText((text) => {
+        text.inputEl.type = "date";
+        text.setValue(String(this.drafts[field.key] ?? "").slice(0, 10));
+        text.inputEl.setAttribute("aria-label", field.label);
+        text.onChange((value) => { this.drafts[field.key] = value; this.markDirty(field); });
+      });
       return;
     }
     if (field.control === "number") {
@@ -505,7 +518,7 @@ export class PropertyCenterModal extends Modal {
     this.saving = true;
     if (this.saveButton) this.saveButton.disabled = true;
     try {
-      await this.options.onSave(this.target.path, values, this.target.mtime);
+      await this.options.onSave(this.target.path, values, { mtime: this.target.mtime, contentSha256: this.target.contentSha256 });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       this.conflict = isConcurrentModificationMessage(message) ? message : undefined;

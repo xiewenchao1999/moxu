@@ -1,11 +1,12 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
 import { parseFrontmatter, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
 import { countWords, extractWikilinks, plainTitle } from "../domain/manuscript";
-import { assertSupportedProperties, finiteOrder, linkTarget, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
+import { assertSupportedProperties, finiteOrder, linkTarget, normalizeLinkName, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
 import { propertyLinkKey, propertyTargetPath } from "../domain/property-schema";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord, VaultIssue } from "../domain/types";
 import type { FolderCandidate } from "../domain/planning";
 import type { ChangeRecord } from "../domain/changes";
+import { sha256Hex } from "../knowledge/sha256";
 
 export interface VaultSnapshot {
   project: ProjectRecord;
@@ -44,8 +45,36 @@ export class NovelRepository {
     return this.vault.read(file);
   }
 
+  private assertUniqueLinkNames(names: ReadonlyArray<unknown>, sourcePath: string): void {
+    const requested = new Set(names.map(normalizeLinkName).filter(Boolean));
+    if (!requested.size) return;
+    const files = this.vault.getMarkdownFiles?.() ?? [];
+    const conflicts: string[] = [];
+    for (const other of files) {
+      if (other.path === sourcePath || other.path.startsWith("_moxu/") || !other.path.toLowerCase().endsWith(".md")) continue;
+      const aliases = normalizeStringList(this.metadata?.getFileCache?.(other)?.frontmatter?.aliases);
+      const owners = [other.basename, ...aliases];
+      for (const name of requested) {
+        for (const owner of owners) {
+          const normalized = normalizeLinkName(owner);
+          if (normalized !== name) continue;
+          const kind = normalized === normalizeLinkName(other.basename) ? "文件名" : "别名";
+          conflicts.push(`「${name}」已被 ${other.path} 的${kind}占用`);
+        }
+      }
+    }
+    if (conflicts.length) {
+      throw new Error(`为避免 Obsidian 双链静默指向错误笔记，已停止保存：${[...new Set(conflicts)].join("；")}。请使用唯一名称/别名，或先处理已有冲突；不会自动改名。`);
+    }
+  }
+
   async create(path: string, content: string): Promise<TFile> {
     const clean = normalizePath(path);
+    if (clean.toLowerCase().endsWith(".md") && !clean.startsWith("_moxu/")) {
+      let aliases: unknown;
+      try { aliases = parseFrontmatter(content)?.aliases; } catch { /* YAML safety is checked by the editor; create still checks basename. */ }
+      this.assertUniqueLinkNames([clean.split("/").pop()?.replace(/\.md$/i, ""), ...normalizeStringList(aliases)], clean);
+    }
     const parent = clean.split("/").slice(0, -1).join("/");
     if (parent) await this.createFolder(parent);
     return this.vault.create(clean, content);
@@ -126,9 +155,11 @@ export class NovelRepository {
     const projects: ProjectRecord[] = [];
     for (const file of this.vault.getMarkdownFiles()) {
       let fm = this.frontmatter(file);
+      let freshRaw: string | undefined;
       if (freshPaths.includes(file.path)) {
         const versionBefore = file.stat.mtime;
         const raw = await this.vault.read(file);
+        freshRaw = raw;
         if (file.stat.mtime !== versionBefore) {
           // Do not pair newly read text with a newer mtime; the next explicit
           // refresh will load a consistent version.
@@ -157,6 +188,7 @@ export class NovelRepository {
         premise: scalarString(fm.premise),
         frontmatter: fm,
         mtime: file.stat.mtime,
+        contentSha256: freshRaw !== undefined ? sha256Hex(freshRaw) : undefined,
       });
     }
     return projects;
@@ -211,6 +243,7 @@ export class NovelRepository {
       // including a genuinely absent frontmatter ({}). Only failed reads or
       // parse attempts may fall back to Obsidian's metadata cache.
       const fm = parsedFromRaw ? parsed ?? {} : this.frontmatter(file);
+      const contentSha256 = includeBodies && raw !== undefined && file.stat.mtime === versionBefore ? sha256Hex(raw) : undefined;
       const type = scalarString(fm.type);
       const resolveProperty = (value: unknown): string | undefined => {
         const resolved = this.resolveLink(value, file.path);
@@ -257,6 +290,7 @@ export class NovelRepository {
           ...relationForm,
           mtime: versionBefore,
           size: file.stat.size,
+          contentSha256,
         });
       } else if (type === "foreshadow") {
         const relationForm = this.relationForm(file, fm, ["planted", "payoff"]);
@@ -272,6 +306,7 @@ export class NovelRepository {
           frontmatter: fm,
           ...relationForm,
           mtime: versionBefore,
+          contentSha256,
         });
       } else if (type === "character" || type === "location" || type === "background" || type === "entity" || type === "faction" || type === "item" || type === "rule") {
         entities.push({
@@ -294,6 +329,7 @@ export class NovelRepository {
           frontmatter: fm,
           mtime: versionBefore,
           links: extractWikilinks(raw ?? ""),
+          contentSha256,
         });
       } else if (type === "arc") {
         arcs.push({
@@ -308,6 +344,7 @@ export class NovelRepository {
           frontmatter: fm,
           mtime: versionBefore,
           links: extractWikilinks(raw ?? ""),
+          contentSha256,
         });
       } else if (type === "change") {
         const relationForm = this.relationForm(file, fm, ["chapter", "characters", "prior"]);
@@ -336,6 +373,7 @@ export class NovelRepository {
           ...relationForm,
           mtime: versionBefore,
           links: extractWikilinks(raw ?? ""),
+          contentSha256,
         });
       }
     }));
@@ -343,16 +381,30 @@ export class NovelRepository {
     return { project, chapters, entities, threads, arcs, changes, invalid };
   }
 
-  async updateProperty(path: string, key: string, value: unknown, expectedMtime?: number): Promise<void> {
-    await this.updateProperties(path, { [key]: value }, expectedMtime);
+  async updateProperty(
+    path: string,
+    key: string,
+    value: unknown,
+    expected?: number | { mtime?: number; contentSha256?: string },
+  ): Promise<void> {
+    await this.updateProperties(path, { [key]: value }, expected);
   }
 
-  async updateProperties(path: string, values: Record<string, unknown>, expectedMtime?: number): Promise<void> {
+  async updateProperties(
+    path: string,
+    values: Record<string, unknown>,
+    expected?: number | { mtime?: number; contentSha256?: string },
+  ): Promise<void> {
     const file = this.vault.getFileByPath(path);
     if (!file) throw new Error(`文件不存在：${path}`);
-    const assertCurrent = () => {
+    const expectedMtime = typeof expected === "number" ? expected : expected?.mtime;
+    const expectedHash = typeof expected === "object" ? expected?.contentSha256 : undefined;
+    const assertCurrent = (raw?: string) => {
       if (expectedMtime !== undefined && file.stat.mtime !== expectedMtime) {
         throw new Error(`《${file.basename}》在读取后被修改。请刷新工作台，再执行操作。`);
+      }
+      if (expectedHash && raw !== undefined && sha256Hex(raw) !== expectedHash) {
+        throw new Error(`《${file.basename}》的内容在读取后已变化（SHA-256 不一致）。表单草稿仍保留，请载入最新内容后再保存。`);
       }
     };
     assertCurrent();
@@ -361,9 +413,19 @@ export class NovelRepository {
     await this.vault.process(file, (raw) => {
       // Re-check after process queues the write, closing the gap between the
       // first stat check and the actual transform.
-      assertCurrent();
+      assertCurrent(raw);
       const fm = parseFrontmatter(raw);
       if (fm) assertSupportedProperties(fm, Object.keys(values), file.basename);
+      if (Object.hasOwn(values, "aliases")) {
+        const beforeAliases = fm?.aliases;
+        if (beforeAliases && !Array.isArray(beforeAliases) && typeof beforeAliases !== "string") {
+          throw new Error("现有 aliases 是复杂结构；为避免误改，请先在 Obsidian 原生属性面板整理。");
+        }
+        const oldAliases = new Set(normalizeStringList(beforeAliases).map(normalizeLinkName));
+        const added = normalizeStringList(values.aliases)
+          .filter((alias) => !oldAliases.has(normalizeLinkName(alias)));
+        this.assertUniqueLinkNames(added, path);
+      }
       return transformProperties(raw, values);
     });
   }

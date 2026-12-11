@@ -31,6 +31,7 @@ export interface ChangeRecord {
   formValues?: Record<string, unknown>;
   relationOrigins?: Record<string, RelationOrigin[]>;
   mtime: number;
+  contentSha256?: string;
 }
 
 function sameReference(reference: string | undefined, pathOrName: string): boolean {

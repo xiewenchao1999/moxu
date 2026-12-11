@@ -1,6 +1,139 @@
 # 验证记录
 
-日期：2026-12-05；第二轮筹备/大纲加固、第三轮中文属性中心与第四轮人物变化闭环完成于 2026-12-06；第五轮“少命令、自动化入口”与第七轮“写作侧栏与页面优化”完成于 2026-12-07；第八轮“A+B 写作交互与草稿保护”与第九轮“桌面多尺寸适配与视觉现代化”完成于 2026-12-10。
+日期：2026-12-05；第二轮筹备/大纲加固、第三轮中文属性中心与第四轮人物变化闭环完成于 2026-12-06；第五轮“少命令、自动化入口”与第七轮“写作侧栏与页面优化”完成于 2026-12-07；第八轮“A+B 写作交互与草稿保护”与第九轮“桌面多尺寸适配与视觉现代化”完成于 2026-12-10；第十一轮知识库生命周期、确定性标记与 Agent 交接完成于 2026-12-10。
+
+## 第十二轮：桌面端 Obsidian 原生融合（2026-12-11 上午）
+
+- **范围**：只改桌面端视觉与 `moxu-view-sidebar` 容器类，不改数据契约、知识扫描、状态机、命令或写入路径。设计取舍先写入 `DESIGN.md` 第十二轮。
+- **前后实测**：改造前截图 `docs/screenshots/20-ui-before-chapters.png`；改造后 `21-ui-native-chapters.png`、`22-ui-native-refined.png`、`23-ui-native-knowledge.png`（浅色）、`24-ui-native-knowledge-dark.png`（暗色）。默认主题实测页签由 **34px 高 / 8px 圆角 / 紫色底与下划线**变为 **30px / 4px / `background-modifier-hover` / 无阴影**；章节卡片由 **128px 高、12px 圆角、边框和阴影**变为 **110px 高、无外框、无阴影的分隔行**。宽屏项目头由约 83px 降到约 42px，作品、手稿、章节、今日在同一行。
+- **逐页布局**：章节、大纲、变化、设定、伏笔、知识、核对、写作在 1,098px 主窗格下 `scrollWidth===clientWidth`，`dev:errors` 无错误；1,874px 宽窗格同样无横向溢出。Minimal 与 Baseline 下知识页均为 `overflow=0`、指标截断 0、页签高 30px。
+- **窄窗与焦点**：CDP 模拟 1,000px 视口时主窗格被既有左右侧栏压缩到 **180px**，知识页无横向溢出；指标标签改为可换行后 `truncated=[]`。页签可通过键盘聚焦，计算 `outline-style=solid`。这是容器压力测试，不等于完整鼠标/读屏验收。
+- **弹窗回归**：暗色属性弹窗初次发现底部操作条固定 `±20px` 负边距，在当前 `.modal` 16px padding 下把内容撑到 534/514px。已改为不依赖主题 padding 的普通内容宽度吸底操作条；复测 `.modal-content` **scrollWidth=clientWidth=514**、`bodyOverflow=false`，截图更新为 `25-ui-native-property-modal-dark.png`。
+- **最终自动化**：`npm test -- --reporter=dot` **19 文件、240 项通过**；`npm run typecheck`、`npm run build`、`node --check main.js`、`git diff --check` 通过。最终 `main.js` **371,299 bytes**，SHA-256 `A0FC9893A05B65D3329F80310D5924E04C21C4D64ECDF817B4EF71D95CB884A7`，构建于 2026-12-11 11:20:39 +08:00。
+- **未验证**：未做 NVDA/读屏完整流程、高对比模式、其他第三方主题、移动端或 Sync；Minimal/Baseline 只覆盖桌面知识页布局，不代表所有页面和所有主题状态均逐一截图。未做纯鼠标完整新建作品/规则重放流程。
+
+## 第十一轮：知识库侧改造
+
+### 第十五次补强：溯源、审计缺失与容器宽度（2026-12-11 凌晨）
+
+本节是当前实现的最新证据；此前 226/227/228/230/232/233/234/235 项及 `362,857/362,955/365,568/367,379/368,810/369,140/369,052/369,137/369,291/369,635/370,121/370,200/370,256` bytes 均为过程快照，不冒充最终结果。
+
+- **最终自动化**：`npm test -- --reporter=dot` 为 **19 个测试文件、240 项通过**；`npm run build`（含 `tsc --noEmit`）与 `node --check main.js` 通过，单独 `npm run typecheck` 也通过；`git diff --check` 通过（仅 LF→CRLF 提示）。最终生产 `main.js` **371,156 bytes（约 362.46 KB）**，SHA-256 `3280DF694801B5D6EA24A4ABBD92E34BE5D21EB3373BF2EFFD2B53716AE6A3FC`，构建于 2026-12-11 01:46:09 +08:00。新增回归：实际外部规则 provenance、作者 route/冲突/state-only 置信域、词表容器/正则非法时回退且不覆盖、省略字段继承、作者审计文件不被扫描复活、缺失 `review.md` fail-closed 与显式确认重置。
+- **状态机补正**：route 只记录人工确定的归宿，不再把之后的状态永久钉为 `filed`；被活动创作产物引用后可进入 `linked/used`。归档、忽略、排除来源及 `_模板` 示例链接不再把目标误判为“已使用”；恢复来源后重新参与链接。新增“route 后被引用→used、来源归档→回到 filed”回归。2026-12-11 对 Novel 原库只读复扫仍为 26 活动、13 filed、13 linked、0 used、3 orphans、3 unresolved、0 属性/词表问题，结果在 `%TEMP%\moxu-knowledge\novel-current-r15.json`；未写原库。
+- **本轮代码修正的实际影响**：高优先级规则只命中当前目录时，`ruleId/version/confidence/moveBlocked` 全部跟随真正可提供的外部目标；作者移动标为 `author:route`，不再伪装成算法规则。非法词表不再让 `Object.entries(null)` 中断整页；但非法配置仍明确警告，不会被静默当成用户自定义生效。已初始化库缺失 `review.md` 时停止扫描，避免归档/忽略决定被遗忘；移动前先确认审计可写，重命名后先写 route，普通日志失败不回滚或阻断 route。
+- **独立终审与关闭证据**：另一位只读评审先报 **0 P0、2 P1**：忽略来源仍进入 active incoming；仅 `vocabulary.json` 存活时 review 缺失未阻止扫描。同时指出物理归档 restore、孤儿口径、英文章纲误报和分片缺顶层 `count` 四个 P2。均已修复并新增回归；同一评审复验确认 **2 个 P1、4 个 P2 全部 closed，未发现修复引入的可复现 P0/P1**。评审只核对定向行为，未代替全量 240 项测试和实机重建；这两项由最终命令与下述真实库冒烟补齐。
+- **最终原库口径复扫**：2026-12-11 使用最新活跃入链算法只读扫描 Novel，仍为 26 活动、13 filed、13 linked、0 used、3 orphans、3 unresolved、1 ambiguous、0 缺属性、0 词表越界、5 重名、5 别名冲突；10 个可孤儿条目中的 3 个为 `_共享资料/参考文献/1980-1998英国现实年表.md`、`AI写作技能调研.md`、`小说创作01/01-大纲/第一卷-卷名.md`。结果 `%TEMP%\moxu-knowledge\novel-current-r16.json`，未写原库。
+- **最终 bundle 幂等与零普通笔记改动**：2026-12-11 01:48 后在真实 Obsidian 中，example-vault 对 **10 个派生物**（index/marks/AGENTS/2 分片/3 上下文/Trae 规则等）连续两次重建 `changedFirst=[]、changedSecond=[]`；18 个非 `_moxu/.trae` Markdown 重建前后 `changedNotes=[]`。`.tmp-fresh-vault` 对 **7 个派生物**两次重建均无变化，4 个普通 Markdown 零改动；两库 `dev:errors` 均无错误，插件 main.js 副本 SHA-256 均为 `3280DF69…A3FC`。
+- **分片与 marks 实机复核**：example-vault 最新 bundle 下 22 活动/2 待分流，两个项目分片声明/筛选/文件条数为 **19/19/19、3/3/3**；旧的 6 个空域分片已作为过期派生物清理。`.tmp-fresh-vault` 为 8 活动/1 待分流，作品分片 **8/8/8**。example-vault 22 条 marks 均有 `ruleId/ruleVersion/confidence/confidenceScope/generatedAt`；当前 22 条均为 `state-only`（该库现有路径没有需要外部移动的活动建议），不是漏写规则。最新 9 个派生物连续两次重建 `changedFirst=[]、changedSecond=[]`。
+- **全新库删除重建与重启**：2026-12-10 23:58 至 2026-12-11 00:05，在 `.tmp-fresh-vault` 删除 `index.json`、`index.md`、`marks.json`、`AGENTS.md`、作品分片、1 个上下文包与 `.trae/rules/moxu-knowledge.md` 共 **7 个派生物**，经真实插件 API 重建并重新生成 AGENTS/context/Trae rule，**7/7 SHA-256 与删除前一致**。完整 `obsidian restart` 后 `loaded=true`、8 活动/1 待分流，7 个文件哈希不变、`dev:errors` 无错误。该验证早于最后的审计 fail-closed 改动；最后改动只影响缺失/不可读 `review.md` 的异常路径，正常库随后已重新加载并扫描成功。
+- **知识库页主题与窄窗实测**：在 `%TEMP%\moxu-ux-e2e` 独立配置、Obsidian 1.15.0、Minimal 9.1.4/Baseline 4.1.2 下，22 张知识卡片：窗格 680 px 与 980 px 均无横向溢出；左右侧栏展开、主窗格 **380 px** 时初次发现 4 列导致“未解析链接/收件箱超期”标签截断。已把知识库指标从窗口 `@media` 改为 `@container moxu`（900/560 px），复测 Minimal/Baseline 在 380 px 为 2 列、`truncated=[]`，380/980 px 均无横向溢出。截图 `docs/screenshots/19-fresh-knowledge-final.png`（79,903 bytes）是此前默认主题、全新库 346 px 内容宽度，8 卡片、无横向溢出；其中指标截断发生在修复前，不能作为修复后主题证据。其他第三方主题、高对比、移动端未验证。
+- **CLI 只读契约实测**：Obsidian 1.15.1 对 example-vault 实际执行 `base:query format=json`、`backlinks format=json`、`links total`、`unresolved total`、`orphans total`、`deadends total`、`properties format=json`、`property:read`、`outline format=json` 均有正常输出；`help` 也列出 `create/append/property:set/rename/move`。这些是 Obsidian CLI 能力，不是墨序自实现的命令；写入命令本轮未用于普通笔记。
+- **最新性能（本轮重跑）**：2026-12-11 00:57 左右，Node v22.14.0、9 次采样、1 次预热，`tests/benchmarks/knowledge-classification.mjs`：520 文件/950,726 UTF-8 bytes，中位 **13.79 ms**（11.59–15.25）；5,020 文件/9,512,729 bytes，中位 **101.66 ms**（89.87–136.77）。只测确定性分类，不含磁盘/YAML/metadataCache/UI。此前 13.29/87.47 ms、12.10/95.48 ms、11.23/84.16 ms 均为过程采样；README 的 249 ms 是更早历史，不作为本轮结果。
+
+### 第十二次补强：规则闭环、分片与权威字段（2026-12-10 晚）
+
+本节保留上一轮证据；最新结论以上一节为准。
+
+- **此前自动化（第十四次补强）**：末次 `npm test -- --reporter=dot` 为 **19 个测试文件、226 项通过**；`npm run typecheck`、`npm run build`（含 `tsc --noEmit`）与 `node --check main.js` 通过。当时生产 `main.js` **362,857 bytes**，SHA-256 `65638046C2019D77CCA9B3D41C10A3A99C9407170C2B6A87761838927122F46B`。此前 `83FE07…`、`362,629 bytes` 及 206/214/216/219/222/225 项均为过程快照；文档其他章节的旧数字只作历史。新增回归覆盖隐藏 `.trae` 目录、伪造生成头、扫描/重建失败、工具页返回、已回收/未来伏笔、开头水平线与完整 Markdown、未读/invalid 快照、EACCES、日志重建、链接缓存删除/变化、恢复清空 target、共享词表正反例、新建/别名唯一性与 marks 清空并发替换。
+- **新增回归**：未知 `when` 键拒绝路由；规则预览不改盘、保存哈希防并发、重复应用幂等、回退、行为版本单调、旧候选重试不降级；`marks.json` 时间在重复重建与删除后从日志恢复；归档/恢复、知识域分片、手写分片保护；别名/文件名冲突、数字/列表/日期/author 类型诊断；5,001 文件与 20,001 文件规模阈值；author/valid_as_of 属性 schema。
+- **最终性能（可复跑）**：`npm run benchmark:knowledge -- 500` 与 `-- 5000`，Node v22.14.0、9 次采样、1 次预热，脚本为 `tests/benchmarks/knowledge-classification.mjs`。500 章 + 20 人物为 **520 文件、950,726 UTF-8 bytes，中位 11.23 ms**（最小 9.63、最大 14.50）；5,000 章 + 20 人物为 **5,020 文件、9,512,729 UTF-8 bytes，中位 84.16 ms**（最小 77.97、最大 107.01）。只测确定性分类，不含读盘、YAML 解析、metadataCache、索引渲染或 UI，不是 Obsidian 全库扫描/启动承诺。此前临时脚本的 `size: raw.length` 是 UTF-16 字符串长度，旧“646,329/6,656,369 bytes”不是磁盘字节；对应 16.80/141.55 ms 仅保留为历史实现快照，不能与最终基准直接比较。
+- **真实 Obsidian 1.15.1 / example-vault**：新 bundle 重载成功，10 个 `moxu-writing:knowledge-*` 命令存在，`dev:errors` 无错误。扫描为 22 个活动条目、2 个待分流、0 别名冲突、0 属性类型错误，生成 **8 个分片**（2 作品 + 6 知识域）。`零属性旧稿` 有明确 `type: project` 与 `chapterFolder`，因此项目分片不是误判。
+- **真实幂等**：对 `index.json`、`index.md`、`marks.json` 与 8 个分片共 **11 个派生物**做 SHA-256 快照，连续两次重建 `changed=[]`；删除 `marks.json` 后重建，字节与删除前完全一致。
+- **真实规则更新**：临时把 `reference.priority` 500→501，`previewUnchanged=true`、`plannedChanges=1`、`plannedDiff=0`（只改优先级不改变当前目标，0 差异符合定义）；保存后 version=2。重复 `applyRuleUpdate(plan)` 后文件字节不变；旧候选重新预览 `changed=0`、版本保持 3（实机还执行过一次回退，reference 版本依次到 3）。测试后已把 `rules.json` 恢复为原始文本；`rules.history/`、`rules.before.json` 与日志中的测试事件保留为审计证据，未删除。
+- **同一原库只读复测**：2026-12-10 对 `C:\Users\xiewe\Documents\Obsidian\Project-X\AI_Workspace\Novel` 重新运行临时 `scan-real.mjs`，未创建 `_moxu`、未写原文件。原始文件 SHA-256 与上一轮 `novel-final.json` 比较 **123 个扫描记录的 raw/hash 变化为 0**；其中 112 个是基线脚本的 Markdown 文件，其余为附件，不能把旧比较里的“changed=123”误读成正文改写。当前活动口径：26 活动、74 归档、23 排除、覆盖率 100%、孤儿 3、未解析链接 3、歧义 1、缺必填属性 0、词表越界 0、重名 5、别名冲突 5、属性类型问题 0、YAML 错误 0、活动字节 279,619。
+- **比率分母（本轮补算）**：26 个活动条目中 25 个 Markdown、1 个附件；14 条非嵌入 wikilink 中 3 条未解析，未解析率 **3/14=21.43%**。孤儿率按“非 system/project、非目录说明/台账的可孤儿知识条目”计算为 **3/10=30%**；若按全部 26 个活动条目作粗分母则为 3/26=11.54%，两个口径不得混用。属性缺失与词表越界均为 **0/26=0%**，重名涉及 **5/26=19.23%**（不是 5 组），归宿覆盖 **26/26=100%**。旧基线只记录全库 56 条链接、9 未解析、14/21 孤儿、10 组重名，没有与当前一致的“必填属性缺失分母”和活动链接集合，因此**不计算伪造的前后改善率，也不把 9→3、14→3 解释为链接修复或内容质量提升**。上一轮 `missingPropertyValues=6` 的逐条明细没有保存在 JSON 中，无法完整追溯；复查时唯一可复现的活动缺口是 `小说创作01/01-大纲/章纲/说明.md`，原文明确要求不要加属性；已把该类说明归 `system`，没有修改原笔记。不能声称其余 5 条已逐条定位或修复。`totalBytes` 旧值 462,030 误汇总非活动文件，当前活动逐项求和 279,619。
+- **真实 CLI 契约**：根据本机 `obsidian help` 补齐并核对 `base:query`、`backlinks`、`links`、`unresolved`、`orphans`、`deadends`、`properties`、`property:read`、`outline` 以及 `create/append/property:set/rename/move` 参数；没有宣称这些命令由插件实现。
+- **最终 bundle 实机回归**：错误对话框通过标准窗口命令关闭后 CLI 恢复；最终导航修复后已重载，`dev:errors` 无错误。22 活动、8 分片、实时 `inboxOverdue=0`、序列化 `null`，11 个派生物连续重建 `changed=[]`，每条均有 `linkedFrom`。右侧「更多 → 知识」真实渲染 22 张卡片、7 个操作按钮，443 px 内容宽度 `scrollWidth=clientWidth=443`；主区域 1,064 px 同样无横向溢出。规则草稿命令实测创建 `rules.candidate.json`，无改动时差异弹窗保存按钮禁用、规则字节不变、558 px 弹窗无横向溢出。3 个真实章节上下文包重复生成字节一致。
+- **应用重启**：正常执行 `obsidian restart` 后库恢复，插件自动扫描为 22 活动 / 2 待分流、无错误；重启前后 11 个派生物磁盘 SHA-256 全部不变。这覆盖插件重载与完整应用重启，不等于 Sync 跨设备验证。
+- **实机发现并修复的导航问题**：右侧 companion 的 `companionTab === "more"` 分支排在 `companionTool` 前，导致「更多 → 知识/大纲/变化」只重绘工具列表。已把页面选择抽为 `companionPage`，选中工具优先于父级 more，返回按钮清空 tool；新增导航回归。修复后实机知识页正常。
+- **截图与真实导航（第十三轮）**：`obsidian dev:screenshot` 仍返回 `UnknownVizError`；改用 `dev:cdp method=Page.captureScreenshot` 成功取得真实 PNG，保存为 `docs/screenshots/18-knowledge-final.png`（112,176 bytes）。通过真实 DOM 事件验证右侧「更多 → 知识」渲染 **22 张 `.moxu-knowledge-note`**，顶部返回按钮存在；返回工具列表与再次点击「更多」均清空工具页，423 px 内容宽度 `scrollWidth=clientWidth=423`，无横向溢出。DOM 事件不是完整鼠标轨迹，未覆盖 FolderSuggest/确认框的每个点击。
+- **删除全部派生物后重建**：先把 15 个生成文件备份到 `%TEMP%\moxu-knowledge\derived-backup-612a73b2e51d45c0856a935f3e8789d8`，逐一验证 JSON 顶层 `generatedBy` 或 Markdown 文件头；只删除 `index.json`、`index.md`、`marks.json`、`AGENTS.md`、8 个分片和 3 个上下文包，规则/词表/review/日志/历史不动。通过真实插件 API 重建后 **15/15 存在，SHA-256 与删除前全部一致**。此前另对 16 个生成物（含 `.trae/rules/moxu-knowledge.md`）连续重建两次，`changed=0`。
+- **零普通笔记改动与重启**：对 `example-vault` 排除 `.obsidian`、`.git`、`_moxu`、`.trae` 后，操作前后 **普通笔记 changed=0**。正常 `obsidian restart` 后库恢复，插件自动扫描 22 活动 / 2 待分流，`dev:errors` 无错误；重启前后 16 个派生物 SHA-256 **changed=0**。
+- **Agent 交接复测**：第一次独立 Agent 仅凭旧上下文包发现缺少本章原文、变化证据不清，结论为不能完整对稿；据此补入本章原文、证据锚点与警告。第二次发现仍需另开前一章原文，再补入排序前一章原文/哈希及“不保证故事时间线”。第三次独立 Agent 只读 `AGENTS.md`、`index.json`、`index.md` 与第 4 章包，直接引用本章两句原文，确认**无需另开第 2 章即可完成本章结构对稿与顺序连续性核对，未发现未来章节泄露或把计划/actual 当已验证事实**；结论仅覆盖结构对稿，不等于文学审校或所有闪回关系。
+- **真实全新库验收已完成（2026-12-10 深夜）**：通过 Obsidian“打开本地仓库”系统对话框打开项目内 `.tmp-fresh-vault`，未改全局 vault 清单。新库首次显示插件 `enabled=true` 但未实例化，定位为 `app.plugins.isEnabled()=false`（受限模式）；执行官方 `plugins:restrict off` 后加载成功，`dev:errors` 无错误。随后真实执行：初始化创建 4 个目录与 `_moxu`；`writeProject` 创建《雾港》及标准目录；`type: character` 收件箱建议 `雾港/人物`，真实移动后正文逐字不变、状态 `filed`；再建 `type: material` 网页素材，通过真实 DOM 点击「预览并移动」→ 确认弹窗「确认移动」，文件落到 `雾港/素材/网页素材.md`，自动重建后 `filed`、待分流 0、活动 8。单条 `revoke-mark` 后为 `needs-review`、target 清空，重建后仍不复活；一键全清后 `marks.json` 为 0 条，重新扫描/重建按审计历史恢复派生标记（这是设计，不是删除作者决定）。生成 1 个真实章节上下文与 AGENTS/Trae 规则；正常重启后插件加载、活动与 filed 状态保持，无错误。全新库 10 个生成物连续两次重建 **changed=0**。
+- **“≤3 步”口径**：首次设置为初始化、新建作品、放入素材；日常已有作品后，收藏落位是「预览并移动」→「确认移动」2 次作者操作（把素材放进收件箱算收集动作）。初始化/建作品的 API 调用与素材的 DOM 点击均有实测，但没有用纯鼠标从零点击完整新建作品表单；因此不把“全流程鼠标步数”宣称为已逐项验收。
+- **真实 Obsidian 规模测试（2026-12-10 深夜）**：系统临时目录 `%TEMP%\moxu-scale-vault`，真实 Obsidian 1.15.1，未写作者原库。500 章时共 **501 个 Markdown、约 371 KB**，首次扫描 **61.70 ms**，随后 **26.10 / 14.50 ms**，`contextEnabled=true`。5,000 章时共 **5,001 个活动 Markdown、约 3.73 MB**（5,005 个 vault 文件，含插件配置），首次 **436.70 ms**，缓存后 **107.20 / 91.30 ms**；`files>5000` 正确使 `contextEnabled=false`、`externalSearchRecommended=false`，生成上下文在写文件前拒绝且 `contextFiles=0`，`dev:errors` 无错误。这里的耗时包含真实 `vault.cachedRead`、YAML、metadataCache 链接解析与分类，不等同启动耗时或 UI 渲染耗时；首次/缓存各只采样少量次数，不是分布基准。
+- **该时点仍未完成，后续状态见第十五次补强**：Minimal/Baseline 主题与知识库窄窗已在 2026-12-11 补测；移动端、Sync 跨端冲突、跨设备同步仍未验证。原生文件重命名和外部 YAML 修改不经过墨序唯一性校验，只能由扫描报告；Sync 并发新增同名/别名也不是原子锁。
+- **独立复核**：第一轮无 P0、8 个 P1；第二轮无新增 P1，既有 P1 关闭；第三轮指出 `adapter` 缺失导致测试失败、工具返回、自动重建、paid 分支等，均已补修。第四轮两个 P1（开头 `---` 剥离、未来回收伏笔泄露）与三个 P2 经独立复现确认 closed。逐条审计无 P0，指出生命周期文档/实现不一致、词表第二来源、真实新库未闭合；前两项已修并加回归，真实新库随后完成。唯一性、缓存 CAS 与文档/终审滞后项已补。终审发现 `custom-review` 可由表单保存却被 `allowedValues` 判越界；已让英文 status 统一使用 `vocabulary.states` 并加正反例，评审确认该 P1 closed，**就其已发现问题无未关闭 P0/P1**。该签字不覆盖未做的移动端、Sync、主题/窄屏与全量鼠标表单；5,000+ 真实文件已在临时库补测。
+
+### 第十轮目标验收矩阵（2026-12-10 末次审计）
+
+| 条款 | 结论 | 当前证据与边界 |
+|---|---|---|
+| 10.1 零正文改动 | **通过（限定已测范围）** | `example-vault` 排除 `.obsidian/.git/_moxu/.trae` 后普通笔记操作前后 SHA-256 `changed=0`；Novel 原库 123 条扫描记录 raw/hash 不变。未对未纳入快照的其他仓库作全量证明。 |
+| 10.2 幂等重建 | **通过** | example-vault 删除 15 个生成文件后重建，15/15 哈希一致；另 16 个生成物及全新库 10 个生成物连续重建 `changed=0`。最新 bundle 下 example-vault 9 个派生物两次重建 `changed=[]`；全新库删除 7 个派生物后重建 7/7 哈希一致（详见第十五次补强）。 |
+| 10.3 指标前后对比 | **通过（同字节同算法回放）** | 基线 JSON 的 112 个 Markdown SHA-256 与当前逐文件 **112/112 一致、0 缺失、0 变化**。用当前分类器回放这 112 个原始文件，与当前同子集相比 `sameMetrics=true、sameNotes=true`：活动 25、覆盖 100%、孤儿 3、未解析 3、歧义 1、缺属性 0、词表越界 0、重名 5、别名冲突 5。含附件的全当前口径为 26 活动，比率为 3/10 可孤儿条目、3/14 活动链接。原始手工基线 9/56 未解析、14/21 孤儿、10 组重名是不同算法/分母，不声称改善；回放是 2026-12-11 基于未变字节的可复现计算，不冒充改造当时曾运行同一算法。 |
+| 10.4 对抗夹具 | **通过** | 19 个测试文件、240 项通过，覆盖无 YAML、非法/复杂 YAML、点号/超长键、重名、Sync 副本、断链、空正文、导出目录、路径穿越、并发修改、畸形词表与审计缺失；失败均有下一步错误。 |
+| 10.5 真实旧稿迁移 | **按用户新口径豁免阻塞** | 用户明确改为全新库、不考虑旧稿旧文件；保留只读兼容与 Novel 零改写复测，不声称完成真实旧稿迁移。 |
+| 10.6 作者可感知 | **基本通过，全鼠标计步未完成** | 真实新库完成初始化、建作品、人物/素材落位；日常移动为预览+确认 2 步。一键清空与单条撤销实测，标记含 `ruleId@version/confidence/confidenceScope/generatedAt`；作者 route、规则命中、规则冲突和纯状态各有明确来源。完整新建作品表单未用纯鼠标逐项操作。 |
+| 10.7 Agent 交接 | **通过（结构对稿范围）** | 独立 Agent 只读契约、索引与第 4 章包，引用本章和前一章原文完成顺序连续性检查；无未来泄露，未写文件。不等同文学审校、全部闪回关系或任意任务。 |
+| 10.8 测试/类型/构建 | **通过** | 240 项测试、`tsc --noEmit`、生产构建、`node --check` 全过；未放宽测试阈值。 |
+
+**总判定**：10.1–10.8 按各自限定口径均有通过证据；10.5 按用户“全新库、不考虑旧稿”的明确调整豁免真实旧稿迁移，10.3 用 112/112 未变字节完成同算法前后回放。不能据此声称链接/属性/重名质量因插件而提升：同算法结果本来就没有变化。未做的移动端、Sync 跨端冲突/跨设备同步、其他主题/高对比和完整纯鼠标新建作品表单属于**环境/交互覆盖限制**，不能写成已验证，也不被桌面 API/DOM 证据替代。
+
+### 自动化与性能（上一轮基线）
+
+- 最终全量：**19 个测试文件、183 项通过**；`npm run build`（含 `tsc --noEmit`）、`npm run typecheck`、`node --check main.js` 均通过，生产 `main.js` 约 316.7 KB。
+- 新增 `knowledge.test.ts`（14 项）、`knowledge-repository.test.ts`（11 项，含路径穿越、二进制附件、非法规则与未知索引版本）、`knowledge-adversarial.test.ts`（4 项）、`sha256.test.ts`（5 项），并更新导航测试。
+- SHA-256 为无依赖实现；与 Node `crypto` 在空串、中文、1000 字符与 65536 字节输入上一致，避免 Obsidian 浏览器/移动端依赖。
+- 500 章 + 20 人物、520 文件、341,486 字节的纯分类基准，7 次采样中位 **11.98 ms**、最大 **14.57 ms**（Node 22.14，不含读盘、YAML 解析、metadataCache 链接解析与 UI）。真实 `Novel` 112 个 Markdown + 附件的端到端模拟扫描约 **23.37 ms**（含 Node 读文件/YAML 解析/链接模拟，不含 Obsidian metadataCache）。5,000 章 + 20 人物、5,020 文件、3,422,489 字节的同口径基准中位 **68.16 ms**、最大 **90.79 ms**。以上不是全 vault 启动性能承诺；5,000 文件阈值仍需真实 Obsidian 全量读取验证。
+
+### 真实 Obsidian 1.15.1（example-vault）
+
+本机 Obsidian 为 1.15.1 / installer 1.15.0；官方新 CLI 的 `files` 不存在，但 `eval`、`plugin:reload`、`dev:errors`、`dev:screenshot` 可用。`plugin:reload` 曾出现返回成功但旧 bundle 未更新的情况，最终通过构建哈希、行为断言与完整重启排查；后续应以行为与文件哈希为准。
+
+| 项目 | 实测结果 |
+|---|---|
+| 插件加载 | 新 `main.js` 复制到 `example-vault/.obsidian/plugins/moxu-writing/`；`knowledge` 模块存在；`dev:errors` 无本轮异常 |
+| 扫描 | 22 个原始活动条目，2 个无 YAML 旧稿 `needs-review`；0 YAML/读取错误、0 重名、2 个未解析链接 |
+| 索引 | `_moxu/index.json`、`index.md`、`marks.json` 生成；包含 `moxu-generated` 标记；连续两次重建字节一致（`sameTwice=true`） |
+| 上下文 | 为当前《雾港》生成 3 个章节包；只含上一章 summary，不含未来章节；单元测试验证未来内容与上一章 outline/hook 不进入事实区 |
+| Agent 契约 | `_moxu/AGENTS.md` 生成，根 `AGENTS.md` 未修改 |
+| 忽略/恢复 | `dismiss` 后 `ignored`，`restore` 后 `needs-review`，历史行保留 |
+| 多作品收件箱 | 两个作品时不猜唯一目标，返回 `target=null`，要求手动选目录；单作品作用域由测试覆盖 |
+| 移动 | 临时 E2E 人物经 SHA-256 校验与 `fileManager.renameFile` 成功移动，正文/YAML 原样；测试文件已删除。期间暴露的“多作品误回退到根目录”已修复并新增行为验证 |
+| UI | 主区域「知识」页显示指标、操作与分流卡片；23 张临时卡片时 `.moxu-main` 无横向溢出；截图 `%TEMP%\moxu-knowledge\knowledge-page.png` |
+| 零正文改动 | 对 23 个既有非 `_moxu` 文件做 SHA-256 快照，扫描/重建/契约/上下文/清空标记后：`changed=[] removed=[] added=[]` |
+| 清空标记 | `marks.json` 可清空；规则、词表、review、日志与索引不被删除 |
+
+**未完成或不能声称已验证：**
+
+- 没有在真实 `Novel` 原库写入；只做只读扫描。真实旧稿的移动、规则重放与长期使用尚未在原库验收。
+- 隔离 `%TEMP%\moxu-e2e` 的独立 Obsidian profile 两次启动后退出，未完成独立窗口中的单作品 UI 点击；移动通过真实插件 API 执行，确认弹窗与 FolderSuggest 的完整鼠标点击未逐项验收。
+- 未做 Minimal/Baseline 主题、窄屏、移动端、Obsidian Sync 冲突与 5,000+ 文件实测。
+- 规则重放、手动选目录、规则编辑 UI 只完成代码路径/单元测试或命令入口，未做完整 UI 点击。
+- `example-vault` 原本已有未提交修改；本轮只更新插件目录构建产物、新增/删除临时 E2E 笔记与 `_moxu` 派生物，未回滚作者原有改动。
+
+### 独立复核与返工
+
+独立评审首轮结论为「需修复后交付，无 P0、8 个 P1」。已逐项修复并新增回归：
+
+1. 二进制附件改用 `readBinary` 哈希，移动时同样按二进制校验；
+2. 规则冲突时清空最高优先级 target，UI 不显示直接移动，只允许手动选目录；
+3. `restore` 对 ignored/filed/archived 均回到当前路径待分流；
+4. route 审计同时保存旧 `path` 与移动后 `newPath`，新路径优先匹配；
+5. 缓存复用文本时每轮重新解析链接，新建/删除目标不再让 unresolved 长期陈旧；
+6. 未解析、歧义、缺属性、词表、重名、YAML 错误与字节指标只统计活动文件；
+7. `rules.json` 无效时停止归宿建议，但保留只读扫描；
+8. 带生成标记的未知 `index.json` 主版本拒绝覆盖。
+
+另修复：上下文文件名加入路径哈希避免覆盖；重建时只删除带生成标记的陈旧上下文包；生成文件校验改为文件头/JSON 顶层标记；`inboxAgeDays` 不进入确定性 JSON。返工后测试与真实 Obsidian 快速回归无错误；第二轮独立复核结果见下节。
+
+### 全新库验收口径（2026-12-10 用户明确调整）
+
+目标改为**全新库从零使用，不考虑旧稿旧文件**。因此“真实旧稿迁移零丢失/零改写”不再是阻塞验收；已有旧稿只读兼容代码保留，但不继续扩大范围。
+
+- 新增「初始化知识库目录」命令与空库欢迎页入口：创建 `00-收件箱/`、`素材/`、`参考文献/`、`附件/`、`_moxu/`，不创建示例笔记。
+- 新建作品标准目录增加 `附件/`；无作品时素材、参考、附件使用 vault 根目录，有作品时使用作品 `附件/`。
+- `tests/fresh-vault.test.ts` 现有 9 项通过：空库初始化 → 收件箱人物建议 → 确认移动 → 新路径 filed 且正文不变；归档/恢复与域分片；手写分片保护；隐藏 Trae 目录与手写规则保护；未读/invalid 上下文拒绝；EACCES；日志重建；二进制附件移动与索引幂等。
+- Agent 交接实测：早期版本仅能区分计划/摘要/人物状态，但不足以独立对稿；第十三轮补齐本章与前一章原文、变化证据后，第三次复测通过。以第 25 行的最终记录为准，不把早期结论当作最终验收。
+- 因系统配置安全策略阻止修改 AppData 的 Obsidian vault 清单，未在第二个真实 Obsidian 窗口完成全新库点击；上述从零流程为内存 Vault 集成测试 + 真实 Obsidian 既有库 API/UI 验证，不声称已完成全新库鼠标点击验收。
+- 第二轮复核发现的移动后恢复、语义非法规则、归档重名统计与 AGENTS 二次生成问题均已修复；对应回归包含移动后 restore/dismiss、`properties:null` + `pathIncludes` 非数组、作者归档重名、AGENTS 连续生成。最终 183 项通过。指定四项复核中前三项已由评审确认关闭，最后一项重名统计在评审后修复，**尚未取得最终复核签字**。
+- 全新库真实手动验收最短路径：打开空 vault → 启用墨序 → 欢迎页「初始化知识库」→ 新建作品 → 往 `00-收件箱` 放一条 `type: character` 笔记 → 知识页「预览并移动」→ 重建索引 → 生成章节上下文与 Trae 规则。
+
+### 真实 Novel 基线（只读，仅作历史参考）
+
+见 `RESEARCH.md` 第十一轮。最终分类器：26 活动、74 归档、23 排除、0 待分流、13 filed/13 linked、3 孤儿、9 未解析链接、3 歧义链接、6 中文必填属性缺口、0 词表越界。覆盖率不等同于使用率。
 
 ## 自动化
 

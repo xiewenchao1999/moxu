@@ -1,4 +1,4 @@
-export type ToolTab = "write" | "chapters" | "outline" | "changes" | "bible" | "threads" | "checks";
+export type ToolTab = "write" | "chapters" | "outline" | "changes" | "bible" | "threads" | "knowledge" | "checks";
 
 export type CompanionTab = "write" | "lookup" | "more";
 
@@ -9,6 +9,7 @@ export const TOOL_TABS: readonly ToolTab[] = [
   "changes",
   "bible",
   "threads",
+  "knowledge",
   "checks",
 ];
 
@@ -43,6 +44,32 @@ export function isToolTab(value: string | null | undefined): value is ToolTab {
 
 export function isCompanionTab(value: string | null | undefined): value is CompanionTab {
   return value != null && COMPANION_TAB_SET.has(value);
+}
+
+export type CompanionPage = "write" | "lookup" | "more" | ToolTab;
+
+export function companionPage(tab: CompanionTab, tool?: ToolTab): CompanionPage {
+  if (tab === "lookup") return "lookup";
+  // A selected tool is a drill-down from "more"; it must take precedence over
+  // the parent tab, otherwise every tool click renders the tool grid again.
+  if (tab === "more" && tool) return tool;
+  return tab;
+}
+
+export function companionTabSelection(tab: CompanionTab): {
+  tab: CompanionTab;
+  tool?: ToolTab;
+} {
+  // Every primary tab, including "more", exits a tool drill-down. This makes
+  // the visible "更多" tab a reliable return path as well as the back link.
+  return { tab, tool: undefined };
+}
+
+export function companionBack(currentTab: CompanionTab, currentTool?: ToolTab): {
+  tab: CompanionTab;
+  tool?: ToolTab;
+} {
+  return currentTool ? { tab: "more", tool: undefined } : { tab: currentTab, tool: currentTool };
 }
 
 export function primaryNavigation(mode: "main" | "sidebar"): Array<ToolTab | "lookup" | "more"> {
@@ -152,5 +179,5 @@ export function selectionDraft(
 }
 
 export function isConcurrentModificationMessage(message: string): boolean {
-  return /在读取后被修改|已在外部修改|读取期间文件发生变化/.test(message);
+  return /在读取后被修改|已在外部修改|读取期间文件发生变化|SHA-256 不一致/.test(message);
 }

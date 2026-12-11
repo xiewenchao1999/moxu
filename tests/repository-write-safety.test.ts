@@ -12,6 +12,16 @@ function repositoryWith(files: FakeFile[]) {
   const byPath = new Map(files.map((file) => [file.path, file]));
   const vault = {
     getFileByPath: (path: string) => byPath.get(path),
+    getAbstractFileByPath: (path: string) => byPath.get(path),
+    read: async (file: FakeFile) => file.raw,
+    createFolder: vi.fn(async () => {}),
+    getMarkdownFiles: () => files,
+    create: vi.fn(async (path: string, raw: string) => {
+      const file: FakeFile = { path, basename: path.split("/").pop()!.replace(/\.md$/, ""), stat: { mtime: 11 }, raw };
+      files.push(file);
+      byPath.set(path, file);
+      return file;
+    }),
     process: vi.fn(async (file: FakeFile, transform: (raw: string) => string) => {
       const next = transform(file.raw);
       file.raw = next;
@@ -19,8 +29,9 @@ function repositoryWith(files: FakeFile[]) {
       return next;
     }),
   };
-  const app = { vault, metadataCache: {} } as never;
-  return { repo: new NovelRepository(app), vault, files };
+  const metadataCache: { getFileCache: (file: FakeFile) => { frontmatter: Record<string, unknown> } | null } = { getFileCache: () => null };
+  const app = { vault, metadataCache } as never;
+  return { repo: new NovelRepository(app), vault, metadataCache, files };
 }
 
 const chapter = (raw: string, mtime = 10): FakeFile => ({
@@ -112,6 +123,19 @@ choice: null
     expect(file.raw).toContain("summary: 旧摘要");
   });
 
+  it("rejects changed content by hash even when mtime is unchanged", async () => {
+    const original = `---\nsummary: 旧摘要\n---\n正文\n`;
+    const file = chapter(original, 10);
+    const { repo } = repositoryWith([file]);
+    const { sha256Hex } = await import("../src/knowledge/sha256");
+    const expectedHash = sha256Hex(original);
+    file.raw = `---\nsummary: 外部新摘要\n---\n外部新正文\n`;
+    await expect(repo.updateProperties(file.path, { summary: "旧表单覆盖" }, { mtime: 10, contentSha256: expectedHash }))
+      .rejects.toThrow(/SHA-256 不一致/);
+    expect(file.raw).toContain("外部新摘要");
+    expect(file.raw).toContain("外部新正文");
+  });
+
   it("re-checks mtime inside process after an external modification", async () => {
     const file = chapter(`---\nsummary: 旧摘要\n---\n正文\n`, 10);
     const { repo, vault } = repositoryWith([file]);
@@ -120,6 +144,56 @@ choice: null
       return transform(target.raw);
     });
     await expect(repo.updateProperties(file.path, { summary: "覆盖" }, 10)).rejects.toThrow(/修改/);
+  });
+
+  it("blocks a new alias owned by another note but preserves existing-history edits", async () => {
+    const target = chapter(`---\naliases: [旧名]\nsummary: 旧摘要\n---\n正文\n`);
+    const other: FakeFile = {
+      path: "另一本书/人物/林澈.md", basename: "林澈", stat: { mtime: 10 },
+      raw: "---\naliases: [共用名]\n---\n",
+    };
+    const { repo, vault, metadataCache } = repositoryWith([target, other]);
+    (vault as unknown as { getMarkdownFiles: () => FakeFile[] }).getMarkdownFiles = () => [target, other];
+    const metadata = {
+      getFileCache: (file: FakeFile) => ({ frontmatter: file === target ? { aliases: ["旧名"] } : { aliases: ["共用名"] } }),
+    };
+    metadataCache.getFileCache = metadata.getFileCache;
+
+    await expect(repo.updateProperties(target.path, { aliases: ["旧名", "共用名"] }))
+      .rejects.toThrow(/共用名.*另一本书\/人物\/林澈\.md/);
+    expect(target.raw).toContain("aliases: [旧名]");
+
+    await repo.updateProperties(target.path, { summary: "新摘要" });
+    expect(target.raw).toMatch(/summary: ["']?新摘要/);
+    await repo.updateProperties(target.path, { aliases: [] });
+    expect(target.raw).toContain("aliases: []");
+  });
+
+  it("blocks a new note whose basename or initial alias collides anywhere in the vault", async () => {
+    const existing: FakeFile = {
+      path: "书/人物/林澈.md", basename: "林澈", stat: { mtime: 10 },
+      raw: "---\naliases: [阿澈]\n---\n",
+    };
+    const { repo, vault, metadataCache, files } = repositoryWith([existing]);
+    (vault as unknown as { getMarkdownFiles: () => FakeFile[] }).getMarkdownFiles = () => [existing];
+    (vault as unknown as { create: (path: string, raw: string) => Promise<FakeFile> }).create = async (path, raw) => {
+      const file: FakeFile = { path, basename: path.split("/").pop()!.replace(/\.md$/, ""), stat: { mtime: 11 }, raw };
+      files.push(file);
+      return file;
+    };
+    metadataCache.getFileCache = () => ({ frontmatter: { aliases: ["阿澈"] } });
+
+    await expect(repo.create("另一本书/人物/林澈.md", "正文")).rejects.toThrow(/林澈.*书\/人物\/林澈\.md/);
+    await expect(repo.create("书/人物/新人物.md", "---\naliases: [阿澈]\n---\n")).rejects.toThrow(/阿澈.*书\/人物\/林澈\.md/);
+    expect(files).toHaveLength(1);
+  });
+
+  it("does not treat generated _moxu notes as link-name owners", async () => {
+    const generated: FakeFile = {
+      path: "_moxu/AGENTS.md", basename: "AGENTS", stat: { mtime: 10 }, raw: "generated",
+    };
+    const { repo } = repositoryWith([generated]);
+    await expect(repo.create("书/AGENTS.md", "# 作者规则")).resolves.toBeDefined();
   });
 
   it("re-checks mtime before a queued order write", async () => {

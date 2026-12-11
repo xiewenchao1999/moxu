@@ -54,7 +54,7 @@ describe("inline outline save", () => {
 
 describe("project scaffold", () => {
   it("covers every folder later notes are written into", () => {
-    for (const name of ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "导出"]) {
+    for (const name of ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "导出", "附件"]) {
       expect(PROJECT_SUBFOLDERS).toContain(name);
     }
   });

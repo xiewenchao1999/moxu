@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && node esbuild.config.mjs production",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "benchmark:knowledge": "vite-node tests/benchmarks/knowledge-classification.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

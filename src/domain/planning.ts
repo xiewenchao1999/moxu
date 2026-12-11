@@ -13,7 +13,10 @@ export interface FolderCandidate {
 }
 
 /** Folders a new project gets in one step, so later notes never need mkdir. */
-export const PROJECT_SUBFOLDERS = ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "导出"] as const;
+export const PROJECT_SUBFOLDERS = ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "导出", "附件"] as const;
+
+/** Vault-level capture and shared knowledge folders for a fresh vault. */
+export const KNOWLEDGE_BASE_FOLDERS = ["00-收件箱", "素材", "参考文献", "附件"] as const;
 
 /**
  * Rank existing folders as chapter-folder candidates for a project folder.

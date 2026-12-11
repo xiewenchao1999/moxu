@@ -228,6 +228,162 @@
 - 变量审计：不再存在三种主题下都未定义且无回退的变量。
 - `npm test`、`npm run typecheck`、`npm run build`、`node --check main.js` 通过。
 
+## 第十一轮：知识库生命周期、确定性标记与 Agent 交接（2026-12-10）
+
+### 要解决的问题
+
+- 收藏、剪藏、灵感、素材、参考资料与附件没有统一的进入、分流、关联、使用和退场路径；只建目录不能给出可判定的归宿。
+- 自动判断若混入语义猜测，误标比不标更糟；派生结果若写进人工属性，会污染 Bases 与旧稿。
+- 现有 `Novel` 工作区使用中文属性与路径约定，不能把缺少墨序英文 `type` 判成缺陷，也不能为了指标批量补字段。
+- Agent 需要先读索引与上下文，而不是遍历整库、把计划当事实或误改装配产物。
+
+### 消费者与契约边界
+
+| 生产者 | 数据 | 现有/计划消费者 | 兼容规则 |
+|---|---|---|---|
+| 墨序知识库扫描 | `_moxu/index.json`、`_moxu/index.md` | 本插件 UI、Trae/其他 Agent、外部脚本 | `schema: moxu.knowledge-index.v1`；只允许向后兼容新增字段；未知主版本拒绝覆盖并提示升级 |
+| 作者编辑 / 插件生成默认值 | `_moxu/rules.json`、`_moxu/vocabulary.json` | 分类器、体检、Agent | 缺省字段使用 v1 默认值；非法规则文件停止路由建议但不影响只读扫描；词表逐容器校验，非法时整体回退内置词表并显示原因、不覆盖原文件；规则语义变化必须提升 `version` |
+| 作者与 UI 追加 | `_moxu/review.md` | 分类器、审计、Agent | append-only；同一对象后出现的 `restore` 覆盖先前 `dismiss`/`route`，不删除历史行 |
+| 既有笔记与中文/英文属性 | 普通 Markdown/YAML、路径、链接 | Obsidian、Bases、墨序、PowerShell 工具、Agent | 只读；未知类型/状态只报告，不自动改名、不补写 |
+| 墨序章纲与成稿摘要 | 既有章节/人物/规则/伏笔/变化字段 | 写作伴侣、`_moxu/context/`、Agent | 既有字段语义不变；上下文包只读，不回写 |
+
+未知外部脚本按高风险消费者处理：索引只承诺上述 v1 字段，不承诺内部缓存、排序之外的偶然路径或未文档化字段。
+
+### 生命周期状态机
+
+状态是**派生视图**，除非作者显式改变归档/忽略决定，不向笔记写入状态。
+
+| 状态 | 进入条件 | 唯一合法出口 |
+|---|---|---|
+| `needs-review` | 在收件箱/未识别位置、规则冲突、Sync 冲突副本、无法安全解析 | 接受一条归宿建议后 → `filed`；显式忽略后 → `ignored`；显式归档后 → `archived` |
+| `filed` | 位于可识别的资料/设定/大纲/场景等归宿目录，或有作者 `route` 决定 | 被章节、章纲、变化或作品笔记直接引用后 → `linked`；显式归档 → `archived` |
+| `linked` | 至少一个来自章节/章纲/场景/变化/作品索引的有效入链，或位于这些创作目录 | 被章节/变化/作品实际引用后 → `used`；显式归档 → `archived` |
+| `used` | 被章节正文、章纲、变化记录或作品索引直接链接/使用 | 显式归档 → `archived` |
+| `archived` | 位于 `_归档/`、`_archive/`、`Archive/`，或作者对任意活动条目显式归档 | 作者显式恢复可清除“作者决定归档” → `needs-review`；但**物理位于归档目录且路径不变时仍为 `archived`**，必须先移出归档目录才会重新参与活动指标；恢复同时清除旧建议目标 |
+| `ignored` | 作者对任意非排除活动条目明确忽略 | 仅允许作者 `restore` → `needs-review`，并清除旧建议目标 |
+| `excluded` | `.obsidian/`、`.git/`、`.trash/`、`_moxu/`、`_模板/`、`_tools/`、`_工具/`、导出稿 | 不参与覆盖率、孤儿与收件箱统计；路径变化后重新分类 |
+
+`linked` 与 `used` 的区别只看入链来源是否属于创作产物；不推断情节重要性。`filed` 不要求已经有链接。`filed/linked/used` 是每次扫描根据当前路径与链接重算的**派生使用状态**，不是不可逆审批：链接删除、来源文件归档或目录变化后可以从 `used` 回到 `linked/filed`，这不是作者执行了“降级”。作者显式 `archive/ignore/restore/route/revoke` 才进入 append-only 审计；历史日志保留曾经发生的决定，不把派生状态伪装成永久事实。
+
+#### 按实体的状态与转移
+
+下表是同一知识状态机在不同实体上的适用范围；`—` 表示不单独建模，并非禁止该文件存在。灵感无法由插件判断时归 `inbox/unknown`，不自动变成“设定”。
+
+| 实体（`kind`） | 进入 `filed` 的判定依据 | `linked → used` 的确定性依据 | 退场与限制 |
+|---|---|---|---|
+| 素材 `material`、灵感 `inbox` | 作者接受规则建议或手动移动到素材/灵感目录；未识别时留在 `needs-review` | 被章节正文、章纲、场景、变化或作品索引直接解析链接；只有其他素材互链时为 `linked`，不冒称 `used` | 可 `archive/ignored/restore`；不自动删除、不推断“已消化” |
+| 资料 `reference` | 位于参考文献/资料目录，或有作者 `route` | 同上；论文/剪藏被创作产物引用后才是 `used` | 可归档/忽略；来源、标题与摘要只读，不做语义引用完整性判断 |
+| 附件 `attachment` | 位于作品/共享 `附件/`；无入链仍可 `filed`，同时报 `attachment-unlinked` | Markdown 中的嵌入或普通链接经 metadata cache 解析到该附件；不按图像/PDF 内容猜关联 | 只能进入 `附件/`，禁止移入正文；可归档，不自动清理“未使用附件” |
+| 设定 `character/location/world/faction/item/rule/arc/foreshadow` | 位于对应设定目录、既有 `type` 能识别且有确定归宿，或作者 route | 被章节/章纲/场景/变化/作品索引直接链接；人物出场、伏笔埋设/兑现等业务状态另由 `status/planted/payoff` 表示 | 可归档/恢复；知识状态不改变人物生死、伏笔回收、卷完成等权威业务字段 |
+| 章节产物 `chapter/scene/chapter-outline/change` | 位于正文、场景、章纲或变化目录即有确定分类；无 YAML 不强迫补写 | 这些创作文件之间及作品索引的有效入链只表示结构关联；`change` 是否为事实仍只看作者维护的 `status=actual` 与证据锚点 | 可归档但不批量改 `status`；`outlined/draft/revising/final`、`planned/actual` 是写作/记录状态，不是知识库生命周期状态 |
+| 项目与系统 `project/system` | 项目索引、`.base/.canvas`、目录说明等有确定系统位置 | 不参与“知识使用价值”排名；即使有入链也不做剧情推断 | 排除项按路径处理；不把系统文件当素材清理 |
+
+唯一人工出口仍是：`needs-review → filed`（接受移动）、任意非排除活动态 → `archived/ignored`（显式决定）、`ignored` 与“仅由作者决定归档”的条目 → `needs-review`（restore），以及 `revoke-mark → needs-review`。物理归档路径不被 restore 自动移出，因此仍为 `archived`；需作者先移动文件。`filed/linked/used` 之间只由当前路径与链接重算，不需要也不允许 Agent 为“推进流程”批量改状态。
+
+### 归宿规则
+
+- 默认规则只使用确定性信号：路径、文件名、扩展名、既有 YAML 键值、墨序 `type`、中文章/卷/定位等属性、链接关系。
+- 每条规则包含 `id`、`version`、`enabled`、`priority`、`confidence`、`when`、`target`、`allowMove`、`authorOverride`。`allowMove` 是该规则能否提供快捷移动的技术开关；`authorOverride=false` 时只保留建议与审计，不显示“预览并移动”，作者仍可手动选目录或显式追加 review 决定。默认 `authorOverride=true`；旧规则缺省按 true 处理。许可取自**最终外部目标对应的规则**，不是已命中当前目录的最高优先级规则；多个不同目标冲突时仍不提供移动。
+- 目标支持 `{{projectFolder}}`、`{{bookFolder}}`、`{{vaultRoot}}` 占位符。识别到作品索引时 `projectFolder` 为其所在目录；识别到含 `00-设定/`、`01-大纲/` 的书籍根时 `bookFolder` 为该根。
+- 多条命中给出不同目标时标记 `rule-conflict`，进入 `needs-review`，不按数组顺序偷偷裁决；目标相同则取优先级最高者，并在建议中列出全部命中规则。
+- 规则变更提供 dry-run：同一批文件分别用当前规则与待保存规则计算，输出 `path: oldTarget -> newTarget`，确认后才保存。`previewRuleUpdate` 不写任何文件；`applyRuleUpdate` 绑定预览时 `rules.json` 的 SHA-256，写入前再次校验，外部并发修改会拒绝。重复应用同一已保存候选是幂等 no-op；当前文件既不是预览基线也不是候选结果时停止。
+- 规则草稿为 `rules.candidate.json`，首次命令只创建并打开；作者保存草稿后再次执行命令才生成差异。实际行为（排除 `version`）变化时，该条规则版本在当前值、历史文件与版本事件的最大值上递增；未变化规则不得因旧候选重试而降级。`rules.json` 顶层 `version` 单调不减。
+- 每次成功保存前，原规则逐字写入 `rules.history/<timestamp>-<baseHash>.json`，永不覆盖；`rules.before.json` 只是最近一版的回退指针，可在哈希校验后更新。更新计划会读取全部历史版本；任一历史 JSON 损坏或语义非法时停止保存/回退并指出路径，不静默跳过而复用版本号。日志中损坏的版本事件可忽略，因为历史文件与当前规则仍是主版本来源。回退使用旧规则内容，但按上述规则生成新版本，禁止同一 `ruleId@version` 对应两套行为。保存规则不移动文件。
+- 判不了就是 `needs-review`，置信度不得被当成自动移动许可。任何移动都必须单条预览、显式确认，并通过 Obsidian `fileManager.renameFile` 以更新链接。
+- 收件箱默认包括 `00-收件箱/`、`Inbox/`、`收集/`、`剪藏/`；超过 `inboxDays`（默认 7）显示超期提醒，不自动移动、不自动删除。多作品时库外收件箱不得默认选择某一本书；只有检测到唯一作品/书根时才使用其作用域，否则 `target=null`，由作者手动选目录。
+- 附件建议进入所属作品/书籍的 `附件/`，共享资料进入共享附件目录；绝不进入 `正文/`、`02-正文/` 或 `02-正文/场景/`。附件的 `linkedFrom` 只来自已解析的确定性链接；无入链时添加 `attachment-unlinked`，提示人工关联，不按文件名或图像内容猜测章节，也不自动删除。
+
+### 派生标记与人工权威
+
+- 派生标记默认只写入 `_moxu/marks.json` 与内存 UI，**不写入笔记 YAML**。字段为 `path`、`contentSha256`、`kind`、`state`、`ruleId`、`ruleVersion`、`confidence`、`confidenceScope`、`target`、`reasons`、`fingerprint`、`generatedAt`。`confidenceScope` 为 `destination-and-state`（实际外部目标命中的规则）、`state-only`（只有状态分类、没有移动建议）、`author-decision`（作者 route，固定 `author:route@v1/confidence=1`，不是算法置信度）或 `rule-conflict`（`builtin:rule-conflict`，不伪造单一规则）。当前目录规则被排除后，provenance 与 `moveBlocked` 必须跟随实际选中的外部规则；多目标冲突保留 `candidates`，不得取最高优先级冒充唯一解释。`fingerprint` 由路径、内容哈希、类型、状态、规则 ID/版本、置信度、置信域、目标和理由计算；相同 fingerprint 沿用原 `generatedAt`，变化后才生成新时间。项目、章节和系统文件没有归宿规则时，`ruleId="builtin:state"`、`ruleVersion=1`、`confidence=0`、`confidenceScope="state-only"`，明确表示只有确定性状态分类、没有移动建议置信度；有归宿规则时 `confidenceScope="destination-and-state"`，不得把前者误读成低置信移动建议。
+- 每次出现新 fingerprint 时，把不含正文的 `moxu-marks {…}` 事件追加到 `log.md`。删除 `marks.json` 后可由现有标记与日志恢复时间；`moxu-marks-clear` 是清空边界，之后重建不会从更旧事件复活已清除时间。`marks.json` 顶层与每条记录都有 `generatedAt`；索引 `index.json`/`index.md` 仍不写扫描时间。
+- `review.md` 保存作者决定：`dismiss`、`restore`、`route`、`archive`、`revoke-mark`。人工决定优先于规则；冲突只报告，不覆盖。`route.target` 是审计中的选定目录；若文件当前已在该目录，不再把它显示为“移动到当前目录”的建议。`dismiss` 是忽略建议，`revoke-mark` 撤销派生目标/分类建议或作者 route 归属并回到待分流，不修改 YAML、不移动或删除文件；`restore` 对当前路径追加重新待分流决定，不删除历史。
+- 一键全清只把 `marks.json` 的 marks 置空并记录清空事件；单条撤销追加 `revoke-mark`；重建只重建派生物。`rules.json`、`vocabulary.json`、`review.md`、`log.md` 是作者/审计数据，不当作缓存删除。
+- 链接名唯一：插件新建 Markdown、设置初始 aliases、通过属性表单新增 aliases 时，按 NFC、去 `.md`/链接路径并忽略大小写比较其他 Markdown 的 basename/aliases，冲突即拒绝并指出占用路径；历史冲突只报告，不批量改名。`_moxu` 派生物不参与占用。原生重命名、外部 CLI 与其他插件不经此校验，Agent 必须在 `rename` 前自行查重；`move` 不改变 basename。检查基于当前 vault/metadata cache，不是跨设备原子锁，Sync 并发新增由扫描报告。
+- 不批量给笔记添加 `author`、`updated`、`valid_as_of`。`author` 与 `valid_as_of` 已进入属性表单的高级区，只有作者显式保存才写入；`updated` 优先读 YAML，缺失时索引提供 `updatedSource: file-mtime`，不回写 YAML。`author: human` 禁止 Agent 改写；缺失 `author` 不推断为 agent，仍按未授权内容处理。`valid_as_of` 表示事实确认日期，不能由 `updated` 替代；插件只校验日期格式并提供给 Agent，不自动判断事实是否过期或仍有效。
+
+### `_moxu/` 布局与写入三档
+
+```text
+_moxu/
+  rules.json          # 当前归宿规则（作者/审计数据）
+  rules.candidate.json# 待预览草稿；确认前不影响扫描
+  rules.before.json   # 最近一版回退指针，不是完整历史
+  rules.history/      # 每次保存前的原规则，逐字、不可覆盖
+  vocabulary.json     # 封闭词表及中英文兼容值（非派生）
+  review.md           # 作者覆盖/忽略/撤销决定，append-only
+  log.md              # 操作、规则版本与标记 fingerprint 审计
+  index.json          # 派生，全局清单、指标、关键字段、锚点与分片指针
+  index.md            # 派生，Agent/人可读目录
+  indexes/            # 派生，projects/ 与 domains/ 分片 JSON
+  marks.json          # 派生，单条标记与 provenance
+  context/            # 派生，按作品/章节生成的只读上下文包
+```
+
+- **允许（无需逐次确认）**：显式初始化时创建缺失的默认 `rules.json`/`vocabulary.json`/`review.md`/`log.md`；新建/重建带生成标记的 `index.*`、`indexes/`、`marks.json`、`context/*.md`；向 `log.md` 追加；创建或打开 `rules.candidate.json` 草稿。普通扫描、索引重建与契约生成不补建缺失的作者/审计文件。
+- **需确认**：移动单条笔记或附件；看过重放差异后保存/回退规则；显式确认创建缺失的空 `review.md`；安装 `.trae/rules/moxu-knowledge.md`。根 `AGENTS.md` 不自动生成或修改，只提示人工添加指针。
+- **禁止**：修改正文、已装配章文件、既有 YAML（现有属性表单的显式保存除外）；删除/批量改名；覆盖用户手写的规则、词表、review、日志与 `rules.history/`；覆盖没有可信墨序生成标记的同名索引、分片、marks、上下文或 Trae 规则（错误提示人工移走，不提供“确认后强覆盖”）；自动解决 Sync 冲突副本；删除分片目录中无墨序生成标记的 JSON。
+
+`review.md` 缺失但仍存在 `rules.json`、`vocabulary.json`、`log.md`、`rules.before.json`、`rules.candidate.json` 或任一规则历史时，扫描 fail-closed，防止旧归档/忽略/移动决定被当成不存在；读取 I/O 错误同样停止应用决定；`moxu-review` 行 JSON 损坏、action/path 缺失或 route 缺 target 时报告具体行号并停止，绝不跳过该行。只有未发现任何上述初始化/审计痕迹的库才允许无 `review.md` 的只读扫描；若全部作者数据与历史被同时外部删除，文件真源无法区分它与全新库，这是不引入隐藏数据库的明确恢复边界，需依赖 vault 外备份。作者若确认放弃旧决定，必须在初始化命令的确认框中明确选择创建空复核记录；该操作不删除其他历史，但空文件本身不能恢复旧决定。`moveNote` 在重命名前要求 `review.md` 存在；重命名后先追加 route 决定，再尝试普通日志。route 写入失败时明确报告“文件已移动、不要重复移动”，不回滚文件，也不谎称操作完全成功；普通日志失败只警告，不阻断 route 与索引刷新。
+
+写入前对目标原文计算 SHA-256，并在 `vault.process` 回调内再次核对；不一致即拒绝。知识库移动与生成文件直接使用 SHA-256；小说仓库扫描在读取原文时生成 `contentSha256`，属性表单、前提、行内章纲与伏笔关联把它和 mtime 一起传入，mtime 仅作辅助，旧调用没有哈希时保留 mtime 防护。章节重排仍使用独立 mtime 映射。生成文件必须带 `moxu-generated` 标记；JSON **只认顶层 `generatedBy`**，嵌套字段不构成覆盖或删除许可。缺失标记但已存在的索引/分片视为用户文件，拒绝覆盖；清理陈旧分片前重新读取并校验顶层标记与哈希。`.trae/rules/moxu-knowledge.md` 还要求文件头精确匹配 `<!-- moxu-generated: trae-rule-v<数字> -->`，正文提到该词不构成许可；隐藏目录经 `adapter.exists/read/write` 处理，读取遇到非 `ENOENT` 错误必须停止，不能当成“文件不存在”。`log.md` 若被作者外部删除，下次追加时重建空审计日志；其他作者/审计文件不因缺失而自动重建或覆盖。Obsidian 没有 CAS 删除接口，最后一次“读取→删除”之间的并发替换仍是平台级极小竞态，不能宣称原子删除。
+
+### Agent 交接
+
+- `index.md` 列出活动条目；`index.json` 提供路径、类型、状态、摘要、`keyFields`、`evidenceAnchors`、author/updated/validAsOf、属性问题、规则 provenance、`shard` 与本次实际生效的完整合并 `vocabulary`。`vocabulary.json` 只是作者覆盖文件，Agent 不得把其中省略的默认字段误判为未登记；索引词表是派生快照，不是可编辑的作者真源。关键字段是定位摘要，不替代原笔记；证据锚点只列出章号、来源章节、evidence 等已有值，不自动验证正文。
+- 每个活动条目归入恰好一个作品分片或知识域分片：在已检测作品/书籍根内归作品；只有**不属于任何项目根**的素材、参考、附件、收件箱与跨作品内容才归 `reference/material/attachment/setting/outline/chapter/thread/change/arc/inbox/other`。因此域分片 `count` 只统计库外条目，并等于该文件实际 `notes.length`；项目笔记不会同时在域分片重复出现。分片是 `moxu.knowledge-shard.v1`，顶层含 `count`，只含活动条目（排除 excluded/archived），避免 Agent 每次加载全库。`linkedFrom` 保留包括归档/排除来源在内的已解析历史入链供追溯；孤儿与当前 `linked/used` 只统计未归档、未忽略且未排除的活动来源，两者不得混用。
+- `context/<作品>/<章节>.md` 只包含：本章章纲与计划字段、排序前一章**成稿摘要、原始正文、路径与哈希**、在场人物当前状态、本章正文明确链接的规则、本章相关伏笔、本章 `actual` 变化及显式前因、**本章原始 Markdown 正文**与源文件 SHA-256。禁止未来章节，禁止把 `outline/hook` 当已发生事实。人物 `state` 仍明确标注“可能晚于本章”，不把它误当成历史快照。
+- 伏笔时点：`open` 可含本章埋设/兑现，或此前已埋设且未回收；`paid/abandoned` 只在 `payoff` 指向本章时纳入，**本章埋设但未来才回收的已结束记录不得提前出现**；仅未来章埋设的不纳入。
+- 上下文原文使用 `manuscriptBody`：只有 YAML 能安全解析时才剥离属性区，保留 Wiki 链接、批注、HTML 注释、嵌入和其余 Markdown；不得复用会清洗链接/批注的导出函数。开头 `---` 若只是水平线或无法安全解析，必须完整保留。
+- 变化记录的 `status: actual` 不等于正文已验证。每条显示来源、`chapter`、`evidence` 与“作者维护、未自动验证”警告；缺章节或证据时只能作为待核实线索。前一章摘要同样不替代原文；包内附排序前一章原文，但明确它不保证是故事上一夜，闪回/平行时间线仍需按显式前因只读打开更早章节。
+- 生成前若任一章节有 `readError`、`snapshot.invalid` 或缺少 `contentSha256`，在写上下文文件前停止并指出路径与下一步；不得把未读取快照误报成空章。达到规模阈值时同样停止全量生成。
+- `_moxu/AGENTS.md` 由命令生成，内容为读序、分片、目录地图、词表位置、author 权限、证据锚点、写入三档、验证命令、Obsidian CLI 查询/写入入口与 `_moxu` 派生物规则。根 `AGENTS.md` 已存在时不自动合并，只提示人工添加指针。
+- 指标额外统计 `aliasConflicts`（涉及文件名/别名冲突的活动笔记数）和 `propertyTypeErrors`（数字、列表、日期、author 类型/取值问题数）；两者只报告并引导原生属性面板，不自动改名或改类型。
+- 索引规模阈值：扫描文件超过 5,000 或活动文件大小超过 20 MB 时 `contextEnabled=false`，停止生成全量上下文包，只使用作品/知识域分片；超过 20,000 文件时 `externalSearchRecommended=true`，提示改用 Obsidian 搜索或外部只读检索，不引入向量库或网络服务。阈值是工程保护，不是性能承诺。已在真实 Obsidian 1.15.1 临时库实测 501 与 5,001 个 Markdown 的首次/缓存扫描；20,001 阈值只有合成回归，未创建两万文件实机库，20 MB 体积阈值也未单独做实机大文件验证。
+
+### 迁移、保留与回退
+
+- **当前产品验收口径为全新库从零使用**：旧稿迁移、旧文件兼容与真实旧稿移动不再是交付阻塞项；已有兼容代码仅为降低误读风险，不为旧稿扩大功能范围。
+- 全新库初始化提供 `00-收件箱/`、`素材/`、`参考文献/`、`附件/` 与 `_moxu/`，不创建示例笔记；新建作品额外创建 `附件/`。无作品时，素材、参考与附件分别落到 vault 根的同名目录。
+- 不迁移、不改写任何旧笔记；中文属性继续按只读信号识别。
+- 首次启用只创建 `_moxu/` 默认配置与空审计文件；不自动全库写入。
+- 回退：删除 `_moxu/index.json`、`index.md`、`indexes/`、`marks.json`、`context/` 即可移除全部派生物；保留 `rules.json`、`rules.history/`、`vocabulary.json`、`review.md`、`log.md` 不影响笔记。卸载插件不删除任何笔记或 `_moxu` 作者数据。
+- 若未来提升索引主版本，必须提供迁移函数或明确重建步骤；语义变化即使字段形状不变也按破坏性变更处理。
+
+### 知识页交互
+
+- 主区域使用完整页签；右侧 companion 的「更多」是父级工具列表。`companionPage(tab, tool)` 是唯一页面选择函数：`lookup` 优先；仅当 `tab=more` 且已选 `tool` 时显示工具；其他主 tab 不继承旧工具。主 tab 点击与工具页顶部“← 返回工具列表”都清空 `tool`。侧栏核对页的“知识库 N 项待分流”同样显式进入 `more+knowledge`，不能只改主区域 `tab`。
+- 移动、归档、忽略、恢复、撤销标记成功后自动重新扫描并重建索引/分片/marks；扫描或重建失败分别给出“原决定未回滚”和下一步命令，不得让作者误以为移动失败而重复移动。索引刷新失败不回滚已完成的文件操作。
+
+### 验收口径
+
+- 扫描/建索引前后，所有既有笔记 SHA-256 不变；同一扫描结果重复重建的 `index.json`、`index.md`、全部分片与 `marks.json` 字节一致。`inboxAgeDays` 不写入索引；`metrics.inboxOverdue` 在实时扫描中是数字，在确定性 `index.json` 中显式为 `null`（表示“不记录”，不是 0）；Markdown 不写超期数值。`projects` 与分片路径固定排序。`marks.json` 的时间来自 fingerprint 历史而非重建时刻；没有历史的新 fingerprint 首次生成后固定。
+- 指标使用同一分类器计算：归宿覆盖率、孤儿数、未解析链接数、属性缺失数、词表/author 越界数、重名与别名冲突、属性类型问题；模板、归档、系统目录单独列示，不混入活动知识覆盖率与重名统计。
+- 对抗夹具覆盖无 YAML、非法 YAML、数组/对象属性、含点号/超长键、重名、Sync 冲突副本、未解析链接、空正文、导出目录混入正文。
+- 真实 vault 只做只读基线；移动与写入验收在真实 vault 的隔离副本上进行，不直接改作者原库。
+
+## 第十二轮：桌面端 Obsidian 原生融合（2026-12-11）
+
+### 问题
+
+- 第九、十轮建立了完整的卡片、胶囊页签和紫色选中态，功能可用，但与 Obsidian 原生文件树、标签页和侧栏相比仍像独立 Web 仪表盘：主区卡片边框/阴影偏多，页签像分段按钮，项目标题与统计区偏高，知识指标卡片过重。
+- 本轮只考虑本地桌面端；不据此宣称移动端、Sync 或其他插件环境已验证。
+
+### 决策与取舍
+
+- **原生导航优先**：主区页签改为 30px 高的扁平工具条，选中项使用 `--background-modifier-hover` 与正常字重，不使用紫色底色、胶囊和下划线；计数降为弱文本。窄窗的四列导航仍保留较大的点击区域。
+- **列表优先于卡片**：章节、变化、伏笔、知识条目使用 `--background-primary` 上的行式分组，以 `--background-modifier-border` 的分隔线和 hover 表达层次；移除阴影、 rounded 外框和左侧粗色条。详情面板保留必要分组，但改为轻边框/分隔线。
+- **降低品牌色面积**：`--text-accent` 只用于当前章节细指示、链接、焦点和主操作；不再大面积染紫页签、图标和状态。状态色只表达成功、警告、失败，不作为装饰。
+- **复用 Obsidian 密度**：普通按钮最低 28px、图标按钮 24–26px、输入框 28–30px；标题从 15px 降到 14px，统计数字从 13px 降为 12px，弱化统计标签的字距。间距以 4/8/12px 为主，主区背景使用 `--background-secondary`，标题/页签/页脚与主滚动区保持同一底色，写作侧栏可使用 `--background-primary` 区分。
+- **不牺牲可读性**：章节标题仍为 13px、摘要最多两行；操作按钮保留可点击文本，不只剩图标。焦点环、`prefers-reduced-motion`、容器宽度查询与既有测试语义不变。
+- **无数据迁移**：只改 `styles.css` 与视图的样式类/容器类，不改 frontmatter、索引、命令、状态机和写入路径。回退只需还原本轮 CSS；无需迁移或重建 `_moxu` 数据。
+
+### 验证
+
+- 在 Obsidian 1.15.1 桌面默认主题的明/暗模式下检查章节、写作、大纲、变化、设定、伏笔、知识和核对页；主区域与右侧 companion 分别截图。
+- 检查约 380px 窄主窗格与 1000px 以上宽窗格：无横向溢出、指标标签不截断、页签可达。Minimal/Baseline 至少做布局回归，不宣称覆盖全部主题。
+- `npm test`、`npm run typecheck`、`npm run build`、`node --check main.js` 通过；既有知识扫描、幂等和写入安全测试不得为视觉调整放宽。
+
 ## 原范围收敛（第一轮）
 
 - 不做连续合并编辑器：保留原生编辑和文件树，避免临时合并稿同步风险。
@@ -247,6 +403,8 @@ src/domain/
   export.ts                 确定性编译、文件名与防覆盖
   word-tracker.ts           每章字数增量基线
 src/vault/repository.ts     Obsidian vault/metadataCache 适配、mtime 版本检查
+src/knowledge/              生命周期、确定性规则、词表、SHA-256、索引与上下文包
+src/vault/knowledge-repository.ts  全库只读扫描、链接消歧、_moxu 安全写入与移动
 src/ui/                     ItemView、章纲/人物/卷弧 Modal、设置、图标
 tests/                      无 Obsidian 运行时依赖的域测试
 ```

@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   TOOL_TABS,
   closeDecision,
+  companionBack,
+  companionPage,
+  companionTabSelection,
   filterOutlineChapters,
   isCompanionTab,
   isConcurrentModificationMessage,
@@ -37,6 +40,7 @@ describe("interaction navigation", () => {
       "changes",
       "bible",
       "threads",
+      "knowledge",
       "checks",
     ]);
   });
@@ -70,6 +74,23 @@ describe("interaction navigation", () => {
     }
 
     expect(primaryNavigation("sidebar")).toEqual(["write", "lookup", "more"]);
+  });
+
+  it("renders a selected companion tool instead of its parent more grid", () => {
+    expect(companionPage("more", "knowledge")).toBe("knowledge");
+    expect(companionPage("more", "changes")).toBe("changes");
+    expect(companionPage("more")).toBe("more");
+    expect(companionPage("write", "knowledge")).toBe("write");
+    expect(companionPage("lookup", "knowledge")).toBe("lookup");
+    expect(companionPage("write")).toBe("write");
+  });
+
+  it("exits a drill-down through primary tabs or the explicit back action", () => {
+    expect(companionTabSelection("more")).toEqual({ tab: "more", tool: undefined });
+    expect(companionTabSelection("write")).toEqual({ tab: "write", tool: undefined });
+    expect(companionTabSelection("lookup")).toEqual({ tab: "lookup", tool: undefined });
+    expect(companionBack("more", "knowledge")).toEqual({ tab: "more", tool: undefined });
+    expect(companionBack("more")).toEqual({ tab: "more", tool: undefined });
   });
 
   it("resolves tool tabs with defaults and explicit fallbacks", () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeContinuity, planReorder } from "../src/domain/continuity";
+import { buildChapterContextMarkdown } from "../src/knowledge/context";
 import type { ChapterRecord, ForeshadowRecord } from "../src/domain/types";
 
 function ch(path: string, order: number): ChapterRecord {
@@ -78,5 +79,34 @@ describe("continuity evidence", () => {
     expect(issues).toContainEqual(expect.objectContaining({
       code: "broken-link", path: "c2", message: expect.stringContaining("不存在的人"),
     }));
+  });
+});
+
+describe("chapter context foreshadow cutoff", () => {
+  const chapters = [ch("c1", 10), ch("c2", 20), ch("c3", 30)];
+  const build = (threads: ForeshadowRecord[]) => buildChapterContextMarkdown(
+    chapters[1], chapters, [], [], threads, [],
+  );
+
+  it("includes a paid or abandoned thread only at its current-chapter payoff", () => {
+    const paid = thread({ title: "已回收", status: "paid", planted: "c1", payoff: "c3" });
+    const abandoned = thread({ title: "已放弃", status: "abandoned", planted: "c1" });
+    const plantedHereFuturePayoff = thread({ title: "本章埋设未来回收", status: "paid", planted: "c2", payoff: "c4" });
+    const atPayoff = thread({ title: "本章回收", status: "paid", planted: "c1", payoff: "c2" });
+    const markdown = build([paid, abandoned, plantedHereFuturePayoff, atPayoff]);
+
+    expect(markdown).toContain("本章回收");
+    expect(markdown).not.toContain("已回收");
+    expect(markdown).not.toContain("已放弃");
+    expect(markdown).not.toContain("本章埋设未来回收");
+  });
+
+  it("keeps prior open threads and excludes threads planted only in the future", () => {
+    const old = thread({ title: "旧伏笔", planted: "c1" });
+    const future = thread({ title: "未来伏笔", planted: "c3" });
+    const markdown = build([old, future]);
+
+    expect(markdown).toContain("旧伏笔");
+    expect(markdown).not.toContain("未来伏笔");
   });
 });

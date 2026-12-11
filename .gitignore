@@ -8,9 +8,15 @@ main.js.map
 *.zip
 test-results/
 .playwright/
+.tmp-fresh-vault/
 
 # Local brainstorming previews and interaction events
 .superpowers/
+
+# Local agent session attachments and generated example-vault data
+.trae/attachments/
+example-vault/.trae/
+example-vault/_moxu/
 
 # Local environment and editor files
 .env

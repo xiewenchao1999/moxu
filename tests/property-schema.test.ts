@@ -38,6 +38,16 @@ describe("Chinese property schema", () => {
     expect(fields.every((field) => /[一-鿿]/.test(field.label))).toBe(true);
   });
 
+  it("uses the shared runtime vocabulary for status options", async () => {
+    const { defaultVocabulary } = await import("../src/knowledge/vocabulary");
+    const vocabulary = defaultVocabulary();
+    vocabulary.states.chapter = ["outlined", "custom-review"];
+    const options = propertyFieldsFor("chapter", vocabulary).find((field) => field.key === "status")?.options;
+    expect(options?.map((option) => option.value)).toEqual(["outlined", "custom-review"]);
+    const change = propertyFieldsFor("change", vocabulary).find((field) => field.key === "status")?.options;
+    expect(change?.map((option) => option.value)).toEqual(["planned", "actual"]);
+  });
+
   it("lets an untyped legacy note choose its Chinese note type", () => {
     const type = propertyFieldsFor("unknown").find((field) => field.key === "type");
     expect(type?.control).toBe("select");
@@ -53,7 +63,9 @@ describe("Chinese property schema", () => {
     expect(kindFromType("rule")).toBe("rule");
     expect(kindFromType("arc")).toBe("arc");
     expect(kindFromType(undefined)).toBe("unknown");
-    expect(propertyFieldsFor("project").map((f) => f.key)).toEqual(expect.arrayContaining(["chapterFolder", "exportFolder", "dailyGoal", "premise"]));
+    expect(propertyFieldsFor("project").map((f) => f.key)).toEqual(expect.arrayContaining(["chapterFolder", "exportFolder", "dailyGoal", "premise", "author", "valid_as_of"]));
+    expect(propertyFieldsFor("character").find((f) => f.key === "author")?.options?.map((o) => o.value)).toEqual(["human", "agent"]);
+    expect(propertyFieldsFor("chapter").find((f) => f.key === "valid_as_of")?.control).toBe("date");
     expect(propertyFieldsFor("foreshadow").map((f) => f.key)).toEqual(expect.arrayContaining(["planted", "payoff", "deadline", "status"]));
     expect(propertyFieldsFor("arc").map((f) => f.key)).toEqual(expect.arrayContaining(["goal", "conflict", "outcome", "order", "status"]));
   });

@@ -1,8 +1,10 @@
 import { toWikilink } from "./properties";
 import type { RelationOrigin } from "./types";
+import { defaultVocabulary } from "../knowledge/vocabulary";
+import type { Vocabulary } from "../knowledge/types";
 
 export type PropertyControl =
-  | "text" | "textarea" | "number" | "select" | "relation"
+  | "text" | "textarea" | "number" | "date" | "select" | "relation"
   | "relation-list" | "list" | "folder" | "boolean" | "readonly";
 
 export type PropertyGroup = "basic" | "planning" | "actual" | "advanced";
@@ -37,31 +39,28 @@ export type PropertyKind =
   | "character" | "location" | "background" | "faction" | "item" | "rule" | "entity"
   | "unknown";
 
-const TYPE_OPTIONS: PropertyOption[] = [
-  { value: "chapter", label: "章节" },
-  { value: "character", label: "人物" },
-  { value: "location", label: "地点" },
-  { value: "background", label: "故事背景" },
-  { value: "faction", label: "势力" },
-  { value: "item", label: "物品" },
-  { value: "rule", label: "世界规则" },
-  { value: "arc", label: "卷 / 故事弧" },
-  { value: "foreshadow", label: "伏笔" },
-  { value: "change", label: "人物变化记录" },
-  { value: "project", label: "作品索引" },
-  { value: "entity", label: "其他设定" },
-];
+const TYPE_LABELS: Record<string, string> = {
+  chapter: "章节", character: "人物", location: "地点", background: "故事背景",
+  faction: "势力", item: "物品", rule: "世界规则", arc: "卷 / 故事弧",
+  foreshadow: "伏笔", change: "人物变化记录", project: "作品索引", entity: "其他设定",
+};
+const TYPE_ORDER = ["chapter", "character", "location", "background", "faction", "item", "rule", "arc", "foreshadow", "change", "project", "entity"];
 
 const TYPE_FIELD: PropertyField = {
   key: "type", label: "笔记类型", control: "readonly", group: "advanced",
   help: "由墨序用于识别笔记；如需改变类型，请在 Obsidian 属性面板操作。",
 };
 
+function typeOptions(vocabulary: Vocabulary): PropertyOption[] {
+  return TYPE_ORDER.filter((value) => vocabulary.types[value])
+    .map((value) => ({ value, label: TYPE_LABELS[value] ?? value }));
+}
+
 const UNTYPED_TYPE_FIELD: PropertyField = {
   ...TYPE_FIELD,
   group: "basic",
   control: "select",
-  options: TYPE_OPTIONS,
+  options: typeOptions(defaultVocabulary()),
   allowCustom: true,
   help: "旧笔记没有类型。可选择一种中文类型，保存后墨序才会按该类型显示和整理它；不确定时先保留空白。",
 };
@@ -77,36 +76,43 @@ const ALIASES_FIELD: PropertyField = {
   complex: true,
 };
 
-const STATUS = {
-  chapter: [
-    { value: "outlined", label: "章纲" },
-    { value: "draft", label: "初稿" },
-    { value: "revising", label: "修订中" },
-    { value: "final", label: "已定稿" },
-    { value: "archived", label: "已归档" },
-  ],
-  foreshadow: [
-    { value: "open", label: "未回收" },
-    { value: "paid", label: "已回收" },
-    { value: "abandoned", label: "已放弃" },
-  ],
-  arc: [
-    { value: "planned", label: "规划中" },
-    { value: "drafting", label: "写作中" },
-    { value: "completed", label: "已完成" },
-    { value: "abandoned", label: "已放弃" },
-  ],
-  change: [
-    { value: "planned", label: "计划中（尚未当成正文事实）" },
-    { value: "actual", label: "成稿事实（正文已发生）" },
-  ],
-  entity: [
-    { value: "active", label: "活跃 / 生效" },
-    { value: "dormant", label: "潜伏 / 暂停" },
-    { value: "inactive", label: "退场 / 失效" },
-    { value: "deceased", label: "已故" },
-  ],
-} satisfies Record<string, PropertyOption[]>;
+const AUTHOR_FIELD: PropertyField = {
+  key: "author", label: "内容作者", control: "select", group: "advanced",
+  options: [{ value: "human", label: "作者本人（human）" }, { value: "agent", label: "Agent（agent）" }],
+  help: "权威字段。human 表示禁止 Agent 改写；未设置时按仓库契约处理，不自动猜测来源。",
+};
+
+const VALID_AS_OF_FIELD: PropertyField = {
+  key: "valid_as_of", label: "事实确认日期", control: "date", group: "advanced",
+  help: "作者最后确认该设定/事实仍有效的日期；不同于文件修改时间 updated。",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  outlined: "章纲", draft: "初稿", revising: "修订中", final: "已定稿", archived: "已归档",
+  open: "未回收", paid: "已回收", abandoned: "已放弃",
+  planned: "规划中", drafting: "写作中", completed: "已完成",
+  actual: "成稿事实（需正文证据核验）",
+  active: "活跃 / 生效", dormant: "潜伏 / 暂停", inactive: "退场 / 失效", deceased: "已故",
+};
+export function canonicalStatusValues(vocabulary: Vocabulary, kind: string): string[] {
+  // Forms and menus write canonical English values; legacy Chinese values are
+  // preserved separately when already present.
+  return (vocabulary.states[kind] ?? []).filter((value) => /^[a-z][a-z-]*$/.test(value));
+}
+
+const statusOptions = (vocabulary: Vocabulary, kind: string, labels: Record<string, string> = {}): PropertyOption[] =>
+  canonicalStatusValues(vocabulary, kind)
+    .map((value) => ({ value, label: labels[value] ?? STATUS_LABELS[value] ?? value }));
+function statusFields(vocabulary: Vocabulary) {
+  return {
+    chapter: statusOptions(vocabulary, "chapter"),
+    foreshadow: statusOptions(vocabulary, "foreshadow"),
+    arc: statusOptions(vocabulary, "arc"),
+    change: statusOptions(vocabulary, "change", { planned: "计划中（尚未当成正文事实）" }),
+    entity: statusOptions(vocabulary, "character"),
+  };
+}
+const STATUS = statusFields(defaultVocabulary());
 
 const TEXT = (key: string, label: string, help?: string, group: PropertyGroup = "basic"): PropertyField =>
   ({ key, label, help, control: "text", group });
@@ -239,18 +245,29 @@ export function kindFromType(type: unknown): PropertyKind {
   return "unknown";
 }
 
-export function propertyFieldsFor(kind: PropertyKind): PropertyField[] {
-  if (kind === "project") return PROJECT_FIELDS;
+export function propertyFieldsFor(kind: PropertyKind, vocabulary: Vocabulary = defaultVocabulary()): PropertyField[] {
+  const withAuthority = (fields: PropertyField[]): PropertyField[] => [...fields, AUTHOR_FIELD, VALID_AS_OF_FIELD];
+  let fields: PropertyField[];
+  if (kind === "project") fields = PROJECT_FIELDS;
   // Chapter aliases are uncommon but valid; preserve them in the form rather
   // than declaring an existing native list unknown.
-  if (kind === "chapter") return [...CHAPTER_FIELDS, ALIASES_FIELD];
-  if (kind === "foreshadow") return FORESHADOW_FIELDS;
-  if (kind === "arc") return ARC_FIELDS;
-  if (kind === "change") return CHANGE_FIELDS;
-  if (kind === "character") return CHARACTER_FIELDS;
-  if (kind === "rule" || kind === "faction" || kind === "item") return WORLD_FIELDS;
-  if (kind === "location" || kind === "background" || kind === "entity") return SIMPLE_ENTITY_FIELDS;
-  return [TITLE_FIELD, ALIASES_FIELD, UNTYPED_TYPE_FIELD];
+  else if (kind === "chapter") fields = [...CHAPTER_FIELDS, ALIASES_FIELD];
+  else if (kind === "foreshadow") fields = FORESHADOW_FIELDS;
+  else if (kind === "arc") fields = ARC_FIELDS;
+  else if (kind === "change") fields = CHANGE_FIELDS;
+  else if (kind === "character") fields = CHARACTER_FIELDS;
+  else if (kind === "rule" || kind === "faction" || kind === "item") fields = WORLD_FIELDS;
+  else if (kind === "location" || kind === "background" || kind === "entity") fields = SIMPLE_ENTITY_FIELDS;
+  else fields = [TITLE_FIELD, ALIASES_FIELD, UNTYPED_TYPE_FIELD];
+
+  const statuses = statusFields(vocabulary);
+  const statusKind = kind === "chapter" || kind === "foreshadow" || kind === "arc" || kind === "change"
+    ? kind : ["character", "location", "background", "faction", "item", "rule", "entity"].includes(kind) ? "entity" : undefined;
+  return withAuthority(fields).map((field) => {
+    if (field.key === "status" && statusKind) return { ...field, options: statuses[statusKind] };
+    if (field.key === "type" && field.control === "select") return { ...field, options: typeOptions(vocabulary) };
+    return field;
+  });
 }
 
 export function isSafePropertyValue(field: PropertyField, value: unknown): boolean {

@@ -221,7 +221,7 @@ export class ProjectModal extends Modal {
     if (this.mode === "new") {
       new Setting(contentEl)
         .setName("一次建好标准目录与 Bases 视图")
-        .setDesc("创建 正文、人物、地点、世界观、伏笔、变化、卷弧、导出 目录，并写入 chapters/outline/threads/changes.base。旧稿不会被改动。")
+        .setDesc("创建正文、人物、地点、世界观、伏笔、变化、卷弧、导出、附件目录，并写入 chapters/outline/threads/changes.base。")
         .addToggle((toggle) => toggle.setValue(this.scaffold).onChange((value) => { this.scaffold = value; }));
     }
 
@@ -328,6 +328,42 @@ export class ThreadSuggestModal extends FuzzySuggestModal<ForeshadowRecord> {
   getItems() { return this.threads; }
   getItemText(item: ForeshadowRecord) { return item.title; }
   onChooseItem(item: ForeshadowRecord) { this.onChoose(item); }
+}
+
+export class RuleReplayModal extends Modal {
+  constructor(
+    app: App,
+    private diff: ReadonlyArray<{ path: string; before?: string; after?: string; reasons: string[] }>,
+    private summary: string,
+    private confirmText: string,
+    private onConfirm: () => Promise<void>,
+    private canConfirm = true,
+  ) { super(app); }
+
+  override onOpen() {
+    this.titleEl.setText("规则重放：确认归宿差异");
+    this.contentEl.createEl("p", { text: this.summary });
+    this.contentEl.createEl("p", {
+      cls: "moxu-muted",
+      text: "保存规则不会移动任何笔记。旧版进入 rules.history/，回退会生成新的规则版本；预览后若规则被外部修改，保存会停止。",
+    });
+    const list = this.contentEl.createDiv({ cls: "moxu-rule-diff" });
+    if (!this.diff.length) list.createEl("p", { text: "没有归宿差异；仍可保存规则文本或版本说明。" });
+    for (const item of this.diff.slice(0, 100)) {
+      const row = list.createDiv({ cls: "moxu-rule-diff-row" });
+      row.createEl("code", { text: item.path });
+      row.createEl("span", { text: `${item.before ?? "（无建议）"} → ${item.after ?? "（无建议）"}` });
+    }
+    if (this.diff.length > 100) list.createEl("p", { cls: "moxu-muted", text: `仅显示前 100 条，共 ${this.diff.length} 条；完整数据可在控制台查看。` });
+    const buttons = this.contentEl.createDiv({ cls: "modal-button-container" });
+    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
+    const ok = buttons.createEl("button", { cls: "mod-cta", text: this.confirmText, attr: { disabled: this.canConfirm ? null : "true" } });
+    ok.addEventListener("click", async () => {
+      ok.disabled = true;
+      try { await this.onConfirm(); this.close(); }
+      catch (error) { new Notice(error instanceof Error ? error.message : String(error), 9000); ok.disabled = false; }
+    });
+  }
 }
 
 export class ConfirmModal extends Modal {

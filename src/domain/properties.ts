@@ -60,6 +60,11 @@ export function linkTarget(value: unknown): string {
   return text.replace(/\.md$/i, "").trim();
 }
 
+/** Obsidian resolves wiki links by basename/alias, not by our internal IDs. */
+export function normalizeLinkName(value: unknown): string {
+  return linkTarget(value).normalize("NFC").toLowerCase();
+}
+
 export function toWikilink(value: string, alias?: string): string {
   const trimmed = value.trim();
   if (!trimmed) return "";
