@@ -33,14 +33,30 @@ describe("arc grouping", () => {
     expect(groups[0].chapters[0].title).toBe("c1");
   });
 
-  it("reports a missing arc link without dropping the chapter", () => {
-    const groups = arcProgress([ch("c1", 10, { arc: "missing:旧卷" })], arcs);
-    expect(groups.at(-1)?.chapters).toHaveLength(1);
-    expect(groups.at(-1)?.missing).toBe("旧卷");
+  it("reports missing and ambiguous arc links without dropping the chapter", () => {
+    const missing = arcProgress([ch("c1", 10, { arc: "missing:旧卷" })], arcs);
+    expect(missing.at(-1)?.chapters).toHaveLength(1);
+    expect(missing.at(-1)?.missing).toBe("旧卷");
+    const ambiguous = arcProgress([ch("c1", 10, { arc: "ambiguous:同名卷" })], arcs);
+    expect(ambiguous.at(-1)?.chapters).toHaveLength(1);
+    expect(ambiguous.at(-1)?.missing).toBe("同名卷");
   });
 });
 
 describe("planning context", () => {
+  it("injects rules only from uniquely resolved body paths, not YAML or ambiguous basenames", () => {
+    const first = person("甲/旧印.md", { kind: "rule", title: "旧印", rule: "甲规则" });
+    const second = person("乙/旧印.md", { kind: "rule", title: "旧印", rule: "乙规则" });
+    const yamlOnly = ch("c2", 20, { links: ["旧印"] });
+    expect(planningContext(yamlOnly, [yamlOnly], [first, second], arcs).rules).toEqual([]);
+
+    const fullPath = ch("c2", 20, { links: ["甲/旧印"], linkedPaths: ["甲/旧印.md"] });
+    expect(planningContext(fullPath, [fullPath], [first, second], arcs).rules.map((rule) => rule.path)).toEqual(["甲/旧印.md"]);
+
+    const ambiguous = ch("c2", 20, { links: ["旧印"], ambiguousLinks: ["旧印"] });
+    expect(planningContext(ambiguous, [ambiguous], [first, second], arcs).rules).toEqual([]);
+  });
+
   it("uses only previous actual summaries and current POV state", () => {
     const chapters = [
       ch("c1", 10, { summary: "上一章实际发生", hook: "旧钩子", outline: "旧计划" }),

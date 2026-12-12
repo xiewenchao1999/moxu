@@ -196,6 +196,72 @@ choice: null
     await expect(repo.create("书/AGENTS.md", "# 作者规则")).resolves.toBeDefined();
   });
 
+  it("allows newer prose when the metadata prefix is unchanged, preserving that prose", async () => {
+    const original = `---\ntitle: 第一章\nsummary: 旧摘要\n---\n旧正文\n`;
+    const file = chapter(original, 10);
+    const { repo } = repositoryWith([file]);
+    const { metadataPrefix } = await import("../src/domain/frontmatter");
+    const { sha256Hex } = await import("../src/knowledge/sha256");
+    const expected = {
+      mtime: 10,
+      contentSha256: sha256Hex(original),
+      metadataSha256: sha256Hex(metadataPrefix(original)),
+    };
+    file.raw = original.replace("旧正文", "自动保存后的新正文，不能丢");
+    file.stat.mtime = 11;
+    await repo.updateProperties(file.path, { summary: "新摘要" }, expected);
+    expect(file.raw).toContain("自动保存后的新正文，不能丢");
+    expect(file.raw).toContain('summary: "新摘要"');
+    expect(file.raw).toContain("title: 第一章");
+  });
+
+  it("rejects a changed YAML prefix even when prose and mtime look unchanged", async () => {
+    const original = `---\ntitle: 第一章\nsummary: 旧摘要\n---\n正文\n`;
+    const file = chapter(original, 10);
+    const { repo } = repositoryWith([file]);
+    const { metadataPrefix } = await import("../src/domain/frontmatter");
+    const { sha256Hex } = await import("../src/knowledge/sha256");
+    const expected = { metadataSha256: sha256Hex(metadataPrefix(original)) };
+    file.raw = original.replace("title: 第一章", "title: 外部改名");
+    await expect(repo.updateProperties(file.path, { summary: "旧表单覆盖" }, expected))
+      .rejects.toThrow(/属性区.*不一致/);
+    expect(file.raw).toContain("title: 外部改名");
+    expect(file.raw).toContain("summary: 旧摘要");
+  });
+
+  it("applies the same metadata guard to order writes", async () => {
+    const original = `---\norder: 10\n---\n旧正文\n`;
+    const file = chapter(original, 10);
+    const { repo } = repositoryWith([file]);
+    const { metadataPrefix } = await import("../src/domain/frontmatter");
+    const { sha256Hex } = await import("../src/knowledge/sha256");
+    const expected = { metadataSha256: sha256Hex(metadataPrefix(original)) };
+    file.raw = original.replace("旧正文", "新正文");
+    await repo.updateOrder(file.path, 20, expected);
+    expect(file.raw).toContain("order: 20");
+    expect(file.raw).toContain("新正文");
+  });
+
+  it("fails closed when a production version object has no hashes", async () => {
+    const file = chapter(`---\nsummary: 旧摘要\n---\n正文\n`, 10);
+    const { repo, vault } = repositoryWith([file]);
+    await expect(repo.updateProperties(file.path, { summary: "覆盖" }, { mtime: 10 })).rejects.toThrow(/缺少已校验的读取哈希/);
+    expect(vault.process).not.toHaveBeenCalled();
+    await expect(repo.updateOrder(file.path, 20, {})).rejects.toThrow(/缺少已校验的读取哈希/);
+    expect(file.raw).toContain("summary: 旧摘要");
+  });
+
+  it("rejects traversal, absolute paths and drive letters before creating folders", async () => {
+    const file = chapter("正文\n");
+    const { repo, vault } = repositoryWith([file]);
+    for (const path of ["../outside", "书/../../outside", "/tmp/outside", "C:/temp/outside", "C:\\temp\\outside"]) {
+      await expect(repo.createFolder(path)).rejects.toThrow(/vault 内/);
+    }
+    expect(vault.createFolder).not.toHaveBeenCalled();
+    await expect(repo.createFolder("小说/雾港/正文")).resolves.toBeUndefined();
+    expect(vault.createFolder).toHaveBeenCalledWith("小说/雾港/正文");
+  });
+
   it("re-checks mtime before a queued order write", async () => {
     const file = chapter(`---\norder: 99\n---\n正文\n`, 10);
     const { repo, vault } = repositoryWith([file]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeContinuity, planReorder } from "../src/domain/continuity";
+import { analyzeContinuity, executeReorder, formatReorderFailure, planReorder } from "../src/domain/continuity";
 import { buildChapterContextMarkdown } from "../src/knowledge/context";
 import type { ChapterRecord, ForeshadowRecord } from "../src/domain/types";
 
@@ -38,6 +38,44 @@ describe("reorder planning", () => {
   });
 });
 
+describe("reorder write outcomes", () => {
+  const updates = [
+    { path: "a", from: 30, to: 10 },
+    { path: "b", from: 20, to: 20 },
+    { path: "c", from: 10, to: 30 },
+  ];
+
+  it("writes all updates after successful preflight", async () => {
+    const written: string[] = [];
+    const result = await executeReorder(updates, new Map(updates.map((item) => [item.path, { metadataSha256: item.path }])), async (path) => { written.push(path); }, async () => undefined);
+    expect(written).toEqual(["a", "b", "c"]);
+    expect(result.completed).toHaveLength(3);
+    expect(result.failed).toBeUndefined();
+  });
+
+  it("writes nothing when preflight rejects a later chapter", async () => {
+    const written: string[] = [];
+    await expect(executeReorder(updates, new Map(updates.map((item) => [item.path, 1])), async (path) => { written.push(path); }, async (path) => {
+      if (path === "c") throw new Error("YAML 已变化");
+    })).rejects.toThrow("YAML 已变化");
+    expect(written).toEqual([]);
+  });
+
+  it("reports committed, failed and remaining updates without claiming rollback", async () => {
+    const result = await executeReorder(updates, new Map(updates.map((item) => [item.path, 1])), async (path) => {
+      if (path === "b") throw new Error("外部修改");
+    });
+    expect(result.completed.map((item) => item.path)).toEqual(["a"]);
+    expect(result.failed?.update.path).toBe("b");
+    expect(result.remaining.map((item) => item.path)).toEqual(["c"]);
+    const message = formatReorderFailure(result);
+    expect(message).toContain("已写入 1 章");
+    expect(message).toContain("a（旧 order 30）");
+    expect(message).toContain("未处理 1 章：c（旧 order 10）");
+    expect(message).toContain("不是跨文件原子回滚");
+  });
+});
+
 describe("continuity evidence", () => {
   const chapters = [ch("c1", 10), ch("c2", 20), ch("c3", 30), ch("c4", 40)];
 
@@ -71,6 +109,56 @@ describe("continuity evidence", () => {
     const issues = analyzeContinuity(incomplete, [thread({ planted: "c1" })], {}, 1);
     expect(issues.some((i) => i.code === "foreshadow-overdue")).toBe(false);
     expect(issues.some((i) => i.code === "missing-order")).toBe(true);
+  });
+
+  it("does not claim reversed payoff order when order is duplicate or incomplete", () => {
+    const incomplete = [ch("第一章", 30), ch("第二章", 10), ch("第三章", 10)];
+    const issues = analyzeContinuity(incomplete, [thread({ planted: "第一章", payoff: "第二章", status: "paid" })], {}, 12);
+    expect(issues.some((issue) => issue.code === "payoff-before-plant")).toBe(false);
+    const duplicate = issues.find((issue) => issue.code === "duplicate-order");
+    expect(duplicate?.message).toContain("2 章共用");
+    expect(duplicate?.evidence).toContain("第二章");
+    expect(duplicate?.evidence).toContain("第三章");
+  });
+
+  it("locates the first chapter actually missing order", () => {
+    const incomplete = [ch("c1", 10), { ...ch("c2", 20), order: undefined }, ch("c3", 30)];
+    const issue = analyzeContinuity(incomplete, [], {}, 12).find((item) => item.code === "missing-order");
+    expect(issue?.path).toBe("c2");
+    expect(issue?.chapterPath).toBe("c2");
+  });
+
+  it("interprets Chinese foreshadow states without rewriting their raw values", () => {
+    const paid = thread({ path: "伏笔/已回收.md", status: "已回收", planted: "c1", payoff: "c2" });
+    const open = thread({ path: "伏笔/未收.md", status: "未收", planted: "c1" });
+    const abandoned = thread({ path: "伏笔/废弃.md", status: "废弃", planted: "c1" });
+    const unknown = thread({ path: "伏笔/自定义.md", status: "作者自定义" });
+    const issues = analyzeContinuity(chapters, [paid, open, abandoned, unknown], {}, 1);
+    expect(issues.some((issue) => issue.code === "missing-payoff" && issue.path === paid.path)).toBe(false);
+    expect(issues.some((issue) => issue.code === "payoff-status" && issue.path === paid.path)).toBe(false);
+    expect(issues.some((issue) => issue.code === "foreshadow-overdue" && issue.path === open.path)).toBe(true);
+    expect(issues.some((issue) => issue.code === "foreshadow-overdue" && issue.path === abandoned.path)).toBe(false);
+    expect(issues.some((issue) => issue.code === "foreshadow-overdue" && issue.path === unknown.path)).toBe(false);
+    expect(paid.status).toBe("已回收");
+  });
+
+  it("reports ambiguous chapter property links as warnings instead of missing notes", () => {
+    const ambiguous = { ...ch("c1", 10), location: "ambiguous:灯塔", characters: ["ambiguous:林澈"] };
+    const issues = analyzeContinuity([ambiguous, ch("c2", 20)], [], {}, 12);
+    const warnings = issues.filter((issue) => issue.code === "ambiguous-property-link");
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toMatchObject({ severity: "warning", chapterPath: "c1" });
+    expect(warnings[0].message).toContain("完整 vault 路径");
+    expect(issues.some((issue) => issue.code === "missing-entity")).toBe(false);
+  });
+
+  it("does not invent a missing plant or paid-status hint for an ambiguous chapter link", () => {
+    const ambiguous = thread({ planted: "ambiguous:同名章节", payoff: "ambiguous:同名兑现" });
+    const issues = analyzeContinuity(chapters, [ambiguous], {}, 12);
+    const warnings = issues.filter((issue) => issue.code === "ambiguous-property-link");
+    expect(warnings).toHaveLength(2);
+    expect(issues.some((issue) => issue.code === "missing-plant")).toBe(false);
+    expect(issues.some((issue) => issue.code === "payoff-status")).toBe(false);
   });
 
   it("lists unresolved links only for manuscript sources", () => {

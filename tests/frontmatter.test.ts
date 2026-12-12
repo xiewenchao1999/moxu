@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { parseDocument } from "yaml";
-import { splitDocument, updateOrderProperty, updateProperties, updateScalarProperty } from "../src/domain/frontmatter";
+import { parseFrontmatter, splitDocument, updateOrderProperty, updateProperties, updateScalarProperty } from "../src/domain/frontmatter";
 
 const legacy = `---
 title: 第一章
@@ -180,6 +180,15 @@ describe("updateOrderProperty", () => {
     const removed = updateScalarProperty(last, "summary", null);
     expect(parseDocument(removed).toJS().summary).toBeNull();
     expect(removed).toMatch(/^---\n  summary: null\n---\n正文\n?$/);
+  });
+
+  it("inserts new properties before an explicit YAML document end marker", () => {
+    const raw = `---\ntitle: 第一章\n...\n正文必须保留。\n`;
+    const next = updateScalarProperty(raw, "summary", "新摘要");
+    expect(next).toContain("summary:");
+    expect(next.indexOf("summary:")).toBeLessThan(next.indexOf("..."));
+    expect(next).toContain("正文必须保留。");
+    expect(() => parseFrontmatter(next)).not.toThrow();
   });
 
   it("refuses anchors and aliases instead of leaving unresolved references", () => {

@@ -1,3 +1,7 @@
+export class Notice {
+  constructor(public message: string, public timeout?: number) {}
+}
+
 export class TFile {
   path = "";
   basename = "";

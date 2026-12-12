@@ -7,9 +7,13 @@ interface ScanFile {
   stat: { mtime: number; size: number };
 }
 
-function scanRepo(paths: Record<string, string>, options: { delayRead?: (path: string) => Promise<void>; cacheFm?: Record<string, unknown> } = {}) {
+function scanRepo(paths: Record<string, string>, options: {
+  delayRead?: (path: string) => Promise<void>;
+  cacheFm?: Record<string, unknown>;
+  cacheLinks?: (path: string) => unknown[];
+} = {}) {
   const files = new Map(Object.entries(paths).map(([path, raw]) => [path, {
-    path, stat: { mtime: 1, size: raw.length },
+    path, basename: path.split("/").pop()?.replace(/\.md$/i, "") ?? path, stat: { mtime: 1, size: raw.length },
   }]));
   const vault = {
     getMarkdownFiles: () => [...files.values()],
@@ -23,9 +27,15 @@ function scanRepo(paths: Record<string, string>, options: { delayRead?: (path: s
     },
   };
   const metadataCache = {
-    getFileCache: () => ({ links: [], frontmatter: options.cacheFm }),
-    getFirstLinkpathDest: (link: string) => {
-      const target = link.split(/[|#]/)[0].split("/").pop()?.replace(/\.md$/i, "");
+    getFileCache: (file: ScanFile) => ({ links: options.cacheLinks?.(file.path) ?? [], frontmatter: options.cacheFm }),
+    getFirstLinkpathDest: (link: string, sourcePath?: string) => {
+      const target = link.split(/[|#]/)[0].replace(/\.md$/i, "");
+      if (target.includes("/")) {
+        const relative = sourcePath?.split("/").slice(0, -1).join("/");
+        const candidates = [target, relative ? `${relative}/${target}` : "", target.startsWith("甲/") || target.startsWith("乙/") ? `书/世界观/${target}` : ""].filter(Boolean);
+        const path = candidates.find((candidate) => files.has(`${candidate}.md`) || files.has(candidate));
+        return path ? { path: files.has(`${path}.md`) ? `${path}.md` : path } : undefined;
+      }
       const path = [...files.keys()].find((candidate) => candidate.split("/").pop()?.replace(/\.md$/i, "") === target);
       return path ? { path } : undefined;
     },
@@ -175,6 +185,71 @@ prior: ["[[书/变化/前因#原因|旧称]]"]
     expect(snapshot.chapters[0].summary).toBeUndefined();
     expect(snapshot.chapters[0].goal).toBeUndefined();
     expect(snapshot.chapters[0].order).toBeUndefined();
+  });
+
+  it("uses body links rather than YAML plan links for resolved context paths", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/第一章.md": `---
+type: chapter
+outline: "[[未来规则]]"
+---
+正文有 [[甲/旧印]]、[[旧印]]、[[旧印.md#规则]]，以及代码 \`[[示例规则]]\`、%% [[批注规则]] %% 和 <!-- [[HTML规则]] -->。
+`,
+      "书/世界观/甲/旧印.md": "---\ntype: rule\n---\n",
+      "书/世界观/乙/旧印.md": "---\ntype: rule\n---\n",
+      "书/世界观/未来规则.md": "---\ntype: rule\n---\n",
+    });
+    const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" });
+    const chapter = snapshot.chapters[0];
+    expect(chapter.linkedPaths).toEqual(["书/世界观/甲/旧印.md"]);
+    expect(chapter.ambiguousLinks).toEqual(["旧印"]);
+    expect(chapter.links).toEqual(["旧印"]);
+    expect(chapter.linkedPaths).not.toContain("书/世界观/示例规则.md");
+    expect(chapter.linkedPaths).not.toContain("书/世界观/乙/旧印.md");
+    expect(chapter.linkedPaths).not.toContain("书/世界观/未来规则.md");
+  });
+
+  it("fails closed on ambiguous chapter property links instead of choosing one same-named entity", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/章.md": "---\ntype: chapter\nlocation: \"[[灯塔]]\"\ncharacters: \"[[林澈]]\"\n---\n正文\n",
+      "书/地点/甲/灯塔.md": "---\ntype: location\nstate: 甲灯塔\n---\n",
+      "书/地点/乙/灯塔.md": "---\ntype: location\nstate: 乙灯塔\n---\n",
+      "书/人物/甲/林澈.md": "---\ntype: character\n---\n",
+      "书/人物/乙/林澈.md": "---\ntype: character\n---\n",
+    });
+    const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" });
+    const chapter = snapshot.chapters[0];
+    expect(chapter.location).toBe("ambiguous:灯塔");
+    expect(chapter.pov).toBeUndefined();
+    expect(chapter.characters).toEqual(["ambiguous:林澈"]);
+    expect(chapter.formValues?.location).toBe("灯塔");
+  });
+
+  it("keeps an explicit full property path precise even when short links are ambiguous", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/章.md": "---\ntype: chapter\nlocation: \"[[书/地点/甲/灯塔]]\"\n---\n正文\n",
+      "书/地点/甲/灯塔.md": "---\ntype: location\nstate: 甲灯塔\n---\n",
+      "书/地点/乙/灯塔.md": "---\ntype: location\nstate: 乙灯塔\n---\n",
+    });
+    const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" });
+    expect(snapshot.chapters[0].location).toBe("书/地点/甲/灯塔.md");
+  });
+
+  it("reports unresolved body links using Obsidian cache link targets, not bracketed original text", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/章.md": "---\ntype: chapter\n---\n正文 [[不存在]] 与 [[也不存在|别名]]。\n",
+    }, {
+      cacheLinks: () => [
+        { link: "不存在", original: "[[不存在]]", displayText: "不存在" },
+        { link: "也不存在", original: "[[也不存在|别名]]", displayText: "别名" },
+      ],
+    });
+    const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" });
+    expect(snapshot.chapters[0].unresolvedLinks).toEqual(["不存在", "别名"]);
   });
 
   it("does not merge stale metadata cache over a successful raw parse", async () => {

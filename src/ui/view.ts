@@ -3,7 +3,7 @@ import type MoxuPlugin from "../../main";
 import { analyzeContinuity } from "../domain/continuity";
 import { sortChapters } from "../domain/manuscript";
 import { arcProgress, planningCompletion, planningContext } from "../domain/planning";
-import { analyzeChangeContinuity, changesForCharacter } from "../domain/changes";
+import { analyzeChangeContinuity, canonicalForeshadowStatus, changesForCharacter } from "../domain/changes";
 import { canonicalStatusValues } from "../domain/property-schema";
 import type { ChapterRecord, ContinuityIssue, EntityRecord, ForeshadowRecord, ProjectRecord } from "../domain/types";
 import { icon } from "./icons";
@@ -74,6 +74,7 @@ export class MoxuView extends ItemView {
   private lastRenderedTab?: Tab;
   private noteExcerpts = new Map<string, string>();
   private closed = false;
+  private unregisterWords?: () => void;
 
   constructor(leaf: WorkspaceLeaf, private plugin: MoxuPlugin) {
     super(leaf);
@@ -89,6 +90,7 @@ export class MoxuView extends ItemView {
     this.compact = this.contentEl.clientWidth > 0 && this.contentEl.clientWidth < 560;
     if (this.compact && this.isSidebarView()) this.companionTab = "write";
     this.register(this.plugin.onProjectChanged(() => { if (!this.inlineEditingPath) this.render(); }));
+    this.unregisterWords = this.plugin.onWordsChanged((projectPath, words) => this.updateTodayWords(projectPath, words));
     this.registerEvent(this.app.workspace.on("file-open", (file) => {
       if (!file || !this.isChapter(file.path)) return;
       this.focusChapterPath = file.path;
@@ -135,6 +137,24 @@ export class MoxuView extends ItemView {
   }
 
   private refreshTimer?: ReturnType<typeof setTimeout>;
+  private run(action: () => Promise<unknown>): void {
+    this.plugin.runAction(action);
+  }
+
+  private bindSearchInput(input: HTMLInputElement, update: (value: string) => void): void {
+    input.addEventListener("compositionstart", () => { input.dataset.moxuComposing = "true"; });
+    input.addEventListener("compositionend", () => {
+      delete input.dataset.moxuComposing;
+      update(input.value);
+      this.render();
+    });
+    input.addEventListener("input", (event) => {
+      update(input.value);
+      if (isImeComposing(event as InputEvent) || input.dataset.moxuComposing === "true") return;
+      this.render();
+    });
+  }
+
   private scheduleRefresh() {
     clearTimeout(this.refreshTimer);
     this.refreshTimer = setTimeout(() => void this.refresh(false), 350);
@@ -306,21 +326,22 @@ export class MoxuView extends ItemView {
     writing.createSpan({ text: "写作模式" });
     writing.addEventListener("click", () => void this.plugin.enterWritingMode());
     this.iconButton(actions, "refresh", "刷新", () => void this.refresh());
-    this.iconButton(actions, "export", "导出干净 Markdown", () => void this.plugin.exportManuscript()).addClass("moxu-export-button");
+    this.iconButton(actions, "export", "导出干净 Markdown", () => this.run(() => this.plugin.exportManuscript())).addClass("moxu-export-button");
     const more = this.iconButton(actions, "more-horizontal", "作品与更多操作", () => this.projectMenu(more));
 
     const compactStats = header.createDiv({ cls: "moxu-compact-stats" });
     compactStats.createSpan({ text: `${total.toLocaleString()} 字` });
     compactStats.createSpan({ text: `${chapters.length} 章` });
-    compactStats.createSpan({ text: `今日 ${todayWords}/${goal}` });
-    const compactProgress = compactStats.createDiv({ cls: "moxu-goal moxu-goal-compact", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(goal), "aria-valuenow": String(Math.min(todayWords, goal)) } });
+    compactStats.createSpan({ cls: "moxu-today-text", text: `今日 ${todayWords}/${goal}` });
+    const compactProgress = compactStats.createDiv({ cls: "moxu-goal moxu-goal-compact moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(goal), "aria-valuenow": String(Math.min(todayWords, goal)) } });
     compactProgress.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, todayWords / goal * 100)}%`;
 
     const stats = header.createDiv({ cls: "moxu-stats" });
     this.stat(stats, "手稿", `${total.toLocaleString()} 字`);
     this.stat(stats, "章节", `${chapters.length}`);
-    this.stat(stats, "今日", `${todayWords} / ${goal}`);
-    const progress = stats.createDiv({ cls: "moxu-goal", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(goal), "aria-valuenow": String(Math.min(todayWords, goal)) } });
+    const todayStat = this.stat(stats, "今日", `${todayWords} / ${goal}`);
+    todayStat.addClass("moxu-today-stat");
+    const progress = stats.createDiv({ cls: "moxu-goal moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(goal), "aria-valuenow": String(Math.min(todayWords, goal)) } });
     progress.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, todayWords / goal * 100)}%`;
     titleRow.insertBefore(stats, actions);
 
@@ -330,7 +351,7 @@ export class MoxuView extends ItemView {
       outline: snapshot.arcs.length || undefined,
       changes: snapshot.changes.filter((change) => change.status === "actual").length || undefined,
       bible: snapshot.entities.length || undefined,
-      threads: snapshot.threads.filter((thread) => thread.status === "open").length || undefined,
+      threads: snapshot.threads.filter((thread) => canonicalForeshadowStatus(thread.status) === "open").length || undefined,
       knowledge: this.plugin.knowledgeResult?.metrics.needsReview || undefined,
       checks: this.issues().length || undefined,
     };
@@ -380,7 +401,7 @@ export class MoxuView extends ItemView {
     else this.renderWrite(page, chapters);
 
     const footer = shell.createEl("footer", { cls: "moxu-footer" });
-    footer.createSpan({ text: "文件即真相 · 修改仅写入你确认的属性" });
+    footer.createSpan({ text: this.tab === "knowledge" ? "知识操作会写入 _moxu 派生物；移动、归档与规则切换需你确认" : "文件即真相 · 章节属性只写入你确认的字段，正文不被改写" });
     const projectFile = footer.createEl("button", { cls: "moxu-link", text: "作品设置" });
     projectFile.addEventListener("click", () => this.plugin.editProject(project));
 
@@ -414,6 +435,19 @@ export class MoxuView extends ItemView {
     const item = parent.createDiv({ cls: "moxu-stat" });
     item.createSpan({ text: label });
     item.createEl("strong", { text: value });
+    return item;
+  }
+
+  private updateTodayWords(projectPath: string, words: number): void {
+    const project = this.plugin.currentProject;
+    if (!project || project.path !== projectPath || this.closed) return;
+    const goal = Math.max(1, project.dailyGoal);
+    this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-text").forEach((node) => { node.textContent = `今日 ${words}/${goal}`; });
+    this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-stat strong").forEach((node) => { node.textContent = `${words} / ${goal}`; });
+    this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-progress").forEach((node) => {
+      node.setAttribute("aria-valuenow", String(Math.min(words, goal)));
+      node.querySelector<HTMLElement>(".moxu-goal-fill")?.style.setProperty("width", `${Math.min(100, words / goal * 100)}%`);
+    });
   }
 
   private iconButton(parent: HTMLElement, name: string, label: string, onClick: () => void) {
@@ -437,9 +471,9 @@ export class MoxuView extends ItemView {
     if (this.project) {
       menu.addItem((item) => item.setTitle("进入写作模式").onClick(() => void this.plugin.enterWritingMode()));
       menu.addItem((item) => item.setTitle("打开写作伴侣侧栏").onClick(() => void this.plugin.openCompanion()));
-      menu.addItem((item) => item.setTitle("导出干净 Markdown").onClick(() => void this.plugin.exportManuscript()));
+      menu.addItem((item) => item.setTitle("导出干净 Markdown").onClick(() => this.run(() => this.plugin.exportManuscript())));
     }
-    menu.addItem((item) => item.setTitle("生成 Bases 视图").onClick(() => void this.plugin.generateBases()));
+    menu.addItem((item) => item.setTitle("生成 Bases 视图").onClick(() => this.run(() => this.plugin.generateBases())));
     if (this.project) menu.addItem((item) => item.setTitle("作品设置").onClick(() => this.plugin.editProject(this.project!)));
     menu.addItem((item) => item.setTitle("跟随当前笔记所在作品")
       .setChecked(this.plugin.settings.followActiveNote)
@@ -472,8 +506,12 @@ export class MoxuView extends ItemView {
     const cleanup = () => {
       this.inlineEditingPath = undefined;
     };
-    const close = () => {
+    const close = (force = false) => {
       if (saving) return;
+      if (!force && editor.value !== (chapter.outline ?? "")) {
+        const discard = window.confirm("放弃尚未保存的章纲修改？");
+        if (!discard) { editor.focus(); return; }
+      }
       finished = true;
       cleanup();
       this.render();
@@ -488,9 +526,7 @@ export class MoxuView extends ItemView {
       try {
         await this.plugin.saveOutline(chapter, editor.value);
         status.textContent = "已保存";
-        cleanup();
-        finished = true;
-        this.render();
+        close(true);
       } catch (error) {
         saving = false;
         save.disabled = false;
@@ -501,7 +537,7 @@ export class MoxuView extends ItemView {
         editor.focus();
       }
     };
-    cancel.addEventListener("click", close);
+    cancel.addEventListener("click", () => close());
     save.addEventListener("click", () => void commit());
     copy.addEventListener("click", () => void copyTextToClipboard(editor.value).catch(() => undefined));
     editor.addEventListener("keydown", (event) => {
@@ -519,7 +555,7 @@ export class MoxuView extends ItemView {
     const wrap = root.createDiv({ cls: "moxu-welcome" });
     wrap.createDiv({ cls: "moxu-welcome-mark", text: "墨" });
     wrap.createEl("h1", { text: "从一个新库开始写" });
-    wrap.createEl("p", { text: "新建作品即可获得正文、人物、设定、伏笔、附件等目录；收藏与参考资料统一进入知识库，不隐藏 ID，不建立第二份剧情数据库。" });
+    wrap.createEl("p", { text: "新建作品时保持默认选项即可获得正文、人物、设定、伏笔、附件等目录；收藏与参考资料统一进入知识库，不隐藏 ID，不建立第二份剧情数据库。" });
     const actions = wrap.createDiv({ cls: "moxu-welcome-actions" });
     const primary = actions.createEl("button", { cls: "mod-cta moxu-primary", text: "新建作品" });
     primary.addEventListener("click", () => void this.plugin.createProject());
@@ -551,7 +587,7 @@ export class MoxuView extends ItemView {
       attr: { type: "search", placeholder: "筛选章节、人物或摘要", "aria-label": "筛选章节" },
     });
     search.value = this.filter;
-    search.addEventListener("input", () => { this.filter = search.value; this.visibleLimit = 100; this.render(); });
+    this.bindSearchInput(search, (value) => { this.filter = value; this.visibleLimit = 100; });
     const add = toolbar.createEl("button", { cls: "moxu-button", text: "新章节" });
     add.prepend(icon("plus", 14));
     add.addEventListener("click", () => void this.plugin.createChapter());
@@ -624,6 +660,7 @@ export class MoxuView extends ItemView {
       const open = () => void this.plugin.openChapter(chapter.path);
       item.addEventListener("click", open);
       item.addEventListener("keydown", (event) => {
+        if (event.target !== event.currentTarget) return;
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); }
       });
       item.addEventListener("contextmenu", (event) => {
@@ -634,8 +671,7 @@ export class MoxuView extends ItemView {
         menu.addItem((entry) => entry.setTitle("编辑全部属性（中文）").onClick(() => void this.plugin.editChapterProperties(chapter)));
         menu.addItem((entry) => entry.setTitle("在新分屏打开").onClick(() => void this.plugin.openNoteInSplit(chapter.path)));
         menu.addItem((entry) => entry.setTitle("复制 wikilink").onClick(() => {
-          void navigator.clipboard.writeText(`[[${chapter.path.replace(/\.md$/i, "")}|${chapter.title}]]`);
-          new Notice("已复制章节链接");
+          void copyTextToClipboard(`[[${chapter.path.replace(/\.md$/i, "")}|${chapter.title}]]`, "已复制章节链接").catch(() => undefined);
         }));
         menu.showAtMouseEvent(event);
       });
@@ -655,8 +691,8 @@ export class MoxuView extends ItemView {
   private statusMenu(anchor: HTMLElement, chapter: ChapterRecord) {
     const menu = new Menu();
     for (const status of canonicalStatusValues(this.plugin.knowledgeVocabulary, "chapter")) {
-      menu.addItem((item) => item.setTitle(this.statusLabel(status)).setChecked(chapter.status === status).onClick(async () => {
-        await this.plugin.updateChapter(chapter, "status", status);
+      menu.addItem((item) => item.setTitle(this.statusLabel(status)).setChecked(chapter.status === status).onClick(() => {
+        this.run(() => this.plugin.updateChapter(chapter, "status", status));
       }));
     }
     menu.showAtMouseEvent(new MouseEvent("click", { clientX: anchor.getBoundingClientRect().left, clientY: anchor.getBoundingClientRect().bottom }));
@@ -707,7 +743,7 @@ export class MoxuView extends ItemView {
       attr: { type: "search", placeholder: "搜索章纲、目标、摘要…", "aria-label": "筛选大纲章节" },
     });
     search.value = this.outlineQuery;
-    search.addEventListener("input", () => { this.outlineQuery = search.value; this.render(); });
+    this.bindSearchInput(search, (value) => { this.outlineQuery = value; });
     const arcFilter = filters.createEl("select", { cls: "moxu-outline-filter-arc", attr: { "aria-label": "按卷筛选大纲" } });
     arcFilter.createEl("option", { text: "全部卷", value: "" });
     arcFilter.createEl("option", { text: "未分卷", value: "__none__" });
@@ -777,15 +813,17 @@ export class MoxuView extends ItemView {
     arcRow.createSpan({ text: "所属卷" });
     const arcSelect = arcRow.createEl("select", { attr: { "aria-label": `${chapter.title} 所属卷` } });
     arcSelect.createEl("option", { text: "未分卷", value: "" });
-    if (chapter.arc?.startsWith("missing:")) {
-      arcSelect.createEl("option", { text: `${chapter.arc.slice(8)}（未找到）`, value: chapter.arc, attr: { selected: "" } });
+    if (chapter.arc?.startsWith("missing:") || chapter.arc?.startsWith("ambiguous:")) {
+      const ambiguous = chapter.arc.startsWith("ambiguous:");
+      const name = chapter.arc.slice(ambiguous ? "ambiguous:".length : "missing:".length);
+      arcSelect.createEl("option", { text: `${name}（${ambiguous ? "同名目标有歧义，请在属性中改完整路径" : "未找到"}）`, value: chapter.arc, attr: { selected: "" } });
     }
     for (const arc of arcs) {
       arcSelect.createEl("option", { text: arc.title, value: arc.path, attr: chapter.arc === arc.path ? { selected: "" } : {} });
     }
     arcSelect.addEventListener("change", () => {
-      if (arcSelect.value.startsWith("missing:")) { arcSelect.value = chapter.arc ?? ""; return; }
-      void this.plugin.setChapterArc(chapter, arcSelect.value);
+      if (arcSelect.value.startsWith("missing:") || arcSelect.value.startsWith("ambiguous:")) { arcSelect.value = chapter.arc ?? ""; return; }
+      this.run(() => this.plugin.setChapterArc(chapter, arcSelect.value));
     });
 
     const outlineCard = parent.createEl("section", { cls: "moxu-panel moxu-outline-editor-card" });
@@ -876,18 +914,19 @@ export class MoxuView extends ItemView {
         text: change.status === "actual" ? "成稿事实" : change.status === "planned" ? "计划中" : change.status ? `旧状态：${change.status}` : "未设置状态",
       });
       const source = card.createDiv({ cls: "moxu-change-source" });
-      if (change.chapter && !change.chapter.startsWith("missing:")) {
+      if (change.chapter && !change.chapter.startsWith("missing:") && !change.chapter.startsWith("ambiguous:")) {
         const chapterButton = source.createEl("button", { cls: "moxu-link", text: `来源：${this.plugin.repo.displayTitle(change.chapter)}` });
         chapterButton.addEventListener("click", () => void this.plugin.openChapter(change.chapter!));
       } else {
-        source.createSpan({ cls: "moxu-soft-warning", text: change.chapter ? `来源未解析：${change.chapter.slice(8)}` : "尚未指定来源章节" });
+        const name = change.chapter?.startsWith("ambiguous:") ? change.chapter.slice("ambiguous:".length) : change.chapter?.slice("missing:".length);
+        source.createSpan({ cls: "moxu-soft-warning", text: change.chapter ? `来源${change.chapter.startsWith("ambiguous:") ? "有多个同名目标" : "未解析"}：${name ?? ""}` : "尚未指定来源章节" });
       }
       if (change.evidence) source.createSpan({ text: `定位：${change.evidence}` });
 
       if (change.characters.length) {
         const people = card.createDiv({ cls: "moxu-change-people" });
         for (const reference of change.characters) {
-          const name = reference.startsWith("missing:") ? reference.slice(8) : this.plugin.repo.displayTitle(reference);
+          const name = reference.startsWith("ambiguous:") ? `歧义：${reference.slice("ambiguous:".length)}` : reference.startsWith("missing:") ? reference.slice("missing:".length) : this.plugin.repo.displayTitle(reference);
           const person = people.createEl("button", { cls: "moxu-chip", text: name, attr: { "aria-label": `只看 ${name} 的变化` } });
           person.addEventListener("click", () => { this.changeCharacter = reference; this.render(); });
         }
@@ -918,7 +957,7 @@ export class MoxuView extends ItemView {
           const record = snapshot.changes.find((item) => item.path === reference);
           const button = prior.createEl("button", {
             cls: "moxu-link",
-            text: record?.title ?? (reference.startsWith("missing:") ? reference.slice(8) : reference),
+            text: record?.title ?? this.plugin.repo.displayTitle(reference),
           });
           button.addEventListener("click", () => {
             if (record) this.plugin.editChange(record);
@@ -958,7 +997,7 @@ export class MoxuView extends ItemView {
       attr: { type: "search", placeholder: "搜索人物、地点、规则或状态", "aria-label": "搜索设定" },
     });
     input.value = this.bibleFilter;
-    input.addEventListener("input", () => { this.bibleFilter = input.value; this.render(); });
+    this.bindSearchInput(input, (value) => { this.bibleFilter = value; });
 
     if (!entities.length) {
       this.emptyState(parent, "还没有设定笔记", "从一个正在做选择的人物或一条会限制情节的世界规则开始，不必先建完整百科。");
@@ -1042,7 +1081,7 @@ export class MoxuView extends ItemView {
       attr: { type: "search", placeholder: "查找人物、地点、规则、章纲…", "aria-label": "资料速查" },
     });
     input.value = this.lookup;
-    input.addEventListener("input", () => { this.lookup = input.value; this.render(); });
+    this.bindSearchInput(input, (value) => { this.lookup = value; });
     if (lookupOnly && !this.lookup.trim()) {
       wrap.createEl("p", { cls: "moxu-muted moxu-lookup-hint", text: "搜索人物、地点、规则、章纲和伏笔；结果只用于查看，不会自动修改正文。" });
     }
@@ -1230,11 +1269,12 @@ export class MoxuView extends ItemView {
     if (location) this.entityDisclosure(card, location, "地点");
     for (const rule of planning.rules) this.entityDisclosure(card, rule);
     const snapshot = this.plugin.snapshot!;
+    const linkedPaths = new Set(chapter.linkedPaths ?? []);
     const linked = snapshot.entities.filter((entity) =>
       entity.kind !== "character"
       && entity.kind !== "rule"
       && entity.path !== location?.path
-      && (chapter.links.includes(entity.title) || chapter.links.includes(entity.path)));
+      && linkedPaths.has(entity.path));
     for (const entity of linked.slice(0, 5)) this.entityDisclosure(card, entity);
     if (!location && !planning.rules.length && !linked.length) {
       card.createEl("p", { cls: "moxu-muted", text: "尚未关联地点或规则。在正文中链接 [[规则名]]，或用属性设置地点。" });
@@ -1275,7 +1315,7 @@ export class MoxuView extends ItemView {
     add.addEventListener("click", () => void this.plugin.createChange(chapter));
     const changes = snapshot.changes.filter((change) => change.chapter === chapter.path);
     if (!changes.length) {
-      card.createEl("p", { cls: "moxu-muted", text: "写完后可记录一次选择、一次不行动或一次认知变化。计划与成稿事实分开保存。" });
+      card.createEl("p", { cls: "moxu-muted", text: "只列本章记录；计划与成稿事实分开保存。显式 prior 前因不按章节猜测，可在 Agent 上下文包中核对。" });
       return;
     }
     for (const change of changes) {
@@ -1468,7 +1508,7 @@ export class MoxuView extends ItemView {
       const status = head.createEl("button", { cls: `moxu-status status-${thread.status}`, text: THREAD_LABELS[thread.status] ?? thread.status });
       status.addEventListener("click", () => {
         const menu = new Menu();
-        for (const value of canonicalStatusValues(this.plugin.knowledgeVocabulary, "foreshadow")) menu.addItem((item) => item.setTitle(THREAD_LABELS[value] ?? value).onClick(() => void this.plugin.updateThread(thread, "status", value)));
+        for (const value of canonicalStatusValues(this.plugin.knowledgeVocabulary, "foreshadow")) menu.addItem((item) => item.setTitle(THREAD_LABELS[value] ?? value).onClick(() => this.run(() => this.plugin.updateThread(thread, "status", value))));
         menu.showAtMouseEvent(new MouseEvent("click", { clientX: status.getBoundingClientRect().left, clientY: status.getBoundingClientRect().bottom }));
       });
       if (thread.summary) card.createEl("p", { cls: "moxu-thread-summary", text: thread.summary });
@@ -1514,19 +1554,19 @@ export class MoxuView extends ItemView {
     }
     const actions = parent.createDiv({ cls: "moxu-knowledge-actions" });
     const rebuild = actions.createEl("button", { cls: "moxu-button", text: "重建索引与标记" });
-    rebuild.addEventListener("click", () => void this.plugin.rebuildKnowledge().then(() => this.refresh()));
+    rebuild.addEventListener("click", () => this.run(async () => { await this.plugin.rebuildKnowledge(); await this.refresh(); }));
     const context = actions.createEl("button", { cls: "moxu-button", text: "生成章节上下文包" });
-    context.addEventListener("click", () => void this.plugin.generateKnowledgeContext());
+    context.addEventListener("click", () => this.run(() => this.plugin.generateKnowledgeContext()));
     const agents = actions.createEl("button", { cls: "moxu-button", text: "生成 Agent 契约" });
-    agents.addEventListener("click", () => void this.plugin.generateKnowledgeAgents());
+    agents.addEventListener("click", () => this.run(() => this.plugin.generateKnowledgeAgents()));
     const traeRule = actions.createEl("button", { cls: "moxu-button", text: "安装 Trae 规则" });
-    traeRule.addEventListener("click", () => void this.plugin.installKnowledgeTraeRule());
+    traeRule.addEventListener("click", () => this.run(() => this.plugin.installKnowledgeTraeRule()));
     const editRules = actions.createEl("button", { cls: "moxu-button", text: "编辑规则并预览" });
-    editRules.addEventListener("click", () => void this.plugin.editKnowledgeRules());
+    editRules.addEventListener("click", () => this.run(() => this.plugin.editKnowledgeRules()));
     const rollback = actions.createEl("button", { cls: "moxu-button", text: "回退上一版规则" });
-    rollback.addEventListener("click", () => void this.plugin.rollbackKnowledgeRules());
+    rollback.addEventListener("click", () => this.run(() => this.plugin.rollbackKnowledgeRules()));
     const clearMarks = actions.createEl("button", { cls: "moxu-button", text: "清空派生标记" });
-    clearMarks.addEventListener("click", () => void this.plugin.clearKnowledgeMarks().then(() => this.refresh()));
+    clearMarks.addEventListener("click", () => this.run(async () => { await this.plugin.clearKnowledgeMarks(); await this.refresh(); }));
     const list = parent.createDiv({ cls: "moxu-knowledge-list" });
     const notes = result.notes
       .filter((note) => note.state !== "excluded")
@@ -1582,7 +1622,8 @@ export class MoxuView extends ItemView {
   private chapterLink(parent: HTMLElement, label: string, path: string | undefined, thread: ForeshadowRecord, key: "planted" | "payoff") {
     const group = parent.createDiv({ cls: "moxu-thread-node" });
     group.createSpan({ text: label });
-    const button = group.createEl("button", { cls: path ? "moxu-link" : "moxu-muted moxu-link", text: path ? this.plugin.repo.displayTitle(path) : "选择章节" });
+    const resolved = !!path && !path.startsWith("missing:") && !path.startsWith("ambiguous:");
+    const button = group.createEl("button", { cls: resolved ? "moxu-link" : "moxu-muted moxu-link", text: path ? this.plugin.repo.displayTitle(path) : "选择章节" });
     button.addEventListener("click", () => void this.plugin.linkThreadChapter(thread.path, key, path, thread.mtime));
   }
 
@@ -1603,6 +1644,8 @@ export class MoxuView extends ItemView {
     const refresh = toolbar.createEl("button", { cls: "moxu-button", text: "重新扫描" });
     refresh.prepend(icon("refresh", 14));
     refresh.addEventListener("click", () => void this.refresh());
+    const reorder = toolbar.createEl("button", { cls: "moxu-button", text: "整理顺序" });
+    reorder.addEventListener("click", () => void this.plugin.openReorder().catch((error) => new Notice(error instanceof Error ? error.message : String(error))));
     if (this.plugin.knowledgeResult) {
       const knowledge = toolbar.createEl("button", { cls: "moxu-button", text: `知识库 ${this.plugin.knowledgeResult.metrics.needsReview} 项待分流` });
       knowledge.addEventListener("click", () => {
@@ -1677,6 +1720,7 @@ export class MoxuView extends ItemView {
 
   override async onClose() {
     this.closed = true;
+    this.unregisterWords?.();
     clearTimeout(this.refreshTimer);
     this.resizeObserver?.disconnect();
   }

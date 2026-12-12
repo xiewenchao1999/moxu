@@ -119,7 +119,7 @@ function matchesArc(chapter: OutlineSearchable, arcPath: string | undefined): bo
     return !chapter.arc;
   }
   if (arcPath === "__missing__") {
-    return chapter.arc?.startsWith("missing:") === true;
+    return chapter.arc?.startsWith("missing:") === true || chapter.arc?.startsWith("ambiguous:") === true;
   }
   return chapter.arc === arcPath;
 }

@@ -325,6 +325,19 @@ describe("knowledge lifecycle and destination rules", () => {
     expect(diff[0].after).toBe("另一个/人物");
   });
 
+  it("applies author decisions in rule replay instead of showing suppressed target changes", () => {
+    const files = [file("Inbox/林澈.md", "---\ntype: character\n---\n", { frontmatter: { type: "character" } })];
+    const before = defaultRules();
+    const after = before.map((rule) => rule.id === "english-character" ? { ...rule, target: "另一个/人物" } : rule);
+    const decisions = [{ action: "dismiss" as const, path: "Inbox/林澈.md" }];
+    expect(previewRuleReplay(files, before, after, defaultVocabulary(), decisions)).toHaveLength(0);
+    const movedPath = "书/00-设定/人物/林澈.md";
+    const movedFiles = [file(movedPath, "---\ntype: character\n---\n", { frontmatter: { type: "character" } })];
+    const routed = [{ action: "route" as const, path: "Inbox/林澈.md", newPath: movedPath, target: "书/00-设定/人物" }];
+    const routedDiff = previewRuleReplay(movedFiles, before, after, defaultVocabulary(), routed);
+    expect(routedDiff).toHaveLength(0);
+  });
+
   it("reports duplicate aliases and alias/basename collisions without renaming notes", () => {
     const result = analyze([
       file("书/人物/林澈.md", "---\ntype: character\naliases: [阿澈]\n---\n", {
@@ -509,7 +522,7 @@ describe("agent chapter context", () => {
     body: "---\ntype: chapter\n---\n本章原文：她推开灯塔的门。", mtime: 1, size: 1, status: "draft", order: 20,
     contentSha256: "current-hash",
     outline: "本章计划：她去码头", hook: "计划钩子", goal: "计划目标",
-    pov: "书/人物/林澈.md", links: ["旧印规则"],
+    pov: "书/人物/林澈.md", location: "书/地点/灯塔.md", links: ["旧印规则"], linkedPaths: ["书/世界观/旧印规则.md"],
   };
   const previous: ChapterRecord = {
     ...chapter, path: "书/正文/第1章.md", title: "第1章", order: 10,
@@ -527,6 +540,13 @@ describe("agent chapter context", () => {
   const rule: EntityRecord = {
     ...entity, path: "书/世界观/旧印规则.md", title: "旧印规则", kind: "rule",
     rule: "旧印只能开启一次", limit: "开启后失效",
+  };
+  const place: EntityRecord = {
+    ...entity, path: "书/地点/灯塔.md", title: "灯塔", kind: "location",
+    state: "灯室潮湿", summary: "港口东侧的旧灯塔",
+  };
+  const unrelatedPlace: EntityRecord = {
+    ...place, path: "书/地点/远港.md", title: "远港", state: "本章不应自动注入",
   };
   const thread: ForeshadowRecord = {
     path: "书/伏笔/缺页.md", title: "缺页", status: "open", planted: chapter.path,
@@ -549,11 +569,16 @@ describe("agent chapter context", () => {
 
   it("uses previous actual summary and excludes future chapters and planned hooks as facts", () => {
     const currentChange = { ...change, chapter: chapter.path };
-    const text = buildChapterContextMarkdown(chapter, [previous, chapter, future], [entity, rule], [arc], [thread], [currentChange]);
+    const text = buildChapterContextMarkdown(chapter, [previous, chapter, future], [entity, rule, place, unrelatedPlace], [arc], [thread], [currentChange]);
     expect(text).toContain("成稿事实：她回到港口");
     expect(text).toContain("本章计划：她去码头");
     expect(text).toContain("她持有旧印");
     expect(text).toContain("旧印只能开启一次");
+    expect(text).toContain("本章地点（作者登记的当前场景）");
+    expect(text).toContain("灯塔");
+    expect(text).toContain("灯室潮湿");
+    expect(text).not.toContain("远港");
+    expect(text).not.toContain("本章不应自动注入");
     expect(text).toContain("缺页去向");
     expect(text).toContain("本章原文：她推开灯塔的门。");
     expect(text).not.toContain("type: chapter");
@@ -567,6 +592,33 @@ describe("agent chapter context", () => {
     expect(text).not.toContain("未来章纲不得出现");
     expect(text).not.toContain("上一章计划不能当事实");
     expect(text).not.toContain("上一章计划钩子");
+  });
+
+  it("does not match same-titled prior records by title or duplicate explicit references", () => {
+    const current = { ...change, chapter: chapter.path, prior: ["书/变化/真正前因.md", "书/变化/真正前因.md"] };
+    const intended = { ...change, path: "书/变化/真正前因.md", title: "同名决定", chapter: previous.path, choice: "应出现的前因" };
+    const sameTitleWrongPath = { ...change, path: "书/变化/另一个同名.md", title: "决定", chapter: previous.path, choice: "不应出现" };
+    const text = buildChapterContextMarkdown(chapter, [previous, chapter], [], [], [], [current, intended, sameTitleWrongPath]);
+    expect(text.match(/### 同名决定（作者显式前因）/g)).toHaveLength(1);
+    expect(text).toContain("应出现的前因");
+    expect(text).not.toContain("不应出现");
+  });
+
+  it("labels an explicit prior from a later ordered chapter without recursively expanding it", () => {
+    const later = { ...change, path: "书/变化/后章前因.md", title: "后章前因", chapter: future.path, choice: "作者明确链接" };
+    const current = { ...change, chapter: chapter.path, prior: [later.path] };
+    const text = buildChapterContextMarkdown(chapter, [previous, chapter, future], [], [], [], [current, later]);
+    expect(text).toContain("来自当前排序之后的章节");
+    expect(text).toContain("后章前因");
+    expect(text).not.toContain(future.summary ?? "未来内容不得出现");
+    expect(text).not.toContain(future.outline ?? "未来章纲不得出现");
+  });
+
+  it("does not duplicate a current-chapter change as its own prior", () => {
+    const current = { ...change, chapter: chapter.path, prior: [change.path] };
+    const text = buildChapterContextMarkdown(chapter, [previous, chapter], [], [], [], [current]);
+    expect(text.match(/### 决定/g)).toHaveLength(1);
+    expect(text).not.toContain("决定（作者显式前因）");
   });
 
   it("preserves an opening horizontal rule and all Markdown syntax in the source body", () => {

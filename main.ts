@@ -4,7 +4,7 @@ import { KnowledgeRepository, refreshKnowledgeArtifacts as refreshKnowledgeArtif
 import type { KnowledgeScanResult, Vocabulary } from "./src/knowledge/types";
 import { defaultVocabulary } from "./src/knowledge/vocabulary";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord } from "./src/domain/types";
-import { planReorder } from "./src/domain/continuity";
+import { executeReorder, formatReorderFailure, planReorder } from "./src/domain/continuity";
 import { assertExportable, compileManuscript, safeFileName, uniquePath } from "./src/domain/export";
 import { toWikilink } from "./src/domain/properties";
 import { countWords, sortChapters } from "./src/domain/manuscript";
@@ -26,7 +26,8 @@ import {
 } from "./src/ui/modals";
 import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from "./src/ui/property-modal";
 import { kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
-import { parseFrontmatter } from "./src/domain/frontmatter";
+import { metadataPrefix, parseFrontmatter } from "./src/domain/frontmatter";
+import { sha256Hex } from "./src/knowledge/sha256";
 import { selectionDraft } from "./src/ui/interaction-model";
 
 interface MoxuSettings {
@@ -69,48 +70,50 @@ export default class MoxuPlugin extends Plugin {
     this.addRibbonIcon("book-open", "打开墨序写作台", () => void this.activateView());
     this.addSettingTab(new MoxuSettingTab(this.app, this));
 
-    this.addCommand({ id: "open-moxu", name: "打开墨序写作台（主区域）", callback: () => void this.activateView() });
-    this.addCommand({ id: "open-companion", name: "打开写作伴侣（右侧边栏）", callback: () => void this.openCompanion() });
-    this.addCommand({ id: "writing-mode", name: "进入写作模式（正文 + 写作伴侣）", callback: () => void this.enterWritingMode() });
-    this.addCommand({ id: "new-project", name: "新建作品", callback: () => void this.createProject() });
-    this.addCommand({ id: "adopt-project", name: "接管现有作品", callback: () => void this.adoptProject() });
-    this.addCommand({ id: "new-chapter", name: "新建章节", callback: () => void this.createChapter() });
-    this.addCommand({ id: "new-thread", name: "新建伏笔", callback: () => void this.createForeshadow() });
-    this.addCommand({ id: "new-change", name: "新建人物变化记录", callback: () => void this.createChange() });
-    this.addCommand({ id: "chapter-changes", name: "为当前章节记录人物选择与变化", callback: () => void this.createChangeForActiveChapter() });
-    this.addCommand({ id: "reorder", name: "整理章节顺序（预览后写入 order）", callback: () => void this.openReorder() });
-    this.addCommand({ id: "export", name: "导出干净 Markdown 手稿", callback: () => void this.exportManuscript() });
-    this.addCommand({ id: "generate-bases", name: "生成原生 Bases 视图", callback: () => void this.generateBases() });
-    this.addCommand({ id: "knowledge-init", name: "初始化知识库目录（收件箱/素材/参考/附件）", callback: () => void this.initializeKnowledgeBase() });
-    this.addCommand({ id: "knowledge-scan", name: "扫描知识库（只读预览）", callback: () => void this.scanKnowledge().catch((error) => new Notice(error instanceof Error ? error.message : String(error), 12000)) });
-    this.addCommand({ id: "knowledge-rebuild", name: "重建知识库索引与标记（仅 _moxu 派生物）", callback: () => void this.rebuildKnowledge() });
-    this.addCommand({ id: "knowledge-context", name: "为当前作品生成只读 Agent 上下文包", callback: () => void this.generateKnowledgeContext() });
-    this.addCommand({ id: "knowledge-agents", name: "生成 _moxu/AGENTS.md 交接契约", callback: () => void this.generateKnowledgeAgents() });
-    this.addCommand({ id: "knowledge-trae-rule", name: "安装 Trae 知识库项目规则（需确认）", callback: () => void this.installKnowledgeTraeRule() });
-    this.addCommand({ id: "knowledge-clear-marks", name: "清空派生标记（不删除笔记或规则）", callback: () => void this.clearKnowledgeMarks() });
-    this.addCommand({ id: "knowledge-rules", name: "编辑归宿规则并预览差异（确认后保存）", callback: () => void this.editKnowledgeRules() });
-    this.addCommand({ id: "knowledge-replay", name: "预览上一版与当前规则的重放差异", callback: () => void this.replayKnowledgeRules() });
-    this.addCommand({ id: "knowledge-rollback", name: "预览并回退到上一版规则（生成新版本）", callback: () => void this.rollbackKnowledgeRules() });
-    this.addCommand({ id: "chapter-properties", name: "编辑当前章节全部属性（中文表单）", callback: () => void this.editActiveChapter() });
-    this.addCommand({ id: "note-properties", name: "编辑当前笔记属性（中文表单）", callback: () => void this.editActiveProperties() });
-    this.addCommand({ id: "edit-project", name: "编辑当前作品属性", callback: () => this.editProjectFromCurrent() });
-    this.addCommand({ id: "link-plant", name: "将当前章节设为某伏笔的埋设章节", callback: () => void this.linkCurrentChapter("planted") });
-    this.addCommand({ id: "link-payoff", name: "将当前章节设为某伏笔的兑现章节", callback: () => void this.linkCurrentChapter("payoff") });
-    this.addCommand({ id: "chapter-outline", name: "编辑当前章纲", callback: () => void this.editActiveOutline() });
-    this.addCommand({ id: "new-arc", name: "新建卷/故事弧", callback: () => void this.createArc() });
-    this.addCommand({ id: "new-entity", name: "新建人物", callback: () => void this.createEntity("character") });
-    this.addCommand({ id: "new-background", name: "新建故事背景", callback: () => void this.createEntity("background") });
-    this.addCommand({ id: "new-rule", name: "新建世界规则", callback: () => void this.createEntity("rule") });
-    this.addCommand({ id: "edit-premise", name: "编辑故事前提", callback: () => void this.editPremise() });
+    const command = (id: string, name: string, action: () => Promise<unknown> | unknown) =>
+      this.addCommand({ id, name, callback: () => this.runAction(async () => action()) });
+    command("open-moxu", "打开墨序写作台（主区域）", () => this.activateView());
+    command("open-companion", "打开写作伴侣（右侧边栏）", () => this.openCompanion());
+    command("writing-mode", "进入写作模式（正文 + 写作伴侣）", () => this.enterWritingMode());
+    command("new-project", "新建作品", () => this.createProject());
+    command("adopt-project", "接管现有作品", () => this.adoptProject());
+    command("new-chapter", "新建章节", () => this.createChapter());
+    command("new-thread", "新建伏笔", () => this.createForeshadow());
+    command("new-change", "新建人物变化记录", () => this.createChange());
+    command("chapter-changes", "为当前章节记录人物选择与变化", () => this.createChangeForActiveChapter());
+    command("reorder", "整理章节顺序（预览后写入 order）", () => this.openReorder());
+    command("export", "导出干净 Markdown 手稿", () => this.exportManuscript());
+    command("generate-bases", "生成原生 Bases 视图", () => this.generateBases());
+    command("knowledge-init", "初始化知识库目录（收件箱/素材/参考/附件）", () => this.initializeKnowledgeBase());
+    command("knowledge-scan", "扫描知识库（只读预览）", () => this.scanKnowledge());
+    command("knowledge-rebuild", "重建知识库索引与标记（仅 _moxu 派生物）", () => this.rebuildKnowledge());
+    command("knowledge-context", "为当前作品生成只读 Agent 上下文包", () => this.generateKnowledgeContext());
+    command("knowledge-agents", "生成 _moxu/AGENTS.md 交接契约", () => this.generateKnowledgeAgents());
+    command("knowledge-trae-rule", "安装 Trae 知识库项目规则（需确认）", () => this.installKnowledgeTraeRule());
+    command("knowledge-clear-marks", "清空派生标记（不删除笔记或规则）", () => this.clearKnowledgeMarks());
+    command("knowledge-rules", "编辑归宿规则并预览差异（确认后保存）", () => this.editKnowledgeRules());
+    command("knowledge-replay", "预览上一版与当前规则的重放差异", () => this.replayKnowledgeRules());
+    command("knowledge-rollback", "预览并回退到上一版规则（生成新版本）", () => this.rollbackKnowledgeRules());
+    command("chapter-properties", "编辑当前章节全部属性（中文表单）", () => this.editActiveChapter());
+    command("note-properties", "编辑当前笔记属性（中文表单）", () => this.editActiveProperties());
+    command("edit-project", "编辑当前作品属性", () => this.editProjectFromCurrent());
+    command("link-plant", "将当前章节设为某伏笔的埋设章节", () => this.linkCurrentChapter("planted"));
+    command("link-payoff", "将当前章节设为某伏笔的兑现章节", () => this.linkCurrentChapter("payoff"));
+    command("chapter-outline", "编辑当前章纲", () => this.editActiveOutline());
+    command("new-arc", "新建卷/故事弧", () => this.createArc());
+    command("new-entity", "新建人物", () => this.createEntity("character"));
+    command("new-background", "新建故事背景", () => this.createEntity("background"));
+    command("new-rule", "新建世界规则", () => this.createEntity("rule"));
+    command("edit-premise", "编辑故事前提", () => this.editPremise());
     this.addCommand({
       id: "selection-to-change",
       name: "将选中文字记为人物变化证据",
-      editorCallback: (editor, ctx) => void this.createChangeFromSelection(editor.getSelection(), ctx.file?.path),
+      editorCallback: (editor, ctx) => this.runAction(() => this.createChangeFromSelection(editor.getSelection(), ctx.file?.path)),
     });
     this.addCommand({
       id: "selection-to-entity",
       name: "用选中文字新建人物",
-      editorCallback: (editor) => void this.createEntityFromSelection("character", editor.getSelection()),
+      editorCallback: (editor) => this.runAction(() => this.createEntityFromSelection("character", editor.getSelection())),
     });
 
     this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, ctx) => {
@@ -205,6 +208,28 @@ export default class MoxuPlugin extends Plugin {
 
   private notifyProjectChanged() {
     this.projectListeners.forEach((listener) => listener());
+  }
+
+  private wordListeners = new Set<(projectPath: string, todayWords: number) => void>();
+
+  onWordsChanged(listener: (projectPath: string, todayWords: number) => void): () => void {
+    this.wordListeners.add(listener);
+    return () => { this.wordListeners.delete(listener); };
+  }
+
+  reportError(error: unknown): void {
+    new Notice(error instanceof Error ? error.message : String(error), 10000);
+  }
+
+  runAction(action: () => Promise<unknown>): void {
+    void action().catch((error) => this.reportError(error));
+  }
+
+  private async confirm(title: string, message: string, confirmText: string): Promise<boolean> {
+    const { ConfirmModal } = await import("./src/ui/modals");
+    const modal = new ConfirmModal(this.app, title, message, confirmText, async () => undefined);
+    modal.open();
+    return modal.result;
   }
 
   async initializeProjects() {
@@ -424,11 +449,14 @@ export default class MoxuPlugin extends Plugin {
   }
 
   private async writeProject(mode: "new" | "adopt", title: string, folder: string, chapterFolder: string, scaffold: boolean) {
+    folder = this.repo.assertVaultRelativePath(folder, "作品文件夹");
+    chapterFolder = this.repo.assertVaultRelativePath(chapterFolder, "正文文件夹");
+    const exportFolder = this.repo.assertVaultRelativePath(`${folder}/导出`, "导出文件夹");
+    if (chapterFolder === exportFolder) throw new Error("正文文件夹和导出文件夹不能相同；请选择另一个正文目录。");
     if (mode === "adopt" && !this.repo.folderExists(folder)) throw new Error("作品文件夹不存在，请先选择已有目录。");
     const safe = title.replace(/[\\/:*?"<>|]/g, "-");
     const indexPath = `${folder}/${safe}.md`;
     if (this.repo.fileExists(indexPath)) throw new Error("同名作品索引已存在，请换一个作品名。");
-    const exportFolder = `${folder}/导出`;
     if (mode === "new") {
       await this.repo.createFolder(folder);
       await this.repo.createFolder(chapterFolder);
@@ -527,10 +555,11 @@ export default class MoxuPlugin extends Plugin {
         let createdFolder: string | undefined;
         for (const key of ["chapterFolder", "exportFolder"]) {
           if (typeof values[key] === "string") {
-            const folder = values[key].trim().replace(/^\/+|\/+$/g, "");
+            const label = key === "chapterFolder" ? "正文文件夹" : "导出文件夹";
+            const folder = this.repo.assertVaultRelativePath(values[key], label);
             // A folder the writer typed explicitly is created for them instead of
             // sending them to the file tree; nothing existing is moved.
-            if (key === "chapterFolder" && folder && !this.repo.folderExists(folder)) {
+            if (key === "chapterFolder" && !this.repo.folderExists(folder)) {
               await this.repo.createFolder(folder);
               createdFolder = folder;
             }
@@ -578,6 +607,7 @@ export default class MoxuPlugin extends Plugin {
       kind: chapter ? "chapter" : thread ? "foreshadow" : entity?.kind ?? (arc ? "arc" : change ? "change" : "project"),
       mtime: record?.mtime ?? project?.mtime,
       contentSha256: record?.contentSha256 ?? project?.contentSha256,
+      metadataSha256: record?.metadataSha256 ?? project?.metadataSha256,
       values: {
         ...(record?.formValues ?? record?.frontmatter ?? project?.frontmatter ?? {}),
         ...(chapter ? { wordCount: chapter.wordCount } : {}),
@@ -596,6 +626,7 @@ export default class MoxuPlugin extends Plugin {
       kind: chapter.frontmatter?.type === undefined || chapter.frontmatter?.type === null ? "unknown" : "chapter",
       mtime: chapter.mtime,
       contentSha256: chapter.contentSha256,
+      metadataSha256: chapter.metadataSha256,
       values: { ...(chapter.formValues ?? chapter.frontmatter), wordCount: chapter.wordCount },
       originalValues: chapter.frontmatter,
       relationOrigins: chapter.relationOrigins,
@@ -634,7 +665,7 @@ export default class MoxuPlugin extends Plugin {
 
   async editArc(arc: ArcRecord) {
     this.openPropertyCenter({
-      path: arc.path, title: arc.title, kind: "arc", mtime: arc.mtime, contentSha256: arc.contentSha256,
+      path: arc.path, title: arc.title, kind: "arc", mtime: arc.mtime, contentSha256: arc.contentSha256, metadataSha256: arc.metadataSha256,
       values: arc.formValues ?? arc.frontmatter ?? {}, originalValues: arc.frontmatter,
       relationOrigins: arc.relationOrigins, unsupportedProperties: arc.unsupportedProperties,
     }, { title: `卷 / 故事弧 · ${arc.title}` });
@@ -662,7 +693,7 @@ export default class MoxuPlugin extends Plugin {
 
   async editEntity(entity: EntityRecord) {
     this.openPropertyCenter({
-      path: entity.path, title: entity.title, kind: entity.kind, mtime: entity.mtime, contentSha256: entity.contentSha256,
+      path: entity.path, title: entity.title, kind: entity.kind, mtime: entity.mtime, contentSha256: entity.contentSha256, metadataSha256: entity.metadataSha256,
       values: entity.formValues ?? entity.frontmatter ?? {}, originalValues: entity.frontmatter,
       relationOrigins: entity.relationOrigins, unsupportedProperties: entity.unsupportedProperties,
     }, { title: `${entity.kind === "character" ? "人物" : "设定"} · ${entity.title}` });
@@ -670,7 +701,7 @@ export default class MoxuPlugin extends Plugin {
 
   editThread(thread: ForeshadowRecord) {
     this.openPropertyCenter({
-      path: thread.path, title: thread.title, kind: "foreshadow", mtime: thread.mtime, contentSha256: thread.contentSha256,
+      path: thread.path, title: thread.title, kind: "foreshadow", mtime: thread.mtime, contentSha256: thread.contentSha256, metadataSha256: thread.metadataSha256,
       values: thread.formValues ?? thread.frontmatter ?? {}, originalValues: thread.frontmatter,
       relationOrigins: thread.relationOrigins,
     }, { title: `伏笔 · ${thread.title}` });
@@ -678,7 +709,7 @@ export default class MoxuPlugin extends Plugin {
 
   editChange(change: ChangeRecord, focusKey?: string) {
     this.openPropertyCenter({
-      path: change.path, title: change.title, kind: "change", mtime: change.mtime, contentSha256: change.contentSha256,
+      path: change.path, title: change.title, kind: "change", mtime: change.mtime, contentSha256: change.contentSha256, metadataSha256: change.metadataSha256,
       values: change.formValues ?? change.frontmatter ?? {}, originalValues: change.frontmatter,
       relationOrigins: change.relationOrigins, unsupportedProperties: change.unsupportedProperties,
     }, { title: `人物变化 · ${change.title}`, focusKey });
@@ -742,7 +773,7 @@ export default class MoxuPlugin extends Plugin {
 
   editProject(project: ProjectRecord) {
     this.openPropertyCenter({
-      path: project.path, title: project.title, kind: "project", mtime: project.mtime, contentSha256: project.contentSha256,
+      path: project.path, title: project.title, kind: "project", mtime: project.mtime, contentSha256: project.contentSha256, metadataSha256: project.metadataSha256,
       values: { ...project.frontmatter, folder: project.folder },
       originalValues: project.frontmatter,
     }, {
@@ -760,7 +791,7 @@ export default class MoxuPlugin extends Plugin {
 
   async savePremise(project: ProjectRecord, premise: string) {
     const projectPath = project.path;
-    await this.repo.updateProperty(projectPath, "premise", premise, { mtime: project.mtime, contentSha256: project.contentSha256 });
+    await this.repo.updateProperty(projectPath, "premise", premise, { mtime: project.mtime, contentSha256: project.contentSha256, metadataSha256: project.metadataSha256 });
     const next = applyPremiseSave(this.projects, this.currentProject, projectPath, premise);
     this.projects = next.projects;
     this.currentProject = next.currentProject;
@@ -771,7 +802,7 @@ export default class MoxuPlugin extends Plugin {
   }
 
   async updateChapter(chapter: ChapterRecord, key: string, value: unknown) {
-    await this.repo.updateProperty(chapter.path, key, value, { mtime: chapter.mtime, contentSha256: chapter.contentSha256 });
+    await this.repo.updateProperty(chapter.path, key, value, { mtime: chapter.mtime, contentSha256: chapter.contentSha256, metadataSha256: chapter.metadataSha256 });
     await this.reloadSnapshot();
     this.notifyProjectChanged();
   }
@@ -780,7 +811,7 @@ export default class MoxuPlugin extends Plugin {
   async saveOutline(chapter: ChapterRecord, text: string) {
     const values = outlineSaveValues(chapter, text);
     if (!Object.keys(values).length) return;
-    await this.repo.updateProperties(chapter.path, values, { mtime: chapter.mtime, contentSha256: chapter.contentSha256 });
+    await this.repo.updateProperties(chapter.path, values, { mtime: chapter.mtime, contentSha256: chapter.contentSha256, metadataSha256: chapter.metadataSha256 });
     await this.reloadSnapshot();
     this.notifyProjectChanged();
   }
@@ -793,7 +824,7 @@ export default class MoxuPlugin extends Plugin {
   }
 
   async updateThread(thread: ForeshadowRecord, key: string, value: unknown) {
-    await this.repo.updateProperty(thread.path, key, value, { mtime: thread.mtime, contentSha256: thread.contentSha256 });
+    await this.repo.updateProperty(thread.path, key, value, { mtime: thread.mtime, contentSha256: thread.contentSha256, metadataSha256: thread.metadataSha256 });
     await this.reloadSnapshot();
     this.notifyProjectChanged();
   }
@@ -844,6 +875,9 @@ export default class MoxuPlugin extends Plugin {
       new Notice("这篇笔记在读取期间被修改，请重新打开属性表单。", 8000);
       return;
     }
+    const contentSha256 = sha256Hex(raw);
+    let metadataSha256 = contentSha256;
+    try { metadataSha256 = sha256Hex(metadataPrefix(raw)); } catch { /* fail closed on unclear YAML */ }
     if (parseError) {
       new Notice(`这篇笔记的 YAML 需要先在属性面板或文本模式修复：${parseError}`, 10000);
       return;
@@ -853,6 +887,8 @@ export default class MoxuPlugin extends Plugin {
       title: file.basename,
       kind: kindFromType(fm.type),
       mtime: versionBefore,
+      contentSha256,
+      metadataSha256,
       values: fm, originalValues: fm,
     }, { title: `笔记属性 · ${file.basename}` });
   }
@@ -862,26 +898,32 @@ export default class MoxuPlugin extends Plugin {
     if (!this.snapshot?.chapters.length) { new Notice("正文文件夹中还没有章节。"); return; }
     const sourceChapters = this.snapshot.chapters;
     new ReorderModal(this.app, sortChapters(sourceChapters), async (paths) => {
+      const unreadable = sourceChapters.find((chapter) => chapter.readError || !chapter.contentSha256 || !chapter.metadataSha256);
+      if (unreadable) throw new Error(`《${unreadable.title}》没有完整的已校验原文或 YAML 版本；请先刷新并修复读取问题，再整理顺序。未写入任何章节。`);
       const plan = planReorder(sourceChapters, paths);
       const changed = plan.updates.length;
       if (!changed) { new Notice("顺序没有变化，未写入任何文件。"); return; }
-      const expected = new Map(sourceChapters.map((chapter) => [chapter.path, chapter.mtime]));
-      new ConfirmModal(this.app, "确认写入章节编号", `将修改 ${changed} 个章节的 order 属性，${plan.unchanged} 个保持不变。不会移动文件或修改正文。若文件刚被外部修改，该章会中止并报错。`, "确认写入", async () => {
-        for (const update of plan.updates) {
-          const mtime = expected.get(update.path);
-          if (mtime === undefined) throw new Error(`缺少 ${update.path} 的读取版本；为避免覆盖，已停止排序写入。`);
-          await this.repo.updateOrder(update.path, update.to, mtime);
-        }
+      const expected = new Map(sourceChapters.map((chapter) => [chapter.path, {
+        mtime: chapter.mtime, contentSha256: chapter.contentSha256, metadataSha256: chapter.metadataSha256,
+      }]));
+      new ConfirmModal(this.app, "确认写入章节编号", `将修改 ${changed} 个章节的 order 属性，${plan.unchanged} 个保持不变。不会移动文件或修改正文。写入前先检查全部版本；若提交中仍发生外部修改，会报告已完成和未完成章节。`, "确认写入", async () => {
+        const result = await executeReorder(
+          plan.updates,
+          expected,
+          (path, order, version) => this.repo.updateOrder(path, order, version),
+          (path, version) => this.repo.preflightVersion(path, version),
+        );
         await this.reloadSnapshot();
         this.notifyProjectChanged();
-        new Notice(`已更新 ${changed} 个 order 属性。`);
+        if (result.failed) throw new Error(formatReorderFailure(result));
+        new Notice(`已更新 ${result.completed.length} 个 order 属性。`);
       }).open();
     }).open();
   }
 
   async linkThreadChapter(threadPath: string, key: "planted" | "payoff", current?: string, expectedMtime?: number) {
-    const contentSha256 = this.snapshot?.threads.find((thread) => thread.path === threadPath)?.contentSha256;
-    const expected = { mtime: expectedMtime, contentSha256 };
+    const thread = this.snapshot?.threads.find((item) => item.path === threadPath);
+    const expected = { mtime: expectedMtime, contentSha256: thread?.contentSha256, metadataSha256: thread?.metadataSha256 };
     const chapters = sortChapters(this.snapshot?.chapters ?? []);
     if (!chapters.length) { new Notice("当前作品没有可关联的章节。"); return; }
     if (current) {
@@ -905,7 +947,7 @@ export default class MoxuPlugin extends Plugin {
     if (!active) { new Notice("请先打开章节。"); return; }
     const threads = this.snapshot?.threads ?? [];
     new ThreadSuggestModal(this.app, threads, async (thread) => {
-      await this.repo.updateProperty(thread.path, key, toWikilink(active.path.replace(/\.md$/i, ""), active.basename), { mtime: thread.mtime, contentSha256: thread.contentSha256 });
+      await this.repo.updateProperty(thread.path, key, toWikilink(active.path.replace(/\.md$/i, ""), active.basename), { mtime: thread.mtime, contentSha256: thread.contentSha256, metadataSha256: thread.metadataSha256 });
       await this.reloadSnapshot();
       this.notifyProjectChanged();
     }).open();
@@ -919,9 +961,13 @@ export default class MoxuPlugin extends Plugin {
       throw new Error("作品已切换或刷新过期，请重新点击导出。");
     }
     if (!snapshot.chapters.length) { new Notice("没有可导出的章节。"); return; }
-    assertExportable(snapshot.chapters, snapshot.invalid);
+    assertExportable(snapshot.chapters, snapshot.invalid, (sourcePath, target) => {
+      const destination = target.split("#")[0].trim();
+      return !!this.app.metadataCache.getFirstLinkpathDest(destination, sourcePath);
+    });
     const chapters = sortChapters(snapshot.chapters);
     const markdown = compileManuscript(chapters, { bookTitle: activeProject.title, insertBookTitle: true });
+    if (!markdown.trim()) throw new Error("导出内容为空；未创建文件。");
     await this.repo.createFolder(activeProject.exportFolder);
     const base = safeFileName(`${activeProject.title}-手稿`);
     const path = uniquePath(activeProject.exportFolder, base, ".md", (candidate) => this.repo.fileExists(candidate));
@@ -952,16 +998,11 @@ export default class MoxuPlugin extends Plugin {
       const priorData = this.knowledge.hasKnownAuthorData();
       let allowReviewReset = false;
       if (reviewMissing && priorData) {
-        const { ConfirmModal } = await import("./src/ui/modals");
-        const confirmed = await new Promise<boolean>((resolve) => {
-          new ConfirmModal(
-            this.app,
-            "review.md 缺失",
-            "继续会创建一份空的复核记录；旧归档、忽略与移动决定不会恢复。建议先从备份恢复 review.md。\n\n只有确认不再需要旧决定时才继续。",
-            "创建空复核记录",
-            async () => { resolve(true); },
-          ).open();
-        });
+        const confirmed = await this.confirm(
+          "review.md 缺失",
+          "继续会创建一份空的复核记录；旧归档、忽略与移动决定不会恢复。建议先从备份恢复 review.md。\n\n只有确认不再需要旧决定时才继续。",
+          "创建空复核记录",
+        );
         if (!confirmed) return;
         allowReviewReset = true;
       }
@@ -1012,16 +1053,11 @@ export default class MoxuPlugin extends Plugin {
   }
 
   async installKnowledgeTraeRule(): Promise<void> {
-    const { ConfirmModal } = await import("./src/ui/modals");
-    const confirmed = await new Promise<boolean>((resolve) => {
-      new ConfirmModal(
-        this.app,
-        "安装 Trae 项目规则？",
-        "将创建 .trae/rules/moxu-knowledge.md（智能生效）。不会修改根 AGENTS.md；已有同名手写规则时会停止。",
-        "安装",
-        async () => { resolve(true); },
-      ).open();
-    });
+    const confirmed = await this.confirm(
+      "安装 Trae 项目规则？",
+      "将创建 .trae/rules/moxu-knowledge.md（智能生效）。不会修改根 AGENTS.md；已有同名手写规则时会停止。",
+      "安装",
+    );
     if (!confirmed) return;
     try {
       await this.knowledge.installTraeRule();
@@ -1042,16 +1078,11 @@ export default class MoxuPlugin extends Plugin {
     const note = this.knowledgeResult?.notes.find((item) => item.path === path);
     if (!note?.target) throw new Error("该条目没有可接受的归宿；请手动选择目录。");
     if (note.moveBlocked) throw new Error("该规则已关闭快捷移动许可；请使用「手动选目录」或由作者修改规则后重试。");
-    const { ConfirmModal } = await import("./src/ui/modals");
-    const confirmed = await new Promise<boolean>((resolve) => {
-      new ConfirmModal(
-        this.app,
-        `移动《${note.title}》`,
-        `目标：${note.target}\n\nObsidian 会按当前设置更新链接；内容与 YAML 不变。`,
-        "确认移动",
-        async () => { resolve(true); },
-      ).open();
-    });
+    const confirmed = await this.confirm(
+      `移动《${note.title}》`,
+      `目标：${note.target}\n\nObsidian 会按当前设置更新链接；内容与 YAML 不变。`,
+      "确认移动",
+    );
     if (!confirmed) return;
     const destination = await this.knowledge.moveNote(path, note.target, note.sha256);
     await this.recordCompletedRoute(path, destination, note.target);
@@ -1074,10 +1105,7 @@ export default class MoxuPlugin extends Plugin {
   async archiveKnowledge(path: string): Promise<void> {
     const note = this.knowledgeResult?.notes.find((item) => item.path === path);
     if (!note) return;
-    const { ConfirmModal } = await import("./src/ui/modals");
-    const confirmed = await new Promise<boolean>((resolve) => {
-      new ConfirmModal(this.app, `归档《${note.title}》`, "只记录归档决定，不移动、不删除文件。可在知识页恢复为待分流。", "记录归档", async () => { resolve(true); }).open();
-    });
+    const confirmed = await this.confirm(`归档《${note.title}》`, "只记录归档决定，不移动、不删除文件。可在知识页恢复为待分流。", "记录归档");
     if (!confirmed) return;
     await this.knowledge.appendDecision("archive", path);
     await this.refreshKnowledgeArtifacts();
@@ -1096,9 +1124,7 @@ export default class MoxuPlugin extends Plugin {
       new FolderSuggestModal(this.app, folders, (folder) => resolve(folder)).open();
     });
     if (!target) return;
-    const confirmed = await new Promise<boolean>((resolve) => {
-      new ConfirmModal(this.app, `移动《${note.title}》`, `目标：${target || "vault 根目录"}\n\n只移动文件，不修改正文与 YAML。`, "确认移动", async () => { resolve(true); }).open();
-    });
+    const confirmed = await this.confirm(`移动《${note.title}》`, `目标：${target || "vault 根目录"}\n\n只移动文件，不修改正文与 YAML。`, "确认移动");
     if (!confirmed) return;
     const destination = await this.knowledge.moveNote(path, target, note.sha256);
     await this.recordCompletedRoute(path, destination, target);
@@ -1178,9 +1204,11 @@ export default class MoxuPlugin extends Plugin {
       if (delta > 0) {
         const key = `moxu:words:${projectPath}:${new Date().toDateString()}`;
         const current = Number(localStorage.getItem(key) ?? 0);
-        localStorage.setItem(key, String(current + delta));
+        const total = current + delta;
+        localStorage.setItem(key, String(total));
+        this.wordListeners.forEach((listener) => listener(projectPath, total));
       }
-    }).catch(() => undefined);
+    }).catch((error) => console.warn("Moxu: unable to count changed chapter", file.path, error));
     this.wordQueues.set(file.path, next);
   }
 }

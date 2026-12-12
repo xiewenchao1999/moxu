@@ -30,12 +30,17 @@ interface PropertyDraftSnapshot {
 
 const draftRecovery = new Map<string, PropertyDraftSnapshot>();
 
+export function discardPropertyDraft(path: string): void {
+  draftRecovery.delete(path);
+}
+
 export interface PropertyTarget {
   path: string;
   title: string;
   kind: PropertyKind;
   mtime?: number;
   contentSha256?: string;
+  metadataSha256?: string;
   values: Record<string, unknown>;
   originalValues?: Record<string, unknown>;
   relationOrigins?: Record<string, import("../domain/types").RelationOrigin[]>;
@@ -54,7 +59,7 @@ export interface PropertyModalOptions {
   candidates?: (field: PropertyField) => PropertyCandidate[];
   folders?: PropertyCandidate[];
   suggestOrder?: (target: PropertyTarget) => number | undefined;
-  onSave: (path: string, values: Record<string, unknown>, expected?: { mtime?: number; contentSha256?: string }) => Promise<void>;
+  onSave: (path: string, values: Record<string, unknown>, expected?: import("../domain/types").FileVersion) => Promise<void>;
   onOpenNote?: (path: string) => Promise<void>;
   title?: string;
   focusKey?: string;
@@ -101,7 +106,10 @@ export class PropertyCenterModal extends Modal {
   }
 
   override onOpen() {
-    guardDraftClose(this, () => this.dirty.size > 0, () => this.saving);
+    guardDraftClose(this, () => this.dirty.size > 0, () => this.saving, () => {
+      this.dirty.clear();
+      discardPropertyDraft(this.target.path);
+    });
     this.modalEl.addClass("moxu-property-modal");
     this.recovered = draftRecovery.get(this.target.path);
     this.loadTarget();
@@ -467,6 +475,7 @@ export class PropertyCenterModal extends Modal {
       drawChips();
     };
     input.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
       if (event.key === "Enter") { event.preventDefault(); add(); }
     });
     inputRow.createEl("button", { cls: "moxu-button", text: "添加" }).addEventListener("click", add);
@@ -501,6 +510,8 @@ export class PropertyCenterModal extends Modal {
       this.target = latest;
       this.conflict = undefined;
       this.dirty.clear();
+      discardPropertyDraft(this.target.path);
+      this.recovered = undefined;
       this.loadTarget();
       this.render();
       new Notice("已载入最新内容；未保存的旧草稿已按你的选择放弃。", 7000);
@@ -518,7 +529,11 @@ export class PropertyCenterModal extends Modal {
     this.saving = true;
     if (this.saveButton) this.saveButton.disabled = true;
     try {
-      await this.options.onSave(this.target.path, values, { mtime: this.target.mtime, contentSha256: this.target.contentSha256 });
+      await this.options.onSave(this.target.path, values, {
+        mtime: this.target.mtime,
+        contentSha256: this.target.contentSha256,
+        metadataSha256: this.target.metadataSha256,
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       this.conflict = isConcurrentModificationMessage(message) ? message : undefined;

@@ -42,10 +42,12 @@ describe("knowledge adversarial fixtures", () => {
       md("书/人物/林澈.md", "---\ntype: character\n---\n"),
       md("另一个书/人物/林澈.md", "---\ntype: character\n---\n"),
       md("Inbox/章节 (conflicted copy 2026-12-10).md", "正文"),
+      md("书/人物/林澈.sync-conflict-20261211-120000.md", "---\ntype: character\n---\n冲突副本"),
     ]);
     expect(result.metrics.duplicateBasenames).toBeGreaterThan(0);
-    const conflict = result.notes.find((note) => note.reasons.includes("sync-conflict"))!;
-    expect(conflict.state).toBe("needs-review");
+    const conflicts = result.notes.filter((note) => note.reasons.includes("sync-conflict"));
+    expect(conflicts).toHaveLength(2);
+    expect(conflicts.every((note) => note.state === "needs-review")).toBe(true);
   });
 
   it("handles empty prose, unresolved links and exports inside chapter folders", () => {

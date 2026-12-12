@@ -105,6 +105,8 @@ export class ProjectModal extends Modal {
   private titleInput?: TextComponent;
   private folderInput?: TextComponent;
   private chapterInput?: TextComponent;
+  private saving = false;
+  private initialDraft = "";
 
   constructor(
     app: App,
@@ -148,11 +150,13 @@ export class ProjectModal extends Modal {
   override onOpen() {
     const { contentEl, titleEl } = this;
     this.autoPickChapterFolder();
+    this.initialDraft = this.draftSignature();
+    guardDraftClose(this, () => this.draftSignature() !== this.initialDraft, () => this.saving);
     titleEl.setText(this.mode === "adopt" ? "接管现有作品（默认不修改旧稿）" : "新建作品");
     contentEl.createEl("p", {
       cls: "moxu-modal-note",
       text: this.mode === "adopt"
-        ? "选择作品所在文件夹和正文子文件夹。插件只新增一个作品索引；旧章节保持原样，按文件名自然排序。"
+        ? "选择作品所在文件夹和正文子文件夹。插件只新增一个作品索引；旧章节保持原样。全部章节有唯一数字 order 时按 order 排序，否则按文件名自然排序。"
         : "作品索引、正文、人物、地点、伏笔和导出将放在同一个文件夹。",
     });
 
@@ -226,7 +230,7 @@ export class ProjectModal extends Modal {
     }
 
     const buttons = contentEl.createDiv({ cls: "modal-button-container" });
-    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
+    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => requestModalClose(this));
     const create = buttons.createEl("button", { cls: "mod-cta", text: this.mode === "adopt" ? "只读接管" : "创建" });
     create.addEventListener("click", async () => {
       if (!this.title.trim() || !this.folder.trim() || !this.chapterFolder.trim()) {
@@ -237,15 +241,22 @@ export class ProjectModal extends Modal {
         new Notice("正文文件夹不存在；请先确认路径。不会自动移动旧稿。", 7000);
         return;
       }
+      this.saving = true;
       create.disabled = true;
       try {
         await this.onSubmit(this.title.trim(), this.folder, this.chapterFolder, this.scaffold);
+        this.initialDraft = this.draftSignature();
         this.close();
       } catch (error) {
         new Notice(error instanceof Error ? error.message : String(error), 8000);
+        this.saving = false;
         create.disabled = false;
       }
     });
+  }
+
+  private draftSignature(): string {
+    return JSON.stringify([this.title, this.folder, this.chapterFolder, this.scaffold]);
   }
 
   private candidatesEl?: HTMLElement;
@@ -274,6 +285,8 @@ export class ProjectModal extends Modal {
 
 export class ReorderModal extends Modal {
   private ordered: ChapterRecord[];
+  private initialOrder = "";
+  private saving = false;
   constructor(app: App, chapters: ChapterRecord[], private onSave: (paths: string[]) => Promise<void>) {
     super(app);
     this.ordered = [...chapters];
@@ -281,10 +294,12 @@ export class ReorderModal extends Modal {
 
   override onOpen() {
     const { contentEl, titleEl } = this;
+    this.initialOrder = this.ordered.map((chapter) => chapter.path).join("\n");
+    guardDraftClose(this, () => this.ordered.map((chapter) => chapter.path).join("\n") !== this.initialOrder, () => this.saving);
     titleEl.setText("整理章节顺序");
     contentEl.createEl("p", { cls: "moxu-modal-note", text: "使用上下移动调整。确认后仅重写发生变化的 order 标量；正文和其他属性不动。文件不会被移动或改名。" });
     const list = contentEl.createDiv({ cls: "moxu-reorder-list" });
-    const render = () => {
+    const render = (focus?: { path: string; direction: "up" | "down" }) => {
       list.empty();
       this.ordered.forEach((chapter, index) => {
         const row = list.createDiv({ cls: "moxu-reorder-row" });
@@ -293,23 +308,31 @@ export class ReorderModal extends Modal {
         const actions = row.createDiv({ cls: "moxu-reorder-actions" });
         const up = actions.createEl("button", { text: "上移", attr: { "aria-label": `上移 ${chapter.title}` } });
         up.disabled = index === 0;
-        up.addEventListener("click", () => { [this.ordered[index - 1], this.ordered[index]] = [chapter, this.ordered[index - 1]]; render(); });
+        up.addEventListener("click", () => { [this.ordered[index - 1], this.ordered[index]] = [chapter, this.ordered[index - 1]]; render({ path: chapter.path, direction: "up" }); });
         const down = actions.createEl("button", { text: "下移", attr: { "aria-label": `下移 ${chapter.title}` } });
         down.disabled = index === this.ordered.length - 1;
-        down.addEventListener("click", () => { [this.ordered[index + 1], this.ordered[index]] = [chapter, this.ordered[index + 1]]; render(); });
+        down.addEventListener("click", () => { [this.ordered[index + 1], this.ordered[index]] = [chapter, this.ordered[index + 1]]; render({ path: chapter.path, direction: "down" }); });
+        if (focus?.path === chapter.path) {
+          const preferred = focus.direction === "up" ? up : down;
+          const fallback = focus.direction === "up" ? down : up;
+          queueMicrotask(() => (preferred.disabled ? fallback : preferred).focus());
+        }
       });
     };
     render();
     const buttons = contentEl.createDiv({ cls: "modal-button-container" });
-    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
+    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => requestModalClose(this));
     const save = buttons.createEl("button", { cls: "mod-cta", text: "预览并写入 order" });
     save.addEventListener("click", async () => {
+      this.saving = true;
       save.disabled = true;
       try {
         await this.onSave(this.ordered.map((c) => c.path));
+        this.initialOrder = this.ordered.map((chapter) => chapter.path).join("\n");
         this.close();
       } catch (error) {
         new Notice(error instanceof Error ? error.message : String(error), 9000);
+        this.saving = false;
         save.disabled = false;
       }
     });
@@ -367,7 +390,22 @@ export class RuleReplayModal extends Modal {
 }
 
 export class ConfirmModal extends Modal {
-  constructor(app: App, private title: string, private message: string, private confirmText: string, private onConfirm: () => Promise<void>) { super(app); }
+  private settled = false;
+  private resolveResult?: (confirmed: boolean) => void;
+  constructor(app: App, private title: string, private message: string, private confirmText: string, private onConfirm: () => Promise<void>) {
+    super(app);
+    this.result = new Promise<boolean>((resolve) => { this.resolveResult = resolve; });
+  }
+  readonly result: Promise<boolean>;
+  private settle(value: boolean): void {
+    if (this.settled) return;
+    this.settled = true;
+    this.resolveResult?.(value);
+  }
+  override onClose() {
+    this.settle(false);
+    super.onClose();
+  }
   override onOpen() {
     this.titleEl.setText(this.title);
     this.contentEl.createEl("p", { text: this.message });
@@ -376,7 +414,7 @@ export class ConfirmModal extends Modal {
     const ok = buttons.createEl("button", { cls: "mod-cta", text: this.confirmText });
     ok.addEventListener("click", async () => {
       ok.disabled = true;
-      try { await this.onConfirm(); this.close(); }
+      try { await this.onConfirm(); this.settle(true); this.close(); }
       catch (error) { new Notice(error instanceof Error ? error.message : String(error), 9000); ok.disabled = false; }
     });
   }

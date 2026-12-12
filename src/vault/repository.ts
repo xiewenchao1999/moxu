@@ -1,9 +1,9 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
-import { parseFrontmatter, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
-import { countWords, extractWikilinks, plainTitle } from "../domain/manuscript";
+import { metadataPrefix, parseFrontmatter, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
+import { countWords, extractWikilinks, manuscriptBody, maskNonProseExamples, plainTitle, wikilinkTarget } from "../domain/manuscript";
 import { assertSupportedProperties, finiteOrder, linkTarget, normalizeLinkName, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
 import { propertyLinkKey, propertyTargetPath } from "../domain/property-schema";
-import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord, VaultIssue } from "../domain/types";
+import type { ArcRecord, ChapterRecord, EntityRecord, FileVersion, ForeshadowRecord, ProjectRecord, VaultIssue } from "../domain/types";
 import type { FolderCandidate } from "../domain/planning";
 import type { ChangeRecord } from "../domain/changes";
 import { sha256Hex } from "../knowledge/sha256";
@@ -24,6 +24,55 @@ export class NovelRepository {
   private get vault() { return this.app.vault; }
   private get metadata() { return this.app.metadataCache; }
 
+  private metadataHashOrContent(raw: string): string {
+    try { return sha256Hex(metadataPrefix(raw)); }
+    catch { return sha256Hex(raw); }
+  }
+
+  private versionHash(raw: string, expected?: FileVersion): string | undefined {
+    return expected?.metadataSha256 ? this.metadataHashOrContent(raw) : sha256Hex(raw);
+  }
+
+  private linkNameIndex?: Map<string, number>;
+
+  private rebuildLinkNameIndex(): void {
+    const index = new Map<string, number>();
+    for (const file of this.vault.getMarkdownFiles()) {
+      const names = [file.basename, ...normalizeStringList(this.metadata.getFileCache(file)?.frontmatter?.aliases)];
+      for (const name of new Set(names.map(normalizeLinkName).filter(Boolean))) {
+        index.set(name, (index.get(name) ?? 0) + 1);
+      }
+    }
+    this.linkNameIndex = index;
+  }
+
+  private isAmbiguousShortLink(target: string): boolean {
+    const destination = target.split("|")[0].split("#")[0].trim().replace(/\.md$/i, "");
+    if (!destination || destination.includes("/")) return false;
+    return (this.linkNameIndex?.get(normalizeLinkName(destination)) ?? 0) > 1;
+  }
+
+  private resolveBodyLinks(raw: string | undefined, sourcePath: string): { linkedPaths: string[]; ambiguousLinks: string[]; links: string[] } {
+    const body = raw === undefined ? "" : maskNonProseExamples(manuscriptBody(raw));
+    const targets = [...body.matchAll(/(?<!!)\[\[([^\]]+)\]\]/g)].map((match) => match[1].split("|")[0].trim());
+    const links = targets.map((target) => wikilinkTarget(target).replace(/\.md$/i, ""));
+    const linkedPaths = new Set<string>();
+    const ambiguousLinks = new Set<string>();
+    for (const target of targets) {
+      const destination = target.split("#")[0].trim();
+      const base = wikilinkTarget(target).replace(/\.md$/i, "");
+      // Only an unqualified short link can be silently resolved to the wrong
+      // same-named note. A path containing "/" is an explicit vault path.
+      if (destination && this.isAmbiguousShortLink(destination)) {
+        ambiguousLinks.add(base);
+        continue;
+      }
+      const resolved = this.metadata.getFirstLinkpathDest(destination, sourcePath)?.path;
+      if (resolved) linkedPaths.add(resolved);
+    }
+    return { linkedPaths: [...linkedPaths], ambiguousLinks: [...ambiguousLinks], links: [...new Set(links)] };
+  }
+
   folderExists(path: string): boolean {
     const item = this.vault.getAbstractFileByPath(normalizePath(path));
     return item instanceof TFolder;
@@ -33,8 +82,20 @@ export class NovelRepository {
     return this.vault.getFileByPath(normalizePath(path)) instanceof TFile;
   }
 
+  assertVaultRelativePath(path: string, label = "文件夹"): string {
+    const raw = path.trim();
+    if (raw.includes("\0") || raw.split(/[\\/]/).includes("..") || /^[A-Za-z]:/.test(raw) || raw.startsWith("/") || raw.startsWith("\\")) {
+      throw new Error(`${label}必须是 vault 内的相对路径，不能包含 ..、盘符或绝对路径：${path || "（空）"}`);
+    }
+    const clean = normalizePath(raw).split("/").filter((segment) => segment && segment !== ".").join("/");
+    if (clean.split("/").includes("..") || /^[A-Za-z]:/.test(clean) || clean.startsWith("/")) {
+      throw new Error(`${label}必须位于 vault 内：${path}`);
+    }
+    return clean;
+  }
+
   async createFolder(path: string): Promise<void> {
-    const clean = normalizePath(path);
+    const clean = this.assertVaultRelativePath(path);
     if (this.folderExists(clean)) return;
     const parent = clean.split("/").slice(0, -1).join("/");
     if (parent && !this.folderExists(parent)) await this.createFolder(parent);
@@ -69,7 +130,7 @@ export class NovelRepository {
   }
 
   async create(path: string, content: string): Promise<TFile> {
-    const clean = normalizePath(path);
+    const clean = this.assertVaultRelativePath(path, "文件路径");
     if (clean.toLowerCase().endsWith(".md") && !clean.startsWith("_moxu/")) {
       let aliases: unknown;
       try { aliases = parseFrontmatter(content)?.aliases; } catch { /* YAML safety is checked by the editor; create still checks basename. */ }
@@ -84,6 +145,7 @@ export class NovelRepository {
     if (typeof value !== "string") return undefined;
     const target = value.trim().replace(/^\[\[|\]\]$/g, "").split("|")[0].split("#")[0].trim();
     if (!target) return undefined;
+    if (this.isAmbiguousShortLink(target)) return `ambiguous:${linkTarget(target)}`;
     return this.metadata.getFirstLinkpathDest(target, sourcePath)?.path;
   }
 
@@ -107,7 +169,7 @@ export class NovelRepository {
         const resolvedPath = this.resolveLink(raw, file.path);
         return {
           raw,
-          resolved: resolvedPath && !resolvedPath.startsWith("missing:") ? resolvedPath : undefined,
+          resolved: resolvedPath && !resolvedPath.startsWith("missing:") && !resolvedPath.startsWith("ambiguous:") ? resolvedPath : undefined,
         };
       });
       origins[key] = entries;
@@ -189,12 +251,14 @@ export class NovelRepository {
         frontmatter: fm,
         mtime: file.stat.mtime,
         contentSha256: freshRaw !== undefined ? sha256Hex(freshRaw) : undefined,
+        metadataSha256: freshRaw !== undefined ? this.metadataHashOrContent(freshRaw) : undefined,
       });
     }
     return projects;
   }
 
   async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false): Promise<VaultSnapshot> {
+    this.rebuildLinkNameIndex();
     const chapters: ChapterRecord[] = [];
     const entities: EntityRecord[] = [];
     const threads: ForeshadowRecord[] = [];
@@ -243,7 +307,13 @@ export class NovelRepository {
       // including a genuinely absent frontmatter ({}). Only failed reads or
       // parse attempts may fall back to Obsidian's metadata cache.
       const fm = parsedFromRaw ? parsed ?? {} : this.frontmatter(file);
-      const contentSha256 = includeBodies && raw !== undefined && file.stat.mtime === versionBefore ? sha256Hex(raw) : undefined;
+      const consistentRaw = includeBodies && raw !== undefined && file.stat.mtime === versionBefore ? raw : undefined;
+      const contentSha256 = consistentRaw !== undefined ? sha256Hex(consistentRaw) : undefined;
+      let metadataSha256: string | undefined;
+      if (consistentRaw !== undefined) {
+        try { metadataSha256 = sha256Hex(metadataPrefix(consistentRaw)); }
+        catch { metadataSha256 = contentSha256; }
+      }
       const type = scalarString(fm.type);
       const resolveProperty = (value: unknown): string | undefined => {
         const resolved = this.resolveLink(value, file.path);
@@ -258,9 +328,12 @@ export class NovelRepository {
       if (isChapter && parseError) invalid.push({ path: file.path, message: parseError });
       if (isChapter && this.isInside(file.path, project.chapterFolder)) {
         const relationForm = this.relationForm(file, fm, ["pov", "characters", "location", "arc"]);
-        const links = extractWikilinks(raw ?? "");
+        const bodyLinks = this.resolveBodyLinks(raw, file.path);
+        const links = bodyLinks.links;
         const cacheLinks = this.metadata.getFileCache(file)?.links ?? [];
+        const bodyTargetSet = new Set(links);
         const unresolved = cacheLinks
+          .filter((link) => bodyTargetSet.has(wikilinkTarget(link.link || link.original)))
           .filter((link) => !this.metadata.getFirstLinkpathDest(link.link, file.path))
           .map((link) => link.displayText ?? link.original);
         chapters.push({
@@ -282,6 +355,8 @@ export class NovelRepository {
           information: scalarString(fm.information),
           plannedWordCount: finiteOrder(fm.plannedWordCount),
           links,
+          linkedPaths: bodyLinks.linkedPaths,
+          ambiguousLinks: bodyLinks.ambiguousLinks,
           unresolvedLinks: [...new Set(unresolved)],
           wordCount: raw ? countWords(raw) : 0,
           body: raw ?? "",
@@ -291,6 +366,7 @@ export class NovelRepository {
           mtime: versionBefore,
           size: file.stat.size,
           contentSha256,
+          metadataSha256,
         });
       } else if (type === "foreshadow") {
         const relationForm = this.relationForm(file, fm, ["planted", "payoff"]);
@@ -307,6 +383,7 @@ export class NovelRepository {
           ...relationForm,
           mtime: versionBefore,
           contentSha256,
+          metadataSha256,
         });
       } else if (type === "character" || type === "location" || type === "background" || type === "entity" || type === "faction" || type === "item" || type === "rule") {
         entities.push({
@@ -330,6 +407,7 @@ export class NovelRepository {
           mtime: versionBefore,
           links: extractWikilinks(raw ?? ""),
           contentSha256,
+          metadataSha256,
         });
       } else if (type === "arc") {
         arcs.push({
@@ -345,12 +423,13 @@ export class NovelRepository {
           mtime: versionBefore,
           links: extractWikilinks(raw ?? ""),
           contentSha256,
+          metadataSha256,
         });
       } else if (type === "change") {
         const relationForm = this.relationForm(file, fm, ["chapter", "characters", "prior"]);
         const chapter = resolveProperty(fm.chapter);
         const characters = normalizeStringList(fm.characters).map((value) => resolveProperty(value) ?? linkTarget(value));
-        const prior = normalizeStringList(fm.prior).map((value) => resolveProperty(value) ?? linkTarget(value));
+        const prior = normalizeStringList(fm.prior).map((value) => resolveProperty(value) ?? `missing:${linkTarget(value)}`);
         changes.push({
           path: file.path,
           title: scalarString(fm.title) ?? file.basename,
@@ -374,6 +453,7 @@ export class NovelRepository {
           mtime: versionBefore,
           links: extractWikilinks(raw ?? ""),
           contentSha256,
+          metadataSha256,
         });
       }
     }));
@@ -385,28 +465,55 @@ export class NovelRepository {
     path: string,
     key: string,
     value: unknown,
-    expected?: number | { mtime?: number; contentSha256?: string },
+    expected?: number | FileVersion,
   ): Promise<void> {
     await this.updateProperties(path, { [key]: value }, expected);
+  }
+
+  private assertVersion(file: TFile, raw: string, expected?: number | FileVersion): void {
+    if (expected && typeof expected === "object" && !expected.metadataSha256 && !expected.contentSha256) {
+      throw new Error(`《${file.basename}》缺少已校验的读取哈希；为避免覆盖，已停止写入。请刷新作品扫描后重试。`);
+    }
+    const expectedMtime = typeof expected === "number" ? expected : expected?.mtime;
+    const metadataHash = typeof expected === "object" ? expected?.metadataSha256 : undefined;
+    const expectedHash = typeof expected === "object"
+      ? metadataHash ?? expected?.contentSha256
+      : undefined;
+    // A metadata hash deliberately permits newer prose saves. mtime remains a
+    // guard only for legacy callers that cannot identify the YAML region.
+    if (!metadataHash && expectedMtime !== undefined && file.stat.mtime !== expectedMtime) {
+      throw new Error(`《${file.basename}》在读取后被修改。请刷新工作台，再执行操作。`);
+    }
+    if (expectedHash && this.versionHash(raw, typeof expected === "object" ? expected : undefined) !== expectedHash) {
+      throw new Error(metadataHash
+        ? `《${file.basename}》的属性区在读取后已变化（YAML SHA-256 不一致）。表单草稿仍保留，请载入最新内容后再保存。`
+        : `《${file.basename}》的内容在读取后已变化（SHA-256 不一致）。表单草稿仍保留，请载入最新内容后再保存。`);
+    }
+  }
+
+  async preflightVersion(path: string, expected?: number | FileVersion): Promise<void> {
+    if (expected === undefined) return;
+    const file = this.vault.getFileByPath(path);
+    if (!file) throw new Error(`文件不存在：${path}`);
+    this.assertVersion(file, await this.vault.read(file), expected);
   }
 
   async updateProperties(
     path: string,
     values: Record<string, unknown>,
-    expected?: number | { mtime?: number; contentSha256?: string },
+    expected?: number | FileVersion,
   ): Promise<void> {
     const file = this.vault.getFileByPath(path);
     if (!file) throw new Error(`文件不存在：${path}`);
-    const expectedMtime = typeof expected === "number" ? expected : expected?.mtime;
-    const expectedHash = typeof expected === "object" ? expected?.contentSha256 : undefined;
     const assertCurrent = (raw?: string) => {
-      if (expectedMtime !== undefined && file.stat.mtime !== expectedMtime) {
+      if (raw !== undefined) this.assertVersion(file, raw, expected);
+      else if (typeof expected === "number" && file.stat.mtime !== expected) {
         throw new Error(`《${file.basename}》在读取后被修改。请刷新工作台，再执行操作。`);
       }
-      if (expectedHash && raw !== undefined && sha256Hex(raw) !== expectedHash) {
-        throw new Error(`《${file.basename}》的内容在读取后已变化（SHA-256 不一致）。表单草稿仍保留，请载入最新内容后再保存。`);
-      }
     };
+    if (expected && typeof expected === "object" && !expected.metadataSha256 && !expected.contentSha256) {
+      this.assertVersion(file, await this.vault.read(file), expected);
+    }
     assertCurrent();
     // process() supplies the latest editor content; transform only the target
     // properties so a concurrent prose edit is not overwritten by a stale read.
@@ -430,17 +537,11 @@ export class NovelRepository {
     });
   }
 
-  async updateOrder(path: string, order: number, expectedMtime?: number): Promise<void> {
+  async updateOrder(path: string, order: number, expected?: number | FileVersion): Promise<void> {
     const file = this.vault.getFileByPath(path);
     if (!file) throw new Error(`文件不存在：${path}`);
-    const assertCurrent = () => {
-      if (expectedMtime !== undefined && file.stat.mtime !== expectedMtime) {
-        throw new Error(`《${file.basename}》已在外部修改；为避免覆盖，已取消编号写入。`);
-      }
-    };
-    assertCurrent();
     await this.vault.process(file, (raw) => {
-      assertCurrent();
+      this.assertVersion(file, raw, expected);
       return updateOrderProperty(raw, order);
     });
   }
@@ -452,6 +553,8 @@ export class NovelRepository {
   }
 
   displayTitle(path: string): string {
+    if (path.startsWith("ambiguous:")) return `歧义：${path.slice("ambiguous:".length)}（需完整路径）`;
+    if (path.startsWith("missing:")) return `未解析：${path.slice("missing:".length)}`;
     const file = this.vault.getFileByPath(path);
     return file?.basename ?? plainTitle(path);
   }

@@ -94,23 +94,114 @@ function stripAuthorCallouts(body: string): string {
   }).join("\n");
 }
 
+const EMBEDDED_MEDIA_EXTENSIONS = new Set([
+  "png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "bmp", "tif", "tiff", "ico",
+  "mp3", "wav", "m4a", "ogg", "flac", "mp4", "webm", "mov", "mkv", "pdf",
+]);
+
+export function maskNonProseExamples(body: string): string {
+  return body
+    .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, (match) => " ".repeat(match.length))
+    .replace(/`[^`\n]+`/g, (match) => " ".repeat(match.length))
+    .replace(/%%[\s\S]*?%%/g, (match) => " ".repeat(match.length))
+    .replace(/<!--[\s\S]*?-->/g, (match) => " ".repeat(match.length));
+}
+
+export interface NoteEmbed {
+  target: string;
+  media: boolean;
+}
+
+export function proseEmbeds(raw: string): NoteEmbed[] {
+  const body = maskNonProseExamples(manuscriptBody(raw));
+  const embeds = new Map<string, NoteEmbed>();
+  for (const match of body.matchAll(/!\[\[([^\]]+)\]\]/g)) {
+    const target = match[1].split("|")[0].trim();
+    if (!target) continue;
+    const destination = target.split("#")[0].trim();
+    const extension = destination.split(".").pop()?.toLowerCase() ?? "";
+    embeds.set(target, { target, media: EMBEDDED_MEDIA_EXTENSIONS.has(extension) });
+  }
+  return [...embeds.values()];
+}
+
+export function unsafeNoteEmbeds(raw: string): string[] {
+  return proseEmbeds(raw).filter((embed) => !embed.media).map((embed) => embed.target);
+}
+
+function stripMarkdownImages(body: string): string {
+  const protectedRanges: Array<[number, number]> = [];
+  for (const match of body.matchAll(/```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`|%%[\s\S]*?%%|<!--[\s\S]*?-->/g)) {
+    if (match.index !== undefined) protectedRanges.push([match.index, match.index + match[0].length]);
+  }
+  const isProtected = (index: number) => protectedRanges.some(([start, end]) => index >= start && index < end);
+  const removedImageReferences = new Set<string>();
+  let output = "";
+  for (let i = 0; i < body.length; i++) {
+    if (isProtected(i) || body[i] !== "!" || body[i + 1] !== "[") { output += body[i]; continue; }
+    const labelEnd = body.indexOf("]", i + 2);
+    if (labelEnd < 0) { output += body[i]; continue; }
+    let end = -1;
+    if (body[labelEnd + 1] === "(") {
+      let depth = 1;
+      let angle = false;
+      for (let j = labelEnd + 2; j < body.length; j++) {
+        const char = body[j];
+        if (char === "<") angle = true;
+        else if (char === ">") angle = false;
+        else if (!angle && char === "(") depth++;
+        else if (!angle && char === ")" && --depth === 0) { end = j + 1; break; }
+      }
+    } else if (body[labelEnd + 1] === "[") {
+      const refEnd = body.indexOf("]", labelEnd + 2);
+      if (refEnd >= 0) {
+        end = refEnd + 1;
+        removedImageReferences.add(body.slice(labelEnd + 2, refEnd).trim().toLowerCase());
+      }
+    }
+    if (end < 0) { output += body[i]; continue; }
+    i = end - 1;
+  }
+  output = output.replace(/(?<!!)\[([^\]]+)\]\[[^\]]*\]/g, "$1");
+  // Remove only definitions consumed by removed reference images. Ordinary
+  // reference-link definitions stay valid after the conversion above.
+  return output.replace(/^\s{0,3}\[([^\]]+)\]:[^\n]*(?:\n(?:[ \t]+[^\n]*))?/gm, (definition, id: string) =>
+    removedImageReferences.has(id.trim().toLowerCase()) ? "" : definition);
+}
+
 function normalizeProse(body: string): string {
-  return stripAuthorCallouts(body)
+  const code: string[] = [];
+  const unprotected = stripAuthorCallouts(body);
+  let marker = "\uE000MOXUCODE";
+  while (unprotected.includes(marker)) marker += "X";
+  const tokenFor = (index: number) => `${marker}${index}\uE001`;
+  const protectedBody = unprotected.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`/g, (match) => {
+    const token = tokenFor(code.length);
+    code.push(match);
+    return token;
+  });
+  let output = stripMarkdownImages(protectedBody)
     .replace(/^\s*\^[a-zA-Z0-9-]+\s*$/gm, "")
     .replace(/[ \t]+\^[a-zA-Z0-9-]+\s*$/gm, "")
     .replace(/%%[\s\S]*?%%/g, "")
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/!\[\[[^\]]+\]\]/g, "")
+    .replace(/!\[\[[^\]]+\]\]/g, (embed) => {
+      const destination = embed.slice(3, -2).split("|")[0].split("#")[0].trim();
+      const extension = destination.split(".").pop()?.toLowerCase() ?? "";
+      return EMBEDDED_MEDIA_EXTENSIONS.has(extension) ? "" : embed;
+    })
     .replace(/\[\[([^\]]+)\]\]/g, (_match, target: string) => {
       const [destination, alias] = target.split("|");
       if (alias !== undefined) return alias;
       return destination.split("#")[0].split("/").pop() ?? destination;
     })
-    .replace(/\[([^\]]+)\]\((?:[^)]+)\)/g, "$1")
+    .replace(/(?<!!)\[([^\]]+)\]\((?:[^)]+)\)/g, "$1")
     .replace(/\r\n?/g, "\n")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+  for (let i = 0; i < code.length; i++) output = output.replace(tokenFor(i), () => code[i]);
+  return output.replace(/\r\n?/g, "\n");
 }
 
 function narrativeSource(raw: string): string {

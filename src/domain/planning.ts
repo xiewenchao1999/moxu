@@ -73,9 +73,9 @@ export function arcProgress(chapters: ChapterRecord[], arcs: ArcRecord[]): ArcGr
       unassigned.chapters.push(chapter);
       continue;
     }
-    if (chapter.arc.startsWith("missing:")) {
+    if (chapter.arc.startsWith("missing:") || chapter.arc.startsWith("ambiguous:")) {
       unassigned.chapters.push(chapter);
-      unassigned.missing = chapter.arc.slice("missing:".length);
+      unassigned.missing = chapter.arc.slice(chapter.arc.startsWith("ambiguous:") ? "ambiguous:".length : "missing:".length);
       continue;
     }
     const group = groups.find((item) => item.arc.path === chapter.arc);
@@ -110,8 +110,8 @@ export function planningContext(
     .filter((entity): entity is EntityRecord => !!entity)
     .slice(0, 4);
   const arc = arcs.find((item) => item.path === chapter.arc);
-  const linkedNames = new Set(chapter.links);
-  const rules = entities.filter((entity) => entity.kind === "rule" && (linkedNames.has(entity.title) || linkedNames.has(entity.path))).slice(0, 4);
+  const linkedPaths = new Set(chapter.linkedPaths ?? []);
+  const rules = entities.filter((entity) => entity.kind === "rule" && linkedPaths.has(entity.path)).slice(0, 4);
   return { previous, pov, related, arc, rules, futureIncluded: false };
 }
 

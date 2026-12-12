@@ -9,6 +9,7 @@ export function guardDraftClose(
   modal: Modal,
   isDirty: () => boolean,
   isSaving: () => boolean,
+  onDiscard?: () => void,
 ): void {
   let confirming = false;
   let composing = false;
@@ -35,7 +36,7 @@ export function guardDraftClose(
     buttons.createEl("button", {
       cls: "mod-warning",
       text: "放弃修改并关闭",
-    }).addEventListener("click", () => modal.close());
+    }).addEventListener("click", () => { onDiscard?.(); modal.close(); });
     bar.scrollIntoView({ block: "nearest" });
     keep.focus();
   };
@@ -49,7 +50,19 @@ export function guardDraftClose(
 
   modal.containerEl.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
-    if (!target.classList.contains("modal-bg")) return;
+    if (target.classList.contains("modal-bg")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      requestClose();
+      return;
+    }
+    // Obsidian's own header close button calls close() directly instead of
+    // going through onHistoryBack. Intercept it before the native handler.
+    const closeButton = target.closest<HTMLElement>(".modal-close-button, .modal-header-button");
+    if (!closeButton || !modal.modalEl.contains(closeButton)) return;
+    const isLegacyClose = closeButton.classList.contains("modal-close-button");
+    const isHeaderClose = closeButton.classList.contains("modal-header-button") && !!closeButton.querySelector("svg.lucide-x");
+    if (!isLegacyClose && !isHeaderClose) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     requestClose();
@@ -64,10 +77,10 @@ export function requestModalClose(modal: Modal): void {
   else modal.close();
 }
 
-export async function copyTextToClipboard(text: string): Promise<void> {
+export async function copyTextToClipboard(text: string, successMessage = "已复制当前草稿。"): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
-    new Notice("已复制当前草稿。");
+    new Notice(successMessage);
   } catch {
     new Notice("无法访问剪贴板，请在下方草稿框中手动选择并复制。", 9000);
     throw new Error("clipboard-unavailable");

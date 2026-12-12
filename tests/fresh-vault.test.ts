@@ -171,6 +171,20 @@ describe("fresh vault end-to-end knowledge flow", () => {
     expect([...env.files.keys()].some((path) => path.startsWith("_moxu/context/"))).toBe(false);
   });
 
+  it("refuses to write context from a snapshot whose chapter changed after scanning", async () => {
+    const raw = "---\ntype: chapter\n---\n当前正文";
+    await env.app.vault.create("书/正文/第1章.md", raw);
+    const project = { path: "书/书.md", folder: "书", title: "书" };
+    const chapter = {
+      path: "书/正文/第1章.md", title: "第1章", order: 1, body: raw,
+      contentSha256: sha256Hex(raw), characters: [], links: [], linkedPaths: [], status: "draft", mtime: 1, size: raw.length,
+    };
+    const snapshot = { chapters: [chapter], entities: [], arcs: [], threads: [], changes: [], invalid: [] };
+    env.files.get(chapter.path)!.content = "扫描后的新正文，旧哈希不能继续使用";
+    await expect(env.repo.generateContextForCurrentProject(project as never, snapshot as never)).rejects.toThrow(/扫描后已变化/);
+    expect([...env.files.keys()].some((path) => path.startsWith("_moxu/context/"))).toBe(false);
+  });
+
   it("surfaces hidden-file read failures instead of creating over an unreadable Trae rule", async () => {
     env.diskPaths.add(".trae/rules");
     env.app.vault.adapter.read = async () => { throw Object.assign(new Error("permission denied"), { code: "EACCES" }); };

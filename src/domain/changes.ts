@@ -1,6 +1,26 @@
 import type { ChapterRecord, ContinuityIssue, RelationOrigin } from "./types";
 
 export type ChangeStatus = "planned" | "actual";
+export type CanonicalForeshadowStatus = "open" | "paid" | "abandoned";
+
+const FORESHADOW_STATUS_ALIASES: Record<string, CanonicalForeshadowStatus> = {
+  open: "open",
+  未收: "open",
+  未回收: "open",
+  未兑现: "open",
+  paid: "paid",
+  已收: "paid",
+  已回收: "paid",
+  已兑现: "paid",
+  abandoned: "abandoned",
+  废弃: "abandoned",
+  已放弃: "abandoned",
+};
+
+/** Business interpretation only; never write the normalized value back. */
+export function canonicalForeshadowStatus(value: string | undefined): CanonicalForeshadowStatus | undefined {
+  return value ? FORESHADOW_STATUS_ALIASES[value.trim()] : undefined;
+}
 
 /**
  * A note-level record of a possible or dramatized choice. Records never prove
@@ -32,6 +52,7 @@ export interface ChangeRecord {
   relationOrigins?: Record<string, RelationOrigin[]>;
   mtime: number;
   contentSha256?: string;
+  metadataSha256?: string;
 }
 
 function sameReference(reference: string | undefined, pathOrName: string): boolean {
@@ -138,6 +159,14 @@ export function analyzeChangeContinuity(changes: readonly ChangeRecord[], chapte
         path: change.path,
         message: `《${change.title}》尚未指定来源章节。没有来源时，它只能作为孤立想法，不能作为正文事实。`,
       });
+    } else if (change.chapter.startsWith("ambiguous:")) {
+      issues.push({
+        code: "ambiguous-property-link",
+        severity: "warning",
+        path: change.path,
+        message: `《${change.title}》的来源章节短链 [[${change.chapter.slice("ambiguous:".length)}]] 有多个同名目标；墨序没有猜测来源。请改为完整章节路径。`,
+        evidence: change.chapter,
+      });
     } else if (change.chapter.startsWith("missing:") || !chapterPaths.has(change.chapter)) {
       issues.push({
         code: "missing-change-chapter",
@@ -148,24 +177,31 @@ export function analyzeChangeContinuity(changes: readonly ChangeRecord[], chapte
       });
     }
 
-    for (const character of change.characters.filter((value) => value.startsWith("missing:"))) {
+    for (const character of change.characters.filter((value) => value.startsWith("missing:") || value.startsWith("ambiguous:"))) {
+      const ambiguous = character.startsWith("ambiguous:");
+      const prefix = ambiguous ? "ambiguous:".length : "missing:".length;
       issues.push({
-        code: "missing-entity",
-        severity: "info",
+        code: ambiguous ? "ambiguous-property-link" : "missing-entity",
+        severity: ambiguous ? "warning" : "info",
         path: change.path,
-        message: `人物链接 ${character.slice("missing:".length)} 尚未解析到笔记；可保留为待建设定。`,
+        message: ambiguous
+          ? `《${change.title}》的人物短链 [[${character.slice(prefix)}]] 有多个同名目标；请改为完整路径，避免关联到错误人物。`
+          : `人物链接 ${character.slice(prefix)} 尚未解析到笔记；可保留为待建设定。`,
         evidence: character,
       });
     }
 
     for (const prior of change.prior) {
       if (byPath.has(prior)) continue;
-      const name = prior.startsWith("missing:") ? prior.slice(8) : prior;
+      const ambiguous = prior.startsWith("ambiguous:");
+      const name = prior.slice(ambiguous ? "ambiguous:".length : prior.startsWith("missing:") ? "missing:".length : 0);
       issues.push({
-        code: "broken-change-prior",
+        code: ambiguous ? "ambiguous-property-link" : "broken-change-prior",
         severity: "warning",
         path: change.path,
-        message: `《${change.title}》的前因记录 ${name} 无法在当前作品中找到；请重新选择 prior，或保留待以后补建。`,
+        message: ambiguous
+          ? `《${change.title}》的前因记录短链 [[${name}]] 有多个同名目标；墨序没有猜测前因，请改为完整变化记录路径。`
+          : `《${change.title}》的前因记录 ${name} 无法在当前作品中找到；请重新选择 prior，或保留待以后补建。`,
         evidence: prior,
       });
     }

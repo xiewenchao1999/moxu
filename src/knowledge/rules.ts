@@ -16,7 +16,7 @@ export function defaultRules(): DestinationRule[] {
     when: DestinationRule["when"], target: string, allowMove = false,
   ): DestinationRule => ({ id, version: DEFAULT_RULE_VERSION, enabled: true, priority, confidence, when, target, allowMove, authorOverride: true });
   return [
-    rule("sync-conflict", 1000, 1, { pathRegex: "(conflicted copy|冲突副本|同步冲突)" }, "{{inbox}}", false),
+    rule("sync-conflict", 1000, 1, { pathRegex: "(sync-conflict|conflicted copy|冲突副本|同步冲突)" }, "{{inbox}}", false),
     rule("english-chapter", 900, 0.98, { kinds: ["chapter"] }, "{{chapterFolder}}", false),
     rule("english-character", 800, 0.95, { kinds: ["character"] }, "{{characterFolder}}", true),
     rule("english-location", 800, 0.95, { kinds: ["location"] }, "{{locationFolder}}", true),
@@ -322,7 +322,7 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
     const kind = /\.(base|canvas)$/i.test(path) ? "system" : file.isAttachment ? "attachment" : inferKind(file, vocabulary);
     if (file.parseError) reasons.add("invalid-yaml");
     if (archived) reasons.add("archive-path");
-    if (/conflicted copy|冲突副本|同步冲突/i.test(path)) reasons.add("sync-conflict");
+    if (/sync-conflict|conflicted copy|冲突副本|同步冲突/i.test(path)) reasons.add("sync-conflict");
     const scope = scopeFor(path, scopes);
     const matched = options.rules.filter((rule) => {
       if (!rule.enabled) return false;
@@ -611,10 +611,11 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
 export function previewRuleReplay(
   files: readonly KnowledgeFile[], before: DestinationRule[], after: DestinationRule[],
   vocabulary: ReturnType<typeof defaultVocabulary> = defaultVocabulary(),
+  decisions: readonly ReviewDecision[] = [],
 ): RuleReplayDiff[] {
   const analyzeWith = (rules: DestinationRule[]) => new Map(analyzeKnowledge(files, {
-    rules, vocabulary, decisions: [], inboxDays: 7,
-  }).notes.map((note) => [note.path, note]));
+    rules, vocabulary, decisions, inboxDays: 7,
+  }).notes.map((note) => [note.path, ["ignored", "archived", "excluded"].includes(note.state) ? { ...note, target: undefined } : note]));
   const oldNotes = analyzeWith(before);
   const newNotes = analyzeWith(after);
   const paths = new Set([...oldNotes.keys(), ...newNotes.keys()]);

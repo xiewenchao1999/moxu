@@ -177,7 +177,7 @@ export interface KnowledgeScanResult {
 export interface KnowledgeScanOptions {
   rules: DestinationRule[];
   vocabulary: Vocabulary;
-  decisions?: ReviewDecision[];
+  decisions?: readonly ReviewDecision[];
   inboxDays?: number;
   now?: Date;
 }

@@ -159,6 +159,21 @@ describe("objective change continuity checks", () => {
     expect(issues.every((issue) => !/文学|完整度|必须有冲突/.test(issue.message))).toBe(true);
   });
 
+  it("distinguishes ambiguous chapter, character and prior links from missing notes", () => {
+    const issues = analyzeChangeContinuity([
+      change("书/变化/歧义.md", {
+        chapter: "ambiguous:同名章节",
+        characters: ["ambiguous:同名人物"],
+        prior: ["ambiguous:同名前因"],
+      }),
+    ], chapters);
+    const warnings = issues.filter((issue) => issue.code === "ambiguous-property-link");
+    expect(warnings).toHaveLength(3);
+    expect(warnings.every((issue) => issue.severity === "warning" && issue.message.includes("完整"))).toBe(true);
+    expect(issues.some((issue) => issue.code === "missing-change-chapter")).toBe(false);
+    expect(issues.some((issue) => issue.code === "broken-change-prior")).toBe(false);
+  });
+
   it("reports a prior cycle once for each member, including self-reference", () => {
     const a = change("书/变化/A.md", { prior: ["书/变化/B.md"] });
     const b = change("书/变化/B.md", { prior: ["书/变化/A.md"] });

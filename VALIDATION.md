@@ -1,5 +1,75 @@
 # 验证记录
 
+## 第十三轮：功能审计、真实性与数据安全（2026-12-12）
+
+### 自动化与构建
+
+- 最终完整 `npm test -- --reporter=dot`：**20 个测试文件、280 项全部通过**；新增 40 项回归，覆盖 YAML/正文分离版本、缺哈希 fail-closed、路径穿越、重排结果、正文与属性链接歧义、prior、上下文地点/新鲜度、中文伏笔状态、顺序误报、导出嵌入/缺失附件与代码保护、规则决定/缓存/失败补偿、标题栏草稿拦截。
+- `npm run typecheck`、`npm run build`、`node --check main.js` 均通过；最终生产 bundle 的字节数与 SHA-256 在最后一次构建后重新记录于本节末尾，避免使用过程快照。
+- 最后一次完整命令（2026-12-12 17:40 后）：`npm test -- --reporter=dot` **20/20 文件、280/280 通过**；`npm run typecheck` exit 0；`npm run build` exit 0；`node --check main.js` exit 0。最终 `main.js` **390,551 bytes / 381.4 kb**，SHA-256 `0d46ff290460d3148796547d431a3d7eb89cacb1a837c1af9fb928f25422cfc6`。`git diff --check` exit 0，只有仓库既有 LF→CRLF 提示，无 whitespace error。未删除或弱化原测试断言；`example-vault/.obsidian/appearance.json` 的用户原改动保持未回滚。
+
+### 关键写路径保留证据
+
+- 内存 vault 回归：原始 YAML 前缀不变、正文从“旧正文”变为“自动保存的新正文”后，属性保存成功且新正文保留；YAML 前缀被外部改变时拒绝旧表单，外部内容不变。
+- 对正文 `自动保存的新正文，不能丢` 的局部属性变换，正文区 SHA-256 前后均为 `1d294c951a43d7c714e147d142854d0de12da222d62f3b3ee781cbc4cad21eeb`，`summary` 正常写入。该证据来自实际 `updateProperties`/`updateScalarProperty` 转换，不是真实 Obsidian 编辑器保存链路。
+- 重排增加写前逐项版本预检；若提交中失败，返回已完成、失败、未完成列表及旧 order。明确不声称跨文件原子回滚。三章真实 Obsidian 重排前后，正文区（去掉 YAML 分隔区）SHA-256 一致：出发 `4c052f598b830d11ca67eb4da00f5c0b1c04162a6834bd115cc5a6fa6365da7a`、重排乙 `6b3f5947b7d054ad480f2d10b68d19a47aec4fad60651d7089e55259a5285f15`、重排丙 `2d522408d645fb3ef357fefc5bc1339dc27a3e6929cb37fd121e2a1dd063741e`；变化仅为 order 标量与整文件哈希。
+- 规则最终写入失败的故障注入：`rules.json` 保持原内容，`rules.before.json` 恢复原内容，history 保留。
+
+### 性能（本轮重新测量）
+
+环境：Node `v22.14.0`、Windows 11；均为内存/纯函数测量，**不是 Obsidian vault 扫描或 UI 首屏基准**。
+
+- `npm run benchmark:knowledge -- 500`：500 章 + 20 人物，共 520 文件、950,726 UTF-8 字节；最终 9 次分类采样中位 **21.99 ms**，最小 16.77、最大 32.94。该 benchmark 不读盘、不解析 YAML、不取 metadataCache。
+- 500 章 + 100 伏笔的领域函数 7 次采样：`sortChapters` 中位 **0.08 ms**（0.07–0.24）；`analyzeContinuity` 中位 **2.04 ms**（1.23–3.21）；单章 `buildChapterContextMarkdown` 中位 **0.60 ms**（0.53–2.33）。
+- 真实 Obsidian 1.15.0 / `moxu-scale-vault`：5,005 篇 Markdown、知识扫描总字节 3,729,869；新增全库链接名索引 5 次为 **9.2–14.1 ms，中位 10.9 ms**；完整 `scanKnowledge()`（实际读 Markdown、解析、分类）一次 **1,827 ms**，0 parse error，因 `files>5000` 正确关闭全量上下文。该库作品索引未指向压力生成章节，因此没有伪报“500 章作品首屏/扫描”数据；未测 UI 滚动与大章编辑延迟。
+- 知识 Markdown 扫描改为每轮实际读取并重算 SHA-256，不再仅凭 mtime+size 复用；上述分类数字不能代表真实磁盘扫描耗时。未重新做 Obsidian 内 500 章首屏、滚动或 10 MB 单章测试。
+
+### 真实 Obsidian 验证（2026-12-12 续作，替代此前 blocked 状态）
+
+环境：Obsidian CLI 报告 **1.15.1（installer 1.15.0）**；Windows 11；仅操作仓库内 `.tmp-fresh-vault`、临时 `moxu-scale-vault`，以及只读取命令清单的 `moxu-scale-vault`。未打开或写入 `Project-X`、`XWC`、`MyVault`、`XN`、`XvvC`、`X-2026`、`X-99`、`M`、`TestForDev` 等私人库。最新 `main.js`/`styles.css` 已复制到测试库并执行 `plugin:reload id=moxu-writing`；最终 `dev:errors` 无新增错误。33 个命令面板命令加 2 个编辑器选区回调与矩阵 C01–C35 对应。
+
+以下为真实 Obsidian 运行时通过 `obsidian eval` 调用插件 API、触发 DOM click/input/composition 事件及 CLI 文件读取得到的结果。**不是真人长期鼠标/键盘试用，也不等于系统中文 IME 实测。**
+
+| 流程 | 实际操作与结果 | 证据边界 |
+|---|---|---|
+| 连续正文/章纲保存 + YAML 冲突 | 正文“运行时正文保留检查。”存在时更新 summary 成功；属性表单修改章纲并保存成功、Modal 关闭、正文逐字保留，测试章纲随后清空；外部改 YAML 后旧表单更新抛“属性区在读取后已变化（YAML SHA-256 不一致）”，外部值保留 | 通过；回归另覆盖正文变化而 YAML 不变 |
+| 属性草稿 | 修改章纲使按钮显示 `（1）`；标题栏 X 先显示放弃确认；继续编辑保留；再次 X → 放弃并关闭；重开无“已恢复上次未保存的输入”，丢弃文本不存在 | 通过；测试覆盖 X 拦截，实机还覆盖继续/放弃 |
+| 确认框 | 移动确认点取消、另一确认框点 X，Promise 均 resolve `false`，无残留 Modal | 通过；未逐项测试所有 ConfirmModal 文案 |
+| 新建/接管 | 新建“审计新建”生成索引与 4 个 Bases，随后新建第一章 order=10 并打开；接管“审计旧稿”两篇无 YAML 旧稿，按文件名排序，原文逐字不变，只新增索引且不生成 Bases | 通过；路径均为合成隔离目录 |
+| 重排 | 三章预览、下移后焦点为“下移 出发”、X/放弃不写盘；确认提示“修改 2 个，1 个不变”；order 变为乙 10、出发 20、丙 30，正文与标题保留；再次保存无变化时不弹确认 | 通过；提交中失败清单由故障注入测试覆盖，未在真实文件系统制造竞争 |
+| 今日字数/IME/设置 | 追加 16 个有效汉字后今日 `20→36`、stat 与 aria-valuenow 同步；搜索 composition 期间原 input 不替换，compositionend 后“重排”筛出 2 章；关系输入 isComposing Enter 不添加，随后 Enter 添加 1 项；dailyGoal=0/-5 显示行内错误且不保存，失焦恢复 1000 | DOM 合成事件通过；真实系统输入法、读屏和完整键盘 Tab 顺序未测 |
+| 导出 | 两次普通导出分别生成 `雾港-手稿.md`、`-2.md`，不覆盖；代码块嵌入/链接原文保留、批注移除；未知 `![[不存在的审计片段.md]]` 阻止导出且导出文件数不增加；缺失 `不存在的审计附件.png` 同样阻止且不新增文件，真实存在的 PNG 允许导出并移除嵌入语法 | 通过；为隔离其他障碍章，曾临时移动“未知嵌入”合成章后恢复；未投真实稿件 |
+| 知识移动/撤销/防重/审计 | 新建合成素材后取消移动，原路径存在；确认移动到 `雾港/素材/审计移动回归.md`，内容/YAML 不变，review.md 记录旧 path、target、newPath；旧 SHA-256 拒移，重复移动报“文件不存在或已移动”。另一条合成素材 `revoke-mark` 后为 needs-review/mark-revoked，restore 后仍按当前素材路径为 needs-review（未被错误标回 filed），两条审计各 1 条 | 通过；未测附件移动、Sync 双端竞争和移动后审计盘满 |
+| 规则预览/保存/回退 | 无 before 指针时回退明确拒绝；仅内存改 priority 预览时 rules.json 不变；保存后生成 history；回退预览/应用恢复规则行为并生成新版本，before 指针保留上一版，history 共 2 份 | 通过；未通过真人点击 RuleReplayModal 全流程，未注入真实写入磁盘故障 |
+| 索引/上下文/AGENTS | rebuildIndex、AGENTS 成功；CLI 实际读取 `_moxu/AGENTS.md`、`index.md` 与当前章上下文，确认读序、分片、SHA-256、地点与正文可由外部 Agent 读取；同一快照两次生成上下文逐字一致；扫描后追加正文再生成被 SHA-256 新鲜度检查拒绝，恢复原文后成功；地点修复后上下文包含“灯塔/灯室潮湿”；另在同一章验证人物、地点、正文明确链接的规则和 actual 变化（choice=登船）同时入包，未来章正文不出现；同名短链为 `ambiguous:同名地点` 且两份错误状态均不注入，改完整路径后恢复 | 通过；同名样本由 vault API 直接构造以绕过新建防重名保护；核对页警告有自动测试，实机未保留歧义状态截图 |
+| 伏笔/断链 | 新建“审计伏笔”，在重排乙登记 planted、重排丙登记 payoff，属性表单将 open 改 paid；重载后路径和中文/英文状态正确，正文未改。独立复核后实机追加不存在的正文 wikilink，`unresolvedLinks` 正确出现该名称，随后原文恢复 | 通过；未验证所有中文旧状态值的真实表单往返 |
+| 主区页面/布局 | 主区大纲、变化、设定、伏笔、核对、章节六页均实际渲染，无控制台错误、无横向溢出；容器 300/700/1400 px 三档 `scrollWidth===clientWidth`，当前实例 `syncWidth()` 在 300 px 进入 compact，恢复宽度后退出 | 通过的是核心页面与容器压力检查；资料/知识按钮等未逐一点击，未测真实窗口拖拽、移动端、Minimal/Baseline/其他主题、高对比和读屏 |
+
+**AC-9 评分：4/5（仅限已测核心作者任务与默认主题隔离库）**。理由：从新建/接管、写作与属性、排序、伏笔到导出、知识交接的主路径可完成，关键失败有阻止、提示和恢复路径，未发现未处置的本轮高严重度实现缺陷；未给 5 分是因为仍有未逐一点击的入口、真实系统 IME/键盘/多主题/长期使用未验证，且部分验证由 API/DOM 驱动而非真人完整鼠标流程。该分数不是全环境体验评分。
+
+调试过程中曾用脚本向 disabled 的“上移”按钮强行派发 click，产生一次预期外的 `undefined.title` 控制台错误；改用真实可点击按钮后流程正常，该错误不是正常用户路径的复现，也未据此修改产品。另曾手动移除残留 Modal 容器导致后续弹窗异常，重启隔离 Obsidian 后恢复；这是调试脚本副作用，不计为插件缺陷。
+
+未验证：真实作者手稿与长期使用、Obsidian Sync/双端并发、移动端、Minimal/Baseline 本轮回归、其他第三方主题、系统中文 IME/读屏、附件移动、真实磁盘故障、跨文件原子回滚、500 章作品 UI 首屏/滚动。不得把上述结果扩大为这些环境已通过。
+
+### 实际代码变更索引（第十三轮）
+
+- 写入/扫描：`main.ts`、`src/vault/repository.ts`、`src/vault/knowledge-repository.ts`、`src/domain/frontmatter.ts`、`src/domain/types.ts`。覆盖版本与哈希、路径、链接歧义、重排、知识缓存/审计。
+- 正文/顺序/导出/变化：`src/domain/manuscript.ts`、`export.ts`、`continuity.ts`、`changes.ts`、`planning.ts`。覆盖代码保护、媒体与附件、伏笔状态、排序、prior 与卷边界。
+- 上下文/规则：`src/knowledge/context.ts`、`rules.ts`、`types.ts`。覆盖地点、路径/prior、规则 decisions。
+- 交互：`src/ui/draft-guard.ts`、`property-modal.ts`、`modals.ts`、`view.ts`、`settings.ts`、`interaction-model.ts`。覆盖 X/取消/草稿、IME、焦点、确认、错误反馈、字数与设置。
+- 测试：`tests/` 下 12 个既有测试文件修改，新增 `tests/draft-guard.test.ts`，并扩展 `_obsidian-stub.ts`；未删除测试文件或弱化既有断言。完整文件级差异以 `git diff --stat` 与 `git status --short` 为准；根 `main.js` 为生产构建产物。
+
+### 本轮修正的用户可见契约
+
+- 正文保存不再使未打开表单的 YAML 版本失效；YAML 被外部修改仍要求刷新。
+- 自动规则/关联设定只依据正文普通 wikilink；同名短链歧义不全收，YAML 属性短链歧义也停止猜测并提示完整路径。`prior` 只按已解析路径匹配；显式跨序前因会标注。
+- Agent 上下文补齐作者显式登记的本章地点；不会注入全库地点。
+- 中文伏笔状态参与提醒/上下文但不改原值；不完整 order 不再产生确定的倒序结论。
+- 未知笔记/片段嵌入阻止导出；缺失媒体附件也会阻止，实际存在的媒体与 Markdown 图片按策略清理；代码块/列表不再被误判为空章。
+- 规则预览应用作者决定；知识 Markdown 缓存重新校验。
+- 放弃属性修改会丢弃恢复草稿；搜索/关系输入处理 IME；键盘、确认 Promise、错误 Notice、复制反馈、非法每日目标、字数轻量刷新和若干文案已修正。
+
+
 日期：2026-12-05；第二轮筹备/大纲加固、第三轮中文属性中心与第四轮人物变化闭环完成于 2026-12-06；第五轮“少命令、自动化入口”与第七轮“写作侧栏与页面优化”完成于 2026-12-07；第八轮“A+B 写作交互与草稿保护”与第九轮“桌面多尺寸适配与视觉现代化”完成于 2026-12-10；第十一轮知识库生命周期、确定性标记与 Agent 交接完成于 2026-12-10。
 
 ## 第十二轮：桌面端 Obsidian 原生融合（2026-12-11 上午）

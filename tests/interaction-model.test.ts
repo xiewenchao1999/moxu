@@ -202,15 +202,16 @@ describe("filterOutlineChapters", () => {
     expect(filterOutlineChapters([none, empty, normal], "", "__none__")).toEqual([none, empty]);
   });
 
-  it("filters only missing arc references using __missing__", () => {
+  it("filters missing and ambiguous arc references using __missing__", () => {
     const missing = chapter({ id: "missing", arc: "missing:deleted-arc" });
     const emptyReference = chapter({ id: "empty-reference", arc: "missing:" });
+    const ambiguous = chapter({ id: "ambiguous", arc: "ambiguous:same-name" });
     const normal = chapter({ id: "normal", arc: "arc/a" });
     const malformed = chapter({ id: "malformed", arc: "missing-without-colon" });
 
     expect(
-      filterOutlineChapters([missing, emptyReference, normal, malformed], "", "__missing__"),
-    ).toEqual([missing, emptyReference]);
+      filterOutlineChapters([missing, emptyReference, ambiguous, normal, malformed], "", "__missing__"),
+    ).toEqual([missing, emptyReference, ambiguous]);
   });
 
   it("matches a normal arc path exactly rather than by prefix", () => {

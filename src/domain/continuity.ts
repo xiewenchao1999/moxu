@@ -1,5 +1,56 @@
-import { hasCompleteOrder } from "./manuscript";
-import type { ChapterRecord, ContinuityIssue, ForeshadowRecord, ReorderPlan } from "./types";
+import { canonicalForeshadowStatus } from "./changes";
+import { hasCompleteOrder, sortChapters } from "./manuscript";
+import type { ChapterRecord, ContinuityIssue, FileVersion, ForeshadowRecord, ReorderPlan, ReorderUpdate } from "./types";
+
+export interface ReorderWriteResult {
+  completed: ReorderUpdate[];
+  failed?: { update: ReorderUpdate; error: string };
+  remaining: ReorderUpdate[];
+}
+
+export async function executeReorder(
+  updates: readonly ReorderUpdate[],
+  expected: ReadonlyMap<string, number | FileVersion>,
+  write: (path: string, order: number, version: number | FileVersion) => Promise<void>,
+  preflight?: (path: string, version: number | FileVersion) => Promise<void>,
+): Promise<ReorderWriteResult> {
+  if (preflight) {
+    for (const update of updates) {
+      const version = expected.get(update.path);
+      if (version === undefined) throw new Error(`缺少 ${update.path} 的读取版本；未写入任何章节。`);
+      await preflight(update.path, version);
+    }
+  }
+  const completed: ReorderUpdate[] = [];
+  for (let index = 0; index < updates.length; index++) {
+    const update = updates[index];
+    const version = expected.get(update.path);
+    if (version === undefined) throw new Error(`缺少 ${update.path} 的读取版本；已停止后续写入。`);
+    try {
+      await write(update.path, update.to, version);
+      completed.push(update);
+    } catch (error) {
+      return {
+        completed,
+        failed: { update, error: error instanceof Error ? error.message : String(error) },
+        remaining: [...updates.slice(index + 1)],
+      };
+    }
+  }
+  return { completed, remaining: [] };
+}
+
+export function formatReorderFailure(result: ReorderWriteResult): string {
+  if (!result.failed) return "";
+  const { update, error } = result.failed;
+  const done = result.completed.length
+    ? `已写入 ${result.completed.length} 章：${result.completed.map((item) => `${item.path}（旧 order ${item.from ?? "空"}）`).join("；")}。`
+    : "没有章节写入成功。";
+  const rest = result.remaining.length
+    ? `未处理 ${result.remaining.length} 章：${result.remaining.map((item) => `${item.path}（旧 order ${item.from ?? "空"}）`).join("；")}。`
+    : "没有剩余待写章节。";
+  return `排序在 ${update.path} 停止：${error}。${done}${rest}这不是跨文件原子回滚；请刷新核对，必要时按旧 order 恢复已写章节。`;
+}
 
 export function planReorder(chapters: ChapterRecord[], orderedPaths: string[], step = 10): ReorderPlan {
   const current = new Map(chapters.map((c) => [c.path, c]));
@@ -29,54 +80,82 @@ export function analyzeContinuity(
 ): ContinuityIssue[] {
   const issues: ContinuityIssue[] = [];
   const byPath = new Map(chapters.map((c) => [c.path, c]));
-  const ordered = [...chapters].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const ordered = sortChapters(chapters);
   const position = (path?: string): number => path ? ordered.findIndex((c) => c.path === path) : -1;
   const lastPath = ordered.at(-1)?.path;
 
   if (!hasCompleteOrder(chapters) && chapters.length > 1) {
+    const firstMissing = chapters.find((chapter) => chapter.order === undefined);
+    const duplicateValues = [...new Set(chapters
+      .map((chapter) => chapter.order)
+      .filter((order): order is number => order !== undefined && chapters.filter((chapter) => chapter.order === order).length > 1))];
     issues.push({
       code: "missing-order",
       severity: "info",
-      path: chapters.find((c) => c.order === undefined)?.path ?? chapters[0].path,
-      message: "部分章节缺少唯一 order，当前按文件名自然排序。执行一次排序可写入连续编号。",
+      path: firstMissing?.path ?? chapters[0].path,
+      message: duplicateValues.length
+        ? `order ${duplicateValues.join("、")} 重复或存在缺号，当前按文件名自然排序；无法可靠比较伏笔先后。可执行一次整理顺序写入唯一编号。`
+        : "部分章节缺少 order，当前按文件名自然排序；无法可靠比较伏笔先后。执行一次排序可写入连续编号。",
+      chapterPath: firstMissing?.path,
     });
   }
 
   for (const chapter of chapters) {
-    const references = [chapter.pov, chapter.location, ...chapter.characters].filter((value): value is string => !!value?.startsWith("missing:"));
+    const references = [chapter.pov, chapter.location, chapter.arc, ...chapter.characters]
+      .filter((value): value is string => !!value?.startsWith("missing:") || !!value?.startsWith("ambiguous:"));
     for (const reference of references) {
-      const name = reference.slice("missing:".length);
+      const ambiguous = reference.startsWith("ambiguous:");
+      const name = reference.slice(ambiguous ? "ambiguous:".length : "missing:".length);
       issues.push({
-        code: "missing-entity",
-        severity: "info",
+        code: ambiguous ? "ambiguous-property-link" : "missing-entity",
+        severity: ambiguous ? "warning" : "info",
         path: chapter.path,
-        message: `属性链接 [[${name}]] 没有解析到笔记。若刚重命名，请启用 Obsidian 的“自动更新内部链接”，或手动修正属性。`,
+        message: ambiguous
+          ? `属性短链 [[${name}]] 对应多个同名文件或别名；墨序没有猜测其中一个。请在属性中改为完整 vault 路径，避免人物/地点状态进入错误上下文。`
+          : `属性链接 [[${name}]] 没有解析到笔记。若刚重命名，请启用 Obsidian 的“自动更新内部链接”，或手动修正属性。`,
         evidence: name,
         chapterPath: chapter.path,
       });
     }
   }
 
-  const seenOrders = new Map<number, string>();
+  const orderGroups = new Map<number, ChapterRecord[]>();
   for (const chapter of chapters) {
     if (chapter.order === undefined) continue;
-    const previous = seenOrders.get(chapter.order);
-    if (previous) {
-      issues.push({
-        code: "duplicate-order",
-        severity: "warning",
-        path: chapter.path,
-        message: `order ${chapter.order} 与 ${previous} 重复。`,
-        chapterPath: chapter.path,
-      });
-    } else seenOrders.set(chapter.order, chapter.path);
+    const group = orderGroups.get(chapter.order) ?? [];
+    group.push(chapter);
+    orderGroups.set(chapter.order, group);
+  }
+  for (const [order, group] of orderGroups) {
+    if (group.length < 2) continue;
+    issues.push({
+      code: "duplicate-order",
+      severity: "warning",
+      path: group[0].path,
+      message: `order ${order} 被 ${group.length} 章共用：${group.map((chapter) => chapter.title).join("、")}。当前不能依赖 order 判断先后。`,
+      evidence: group.map((chapter) => chapter.path).join(" → "),
+      chapterPath: group[0].path,
+    });
   }
 
   for (const thread of threads) {
     const plant = position(thread.planted);
     const payoff = position(thread.payoff);
-    const isOpen = thread.status === "open";
-    const isPaid = thread.status === "paid";
+    const status = canonicalForeshadowStatus(thread.status);
+    const isOpen = status === "open";
+    const isPaid = status === "paid";
+
+    for (const [field, reference] of [["埋设", thread.planted], ["兑现", thread.payoff]] as const) {
+      if (!reference?.startsWith("ambiguous:")) continue;
+      issues.push({
+        code: "ambiguous-property-link",
+        severity: "warning",
+        path: thread.path,
+        message: `《${thread.title}》的${field}章节短链 [[${reference.slice("ambiguous:".length)}]] 对应多个同名文件或别名；墨序没有猜测。请改为完整章节路径。`,
+        evidence: reference,
+        chapterPath: thread.path,
+      });
+    }
 
     if (!thread.planted) {
       issues.push({
@@ -85,7 +164,7 @@ export function analyzeContinuity(
         path: thread.path,
         message: `《${thread.title}》尚未指定埋设章节；把埋设段落链接到伏笔笔记，再在此选择章节。`,
       });
-    } else if (plant < 0) {
+    } else if (plant < 0 && !thread.planted.startsWith("ambiguous:")) {
       issues.push({
         code: "missing-plant",
         severity: "warning",
@@ -104,7 +183,7 @@ export function analyzeContinuity(
       });
     }
 
-    if (thread.payoff && payoff >= 0 && plant > payoff) {
+    if (thread.payoff && payoff >= 0 && plant > payoff && hasCompleteOrder(chapters)) {
       issues.push({
         code: "payoff-before-plant",
         severity: "warning",
@@ -114,7 +193,7 @@ export function analyzeContinuity(
       });
     }
 
-    if (isOpen && thread.payoff) {
+    if (isOpen && thread.payoff && payoff >= 0) {
       issues.push({
         code: "payoff-status",
         severity: "info",

@@ -1,3 +1,11 @@
+export interface FileVersion {
+  mtime?: number;
+  /** Complete source hash, used by context/knowledge operations. */
+  contentSha256?: string;
+  /** BOM + YAML delimiters + YAML only; prose saves do not invalidate forms. */
+  metadataSha256?: string;
+}
+
 export interface RelationOrigin {
   /** Original scalar YAML text, retained verbatim when an item is not removed. */
   raw: string;
@@ -19,6 +27,7 @@ export interface ProjectRecord {
   frontmatter?: Record<string, unknown>;
   mtime?: number;
   contentSha256?: string;
+  metadataSha256?: string;
 }
 
 export interface ChapterRecord {
@@ -39,6 +48,10 @@ export interface ChapterRecord {
   information?: string;
   plannedWordCount?: number;
   links: string[];
+  /** Unique Obsidian-resolved targets from body prose only. */
+  linkedPaths?: string[];
+  /** Basenames whose body wikilink is ambiguous in this vault. */
+  ambiguousLinks?: string[];
   unresolvedLinks?: string[];
   wordCount: number;
   body: string;
@@ -51,6 +64,7 @@ export interface ChapterRecord {
   size: number;
   issues?: string[];
   contentSha256?: string;
+  metadataSha256?: string;
 }
 
 export interface ForeshadowRecord {
@@ -67,6 +81,7 @@ export interface ForeshadowRecord {
   relationOrigins?: Record<string, RelationOrigin[]>;
   mtime?: number;
   contentSha256?: string;
+  metadataSha256?: string;
 }
 
 export interface EntityRecord {
@@ -92,6 +107,7 @@ export interface EntityRecord {
   mtime: number;
   links: string[];
   contentSha256?: string;
+  metadataSha256?: string;
 }
 
 export interface ArcRecord {
@@ -109,6 +125,7 @@ export interface ArcRecord {
   mtime: number;
   links: string[];
   contentSha256?: string;
+  metadataSha256?: string;
 }
 
 export interface VaultIssue {
@@ -128,6 +145,7 @@ export interface ContinuityIssue {
     | "duplicate-order"
     | "invalid-yaml"
     | "missing-entity"
+    | "ambiguous-property-link"
     | "missing-change-chapter"
     | "broken-change-prior"
     | "change-cycle";

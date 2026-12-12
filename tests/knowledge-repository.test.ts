@@ -111,6 +111,23 @@ describe("KnowledgeRepository generated-file safety", () => {
     expect(third.notes.some((note) => note.path === path)).toBe(false);
   });
 
+  it("does not reuse cached Markdown YAML or hash when mtime and size stay equal", async () => {
+    const path = "00-收件箱/等长.md";
+    const raw = "---\ntype: material\n---\n正文A";
+    const changed = "---\ntype: character\n---\n正文";
+    expect(changed.length).toBe(raw.length);
+    const file = new FakeFile(path, raw);
+    env.files.set(path, raw);
+    env.fileObjects.set(path, file);
+    const first = await repo.scan();
+    const firstNote = first.notes.find((note) => note.path === path)!;
+    env.files.set(path, changed);
+    const second = await repo.scan();
+    const secondNote = second.notes.find((note) => note.path === path)!;
+    expect(secondNote.sha256).not.toBe(firstNote.sha256);
+    expect(secondNote.kind).toBe("character");
+  });
+
   it("creates defaults only once and never overwrites a hand-written rules file", async () => {
     await repo.ensureDefaults();
     const before = env.files.get("_moxu/rules.json");
@@ -410,6 +427,30 @@ describe("KnowledgeRepository generated-file safety", () => {
     env.fileObjects.set(historyPath, new FakeFile(historyPath, "{not json"));
     await expect(repo.previewRuleUpdate(raw)).rejects.toThrow(/无法解析.*避免规则版本复用/);
     expect(env.files.get("_moxu/rules.json")).toBe(raw);
+  });
+
+  it("restores the before pointer when final rules.json write fails", async () => {
+    await repo.initializeKnowledgeBase();
+    const currentRaw = env.files.get("_moxu/rules.json")!;
+    const current = JSON.parse(currentRaw);
+    const originalBefore = JSON.stringify({ ...current, version: 0 });
+    env.files.set("_moxu/rules.before.json", originalBefore);
+    const beforeFile = new FakeFile("_moxu/rules.before.json", originalBefore);
+    env.fileObjects.set(beforeFile.path, beforeFile);
+    const candidate = { ...current, version: 2, rules: current.rules.map((rule: { id: string }) => rule.id === "reference" ? { ...rule, target: "新参考" } : rule) };
+    const candidateRaw = JSON.stringify(candidate, null, 2) + "\n";
+    const plan = { baseHash: (await import("../src/knowledge/sha256")).sha256Hex(currentRaw), beforeRaw: currentRaw, candidateRaw, diff: [], changed: 1 };
+    const process = (env.app as unknown as { vault: { process: ReturnType<typeof vi.fn> } }).vault.process;
+    process.mockImplementation(async (file: FakeFile, transform: (raw: string) => string) => {
+      if (file.path === "_moxu/rules.json") throw new Error("simulated rules write failure");
+      const next = transform(env.files.get(file.path) ?? "");
+      env.files.set(file.path, next);
+      return next;
+    });
+    await expect(repo.applyRuleUpdate(plan as never)).rejects.toThrow(/simulated rules write failure/);
+    expect(env.files.get("_moxu/rules.json")).toBe(currentRaw);
+    expect(env.files.get("_moxu/rules.before.json")).toBe(originalBefore);
+    expect([...env.files.keys()].some((path) => path.startsWith("_moxu/rules.history/"))).toBe(true);
   });
 
   it("restores the previous rules through a fresh confirmed rollback plan", async () => {

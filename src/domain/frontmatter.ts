@@ -22,7 +22,7 @@ export function splitDocument(raw: string): RawDocument {
 
   const openingEnd = opening[0].length;
   const rest = text.slice(openingEnd);
-  const closing = /^---[ \t]*(?:\r?\n|$)/m.exec(rest);
+  const closing = /^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/m.exec(rest);
   if (!closing || closing.index === undefined) {
     throw new Error("frontmatter 缺少单独的 --- 结束行；为避免覆盖，已停止写入。");
   }
@@ -70,6 +70,17 @@ export function parseFrontmatter(raw: string): Record<string, unknown> | null {
   const doc = splitDocument(raw);
   if (doc.frontmatter === null) return null;
   return parseFm(doc.frontmatter).root;
+}
+
+/** Bytes that property edits may change. Prose edits deliberately do not
+ * invalidate an open form. Throws when an opening YAML region is unterminated. */
+export function metadataPrefix(raw: string): string {
+  const doc = splitDocument(raw);
+  if (doc.frontmatter === null) return doc.bom;
+  const text = doc.bom ? raw.slice(doc.bom.length) : raw;
+  const closing = /^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/m.exec(text.slice(doc.openingEnd));
+  if (!closing || closing.index === undefined) throw new Error("无法定位 YAML 结束行");
+  return raw.slice(0, doc.bom.length + doc.openingEnd + closing.index + closing[0].length);
 }
 
 function pairList(doc: Document): Pair[] {

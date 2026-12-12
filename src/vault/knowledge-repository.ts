@@ -1,7 +1,7 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
 import { sha256Hex } from "../knowledge/sha256";
 import { parseFrontmatter } from "../domain/frontmatter";
-import { extractWikilinks } from "../domain/manuscript";
+import { extractWikilinks, sortChapters } from "../domain/manuscript";
 import { analyzeKnowledge, contentHash, defaultRules, previewRuleReplay } from "../knowledge/rules";
 import { defaultVocabulary, parseVocabulary } from "../knowledge/vocabulary";
 import { renderKnowledgeIndexJson, renderKnowledgeIndexMarkdown, renderKnowledgeShardJson, renderAgentsContract, renderTraeRule } from "../knowledge/agent";
@@ -214,10 +214,11 @@ export class KnowledgeRepository {
       if (file.path.startsWith(`${MOXU_KNOWLEDGE_FOLDER}/`)) continue;
       activePaths.add(file.path);
       const cached = this.fileCache.get(file.path);
-      if (!force && cached && cached.file.path === file.path
+      if (!force && file.extension !== "md" && cached && cached.file.path === file.path
         && cached.mtime === file.stat.mtime && cached.size === file.stat.size) {
-        // Link resolution depends on other files, not only this file's mtime.
-        cached.file.links = this.resolveLinks(cached.file.raw, file.path, byBasename);
+        // Attachments are not parsed as YAML and moveNote re-reads and hashes
+        // bytes before every move. Markdown must be read every scan: mtime and
+        // size alone cannot prove that YAML/hash evidence is still current.
         files.push(cached.file);
         continue;
       }
@@ -513,6 +514,22 @@ export class KnowledgeRepository {
     if (unread) {
       throw new Error(`章节快照未包含已校验原文（${unread.path}）；为避免把未读取误报为空章，已停止。请刷新作品扫描后重试。`);
     }
+    const orderedForContext = sortChapters(snapshot.chapters);
+    const contextSources = new Set<string>();
+    for (const chapter of snapshot.chapters) {
+      contextSources.add(chapter.path);
+      const index = orderedForContext.findIndex((item) => item.path === chapter.path);
+      if (index > 0) contextSources.add(orderedForContext[index - 1].path);
+    }
+    for (const path of contextSources) {
+      const chapter = snapshot.chapters.find((item) => item.path === path)!;
+      const file = this.vault.getFileByPath(path);
+      if (!(file instanceof TFile)) throw new Error(`上下文源文件已不存在：${path}；已停止生成，请重新扫描。`);
+      const current = await this.vault.read(file);
+      if (sha256Hex(current) !== chapter.contentSha256) {
+        throw new Error(`章节《${chapter.title}》在扫描后已变化；为避免把旧原文和哈希写入 Agent 上下文，已停止。请重新扫描作品后再生成。`);
+      }
+    }
     const folder = this.path("context", project.folder.replace(/[\\/:*?"<>|]/g, "-"));
     await this.ensureFolder(folder);
     const expected = new Set(snapshot.chapters.map((chapter) => contextFileName(chapter)));
@@ -570,7 +587,8 @@ export class KnowledgeRepository {
     candidate.version = Math.max(candidate.version, current.version);
     const normalized = serializeRulesDocument(nextRules, candidate.version, candidate.document);
     const { files, vocabulary } = await this.replayFiles();
-    const diff = previewRuleReplay(files, current.rules, nextRules, vocabulary);
+    const decisions = await this.parseDecisions();
+    const diff = previewRuleReplay(files, current.rules, nextRules, vocabulary, decisions);
     return { baseHash: sha256Hex(currentRaw), beforeRaw: currentRaw, candidateRaw: normalized, diff, changed: changedIds.size };
   }
 
@@ -617,11 +635,27 @@ export class KnowledgeRepository {
       historyPath = this.path(`rules.history/${stamp}-${suffix}.json`);
     }
     await this.writeAuthorData(historyPath, plan.beforeRaw);
+    const beforeFile = this.vault.getFileByPath(this.path("rules.before.json"));
+    const previousBeforeRaw = beforeFile instanceof TFile ? await this.vault.read(beforeFile) : undefined;
     await this.writePreviousRules(plan.beforeRaw);
-    await this.vault.process(file, (current) => {
-      if (sha256Hex(current) !== plan.baseHash) throw new Error("rules.json 在写入前再次变化，已停止保存。");
-      return plan.candidateRaw;
-    });
+    try {
+      await this.vault.process(file, (current) => {
+        if (sha256Hex(current) !== plan.baseHash) throw new Error("rules.json 在写入前再次变化，已停止保存。");
+        return plan.candidateRaw;
+      });
+    } catch (error) {
+      try {
+        if (previousBeforeRaw === undefined) {
+          const created = this.vault.getFileByPath(this.path("rules.before.json"));
+          if (created instanceof TFile) await this.vault.delete(created);
+        } else {
+          await this.writePreviousRules(previousBeforeRaw);
+        }
+      } catch (rollbackError) {
+        throw new Error(`新规则写入失败：${error instanceof Error ? error.message : String(error)}。此外 rules.before.json 恢复失败：${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}；上一版完整内容仍保存在 ${historyPath}，请人工恢复该文件。`);
+      }
+      throw error;
+    }
     const versions = Object.fromEntries(parseRulesDocument(plan.candidateRaw).map((rule) => [rule.id, rule.version]));
     await this.appendLog(`rule-update changed=${plan.changed} diff=${plan.diff.length} base=${plan.baseHash.slice(0, 12)}`);
     await this.appendLog(`moxu-rule-versions ${JSON.stringify(versions)}`);
@@ -659,7 +693,8 @@ export class KnowledgeRepository {
     const before = parseRulesDocument(beforeRaw);
     const { files, vocabulary } = await this.replayFiles();
     const current = parseRulesDocument((await this.readIfExists(this.path("rules.json")))!);
-    return previewRuleReplay(files, before, current, vocabulary);
+    const decisions = await this.parseDecisions();
+    return previewRuleReplay(files, before, current, vocabulary, decisions);
   }
 
   async createRuleCandidate(): Promise<string> {
