@@ -1,9 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Notice } from "obsidian";
+import { MoxuView } from "../src/ui/view";
+
+vi.mock("obsidian", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("obsidian")>();
+  return { ...actual, Notice: vi.fn() };
+});
 import {
   TOOL_TABS,
   closeDecision,
   companionBack,
   companionPage,
+  chapterBoundaryMessage,
+  chapterNavigationTarget,
+  revealAndActivateLeaf,
+  resolveDisplayChapter,
   companionTabSelection,
   filterOutlineChapters,
   isCompanionTab,
@@ -30,6 +41,313 @@ function chapter(overrides: Partial<TestChapter> = {}): TestChapter {
     ...overrides,
   };
 }
+
+describe("chapter navigation", () => {
+  const chapters = [
+    { path: "书/正文/第1章.md", title: "第1章" },
+    { path: "书/正文/第2章.md", title: "第2章" },
+    { path: "书/正文/第10章.md", title: "第10章" },
+  ];
+
+  it("uses path identity rather than object identity or array position", () => {
+    const clone = { ...chapters[1] };
+    expect(chapters.indexOf(clone)).toBe(-1);
+    expect(chapterNavigationTarget(chapters, clone.path, "previous").target?.path).toBe(chapters[0].path);
+    expect(chapterNavigationTarget(chapters, clone.path, "next").target?.path).toBe(chapters[2].path);
+  });
+
+  it("reports first, last, single-chapter, empty and stale-path boundaries", () => {
+    expect(chapterNavigationTarget(chapters, chapters[0].path, "previous").boundary).toBe("first");
+    expect(chapterBoundaryMessage("first")).toBe("已经是第一章。");
+    expect(chapterNavigationTarget(chapters, chapters[2].path, "next").boundary).toBe("last");
+    expect(chapterBoundaryMessage("last")).toBe("已经是最后一章。");
+    expect(chapterNavigationTarget([chapters[0]], chapters[0].path, "previous").boundary).toBe("first");
+    expect(chapterNavigationTarget([chapters[0]], chapters[0].path, "next").boundary).toBe("last");
+    expect(chapterNavigationTarget([], undefined, "next").boundary).toBe("empty");
+    expect(chapterNavigationTarget(chapters, "deleted.md", "next").boundary).toBe("missing");
+    expect(chapterNavigationTarget(chapters, undefined, "next").boundary).toBe("missing");
+    const afterDelete = chapters.filter((chapter) => chapter.path !== chapters[1].path);
+    expect(chapterNavigationTarget(afterDelete, chapters[1].path, "next")).toMatchObject({ index: -1, boundary: "missing" });
+    const deletedNeighbour = chapters.filter((chapter) => chapter.path !== chapters[1].path);
+    expect(chapterNavigationTarget(deletedNeighbour, chapters[0].path, "next", chapters[1].path).boundary).toBe("target-missing");
+    expect(chapterNavigationTarget(deletedNeighbour, chapters[0].path, "next").target?.path).toBe(chapters[2].path);
+    expect(chapterNavigationTarget([chapters[0]], chapters[0].path, "next").boundary).toBe("last");
+    expect(chapterBoundaryMessage("missing")).toContain("重新选择");
+  });
+
+  it("keeps an explicit selection when activeFile belongs to a hidden old leaf", () => {
+    expect(resolveDisplayChapter(chapters, chapters[1].path, chapters[2].path)?.path).toBe(chapters[2].path);
+    expect(resolveDisplayChapter(chapters, chapters[1].path, undefined)?.path).toBe(chapters[1].path);
+    expect(resolveDisplayChapter(chapters, "书/设定/人物.md", undefined)?.path).toBe(chapters[0].path);
+    expect(resolveDisplayChapter([], undefined, undefined)).toBeUndefined();
+  });
+
+  it("activates the revealed leaf so stacked tabs cannot leave activeFile stale", async () => {
+    const target = { path: "第1章" };
+    const events: string[] = [];
+    const workspace = {
+      revealLeaf: async (leaf: unknown) => {
+        expect(leaf).toBe(target);
+        events.push("reveal");
+      },
+      setActiveLeaf: (leaf: unknown, params: { focus: boolean }) => {
+        expect(leaf).toBe(target);
+        expect(params).toEqual({ focus: true });
+        events.push("activate");
+      },
+    };
+    await revealAndActivateLeaf(workspace, target);
+    expect(events).toEqual(["reveal", "activate"]);
+  });
+});
+
+describe("chapter navigation controller", () => {
+  const paths = ["书/正文/a.md", "书/正文/b.md", "书/正文/c.md"];
+
+  function harness(openChapter: (path: string) => Promise<boolean> = async () => true) {
+    const notices: string[] = [];
+    vi.mocked(Notice).mockImplementation((message) => {
+      notices.push(String(message));
+      return {} as Notice;
+    });
+    const render = vi.fn();
+    const reportError = vi.fn();
+    const listeners = new Set<(reason?: "project-switch") => void>();
+    const plugin = {
+      currentProject: { path: "书/书.md" },
+      snapshot: { chapters: paths.map((path) => ({ path })) },
+      openChapter,
+      reportError,
+      onProjectChanged: (listener: (reason?: "project-switch") => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      onWordsChanged: () => () => undefined,
+      emitProjectSwitch: () => listeners.forEach((listener) => listener("project-switch")),
+    };
+    const view = Object.create(MoxuView.prototype) as MoxuView;
+    Object.assign(view, {
+      plugin,
+      app: {
+        workspace: { getActiveFile: () => null, rootSplit: {}, on: () => ({}) },
+        vault: { on: () => ({}) },
+      },
+      leaf: { getRoot: () => ({}) },
+      contentEl: { addClass() {}, toggleClass() {}, clientWidth: 0 },
+      focusChapterPath: paths[0],
+      confirmedChapterPath: paths[0],
+      pendingNavigations: 0,
+      navigationQueue: Promise.resolve(),
+      navigationGeneration: 0,
+      projectGeneration: 0,
+      closed: false,
+      render,
+    });
+    const state = view as unknown as { focusChapterPath?: string; navigationQueue: Promise<void> };
+    const navigate = (path: string) => (view as unknown as { navigateToChapter(path: string): void }).navigateToChapter(path);
+    const flush = async () => {
+      await state.navigationQueue;
+      await Promise.resolve();
+    };
+    return { view, state, plugin, notices, render, reportError, navigate, flush };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function direction(h: ReturnType<typeof harness>, direction: "previous" | "next", current: string, target?: string) {
+    (h.view as unknown as {
+      navigateChapterDirection(direction: "previous" | "next", current: string, target?: string): void;
+    }).navigateChapterDirection(direction, current, target);
+  }
+
+  it("reports first/last boundaries and advances from the latest queued focus", async () => {
+    const openChapter = vi.fn(async () => true);
+    const h = harness(openChapter);
+    h.state.focusChapterPath = undefined;
+    direction(h, "previous", paths[0]);
+    direction(h, "next", paths[2]);
+    expect(h.notices).toEqual(["已经是第一章。", "已经是最后一章。"]);
+    h.state.focusChapterPath = paths[1];
+    direction(h, "next", paths[0], paths[1]);
+    await h.flush();
+    await h.flush();
+    expect(h.plugin.openChapter).toHaveBeenCalledWith(paths[2]);
+  });
+
+  it("reports a deleted rendered neighbour instead of silently retargeting", () => {
+    const openChapter = vi.fn(async () => true);
+    const h = harness(openChapter);
+    h.plugin.snapshot.chapters = [{ path: paths[0] }, { path: paths[2] }];
+    direction(h, "next", paths[0], paths[1]);
+    expect(h.notices.join("\n")).toContain("目标章节已改名、删除");
+    expect(h.plugin.openChapter).not.toHaveBeenCalled();
+    expect(h.state.focusChapterPath).toBe(paths[0]);
+  });
+
+  it("rejects a direct stale destination before calling the opener", async () => {
+    const openChapter = vi.fn(async () => true);
+    const h = harness(openChapter);
+    h.navigate("书/正文/已删除.md");
+    await h.flush();
+    expect(openChapter).not.toHaveBeenCalled();
+    expect(h.notices.join("\n")).toContain("已不在最新章节列表");
+    expect(h.state.focusChapterPath).toBe(paths[0]);
+  });
+
+  it("restores the current path when the opener cannot find the file", async () => {
+    const h = harness(async () => false);
+    h.navigate(paths[1]);
+    await h.flush();
+    await h.flush();
+    expect(h.state.focusChapterPath).toBe(paths[0]);
+    expect(h.render).toHaveBeenCalled();
+  });
+
+  it("keeps the actual activated chapter when reveal fails after opening", async () => {
+    const h = harness(async () => { throw new Error("reveal failed"); });
+    h.view.app.workspace.getActiveFile = () => ({ path: paths[1] }) as never;
+    h.navigate(paths[1]);
+    await h.flush();
+    await h.flush();
+    expect(h.state.focusChapterPath).toBe(paths[1]);
+    expect(h.reportError).toHaveBeenCalledOnce();
+  });
+
+  it("rolls back a failed latest click to the last successfully opened chapter", async () => {
+    let rejectSecond!: (error: Error) => void;
+    let markSecondStarted!: () => void;
+    const secondStarted = new Promise<void>((resolve) => { markSecondStarted = resolve; });
+    const h = harness(async (path) => {
+      if (path === paths[2]) {
+        markSecondStarted();
+        return new Promise<boolean>((_resolve, reject) => { rejectSecond = reject; });
+      }
+      return true;
+    });
+    h.navigate(paths[1]);
+    await h.flush();
+    h.navigate(paths[2]);
+    await secondStarted;
+    rejectSecond(new Error("third open failed"));
+    await h.flush();
+    await h.flush();
+    expect(h.state.focusChapterPath).toBe(paths[1]);
+    expect((h.view as unknown as { confirmedChapterPath?: string }).confirmedChapterPath).toBe(paths[1]);
+  });
+
+  it("releases every completed navigation even when a newer click superseded it", async () => {
+    let resolveFirst!: (opened: boolean) => void;
+    let markFirstStarted!: () => void;
+    const firstStarted = new Promise<void>((resolve) => { markFirstStarted = resolve; });
+    const first = new Promise<boolean>((resolve) => { resolveFirst = resolve; });
+    let calls = 0;
+    const h = harness(async () => {
+      calls++;
+      if (calls === 1) {
+        markFirstStarted();
+        return first;
+      }
+      return true;
+    });
+    h.navigate(paths[1]);
+    await firstStarted;
+    h.navigate(paths[2]);
+    resolveFirst(true);
+    await h.flush();
+    await h.flush();
+    expect((h.view as unknown as { pendingNavigations: number }).pendingNavigations).toBe(0);
+    const openEvent = (path: string) => (h.view as unknown as { onChapterFileOpen(file: { path: string }): void })
+      .onChapterFileOpen({ path });
+    Object.assign(h.view, { tab: "write", companionTab: "write", isSidebarView: () => true });
+    openEvent(paths[1]);
+    expect(h.state.focusChapterPath).toBe(paths[1]);
+  });
+
+  it("releases exactly one reservation when completion rendering throws", async () => {
+    let resolveOpen!: (opened: boolean) => void;
+    const opening = new Promise<boolean>((resolve) => { resolveOpen = resolve; });
+    const h = harness(async () => opening);
+    const render = h.render as ReturnType<typeof vi.fn>;
+    let throwOnce = false;
+    render.mockImplementation(() => {
+      if (throwOnce) {
+        throwOnce = false;
+        throw new Error("render failed");
+      }
+    });
+    h.navigate(paths[1]);
+    throwOnce = true;
+    resolveOpen(true);
+    await h.flush();
+    await h.flush();
+    expect((h.view as unknown as { pendingNavigations: number }).pendingNavigations).toBe(0);
+    expect(h.state.focusChapterPath).toBe(paths[1]);
+  });
+
+  it("ignores an intermediate file-open while a newer queued target exists", () => {
+    const h = harness();
+    const openEvent = (path: string) => (view as unknown as { onChapterFileOpen(file: { path: string }): void })
+      .onChapterFileOpen({ path });
+    const view = h.view;
+    Object.assign(view, {
+      tab: "write",
+      companionTab: "write",
+      isSidebarView: () => true,
+      markActiveChapter: vi.fn(),
+    });
+    h.state.focusChapterPath = paths[2];
+    (view as unknown as { pendingNavigations: number }).pendingNavigations = 2;
+    openEvent(paths[1]);
+    expect(h.state.focusChapterPath).toBe(paths[2]);
+    (view as unknown as { pendingNavigations: number }).pendingNavigations = 0;
+    openEvent(paths[1]);
+    expect(h.state.focusChapterPath).toBe(paths[1]);
+  });
+
+  it("invalidates an in-flight result when the project switches", async () => {
+    let resolveOpen!: (opened: boolean) => void;
+    const opening = new Promise<boolean>((resolve) => { resolveOpen = resolve; });
+    const h = harness(async () => opening);
+    (h.view as unknown as { refresh: () => Promise<void> }).refresh = vi.fn(async () => undefined);
+    const onOpen = (h.view as unknown as { onOpen(): Promise<void> }).onOpen;
+    await onOpen.call(h.view);
+    h.navigate(paths[1]);
+    h.plugin.currentProject = { path: "另一作品/书.md" };
+    h.plugin.emitProjectSwitch();
+    resolveOpen(true);
+    await h.flush();
+    expect(h.state.focusChapterPath).toBeUndefined();
+    expect((h.view as unknown as { confirmedChapterPath?: string }).confirmedChapterPath).toBeUndefined();
+    expect((h.view as unknown as { pendingNavigations: number }).pendingNavigations).toBe(0);
+  });
+
+  it("does not let a stale failure restore focus after a newer click", async () => {
+    let rejectFirst!: (error: Error) => void;
+    let markFirstStarted!: () => void;
+    const firstStarted = new Promise<void>((resolve) => { markFirstStarted = resolve; });
+    const first = new Promise<boolean>((_resolve, reject) => { rejectFirst = reject; });
+    const opened: string[] = [];
+    const h = harness(async (path) => {
+      opened.push(path);
+      if (path === paths[1]) {
+        markFirstStarted();
+        return first;
+      }
+      return true;
+    });
+    h.navigate(paths[1]);
+    await firstStarted;
+    h.navigate(paths[2]);
+    rejectFirst(new Error("open failed"));
+    await h.flush();
+    await h.flush();
+    expect(h.state.focusChapterPath).toBe(paths[2]);
+    expect(opened).toEqual([paths[1], paths[2]]);
+    expect(h.reportError).not.toHaveBeenCalled();
+  });
+});
 
 describe("interaction navigation", () => {
   it("defines the main tool order", () => {

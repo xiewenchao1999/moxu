@@ -101,7 +101,7 @@
 - [Internal links](https://help.obsidian.md/links) / [Backlinks](https://help.obsidian.md/backlinks)：重命名、解析和反向链接由 Obsidian 负责。
 - [Bases syntax](https://help.obsidian.md/bases/syntax)：使用 `file.inFolder()`、属性过滤、表格和看板。已在 Obsidian 1.15.1 实测 `chapters.base`、`outline.base` 与 `threads.base` 查询。
 - [Plugin API](https://docs.obsidian.md/Reference/TypeScript+API/App)：使用 `vault.cachedRead/read/process`、`metadataCache`、`fileManager`、`ItemView`、`Modal`，未使用私有内部 API。
-- 插件 `minAppVersion` 设为 1.8.7；Bases 需要支持该核心功能的版本，旧版本可忽略 `.base` 文件，写作台主体不依赖 Bases。
+- 插件当前 `minAppVersion` 为 **1.15.0**（2026-12-13 起，不再以 1.8.7 为兼容目标）；Bases 需要支持该核心功能的版本，旧版本可忽略 `.base` 文件，写作台主体不依赖 Bases。
 
 ## 写作方法的位置
 

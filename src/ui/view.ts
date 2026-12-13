@@ -11,6 +11,9 @@ import { copyTextToClipboard } from "./draft-guard";
 import {
   companionBack,
   companionPage,
+  chapterBoundaryMessage,
+  chapterNavigationTarget,
+  resolveDisplayChapter,
   companionTabSelection,
   filterOutlineChapters,
   isImeComposing,
@@ -70,6 +73,112 @@ export class MoxuView extends ItemView {
   private project?: ProjectRecord;
   private changeCharacter?: string;
   private focusChapterPath?: string;
+  private confirmedChapterPath?: string;
+  private navigationQueue: Promise<void> = Promise.resolve();
+  private navigationGeneration = 0;
+  private projectGeneration = 0;
+  private pendingNavigations = 0;
+  private outlineDraftGuard?: () => boolean;
+
+  /** Run before any navigation that can change the active chapter. */
+  private canLeaveCurrentChapter(): boolean {
+    return !this.outlineDraftGuard || this.outlineDraftGuard();
+  }
+  private latestChapters(): ChapterRecord[] {
+    return sortChapters(this.plugin.snapshot?.chapters ?? []);
+  }
+
+  private reportMissingChapter(): void {
+    new Notice(chapterBoundaryMessage("missing")!);
+  }
+
+  private validChapterPath(path: string | undefined): string | undefined {
+    return path && this.latestChapters().some((chapter) => chapter.path === path) ? path : undefined;
+  }
+
+  private navigateChapterDirection(
+    direction: "previous" | "next",
+    renderedCurrentPath: string,
+    renderedTargetPath?: string,
+  ): void {
+    if (!this.canLeaveCurrentChapter()) return;
+    const latest = this.latestChapters();
+    const currentPath = this.focusChapterPath ?? renderedCurrentPath;
+    const resolvedPath = latest.some((chapter) => chapter.path === currentPath) ? currentPath : renderedCurrentPath;
+    const result = chapterNavigationTarget(latest, resolvedPath, direction, renderedTargetPath);
+    const message = chapterBoundaryMessage(result.boundary);
+    if (message) {
+      new Notice(message);
+      if (result.boundary === "missing" || result.boundary === "empty") {
+        this.focusChapterPath = undefined;
+        if (result.boundary === "empty") this.confirmedChapterPath = undefined;
+        this.render();
+      } else if (result.boundary === "target-missing") {
+        this.focusChapterPath = result.index >= 0 ? latest[result.index]?.path : this.focusChapterPath;
+        this.render();
+      }
+      return;
+    }
+    if (result.target) this.navigateToChapter(result.target.path);
+  }
+
+  private navigateToChapter(path: string): void {
+    if (!this.canLeaveCurrentChapter()) return;
+    const chapters = this.latestChapters();
+    if (!chapters.some((chapter) => chapter.path === path)) {
+      if (!chapters.some((chapter) => chapter.path === this.focusChapterPath)) this.focusChapterPath = undefined;
+      this.reportMissingChapter();
+      this.render();
+      return;
+    }
+    const projectPath = this.plugin.currentProject?.path;
+    const projectGeneration = this.projectGeneration;
+    if (!this.validChapterPath(this.confirmedChapterPath)) {
+      this.confirmedChapterPath = resolveDisplayChapter(
+        chapters,
+        this.app.workspace.getActiveFile()?.path,
+        this.focusChapterPath,
+      )?.path;
+    }
+    const generation = ++this.navigationGeneration;
+    this.focusChapterPath = path;
+    this.pendingNavigations++;
+    this.render();
+    this.navigationQueue = this.navigationQueue
+      .catch(() => undefined)
+      .then(async () => {
+        if (generation !== this.navigationGeneration) return undefined;
+        return this.plugin.openChapter(path);
+      })
+      .then((opened) => {
+        if (opened === true && this.projectGeneration === projectGeneration && this.plugin.currentProject?.path === projectPath) {
+          this.confirmedChapterPath = path;
+        }
+        if (!this.closed && opened === false && generation === this.navigationGeneration) {
+          this.focusChapterPath = this.validChapterPath(this.confirmedChapterPath);
+        }
+        if (!this.closed) this.render();
+      })
+      .catch((error) => {
+        const activePath = this.app.workspace.getActiveFile()?.path;
+        const sameProject = this.projectGeneration === projectGeneration
+          && this.plugin.currentProject?.path === projectPath;
+        const currentGeneration = generation === this.navigationGeneration && sameProject;
+        if (activePath === path && sameProject) this.confirmedChapterPath = path;
+        if (currentGeneration) {
+          if (activePath === path) this.focusChapterPath = path;
+          else this.focusChapterPath = this.validChapterPath(this.confirmedChapterPath);
+          this.plugin.reportError(error);
+        }
+        if (!this.closed) this.render();
+      })
+      .finally(() => {
+        if (this.projectGeneration === projectGeneration) {
+          this.pendingNavigations = Math.max(0, this.pendingNavigations - 1);
+        }
+      });
+  }
+
   private resizeObserver?: ResizeObserver;
   private lastRenderedTab?: Tab;
   private noteExcerpts = new Map<string, string>();
@@ -89,14 +198,19 @@ export class MoxuView extends ItemView {
     this.contentEl.toggleClass("moxu-view-sidebar", this.isSidebarView());
     this.compact = this.contentEl.clientWidth > 0 && this.contentEl.clientWidth < 560;
     if (this.compact && this.isSidebarView()) this.companionTab = "write";
-    this.register(this.plugin.onProjectChanged(() => { if (!this.inlineEditingPath) this.render(); }));
-    this.unregisterWords = this.plugin.onWordsChanged((projectPath, words) => this.updateTodayWords(projectPath, words));
-    this.registerEvent(this.app.workspace.on("file-open", (file) => {
-      if (!file || !this.isChapter(file.path)) return;
-      this.focusChapterPath = file.path;
-      if (this.tab === "write" || (this.isSidebarView() && this.companionTab === "write")) this.render();
-      else this.markActiveChapter(file.path);
+    this.register(this.plugin.onProjectChanged((reason) => {
+      if (reason === "project-switch") {
+        this.focusChapterPath = undefined;
+        this.confirmedChapterPath = undefined;
+        this.outlineChapterPath = undefined;
+        this.navigationGeneration++;
+        this.projectGeneration++;
+        this.pendingNavigations = 0;
+      }
+      if (!this.inlineEditingPath) this.render();
     }));
+    this.unregisterWords = this.plugin.onWordsChanged((projectPath, words) => this.updateTodayWords(projectPath, words));
+    this.registerEvent(this.app.workspace.on("file-open", (file) => this.onChapterFileOpen(file)));
     this.registerEvent(this.app.vault.on("modify", (file) => {
       if (!(file instanceof TFile) || !this.isRelevant(file.path)) return;
       this.noteExcerpts.delete(file.path);
@@ -169,6 +283,15 @@ export class MoxuView extends ItemView {
 
   private isChapter(path: string): boolean {
     return this.plugin.snapshot?.chapters.some((c) => c.path === path) ?? false;
+  }
+
+  private onChapterFileOpen(file: { path: string } | null): void {
+    if (!file || !this.isChapter(file.path)) return;
+    if (this.pendingNavigations > 0 && file.path !== this.focusChapterPath) return;
+    this.focusChapterPath = file.path;
+    this.confirmedChapterPath = file.path;
+    if (this.tab === "write" || (this.isSidebarView() && this.companionTab === "write")) this.render();
+    else this.markActiveChapter(file.path);
   }
 
   private refreshAgain = false;
@@ -284,6 +407,9 @@ export class MoxuView extends ItemView {
   }
 
   render() {
+    // Rebuilding while the inline outline editor is dirty would silently drop
+    // the textarea. Navigation and external refreshes must go through its guard.
+    if (!this.canLeaveCurrentChapter()) return;
     const root = this.contentEl;
     const focus = this.captureFocus();
     const keepScroll = this.lastRenderedTab === this.tab;
@@ -503,12 +629,25 @@ export class MoxuView extends ItemView {
     let saving = false;
     let finished = false;
 
+    const isDirty = () => editor.value !== (chapter.outline ?? "");
+    this.outlineDraftGuard = () => {
+      if (!this.inlineEditingPath) return true;
+      if (!isDirty()) {
+        finished = true;
+        cleanup();
+        return true;
+      }
+      new Notice("当前章纲尚未保存；请先保存、取消或复制草稿，再切换章节。", 7000);
+      editor.focus();
+      return false;
+    };
     const cleanup = () => {
       this.inlineEditingPath = undefined;
+      this.outlineDraftGuard = undefined;
     };
     const close = (force = false) => {
       if (saving) return;
-      if (!force && editor.value !== (chapter.outline ?? "")) {
+      if (!force && isDirty()) {
         const discard = window.confirm("放弃尚未保存的章纲修改？");
         if (!discard) { editor.focus(); return; }
       }
@@ -605,7 +744,11 @@ export class MoxuView extends ItemView {
       return;
     }
 
-    const active = this.app.workspace.getActiveFile()?.path ?? this.focusChapterPath;
+    const active = resolveDisplayChapter(
+      chapters,
+      this.app.workspace.getActiveFile()?.path,
+      this.focusChapterPath,
+    )?.path;
     const rendered = visible.slice(0, this.visibleLimit);
     rendered.forEach((chapter) => {
       const item = list.createEl("article", {
@@ -657,7 +800,7 @@ export class MoxuView extends ItemView {
         if (chapter.outcome) beats.createSpan({ text: `结果 ${chapter.outcome}` });
         if (chapter.hook) beats.createSpan({ text: `钩子 ${chapter.hook}` });
       }
-      const open = () => void this.plugin.openChapter(chapter.path);
+      const open = () => this.navigateToChapter(chapter.path);
       item.addEventListener("click", open);
       item.addEventListener("keydown", (event) => {
         if (event.target !== event.currentTarget) return;
@@ -726,7 +869,11 @@ export class MoxuView extends ItemView {
       return;
     }
 
-    const activePath = this.app.workspace.getActiveFile()?.path ?? this.focusChapterPath;
+    const activePath = resolveDisplayChapter(
+      chapters,
+      this.app.workspace.getActiveFile()?.path,
+      this.focusChapterPath,
+    )?.path;
     const selectedPath = resolveOutlineChapterPath(this.outlineChapterPath, activePath, chapters);
     this.outlineChapterPath = selectedPath;
     const filtered = filterOutlineChapters(chapters, this.outlineQuery, this.outlineArcFilter);
@@ -806,7 +953,7 @@ export class MoxuView extends ItemView {
     const actions = head.createDiv({ cls: "moxu-outline-detail-actions" });
     const write = actions.createEl("button", { cls: "mod-cta", text: "打开正文" });
     write.prepend(icon("pen", 14));
-    write.addEventListener("click", () => void this.plugin.openChapter(chapter.path));
+    write.addEventListener("click", () => this.navigateToChapter(chapter.path));
     actions.createEl("button", { cls: "moxu-button", text: "全部属性" }).addEventListener("click", () => void this.plugin.editChapterProperties(chapter));
 
     const arcRow = head.createDiv({ cls: "moxu-outline-arc-row" });
@@ -916,7 +1063,7 @@ export class MoxuView extends ItemView {
       const source = card.createDiv({ cls: "moxu-change-source" });
       if (change.chapter && !change.chapter.startsWith("missing:") && !change.chapter.startsWith("ambiguous:")) {
         const chapterButton = source.createEl("button", { cls: "moxu-link", text: `来源：${this.plugin.repo.displayTitle(change.chapter)}` });
-        chapterButton.addEventListener("click", () => void this.plugin.openChapter(change.chapter!));
+        chapterButton.addEventListener("click", () => this.navigateToChapter(change.chapter!));
       } else {
         const name = change.chapter?.startsWith("ambiguous:") ? change.chapter.slice("ambiguous:".length) : change.chapter?.slice("missing:".length);
         source.createSpan({ cls: "moxu-soft-warning", text: change.chapter ? `来源${change.chapter.startsWith("ambiguous:") ? "有多个同名目标" : "未解析"}：${name ?? ""}` : "尚未指定来源章节" });
@@ -1060,9 +1207,10 @@ export class MoxuView extends ItemView {
 
   private currentChapter(chapters: ChapterRecord[]): ChapterRecord | undefined {
     const activePath = this.app.workspace.getActiveFile()?.path;
-    return chapters.find((chapter) => chapter.path === activePath)
-      ?? chapters.find((chapter) => chapter.path === this.focusChapterPath)
-      ?? chapters[0];
+    // file-open and explicit companion selection both update focusChapterPath.
+    // Keep it ahead of activeFile so a hidden sibling leaf cannot drag the
+    // companion back while a queued navigation is in flight.
+    return resolveDisplayChapter(chapters, activePath, this.focusChapterPath);
   }
 
   /** The writing companion: what is useful beside the prose, not the full workbench. */
@@ -1105,27 +1253,58 @@ export class MoxuView extends ItemView {
   }
 
   private renderWriteHero(parent: HTMLElement, chapter: ChapterRecord, chapters: ChapterRecord[]) {
-    const index = chapters.indexOf(chapter);
+    if (!this.validChapterPath(this.confirmedChapterPath)) this.confirmedChapterPath = chapter.path;
     const hero = parent.createDiv({ cls: "moxu-write-hero" });
     const top = hero.createDiv({ cls: "moxu-write-top" });
     const nav = top.createDiv({ cls: "moxu-chapter-nav" });
+    const navigate = (direction: "previous" | "next") => {
+      const renderedTarget = direction === "previous" ? previousResult.target : nextResult.target;
+      this.navigateChapterDirection(direction, chapter.path, renderedTarget?.path);
+    };
     const prev = nav.createEl("button", { cls: "moxu-icon-button", attr: { "aria-label": "上一章" } });
     prev.append(icon("chevron-left", 16));
-    prev.disabled = index <= 0;
-    if (index > 0) setTooltip(prev, `上一章：${chapters[index - 1].title}`);
-    prev.addEventListener("click", () => { if (index > 0) void this.plugin.openChapter(chapters[index - 1].path); });
+    const previousResult = chapterNavigationTarget(chapters, chapter.path, "previous");
+    const atFirst = previousResult.boundary === "first";
+    prev.setAttribute("aria-disabled", String(atFirst));
+    prev.toggleClass("is-boundary-disabled", atFirst);
+    const previousHint = atFirst ? "已经是第一章" : previousResult.target ? `上一章：${previousResult.target.title}` : "上一章";
+    prev.setAttribute("title", previousHint);
+    prev.setAttribute("aria-description", previousHint);
+    setTooltip(prev, previousHint);
+    prev.setAttribute("aria-label", "上一章");
+    prev.addEventListener("click", () => navigate("previous"));
     const next = nav.createEl("button", { cls: "moxu-icon-button", attr: { "aria-label": "下一章" } });
     next.append(icon("chevron-right", 16));
-    next.disabled = index >= chapters.length - 1;
-    if (index < chapters.length - 1) setTooltip(next, `下一章：${chapters[index + 1].title}`);
-    next.addEventListener("click", () => { if (index < chapters.length - 1) void this.plugin.openChapter(chapters[index + 1].path); });
+    const nextResult = chapterNavigationTarget(chapters, chapter.path, "next");
+    const atLast = nextResult.boundary === "last";
+    next.setAttribute("aria-disabled", String(atLast));
+    next.toggleClass("is-boundary-disabled", atLast);
+    const nextHint = atLast ? "已经是最后一章" : nextResult.target ? `下一章：${nextResult.target.title}` : "下一章";
+    next.setAttribute("title", nextHint);
+    next.setAttribute("aria-description", nextHint);
+    setTooltip(next, nextHint);
+    next.setAttribute("aria-label", "下一章");
+    next.addEventListener("click", () => navigate("next"));
 
     const select = top.createEl("select", { cls: "moxu-chapter-select", attr: { "aria-label": "切换章节" } });
     for (const item of chapters) select.createEl("option", { text: item.title, value: item.path, attr: item.path === chapter.path ? { selected: "" } : {} });
-    select.addEventListener("change", () => void this.plugin.openChapter(select.value));
+    select.addEventListener("change", () => {
+      if (!this.canLeaveCurrentChapter()) {
+        select.value = chapter.path;
+        return;
+      }
+      this.navigateToChapter(select.value);
+    });
 
     const heading = hero.createDiv({ cls: "moxu-write-heading" });
     heading.createEl("h2", { text: chapter.title });
+    if (chapters.length > 0) {
+      heading.createSpan({
+        cls: "moxu-chapter-position",
+        text: `${Math.max(0, chapters.findIndex((item) => item.path === chapter.path)) + 1} / ${chapters.length}${chapters.length === 1 ? " · 唯一章节" : atLast ? " · 最后一章" : atFirst ? " · 第一章" : ""}${this.pendingNavigations > 0 ? " · 导航中…" : ""}`,
+        attr: { "aria-live": "polite" },
+      });
+    }
     if (this.isSidebarView()) hero.addClass("is-compact-hero");
     const meta = hero.createDiv({ cls: "moxu-write-meta" });
     const status = meta.createEl("button", { cls: `moxu-status status-${chapter.status}`, text: this.statusLabel(chapter.status) });
@@ -1141,7 +1320,7 @@ export class MoxuView extends ItemView {
     const actions = hero.createDiv({ cls: "moxu-write-actions" });
     const open = actions.createEl("button", { cls: "mod-cta moxu-primary", text: "打开正文" });
     open.prepend(icon("pen", 14));
-    open.addEventListener("click", () => void this.plugin.openChapter(chapter.path));
+    open.addEventListener("click", () => this.navigateToChapter(chapter.path));
     const outline = actions.createEl("button", { cls: "moxu-button", text: "完整章纲" });
     outline.prepend(icon("outline", 14));
     outline.addEventListener("click", () => void this.plugin.openOutline(chapter));
@@ -1218,7 +1397,7 @@ export class MoxuView extends ItemView {
       return;
     }
     const link = card.createEl("button", { cls: "moxu-link moxu-previous-link", text: previous.title });
-    link.addEventListener("click", () => void this.plugin.openChapter(previous.path));
+    link.addEventListener("click", () => this.navigateToChapter(previous.path));
     if (previous.summary) card.createEl("p", { cls: "moxu-previous-summary", text: previous.summary });
     else card.createEl("p", { cls: "moxu-muted", text: "上一章没有实际摘要。补一两句“发生了什么、留下什么”，下一章就能直接看到。" });
   }
@@ -1369,7 +1548,7 @@ export class MoxuView extends ItemView {
         head.createSpan({ cls: "moxu-result-kind", text: `${chapter.wordCount} 字` });
         item.createEl("p", { cls: "moxu-result-text", text: (chapter.outline || chapter.summary || "只有标题").slice(0, 180) });
         const actions = item.createDiv({ cls: "moxu-result-actions" });
-        actions.createEl("button", { cls: "moxu-link", text: "打开正文" }).addEventListener("click", () => void this.plugin.openChapter(chapter.path));
+        actions.createEl("button", { cls: "moxu-link", text: "打开正文" }).addEventListener("click", () => this.navigateToChapter(chapter.path));
         actions.createEl("button", { cls: "moxu-link", text: "改章纲" }).addEventListener("click", () => void this.plugin.openOutline(chapter));
       }
     }
@@ -1683,7 +1862,7 @@ export class MoxuView extends ItemView {
       if (issue.evidence) meta.createSpan({ text: issue.evidence });
       if (issue.chapterPath && issue.chapterPath !== issue.path) {
         const jump = meta.createEl("button", { cls: "moxu-link", text: "定位章节" });
-        jump.addEventListener("click", () => void this.plugin.openChapter(issue.chapterPath!));
+        jump.addEventListener("click", () => this.navigateToChapter(issue.chapterPath!));
       }
     }
   }
@@ -1701,7 +1880,10 @@ export class MoxuView extends ItemView {
   }
 
   async selectChapter(path: string) {
-    if (!this.plugin.snapshot?.chapters.some((c) => c.path === path)) return;
+    if (!this.validChapterPath(path)) {
+      this.reportMissingChapter();
+      return;
+    }
     this.focusChapterPath = path;
     if (this.tab === "write") this.render();
     else this.markActiveChapter(path);
@@ -1714,14 +1896,19 @@ export class MoxuView extends ItemView {
   }
 
   focusChapter(path: string) {
+    if (!this.validChapterPath(path)) {
+      this.reportMissingChapter();
+      return;
+    }
     this.focusChapterPath = path;
-    this.tab = "write";
     this.tabTouched = true;
     this.render();
   }
 
   override async onClose() {
     this.closed = true;
+    this.navigationGeneration++;
+    this.projectGeneration++;
     this.unregisterWords?.();
     clearTimeout(this.refreshTimer);
     this.resizeObserver?.disconnect();

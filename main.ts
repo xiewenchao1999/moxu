@@ -28,7 +28,7 @@ import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from
 import { kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
 import { metadataPrefix, parseFrontmatter } from "./src/domain/frontmatter";
 import { sha256Hex } from "./src/knowledge/sha256";
-import { selectionDraft } from "./src/ui/interaction-model";
+import { chapterBoundaryMessage, revealAndActivateLeaf, selectionDraft } from "./src/ui/interaction-model";
 import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings } from "./src/domain/settings";
 
 export default class MoxuPlugin extends Plugin {
@@ -41,7 +41,7 @@ export default class MoxuPlugin extends Plugin {
   projects: ProjectRecord[] = [];
   currentProject?: ProjectRecord;
   snapshot?: VaultSnapshot;
-  private projectListeners = new Set<() => void>();
+  private projectListeners = new Set<(reason?: "project-switch") => void>();
   private wordTracker = new SessionWordTracker();
   private wordQueues = new Map<string, Promise<void>>();
   private snapshotGate = new SnapshotGate();
@@ -196,13 +196,13 @@ export default class MoxuPlugin extends Plugin {
     return Number(localStorage.getItem(key) ?? 0);
   }
 
-  onProjectChanged(listener: () => void) {
+  onProjectChanged(listener: (reason?: "project-switch") => void) {
     this.projectListeners.add(listener);
     return () => this.projectListeners.delete(listener);
   }
 
-  private notifyProjectChanged() {
-    this.projectListeners.forEach((listener) => listener());
+  private notifyProjectChanged(reason?: "project-switch") {
+    this.projectListeners.forEach((listener) => listener(reason));
   }
 
   private wordListeners = new Set<(projectPath: string, todayWords: number) => void>();
@@ -240,13 +240,14 @@ export default class MoxuPlugin extends Plugin {
   async selectProject(path: string) {
     const project = this.projects.find((p) => p.path === path);
     if (!project) throw new Error("找不到作品索引，请重新扫描。");
+    const switched = this.currentProject?.path !== path;
     this.snapshotGate.begin(project.path);
     this.snapshot = undefined;
     this.currentProject = project;
     this.settings.activeProject = path;
     await this.saveSettings();
     await this.reloadSnapshot();
-    this.notifyProjectChanged();
+    this.notifyProjectChanged(switched ? "project-switch" : undefined);
   }
 
   async reloadSnapshot(freshReads = false): Promise<VaultSnapshot | undefined> {
@@ -262,7 +263,7 @@ export default class MoxuPlugin extends Plugin {
     if (!freshProject) {
       this.currentProject = undefined;
       this.snapshot = undefined;
-      this.notifyProjectChanged();
+      this.notifyProjectChanged("project-switch");
       return undefined;
     }
     this.projects = [
@@ -328,50 +329,63 @@ export default class MoxuPlugin extends Plugin {
    * workbench alive; letting `getLeaf(false)` pick the sidebar leaf would
    * replace the writing companion itself.
    */
-  async openNote(path: string, preferSplit = false): Promise<void> {
+  async openNote(path: string, preferSplit = false): Promise<boolean> {
     const file = this.app.vault.getFileByPath(path);
     if (!file) {
       new Notice(`找不到笔记：${path}`);
-      return;
+      return false;
     }
     const existing = this.app.workspace.getLeavesOfType("markdown")
       .find((leaf) => !this.isLeafInSidebar(leaf) && this.leafFile(leaf)?.path === path);
     if (existing) {
-      await this.app.workspace.revealLeaf(existing);
-      return;
+      await this.revealChapterLeaf(existing);
+      return true;
     }
     const leaf = preferSplit
       ? this.app.workspace.getLeaf("split")
       : this.app.workspace.getLeaf("tab");
     await leaf.openFile(file);
-    await this.app.workspace.revealLeaf(leaf);
+    await this.revealChapterLeaf(leaf);
+    return true;
+  }
+
+  private async revealChapterLeaf(leaf: WorkspaceLeaf): Promise<void> {
+    await revealAndActivateLeaf(this.app.workspace, leaf);
   }
 
   /** Navigate the current main-area chapter editor when possible, else open a tab. */
-  async openChapter(path: string): Promise<void> {
+  async openChapter(path: string): Promise<boolean> {
+    if (!this.snapshot?.chapters.some((chapter) => chapter.path === path)) {
+      new Notice(chapterBoundaryMessage("missing")!);
+      return false;
+    }
     const file = this.app.vault.getFileByPath(path);
     if (!file) {
       new Notice(`找不到章节：${path}`);
-      return;
+      return false;
     }
     const existing = this.app.workspace.getLeavesOfType("markdown")
       .find((leaf) => !this.isLeafInSidebar(leaf) && this.leafFile(leaf)?.path === path);
     if (existing) {
-      await this.app.workspace.revealLeaf(existing);
-      return;
+      await this.revealChapterLeaf(existing);
+      return true;
     }
     const project = this.currentProject;
     const recent = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
     const currentPath = this.leafFile(recent)?.path;
     if (recent && currentPath && project && this.repo.isInside(currentPath, project.chapterFolder)) {
       await recent.openFile(file);
-      await this.app.workspace.revealLeaf(recent);
-      return;
+      await this.revealChapterLeaf(recent);
+      return true;
     }
-    await this.openNote(path);
+    return this.openNote(path);
   }
 
   async openNoteInSplit(path: string): Promise<void> {
+    if (!this.snapshot?.chapters.some((chapter) => chapter.path === path)) {
+      new Notice(chapterBoundaryMessage("missing")!);
+      return;
+    }
     const file = this.app.vault.getFileByPath(path);
     if (!file) {
       new Notice(`找不到笔记：${path}`);
@@ -382,7 +396,7 @@ export default class MoxuPlugin extends Plugin {
       ? this.app.workspace.createLeafBySplit(main, "vertical")
       : this.app.workspace.getLeaf("split");
     await leaf.openFile(file);
-    await this.app.workspace.revealLeaf(leaf);
+    await this.revealChapterLeaf(leaf);
   }
 
   /** One command that prepares the actual writing layout. */
@@ -404,7 +418,7 @@ export default class MoxuPlugin extends Plugin {
     }
     const existing = this.app.workspace.getLeavesOfType("markdown")
       .find((leaf) => !this.isLeafInSidebar(leaf) && this.leafFile(leaf)?.path === target.path);
-    if (existing) await this.app.workspace.revealLeaf(existing);
+    if (existing) await this.revealChapterLeaf(existing);
     else await this.openChapter(target.path);
   }
 
@@ -538,6 +552,8 @@ export default class MoxuPlugin extends Plugin {
     onAfterSave?: () => Promise<void> | void;
     reloadTarget?: () => Promise<PropertyTarget | undefined>;
   } = {}) {
+    const wasChapter = target.kind === "chapter"
+      || this.snapshot?.chapters.some((chapter) => chapter.path === target.path) === true;
     new PropertyCenterModal(this.app, {
       target,
       vocabulary: this.knowledgeVocabulary,
@@ -577,7 +593,10 @@ export default class MoxuPlugin extends Plugin {
         await this.reloadSnapshot();
         this.notifyProjectChanged();
       },
-      onOpenNote: (path) => this.openNote(path),
+      onOpenNote: async (path) => {
+        if (wasChapter) await this.openChapter(path);
+        else await this.openNote(path);
+      },
       reloadTarget: options.reloadTarget ?? (() => this.reloadPropertyTarget(target.path)),
       onWrite: options.onWrite,
       saveLabel: options.saveLabel,

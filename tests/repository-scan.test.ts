@@ -1,6 +1,11 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { NovelRepository } from "../src/vault/repository";
 import type { ProjectRecord } from "../src/domain/types";
+import { sortChapters } from "../src/domain/manuscript";
+import { chapterNavigationTarget } from "../src/ui/interaction-model";
 
 interface ScanFile {
   path: string;
@@ -52,6 +57,29 @@ const project: ProjectRecord = {
   exportFolder: "书/导出",
   dailyGoal: 1000,
 };
+
+describe("chapter navigation from real Markdown metadata", () => {
+  it("uses the same filename-order fallback and duplicate-order tiebreak as the snapshot", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/b.md": "---\ntype: chapter\ntitle: B\norder: 10\n---\nB\n",
+      "书/正文/a.md": "---\ntype: chapter\ntitle: A\norder: 10\n---\nA\n",
+      "书/正文/c.md": "---\ntype: chapter\ntitle: C\n---\nC\n",
+    });
+    const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" });
+    const chapters = sortChapters(snapshot.chapters);
+    expect(chapters.map((chapter) => chapter.path)).toEqual([
+      "书/正文/a.md",
+      "书/正文/b.md",
+      "书/正文/c.md",
+    ]);
+    const fromA = chapterNavigationTarget(chapters, "书/正文/a.md", "next");
+    expect(fromA.target?.path).toBe("书/正文/b.md");
+    const fromB = chapterNavigationTarget(chapters, fromA.target!.path, "next");
+    expect(fromB.target?.path).toBe("书/正文/c.md");
+    expect(chapterNavigationTarget(chapters, fromB.target!.path, "next").boundary).toBe("last");
+  });
+});
 
 describe("repository scan boundaries", () => {
   it("does not ingest exports nested inside the chapter folder", async () => {
@@ -372,5 +400,55 @@ outline: "[[未来规则]]"
     const snapshot = await repo.loadSnapshot(project, true, true);
     expect(snapshot.chapters[0].order).toBeUndefined();
     expect(snapshot.chapters[0].summary).toBeUndefined();
+  });
+});
+
+describe("chapter navigation from real on-disk Markdown bytes", () => {
+  it("loads UTF-8 files from disk and resolves the same filename-order navigation", async () => {
+    const root = mkdtempSync(join(tmpdir(), "moxu-navigation-bytes-"));
+    const files = [
+      { path: "书/书.md", raw: "---\ntype: project\n---\n" },
+      { path: "书/正文/a.md", raw: "---\ntype: chapter\ntitle: A\norder: 10\n---\r\nA\r\n" },
+      { path: "书/正文/b.md", raw: "---\ntype: chapter\ntitle: B\norder: 10\n---\nB\n" },
+      { path: "书/正文/c.md", raw: "---\ntype: chapter\ntitle: C\n---\nC\n" },
+    ];
+    try {
+      for (const file of files) {
+        const full = join(root, ...file.path.split("/"));
+        mkdirSync(join(full, ".."), { recursive: true });
+        writeFileSync(full, Buffer.from(file.raw, "utf8"));
+      }
+      const vaultFiles = files.slice(1).map((file) => {
+        const full = join(root, ...file.path.split("/"));
+        return {
+          path: file.path,
+          basename: file.path.split("/").pop()!.replace(/\.md$/i, ""),
+          stat: statSync(full),
+        };
+      });
+      const vault = {
+        getMarkdownFiles: () => vaultFiles,
+        read: async (file: { path: string }) => readFileSync(join(root, ...file.path.split("/")), "utf8"),
+        cachedRead: async (file: { path: string }) => readFileSync(join(root, ...file.path.split("/")), "utf8"),
+      };
+      const metadataCache = {
+        getFileCache: () => ({ links: [] }),
+        getFirstLinkpathDest: () => undefined,
+      };
+      const repo = new NovelRepository({ vault, metadataCache } as never);
+      const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, true);
+      const chapters = sortChapters(snapshot.chapters);
+      expect(chapters.map((chapter) => chapter.path)).toEqual([
+        "书/正文/a.md",
+        "书/正文/b.md",
+        "书/正文/c.md",
+      ]);
+      const next = chapterNavigationTarget(chapters, chapters[0].path, "next");
+      expect(next.target?.path).toBe("书/正文/b.md");
+      expect(chapterNavigationTarget(chapters, chapters[2].path, "next").boundary).toBe("last");
+      expect(readFileSync(join(root, "书/正文/a.md"), "utf8")).toBe(files[1].raw);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

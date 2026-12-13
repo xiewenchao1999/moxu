@@ -1,5 +1,55 @@
 # 验证记录
 
+## 第十六轮：右侧栏章节导航（2026-12-13）
+
+### 根因与修复
+
+| 级别 | 已复现问题 | 修复 | 独立判据 |
+|---|---|---|---|
+| P1 | Obsidian 1.15.1 的堆叠标签组中，`workspace.revealLeaf(target)` 只把目标标签设为可见，`activeLeaf`/`getActiveFile()` 仍指向隐藏的旧章。侧栏以活动文件判定当前章，导致标题、下拉和后续上/下一章停在旧章，表现为“点击不切换/乱跳” | `openNote`、`openChapter`、`openNoteInSplit`、写作模式已有 leaf 分支统一在 reveal 后调用 `setActiveLeaf(target, { focus: true })` | 实机修复前记录到“第1章 leaf 可见、activeLeaf 仍是第2章、file-open 无事件”；修复后 activeLeaf、活动文件、侧栏 hero 与 focus path 一致 |
+| P1 | 内联章纲未保存时，`file-open` 触发 `render()`，直接移除 textarea；`inlineEditingPath` 还会残留。实测输入“未保存的导航草稿”后点下一章，编辑器消失且章节切换 | 所有视图内章节跳转统一经 `navigateToChapter`，**在调用 opener 之前**检查脏草稿；`render()` 也有同一守卫。脏编辑器存在时不打开目标、不重建并提示“先保存、取消或复制草稿”；未修改的编辑态可离开并清理 | 初次补丁只在 `render()` 拦截，独立复核发现会先把正文切到 B、侧栏留 A；已改为前置守卫。最终实机确认脏草稿点击后 activeFile 仍是原章、hero 不变、textarea 与文本完整；随后重载丢弃仅存内存的测试草稿，未写文件 |
+| P2 | 首/末章只用 disabled 按钮，无提示；边界无位置文本。按钮 index 来自渲染期对象 `indexOf`，快照变化后可能过期 | 按 path 在最新排序快照中解析相邻章；边界改为可聚焦的 `aria-disabled`，点击提示“已经是第一章/最后一章”，显示 `n / N · 第一章/最后一章`；导航串行化避免连点竞争 | 实机首章/末章提示与位置文本正确；第1→2→10章、连续 3 次上一章、章节下拉均通过，markdown leaf 数保持 4，无重复标签 |
+| P2 | 渲染后目标章被改名/删除时，旧 path 仍可能用于导航；第一次修复尝试回退 activeFile，实测会相对另一章跳转 | 点击以最新排队焦点为当前位置，渲染章仅在旧焦点失效时兜底；当前章或原邻居在最新快照消失时明确提示，不回退隐藏旧叶、不跳错误章 | 纯逻辑回归覆盖当前章/邻居删除；实机确定性移除快照，分别确认“重新选择”和“目标已改名/删除”提示且 activeFile 不变；随后恢复快照 |
+
+### 导航契约
+
+1. 显示章：`focusChapterPath` 命中当前排序快照时优先；否则按 `getActiveFile()?.path` 命中；再退回第一章。章节列表与大纲共用这一解析。非章节活动文件不会把侧栏带到项目外。
+2. 方向导航：点击时按 path 重新解析最新排序快照，并从最新排队选择推进；不依赖对象身份或渲染期 index。按钮保留渲染时邻居 path；若该邻居已改名/删除，明确提示“目标章节已改名、删除或不在当前作品中”，不静默改跳新邻居。
+3. 直接入口：`navigateToChapter` 与 `openChapter` 均拒绝不在当前章节快照中的 path；章节属性“打开原笔记”、章节列表新分屏也使用同一快照边界。普通笔记 `openNote` 不套用章节限制。
+4. 边界：首/末章按钮可聚焦、保留固定 `aria-label`，以 `aria-disabled`、`title`/`aria-description`、位置文本和点击 Notice 反馈；单章显示“唯一章节”；0 章显示空态“还没有可写的章节”。`setTooltip` 会改写 `aria-label`，调用后必须重设。
+5. 并发：导航串行打开；点击后立即显示目标章和“导航中…”。只有最新 generation 可以回滚焦点；中间章 `file-open` 不覆盖更新的排队目标；项目切换作废旧请求并清空 pending/focus。已确认章与排队目标分开记录，失败回到实际已打开章。
+6. 草稿：所有会换章的视图入口在调用 opener 前检查脏章纲；脏编辑器保留 textarea、焦点和原活动文件。未修改编辑器可直接离开。
+
+### 同类入口覆盖
+
+| 入口 | 判定 | 依据 |
+|---|---|---|
+| 写作页上一章/下一章 | 已修，共享方向控制器 | `navigateChapterDirection`；path 重解析、渲染邻居校验、边界反馈、队列 |
+| 章节下拉 | 已修，共享 `navigateToChapter` | 同一快照校验、队列与草稿守卫；守卫失败恢复原 select 值 |
+| 写作页/大纲页/资料中“打开正文” | 已修，共享 `navigateToChapter` | view.ts 三个按钮均调用同一控制器 |
+| 章节列表卡片、键盘打开、右键“打开章节” | 已修，共享 `navigateToChapter` | 列表 open 闭包；高亮改用 `resolveDisplayChapter` |
+| 章节右键“在新分屏打开” | 已修，增加章节快照校验 | `openNoteInSplit` 仅用于章节调用；reveal 后显式激活 |
+| 前一章卡片链接 | 已修，共享 `navigateToChapter` | 使用 planning 给出的 path，点击时重新校验 |
+| 变化来源章、核对“定位章节” | 已修，共享 `navigateToChapter` | 失效/缺失 path 不再直接交给 opener 静默打开 |
+| 大纲章节选择行 | 不受正文导航影响 | 只改变大纲详情选择，不打开正文；`resolveOutlineChapterPath` 按 path 回退 |
+| 变化“打开原笔记”、核对问题文件、设定/知识/卷笔记 | 保持通用 `openNote` | 目标可能不是章节，不能套用章节快照限制；统一 reveal+activate 修复同样适用 |
+| 章节属性弹窗“打开原笔记”、`onWrite` | 已修/共享 opener | 打开时按 `target.kind` 或章节快照成员身份识别章节（覆盖无 `type` 章节），走 `openChapter`；其他笔记走 `openNote`。无 `type` 章节实机计数确认 |
+| 命令“打开章节属性”/“编辑当前章纲” | 不受上/下一章 index 缺陷影响 | 按活动文件或显式章节记录定位；表单写入有独立版本校验；其“打开正文”走上述章节分支 |
+| 新建章节后打开、进入写作模式 | 共享 opener | `createChapter` 调 `openChapter`；`enterWritingMode` 复用同一 leaf 激活逻辑 |
+
+### 自动化与真实运行证据
+
+- `tests/interaction-model.test.ts` 现有 **53 项通过**：path 身份、首/末/单章/空列表/过期 path、显示章优先级、reveal 后激活、直接失效入口、打开失败回滚、B 成功/C 失败回到 B、reveal 异常但文件已激活、中间 `file-open`、慢请求连点、项目切换作废旧请求。`tests/repository-scan.test.ts` 另有内存 Markdown 与真实临时磁盘 UTF-8/CRLF 字节夹具，验证缺 order + 重复 order 时整体按文件名排序，测试结束删除临时目录并复核原文未变。
+- 新增控制器回归先在旧实现上实际失败 3 项（直接失效 path 仍调用 opener、打开失败不回滚、旧失败阻断新点击），修复后通过；后续新增断言分别覆盖邻居消失、项目切换与中间事件。未删除或弱化既有断言。
+- 真实 Obsidian **1.15.1 / Windows 11**、`example-vault`：3 章顺序切换、2 章作品切换、首/末提示、A 连点两次到 C、重绘后继续、慢打开时立即显示 C/“导航中”并最终到 C、章节下拉、章节搜索过滤后直接打开、资料搜索态返回、刷新进行中点击、设定/变化/项目索引等非章节活动文件、项目外活动文件（关闭跟随切换后，侧栏仍停在雾港第 2 章）、真实空白 leaf 导致 `getActiveFile()=null`、单章 `1 / 1 · 唯一章节`、0 章空态、缺/重复 order、非法 YAML 与真实注入 `cachedRead`/`read` 异常（`readError` 有值、章节仍在快照）均复测；重复打开同一目标前后 markdown leaf 数均为 1；脏草稿阻断、项目间切换、完整重启均复测。主区域与右侧栏的标题、位置、焦点和活动文件一致；固定 `aria-label` 为“上一章/下一章”。
+- 真实改名/删除后的旧按钮已单独复测：在同一合成项目内改名原下一章后 `openChapter` 调用 **0** 次，提示“目标章节已改名、删除…”；删除当前章并关闭测试期“跟随当前笔记”后，`openChapter` 同样 **0** 次，当前项目不变，提示“当前章节已不在最新章节列表…”。删除活动章时 Obsidian 会激活旧叶并可能触发既有跟随切项目，因此该场景必须隔离 `followActiveNote`；这不是方向按钮跳转。另有确定性内存快照与自动化回归覆盖相同契约。
+- 导航零写入：本轮开始前记录 53 个文件 SHA-256；结束时除主动同步的插件 `main.js` 外，保留的 Markdown、配置与其他采样文件 **0 changed / 0 missing**。最终又对 example-vault 全部 **26 个 Markdown** 做了一次导航前后 SHA-256 对比：**0 changed / 0 missing / 0 added**；另一次对 vault 内除 `.git` 外 **50 个文件**（含 `.obsidian` 配置）做完整哈希，导航往返并等待 2.5 秒后同样 **0 changed / 0 missing / 0 added**。测试仅创建/修改 `__nav_audit__` 合成目录，结束后经 `vault.delete(folder, true)` 删除，磁盘与 `getFileByPath` 均确认不存在；`activeProject` 恢复为 `雾港/雾港.md`。测试期间未保存脏 textarea，重载丢弃，未写正文或章纲。
+- `dev:errors` 最终为 **No errors captured**；截图：`%TEMP%\moxu-navigation-20261213\final-static.png`、`final-main-sidebar.png`、`final-first-boundary.png`；结构化结果：同目录 `runtime-results.json`、`runtime-edge-results.json`、`runtime-main-delete-results.json`。CLI 截图可能拍到与 `activeLeaf` 不同的可见标签；首章截图中的空白新标签页即属此情况，活动文件与 Notice 以同次 eval/DOM 为准。这些是临时证据，不入库。
+- **当前兼容下限为 Obsidian 1.15.0**（2026-12-13 按用户要求调整，不再以 1.8.7 为兼容目标）；两个 manifest 均已改为 `minAppVersion: 1.15.0`。`setActiveLeaf(leaf, { focus: true })`、`revealLeaf` 以及本项目使用的 `getFullPath`、`vault.process`、`onHistoryBack`、`parseYaml` 已在相邻的 `obsidian@1.14.4` 类型声明中核对，并用临时 tsconfig 将 `obsidian` 类型指向该包，对 main、src、tests 全量执行 `tsc --noEmit`，退出码 0；未改依赖。这不是精确的 1.15.0 声明包（npm 未发布该版本）或 1.15.0 应用本体实测，也不证明所有更新版本。当前导航最终构建只在 **1.15.1** 实测；更早轮次的 1.15.0 验收不自动等同于本构建通过。
+- 未实测：macOS/Linux、其他主题/插件组合、多窗口/弹出窗口、Sync 双端、真实作者手稿、网络盘/权限故障、长期使用。未做所有命令弹窗的逐按钮端到端遍历；入口表依据调用链与共享 opener 判定。完整重启通过，但不等同于长期运行无竞争。独立只读复核发现的“旧 generation 不归还 pending”和“完成重绘异常导致二次递减”均已补回归并经同一代理复核 closed；正文编辑器草稿在一次性合成章输入后切走再返回，内容逐字保留，随后删除合成章。
+- 最终门禁：**25 个测试文件 / 345 项通过**；`npm run typecheck`、`npm run build`、`node --check main.js`、`git diff --check` 通过（仅仓库既有 LF→CRLF 提示，无 whitespace error）。
+- 最终生产 `main.js`：**405,734 bytes**，SHA-256 `6B45CDBD51BA837DDCFDC4C2AA4692E2F56F45FF609EC1DF6FF9405B2852FC74`；根目录与 `example-vault` 的 Git blob 均为 `6a454334115547ef36c5140134f4106ab739fb8bb771b675025d24782e5a0666`，`manifest.json` blob 一致。最终 bundle 重载后在雾港第 1→2 章冒烟通过，`dev:errors` 无错误。未提交、未推送；HEAD `8909b98`，仍领先 `origin/main` 2 个提交。
+
 ## 第十五轮：启动、交互与写入竞争整备（2026-12-13）
 
 本节只记录当天对当前工作区新增修复的证据；前一轮性能数字属于对应构建，不冒充本轮复测。延迟完成的独立复核又发现 2 个 P1，已补修；早先“3 个 P1”只是当时已证实集合，不是全量审计结论。
