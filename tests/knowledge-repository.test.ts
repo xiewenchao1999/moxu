@@ -44,6 +44,10 @@ function fakeApp() {
       append: vi.fn(async (file: FakeFile, content: string) => {
         files.set(file.path, (files.get(file.path) ?? "") + content);
       }),
+      delete: vi.fn(async (file: FakeFile) => {
+        files.delete(file.path);
+        fileObjects.delete(file.path);
+      }),
       process: vi.fn(async (file: FakeFile, transform: (raw: string) => string) => {
         const next = transform(files.get(file.path) ?? "");
         files.set(file.path, next);
@@ -53,6 +57,7 @@ function fakeApp() {
     metadataCache: {
       getFileCache: () => ({ frontmatter: {} }),
       getFirstLinkpathDest: () => undefined,
+      on: vi.fn(),
     },
     fileManager: { renameFile: vi.fn() },
   };
@@ -109,6 +114,98 @@ describe("KnowledgeRepository generated-file safety", () => {
     env.fileObjects.delete(path);
     const third = await repo.scan();
     expect(third.notes.some((note) => note.path === path)).toBe(false);
+  });
+
+  it("never lets native metadata override fail-closed YAML diagnostics", async () => {
+    const cases: Array<[string, string, string]> = [
+      ["复杂键", "---\nsummary: old\n? [a, b]\n: value\ngoal: keep\n---\n正文", "复杂键"],
+      ["重复键", "---\ntype: character\ntype: material\n---\n正文", "unique"],
+      ["非法YAML", "---\ntype: [broken\n---\n正文", "YAML"],
+    ];
+    for (const [name, raw] of cases) {
+      const path = `00-收件箱/${name}.md`;
+      env.files.set(path, raw);
+      env.fileObjects.set(path, new FakeFile(path, raw));
+    }
+    (env.app as unknown as { metadataCache: { getFileCache: () => unknown } }).metadataCache.getFileCache = () => ({ frontmatter: { type: "material", summary: "native" } });
+    const result = await repo.scan();
+    for (const [name, , expected] of cases) {
+      const note = result.notes.find((note) => note.path === `00-收件箱/${name}.md`);
+      expect(note?.parseError, name).toContain(expected);
+      expect(note?.reasons, name).toContain("invalid-yaml");
+      expect(note?.state, name).toBe("needs-review");
+    }
+  });
+
+  it("recomputes classification when native link destinations change without raw edits", async () => {
+    const path = "00-收件箱/笔记.md";
+    const targetPath = "书/目标.md";
+    const raw = "---\ntype: material\n---\n[[目标]]";
+    const targetRaw = "---\ntype: rule\n---\n";
+    env.files.set(path, raw);
+    env.fileObjects.set(path, new FakeFile(path, raw));
+    env.files.set(targetPath, targetRaw);
+    env.fileObjects.set(targetPath, new FakeFile(targetPath, targetRaw));
+    let resolvedPath: string | undefined = targetPath;
+    (env.app as unknown as { metadataCache: { getFirstLinkpathDest: () => unknown } }).metadataCache.getFirstLinkpathDest = () => resolvedPath ? { path: resolvedPath } : null;
+    const first = await repo.scan();
+    expect(first.notes.find((note) => note.path === targetPath)?.linkedFrom).toContain(path);
+
+    // The source bytes and hash are unchanged; native resolution changed.
+    resolvedPath = undefined;
+    const second = await repo.scan();
+    expect(second).not.toBe(first);
+    expect(second.notes.find((note) => note.path === targetPath)?.linkedFrom).toEqual([]);
+    expect(second.metrics.unresolvedLinks).toBe(1);
+  });
+
+  it("invalidates the analysis when native fallback metadata changes after a YAML error", async () => {
+    const path = "00-收件箱/重复键.md";
+    const raw = "---\ntype: character\ntype: material\n---\n正文";
+    env.files.set(path, raw);
+    env.fileObjects.set(path, new FakeFile(path, raw));
+    let fallback: Record<string, unknown> = { type: "material" };
+    (env.app as unknown as { metadataCache: { getFileCache: () => unknown } }).metadataCache.getFileCache = () => ({ frontmatter: fallback });
+    const first = await repo.scan();
+    expect(first.notes.find((note) => note.path === path)?.kind).toBe("material");
+
+    fallback = { type: "character" };
+    const second = await repo.scan();
+    expect(second).not.toBe(first);
+    expect(second.notes.find((note) => note.path === path)?.kind).toBe("character");
+  });
+
+  it("unregisters all event references through their emitters and does not double-register", () => {
+    const offref = vi.fn();
+    const on = vi.fn(() => ({ ref: true }));
+    (env.app as unknown as {
+      metadataCache: { on: typeof on; offref: typeof offref };
+      vault: { on: typeof on; offref: typeof offref };
+    }).metadataCache.on = on;
+    (env.app as unknown as { metadataCache: { offref: typeof offref } }).metadataCache.offref = offref;
+    (env.app as unknown as { vault: { on: typeof on; offref: typeof offref } }).vault.on = on;
+    (env.app as unknown as { vault: { offref: typeof offref } }).vault.offref = offref;
+    repo.constructorEvents();
+    repo.constructorEvents();
+    expect(on).toHaveBeenCalledTimes(3);
+    repo.dispose();
+    expect(offref).toHaveBeenCalledTimes(3);
+    expect(offref.mock.calls.every(([ref]) => !!ref)).toBe(true);
+  });
+
+  it("invalidates a repeated result after review decisions and rule changes", async () => {
+    const path = "00-收件箱/笔记.md";
+    const raw = "---\ntype: mystery\n---\n正文";
+    env.files.set(path, raw);
+    env.fileObjects.set(path, new FakeFile(path, raw));
+    const first = await repo.scan();
+    const second = await repo.scan();
+    expect(second).toBe(first);
+    await repo.ensureDefaults();
+    env.files.set(repo.path("review.md"), "<!-- moxu-review " + JSON.stringify({ action: "dismiss", path }) + " -->\n");
+    const third = await repo.scan();
+    expect(third).not.toBe(first);
+    expect(third.notes.find((note) => note.path === path)?.state).toBe("ignored");
   });
 
   it("does not reuse cached Markdown YAML or hash when mtime and size stay equal", async () => {
@@ -232,6 +329,23 @@ describe("KnowledgeRepository generated-file safety", () => {
     env.files.set("_moxu/review.md", raw);
     await expect(repo.scan()).rejects.toThrow(/review\.md 第 3 行/);
     expect(env.files.get("_moxu/review.md")).toBe(raw);
+  });
+
+  it("rebuilds derived artifacts without changing any source note or author document", async () => {
+    await repo.ensureDefaults();
+    const sourcePath = "00-收件箱/素材.md";
+    const sourceRaw = "---\ntype: material\n---\n作者原文，不得改写。\n";
+    env.files.set(sourcePath, sourceRaw);
+    env.fileObjects.set(sourcePath, new FakeFile(sourcePath, sourceRaw));
+    const authorPaths = ["_moxu/rules.json", "_moxu/vocabulary.json", "_moxu/review.md", "_moxu/log.md"];
+    const before = new Map([sourcePath, ...authorPaths].map((path) => [path, env.files.get(path)]));
+    const scan = await repo.scan();
+    await repo.rebuildIndex(scan);
+    for (const [path, raw] of before) {
+      if (path === "_moxu/log.md") continue; // Rebuild appends an audit event by design.
+      expect(env.files.get(path), path).toBe(raw);
+    }
+    expect(env.files.get(sourcePath)).toBe(sourceRaw);
   });
 
   it("refuses to overwrite an existing index without the generated marker", async () => {
@@ -429,7 +543,7 @@ describe("KnowledgeRepository generated-file safety", () => {
     expect(env.files.get("_moxu/rules.json")).toBe(raw);
   });
 
-  it("restores the before pointer when final rules.json write fails", async () => {
+  it("does not touch the before pointer when final rules.json write fails", async () => {
     await repo.initializeKnowledgeBase();
     const currentRaw = env.files.get("_moxu/rules.json")!;
     const current = JSON.parse(currentRaw);
@@ -447,10 +561,58 @@ describe("KnowledgeRepository generated-file safety", () => {
       env.files.set(file.path, next);
       return next;
     });
+    const beforeProcess = process.mock.calls.filter(([file]) => file.path === "_moxu/rules.before.json").length;
     await expect(repo.applyRuleUpdate(plan as never)).rejects.toThrow(/simulated rules write failure/);
     expect(env.files.get("_moxu/rules.json")).toBe(currentRaw);
     expect(env.files.get("_moxu/rules.before.json")).toBe(originalBefore);
+    expect(process.mock.calls.filter(([file]) => file.path === "_moxu/rules.before.json")).toHaveLength(beforeProcess);
     expect([...env.files.keys()].some((path) => path.startsWith("_moxu/rules.history/"))).toBe(true);
+  });
+
+  it("does not let a failed concurrent update delete the winner's before pointer", async () => {
+    await repo.ensureDefaults();
+    const baseRaw = env.files.get("_moxu/rules.json")!;
+    const { sha256Hex } = await import("../src/knowledge/sha256");
+    const baseHash = sha256Hex(baseRaw);
+    const plan = (candidateRaw: string) => ({ baseHash, beforeRaw: baseRaw, candidateRaw, diff: [], changed: 1 });
+    const winner = plan(baseRaw.replace('"priority": 500', '"priority": 501'));
+    const loser = plan(baseRaw.replace('"priority": 500', '"priority": 502'));
+    const vault = (env.app as unknown as { vault: {
+      read: (file: FakeFile) => Promise<string>;
+      process: ReturnType<typeof vi.fn>;
+    } }).vault;
+    const originalRead = vault.read;
+    let ruleReads = 0;
+    let releaseReads: () => void = () => undefined;
+    const bothRead = new Promise<void>((resolve) => { releaseReads = resolve; });
+    vault.read = vi.fn(async (file: FakeFile) => {
+      if (file.path === "_moxu/rules.json") {
+        ruleReads++;
+        if (ruleReads === 2) releaseReads();
+        await bothRead;
+      }
+      return originalRead(file);
+    });
+    const process = vault.process;
+    let ruleWrites = 0;
+    process.mockImplementation(async (file: FakeFile, transform: (raw: string) => string) => {
+      if (file.path !== "_moxu/rules.json") {
+        const next = transform(env.files.get(file.path) ?? "");
+        env.files.set(file.path, next);
+        return next;
+      }
+      ruleWrites++;
+      if (ruleWrites === 2) throw new Error("simulated loser hash failure");
+      const next = transform(baseRaw);
+      env.files.set(file.path, next);
+      return next;
+    });
+    const winnerUpdate = repo.applyRuleUpdate(winner as never);
+    const loserUpdate = repo.applyRuleUpdate(loser as never);
+    await winnerUpdate;
+    await expect(loserUpdate).rejects.toThrow(/loser hash failure/);
+    expect(env.files.get("_moxu/rules.before.json")).toBe(baseRaw);
+    expect(env.files.get("_moxu/rules.json")).toContain('"priority": 501');
   });
 
   it("restores the previous rules through a fresh confirmed rollback plan", async () => {

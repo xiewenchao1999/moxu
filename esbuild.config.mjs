@@ -10,7 +10,7 @@ await esbuild.build({
   target: "es2022",
   platform: "browser",
   outfile: "main.js",
-  external: ["obsidian", "electron", "@codemirror/*"],
+  external: ["obsidian", "electron", "@codemirror/*", "node:crypto", "node:fs/promises"],
   minify: production,
   sourcemap: production ? false : "inline",
   treeShaking: true,

@@ -29,23 +29,7 @@ import { kindFromType, propertyTargetPath, suggestOrder, type PropertyField } fr
 import { metadataPrefix, parseFrontmatter } from "./src/domain/frontmatter";
 import { sha256Hex } from "./src/knowledge/sha256";
 import { selectionDraft } from "./src/ui/interaction-model";
-
-interface MoxuSettings {
-  activeProject?: string;
-  overdueThreshold: number;
-  defaultDailyGoal: number;
-  countMode: "mixed" | "characters";
-  followActiveNote: boolean;
-  autoOpenCompanion: boolean;
-}
-
-const DEFAULT_SETTINGS: MoxuSettings = {
-  overdueThreshold: 8,
-  defaultDailyGoal: 1000,
-  countMode: "mixed",
-  followActiveNote: true,
-  autoOpenCompanion: true,
-};
+import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings } from "./src/domain/settings";
 
 export default class MoxuPlugin extends Plugin {
   override settings: MoxuSettings = { ...DEFAULT_SETTINGS };
@@ -61,11 +45,13 @@ export default class MoxuPlugin extends Plugin {
   private wordTracker = new SessionWordTracker();
   private wordQueues = new Map<string, Promise<void>>();
   private snapshotGate = new SnapshotGate();
+  private settingsWarning?: string;
 
   override async onload() {
     await this.loadSettings();
     this.repo = new NovelRepository(this.app);
     this.knowledge = new KnowledgeRepository(this.app, this.repo);
+    this.knowledge.constructorEvents();
     this.registerView(VIEW_TYPE_MOXU, (leaf) => new MoxuView(leaf, this));
     this.addRibbonIcon("book-open", "打开墨序写作台", () => void this.activateView());
     this.addSettingTab(new MoxuSettingTab(this.app, this));
@@ -157,6 +143,7 @@ export default class MoxuPlugin extends Plugin {
       if (file instanceof TFile) this.trackWords(file);
     }));
     this.app.workspace.onLayoutReady(() => {
+      if (this.settingsWarning) new Notice(this.settingsWarning, 12000);
       void this.initializeProjects().then(async () => {
         if (!this.settings.activeProject) return;
         // A restored workbench may already exist in the main area; the writing
@@ -175,11 +162,19 @@ export default class MoxuPlugin extends Plugin {
   }
 
   override onunload() {
+    this.knowledge?.dispose();
     this.app.workspace.detachLeavesOfType(VIEW_TYPE_MOXU);
   }
 
   async loadSettings() {
-    this.settings = { ...DEFAULT_SETTINGS, ...(await this.loadData() as Partial<MoxuSettings> | null) };
+    let saved: unknown = null;
+    try {
+      saved = await this.loadData();
+    } catch (error) {
+      this.settingsWarning = `墨序设置读取失败，已临时使用默认值；原 data.json 未被覆盖。请检查文件权限或修复后重载：${error instanceof Error ? error.message : String(error)}`;
+      console.error("Moxu: settings load failed; using defaults", error);
+    }
+    this.settings = normalizeSettings(saved);
   }
 
   async saveSettings() {

@@ -1,4 +1,5 @@
 import { sha256Hex } from "./sha256";
+import { RawContentCache } from "../domain/raw-content-cache";
 import type {
   DestinationRule, KnowledgeFile, KnowledgeKind, KnowledgeNote,
   KnowledgeScanOptions, KnowledgeScanResult, KnowledgeShardRef,
@@ -56,22 +57,41 @@ function isInside(path: string, root: string): boolean {
   return !!root && (path === root || path.startsWith(`${root}/`));
 }
 
-function matchesRegex(path: string, source?: string): boolean {
-  if (!source) return true;
-  try { return new RegExp(source, "i").test(path); } catch { return false; }
-}
+const propertyValueCache = new WeakMap<object, Map<string, { source: unknown; values: string[] }>>();
+const NO_PROPERTY_VALUES: readonly string[] = Object.freeze([]);
 
-function propertyValues(file: KnowledgeFile, key: string): string[] {
+function propertyValues(file: KnowledgeFile, key: string): readonly string[] {
   const value = file.frontmatter[key];
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return [String(value)];
-  if (Array.isArray(value)) return value.filter((item) => ["string", "number", "boolean"].includes(typeof item)).map(String);
-  return [];
+  // Arrays are never cached by reference: a caller may mutate them in place.
+  // The common empty array needs no allocation, but a later non-empty value
+  // is still observed because its current length is checked on every call.
+  if (Array.isArray(value)) {
+    return value.length === 0
+      ? NO_PROPERTY_VALUES
+      : value.filter((item) => ["string", "number", "boolean"].includes(typeof item)).map(String);
+  }
+  let cache = propertyValueCache.get(file.frontmatter);
+  if (!cache) {
+    cache = new Map();
+    propertyValueCache.set(file.frontmatter, cache);
+  }
+  const cached = cache.get(key);
+  // Scalar edits replace the value in the parsed frontmatter object.
+  if (cached && Object.is(cached.source, value)) return cached.values;
+  const values = typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+    ? [String(value)]
+    : [];
+  cache.set(key, { source: value, values });
+  return values;
 }
 
 function inferKind(file: KnowledgeFile, vocabulary: ReturnType<typeof defaultVocabulary>): KnowledgeKind {
   const path = file.path;
   for (const [key, mapped] of Object.entries(vocabulary.types)) {
-    const values = propertyValues(file, key === "type" ? "type" : key === "章纲" ? "类型" : key);
+    const field = key === "type" ? "type" : key === "章纲" ? "类型" : key;
+    // Avoid allocating/filtering an empty value list for every absent field.
+    if (!(field in file.frontmatter)) continue;
+    const values = propertyValues(file, field);
     if (values.includes(key)) return mapped;
   }
   const type = propertyValues(file, "type")[0];
@@ -164,17 +184,6 @@ function detectScopes(files: readonly KnowledgeFile[]): Map<string, ProjectScope
   return scopes;
 }
 
-function scopeFor(path: string, scopes: Map<string, ProjectScope>): ProjectScope {
-  const candidates = [...scopes.entries()].filter(([root]) => isInside(path, root)).sort((a, b) => b[0].length - a[0].length);
-  if (candidates[0]) return candidates[0][1];
-  // A vault with exactly one book can safely receive top-level inbox captures.
-  // With multiple books, choosing one would be a guess: leave scope unresolved.
-  const uniqueProjects = new Map<string, ProjectScope>();
-  for (const scope of scopes.values()) uniqueProjects.set(scope.projectFolder || scope.bookFolder, scope);
-  if (uniqueProjects.size === 1) return [...uniqueProjects.values()][0];
-  return scopeFolders("", "", "", "");
-}
-
 function renderTarget(template: string, scope: ProjectScope, inbox: string): string {
   return template
     .replaceAll("{{projectFolder}}", scope.projectFolder)
@@ -262,11 +271,15 @@ function propertyIssuesOf(file: KnowledgeFile, kind: KnowledgeKind): string[] {
   return issues;
 }
 
+const summaryCache = new RawContentCache<string | undefined>();
+
 function summaryOf(file: KnowledgeFile): string | undefined {
   for (const key of ["summary", "摘要", "一句话定位", "一句话说明"]) {
     const value = propertyValues(file, key)[0];
     if (value) return value.slice(0, 180);
   }
+  const cached = summaryCache.get(file.path, file.raw);
+  if (cached !== undefined) return cached || undefined;
   const body = file.raw
     .replace(/^(?:\uFEFF)?---[\s\S]*?^---[ \t]*(?:\r?\n|$)/m, "")
     .replace(/^#{1,6}\s+.*$/gm, "")
@@ -274,10 +287,13 @@ function summaryOf(file: KnowledgeFile): string | undefined {
     .replace(/[>*_`#-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return body ? body.slice(0, 180) : undefined;
+  const summary = body ? body.slice(0, 180) : undefined;
+  summaryCache.set(file.path, file.raw, summary ?? "");
+  return summary;
 }
 
 export function analyzeKnowledge(files: readonly KnowledgeFile[], options: KnowledgeScanOptions): KnowledgeScanResult {
+  summaryCache.retainOnly(new Set(files.map((file) => file.path)));
   const vocabulary = options.vocabulary;
   const scopes = detectScopes(files);
   const decisions = latestDecisions(options.decisions ?? []);
@@ -288,7 +304,7 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
   const inboxPatterns = vocabulary.inboxPaths.map((source) => new RegExp(source, "i"));
   const excludedPatterns = vocabulary.excludedPaths.map((source) => new RegExp(source, "i"));
   const archivePatterns = vocabulary.archivePaths.map((source) => new RegExp(source, "i"));
-  const isInbox = (path: string) => inboxPatterns.some((pattern) => pattern.test(`/${path}`));
+  const isInboxPath = (slashPath: string) => inboxPatterns.some((pattern) => pattern.test(slashPath));
   const allIncoming = new Map<string, Set<string>>();
   const incoming = new Map<string, Set<string>>();
   for (const file of files) {
@@ -314,17 +330,40 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
     const used = inbound && [...inbound].some((source) => creationPattern.test(`/${source}`));
     return used ? "used" : "linked";
   };
+  const compiledRules = options.rules.map((rule) => ({
+    rule,
+    pathRegex: rule.when.pathRegex ? (() => {
+      try { return new RegExp(rule.when.pathRegex!, "i"); } catch { return undefined; }
+    })() : undefined,
+    properties: Object.entries(rule.when.properties ?? {}),
+  }));
+  const scopeEntries = [...scopes.entries()]
+    .map(([root, scope]) => ({ root, scope }))
+    .sort((a, b) => b.root.length - a.root.length);
+  const uniqueScopes = new Map<string, ProjectScope>();
+  for (const scope of scopes.values()) uniqueScopes.set(scope.projectFolder || scope.bookFolder, scope);
+  const fallbackScope = uniqueScopes.size === 1
+    ? [...uniqueScopes.values()][0]
+    : scopeFolders("", "", "", "");
+  const scopeForPath = (path: string): ProjectScope => {
+    for (const candidate of scopeEntries) if (isInside(path, candidate.root)) return candidate.scope;
+    return fallbackScope;
+  };
+  const kindByPath = new Map<string, KnowledgeKind>();
   const notes: KnowledgeNote[] = files.map((file) => {
     const path = file.path;
+    const slashPath = `/${path}`;
     const reasons = new Set<string>(file.reasons ?? []);
-    const excluded = excludedPatterns.some((pattern) => pattern.test(`/${path}`));
-    const archived = archivePatterns.some((pattern) => pattern.test(`/${path}`));
+    const excluded = excludedPatterns.some((pattern) => pattern.test(slashPath));
+    const archived = archivePatterns.some((pattern) => pattern.test(slashPath));
+    const inInbox = isInboxPath(slashPath);
     const kind = /\.(base|canvas)$/i.test(path) ? "system" : file.isAttachment ? "attachment" : inferKind(file, vocabulary);
+    kindByPath.set(path, kind);
     if (file.parseError) reasons.add("invalid-yaml");
     if (archived) reasons.add("archive-path");
     if (/sync-conflict|conflicted copy|冲突副本|同步冲突/i.test(path)) reasons.add("sync-conflict");
-    const scope = scopeFor(path, scopes);
-    const matched = options.rules.filter((rule) => {
+    const scope = scopeForPath(path);
+    const matched = compiledRules.filter(({ rule, pathRegex, properties }) => {
       if (!rule.enabled) return false;
       if (!Number.isFinite(rule.priority) || !Number.isFinite(rule.confidence)) return false;
       if (kind === "system" && rule.id !== "sync-conflict") return false;
@@ -333,16 +372,16 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
       if (when.kinds && !when.kinds.includes(kind)) return false;
       if (when.extensions && !when.extensions.some((ext) => path.toLowerCase().endsWith(ext.toLowerCase()))) return false;
       if (when.pathIncludes && !when.pathIncludes.some((part) => path.includes(part))) return false;
-      if (when.pathRegex && !matchesRegex(path, when.pathRegex)) return false;
-      if (when.inboxOnly && !isInbox(path)) return false;
+      if (when.pathRegex && (pathRegex === undefined || !pathRegex.test(path))) return false;
+      if (when.inboxOnly && !inInbox) return false;
       if (/\{\{(projectFolder|bookFolder|chapterFolder|sharedFolder|characterFolder|locationFolder|ruleFolder|arcFolder|threadFolder|changeFolder)\}\}/.test(rule.target)
         && !scope.projectFolder && !scope.bookFolder && !scope.sharedFolder) return false;
-      for (const [key, allowed] of Object.entries(when.properties ?? {})) {
+      for (const [key, allowed] of properties) {
         const values = propertyValues(file, key);
         if (allowed.length === 0 ? values.length === 0 : !allowed.some((value) => values.includes(value))) return false;
       }
       return true;
-    }).map((rule) => ({
+    }).map(({ rule }) => ({
       target: renderTarget(rule.target, scope, "00-收件箱"), allowMove: rule.allowMove,
       ruleId: rule.id, ruleVersion: rule.version, priority: rule.priority, confidence: rule.confidence,
       authorOverride: rule.authorOverride,
@@ -358,7 +397,7 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
       // Never offer the highest-priority target as an implicit winner.
       target = undefined;
     }
-    if (matched[0]?.allowMove === false && isInbox(path)) target = undefined;
+    if (matched[0]?.allowMove === false && inInbox) target = undefined;
     const selectedTarget = target;
     const selectedRule = selectedTarget
       ? matched.find((candidate) => normalizeFolder(candidate.target) === normalizeFolder(selectedTarget)) ?? matched[0]
@@ -367,7 +406,7 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
       ? "authorOverride" as const
       : selectedRule?.allowMove === false ? "allowMove" as const : undefined;
     if (!target && kind !== "unknown") target = undefined;
-    if (!target && isInbox(path)) reasons.add("unclassified");
+    if (!target && inInbox) reasons.add("unclassified");
     // A later decision on the current path always wins over the historical
     // route record that brought the file here.
     const decision = decisions.get(path) ?? decisionByNewPath.get(path);
@@ -392,9 +431,9 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
     else if (decision?.action === "archive") state = "archived";
     else if (decision?.action === "dismiss") state = "ignored";
     else if (decision?.action === "revoke-mark") state = "needs-review";
-    else if (!authorRouted && (reasons.has("rule-conflict") || reasons.has("sync-conflict") || reasons.has("invalid-yaml") || (isInbox(path) && !target))) {
+    else if (!authorRouted && (reasons.has("rule-conflict") || reasons.has("sync-conflict") || reasons.has("invalid-yaml") || (inInbox && !target))) {
       state = "needs-review";
-    } else if (isInbox(path) && !authorRouted) {
+    } else if (inInbox && !authorRouted) {
       state = "needs-review";
       reasons.add("inbox");
     } else if (usage) {
@@ -402,7 +441,7 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
     } else if (authorRouted || kind === "system") state = "filed";
     else if (target || kind !== "unknown") state = "filed";
     else state = "needs-review";
-    const inboxAgeDays = file.mtime && isInbox(path) ? Math.max(0, Math.floor((now.getTime() - file.mtime) / 86400000)) : undefined;
+    const inboxAgeDays = file.mtime && inInbox ? Math.max(0, Math.floor((now.getTime() - file.mtime) / 86400000)) : undefined;
     const propertyIssues = propertyIssuesOf(file, kind);
     const authorValue = file.frontmatter.author;
     const updatedValue = file.frontmatter.updated;
@@ -485,7 +524,7 @@ export function analyzeKnowledge(files: readonly KnowledgeFile[], options: Knowl
   let missingPropertyValues = 0;
   let vocabularyViolations = 0;
   for (const file of activeFiles) {
-    const kind = /\.(base|canvas)$/i.test(file.path) ? "system" : file.isAttachment ? "attachment" : inferKind(file, vocabulary);
+    const kind = kindByPath.get(file.path) ?? (/\.(base|canvas)$/i.test(file.path) ? "system" : file.isAttachment ? "attachment" : inferKind(file, vocabulary));
     const rawType = String(file.frontmatter.type ?? "");
     const englishTyped = /^[a-z][a-z-]*$/.test(rawType)
       && Object.prototype.hasOwnProperty.call(vocabulary.types, rawType);

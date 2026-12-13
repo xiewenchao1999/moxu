@@ -41,7 +41,7 @@ function scanRepo(paths: Record<string, string>, options: {
     },
   };
   const app = { vault, metadataCache } as never;
-  return { repo: new NovelRepository(app), files, paths };
+  return { repo: new NovelRepository(app), files, paths, vault, metadataCache };
 }
 
 const project: ProjectRecord = {
@@ -176,6 +176,17 @@ prior: ["[[书/变化/前因#原因|旧称]]"]
     expect(files.get(chapterPath)!.stat.mtime).toBe(11);
   });
 
+  it("does not mistake a project changed during read for a deleted project", async () => {
+    const { repo, files } = scanRepo({
+      [project.path]: "---\ntype: project\ntitle: 读取前\n---\n",
+    }, {
+      delayRead: async (path) => {
+        if (path === project.path) files.get(path)!.stat.mtime = 2;
+      },
+    });
+    await expect(repo.findProjects([project.path])).rejects.toThrow(/项目索引.*读取期间发生变化/);
+  });
+
   it("does not resurrect old metadata after frontmatter was removed", async () => {
     const { repo } = scanRepo({
       [project.path]: "---\ntype: project\n---\n",
@@ -250,6 +261,107 @@ outline: "[[未来规则]]"
     });
     const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" });
     expect(snapshot.chapters[0].unresolvedLinks).toEqual(["不存在", "别名"]);
+  });
+
+  it("reuses exact-raw parse, hash, word count and links without weakening equal-length invalidation", async () => {
+    const paths: Record<string, string> = {
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/章.md": "---\ntype: chapter\norder: 10\n---\n正文 [[甲/旧印]]。\n",
+      "书/世界观/甲/旧印.md": "---\ntype: rule\n---\n",
+    };
+    const env = scanRepo(paths);
+    const first = await env.repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, true);
+    const chapterPath = first.chapters[0].path;
+    const firstChapter = first.chapters[0];
+    expect(firstChapter.contentSha256).toMatch(/^[a-f0-9]{64}$/);
+    const cached = (env.repo as unknown as { snapshotRawCache: { get: (path: string, raw: string) => unknown } }).snapshotRawCache;
+    const entryBefore = cached.get(chapterPath, paths[chapterPath]) as { wordCount: number; contentSha256: string };
+    expect(entryBefore.wordCount).toBeGreaterThan(0);
+    // Mutate the cached derived value to prove the second load reuses the same entry.
+    entryBefore.wordCount = 99999;
+    const second = await env.repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, true);
+    expect(second.chapters[0].wordCount).toBe(99999);
+    entryBefore.wordCount = firstChapter.wordCount;
+
+    const changed = paths[chapterPath].replace("10", "20");
+    expect(changed.length).toBe(paths[chapterPath].length);
+    paths[chapterPath] = changed;
+    const third = await env.repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, true);
+    expect(third.chapters[0].order).toBe(20);
+    expect(third.chapters[0].contentSha256).not.toBe(firstChapter.contentSha256);
+  });
+
+  it("reuses chapter records when project discovery only adds optional hashes", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/章.md": "---\ntype: chapter\n---\n正文\n",
+    });
+    const first = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, false);
+    const discovered = { ...project, chapterFolder: "书/正文", contentSha256: "a".repeat(64), metadataSha256: "b".repeat(64) };
+    const second = await repo.loadSnapshot(discovered, true, false);
+    expect(second.chapters).toBe(first.chapters);
+    expect(second.project.contentSha256).toBe("a".repeat(64));
+    expect(second.project.metadataSha256).toBe("b".repeat(64));
+  });
+
+  it("invalidates whole-snapshot reuse when an external explicit relation target disappears", async () => {
+    const paths: Record<string, string> = {
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/章.md": "---\ntype: chapter\nlocation: \"[[书/地点/甲/灯塔]]\"\n---\n正文\n",
+      "书/地点/甲/灯塔.md": "---\ntype: location\n---\n",
+      "书/地点/乙/灯塔.md": "---\ntype: location\n---\n",
+    };
+    const env = scanRepo(paths);
+    const first = await env.repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, true);
+    expect(first.chapters[0].location).toBe("书/地点/甲/灯塔.md");
+
+    // Keep the same basename and all project raw hashes; only the explicit
+    // full-path destination disappears. Reusing the whole snapshot would be
+    // stale even though the global short-link ambiguity count is unchanged.
+    env.files.delete("书/地点/甲/灯塔.md");
+    delete paths["书/地点/甲/灯塔.md"];
+    const second = await env.repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, false);
+    expect(second).not.toBe(first);
+    expect(second.chapters[0].location).toBe("missing:灯塔");
+  });
+
+  it("survives circular YAML aliases in read-only form values without failing the signature", async () => {
+    const raw = "---\ntype: chapter\ncharacters: &a\n  role: *a\n---\n正文\n";
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/章.md": raw,
+    });
+    const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, true);
+    expect(snapshot.chapters).toHaveLength(1);
+    expect(snapshot.chapters[0].frontmatter).toBeDefined();
+  });
+
+  it("invalidates whole-snapshot reuse when a failed read gets updated native metadata", async () => {
+    const paths: Record<string, string> = {
+      [project.path]: "---\ntype: project\n---\n",
+      "书/人物/甲.md": "---\ntype: character\n---\n",
+    };
+    const env = scanRepo(paths);
+    let denied = true;
+    const failRead = async (file: { path: string }) => {
+      if (denied && file.path === "书/人物/甲.md") throw new Error("denied");
+      return paths[file.path];
+    };
+    env.vault.read = failRead;
+    env.vault.cachedRead = failRead;
+    let alias = "旧名";
+    env.metadataCache.getFileCache = (file: ScanFile) =>
+      file.path === "书/人物/甲.md" ? { links: [], frontmatter: { type: "character", custom: alias } } : { links: [], frontmatter: { type: "project" } };
+    const first = await env.repo.loadSnapshot(project, true, false);
+    expect(first.entities).toHaveLength(1);
+    expect(first.entities[0].frontmatter?.custom).toBe("旧名");
+    alias = "新名";
+    const second = await env.repo.loadSnapshot(project, true, false);
+    expect(second).not.toBe(first);
+    expect(second.entities[0].frontmatter?.custom).toBe("新名");
+    denied = false;
+    const third = await env.repo.loadSnapshot(project, true, false);
+    expect(third.entities[0].frontmatter?.custom).toBeUndefined();
   });
 
   it("does not merge stale metadata cache over a successful raw parse", async () => {

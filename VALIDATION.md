@@ -1,5 +1,106 @@
 # 验证记录
 
+## 第十五轮：启动、交互与写入竞争整备（2026-12-13）
+
+本节只记录当天对当前工作区新增修复的证据；前一轮性能数字属于对应构建，不冒充本轮复测。延迟完成的独立复核又发现 2 个 P1，已补修；早先“3 个 P1”只是当时已证实集合，不是全量审计结论。
+
+### 已证实并修复
+
+| 级别 | 问题与触发时序 | 修复 | 独立判据 |
+|---|---|---|---|
+| P1 | 项目索引在 `findProjects([activePath])` 读取期间发生 mtime 变化时被 `continue` 跳过，`reloadSnapshot` 把“暂时竞争”当成项目删除，清空 `currentProject` 与快照，工作台可能回到空状态 | 明确抛出“读取期间发生变化，请重试”；不把 mtime 变化解释为删除，旧 `currentProject`/`snapshot` 在失败刷新中保留 | `repository-scan` 回归在旧实现返回 `[]`、新实现拒绝；真实 Obsidian 注入确认两者均保留 |
+| P1 | 未被 Obsidian 索引的隐藏 `.trae/rules/moxu-knowledge.md` 在 `read` 确认不存在后、`adapter.write` 前被其他进程创建，旧实现会直接覆盖作者内容 | 桌面端通过 `getFullPath` + `node:fs/promises.open(..., "wx")` 独占创建；`EEXIST` 转为停止覆盖提示；已索引文件仍走 marker + hash + `process` 路径 | 真实临时目录在首次读取后写入作者文件，旧测试证明会覆盖，新测试确认拒绝且字节不变；实机验证创建与重复执行幂等 |
+| P1 | 旧章节上下文清理只在第一次读取时检查生成标记，随后直接 `delete`；若文件在读取后被改成作者内容，仍可能被删除 | 删除前重新获取文件、读取并复核 SHA-256 与生成标记；变化即停止整个清理，不再继续删除 | `fresh-vault` 回归在旧实现返回成功并删除，新实现报错且作者内容保留 |
+| P1 | 两个规则更新并发通过同一 base 预检；A 成功后，B 在主规则 CAS 失败，旧回滚逻辑会删除或覆盖 A 已写入的 `rules.before.json` | 先提交 `rules.json`，成功后才更新 `rules.before.json`；主规则失败完全不碰指针。指针更新失败明确报告“主规则已保存、指针失败”，历史副本仍在 | 新增并发回归：A 成功、B 失败后指针保持 A 写入的 base；既有失败测试改为断言指针零写入 |
+| P1 | 已存在的隐藏规则在 hash 预检后、`adapter.write` 前被改成手写内容，仍可能被覆盖 | 改用 `adapter.process`，在原子读取—修改—写入回调内复核 hash 与生成头；不支持 process 时停止 | 新增回归在 process 前注入手写内容，旧实现覆盖，新实现拒绝且不调用 write |
+| P2 | `loadData()` reject 会中断 onload；非法 JSON 虽由 Obsidian 兜底，但权限/读取异常仍会使插件不加载；字段级坏类型也会污染设置控件或新建项目默认值 | 设置读取失败时记录错误并以默认值继续注册，布局就绪后提示且不自动覆盖原文件；已知字段按类型/范围规范化 | 新增 `settings.test.ts` 7 项；实机包装插件原型让新实例 `loadData` reject，插件和视图仍加载、提示出现，恢复后原 activeProject 回来 |
+
+`node:fs/promises` 与 `node:crypto` 一样由 esbuild 保留为桌面运行时内置模块。Obsidian 没有 CAS delete，最后一次重读后的瞬间替换仍是平台级残余竞争，不宣称已彻底消除。
+
+### 自动化与真实运行证据
+
+- 基线：24 文件 / 315 项通过；后续新增项目竞争、隐藏规则创建/更新竞争、上下文删除竞争、派生源文件不变、规则并发指针、设置规范化等回归，**25 文件 / 328 项通过**（新增 `settings.test.ts`）。`npm run typecheck`、`npm run build`、`node --check main.js`、`git diff --check` 通过，VS Code 诊断为 0。
+- 最终生产 `main.js`：**399,906 bytes**，SHA-256 `8161505F1777C1B9A9E4701DE4F89FC05B27EB5A08D479BB9F847A31120CE2B1`。
+- 损坏 `data.json`：写入非法 JSON 后重载，Obsidian 1.15.1 仍启用并加载插件，未复现启动阻断；原配置随后恢复。另通过原型注入 `loadData` reject，确认新实例使用默认值继续加载并显示“原 data.json 未被覆盖”的提示；恢复原型后原 activeProject 正常读取。
+- 真实 Obsidian 1.15.1 / Windows 11：连续 5 次重载后 1 个工作台 leaf、3 个知识事件监听；完整应用重启后自动恢复 1 个 leaf、当前项目和 5,000 章快照，`dev:errors` 无错误。启动面板本次 `communityPlugins.moxu-writing` 为 **169.1 ms**（另一次重载采样 487.7 ms）；不是完整首屏可交互墙钟。
+- 5,000 章合成项目的章节、大纲、变化、设定、伏笔、知识、核对、写作八个主标签均渲染，无横向溢出或“暂时无法读取”；章节列表按上限显示 100 条。
+- 属性表单：未保存输入触发关闭确认，“继续编辑”保留，“放弃并关闭”后文件字节不变；外部修改 YAML 后旧表单保存被拒绝，外部新值保留、旧草稿仍可复制；允许正文新保存并保留该正文，同时只更新授权属性与既有自定义字段。专用测试章已删除。
+- 缓存：等长修改后 hash/summary 更新，改名后旧路径消失且新路径存在，删除后条目消失。项目读取故障显示错误页与“重新读取”，解除注入后重试成功。
+- 性能（同一合成库、最终构建、9 次）：5,006 个 Markdown / 5,008 条知识结果的热重复扫描 p50 **5.5 ms**、p95 **7.5 ms**；5,000 章 `reloadSnapshot(false)` p50 **39.3 ms**、p95 **63.7 ms**。这两个数字均为热缓存，不代表启动、强制磁盘读取、UI 滚动或 200 章项目；200 章本轮未重新采样。
+- 派生索引重建测试确认源 Markdown、`rules.json`、`vocabulary.json`、`review.md` 字节不变；`log.md` 仅按设计追加审计事件。
+
+### 本轮未验证 / 后续
+
+- 未在 Obsidian 1.8.7 应用本体、macOS、Linux、其他主题、Sync 双端、真实作者手稿、磁盘权限故障、杀毒软件/网络盘或长期使用中验证；桌面专用清单不覆盖移动端。已核对 1.8.7 类型声明包含 `getFullPath`、`vault.process`、`loadData`、视图注册与 `detachLeavesOfType`，但不含当前类型包中的 `Modal.onHistoryBack`；因此旧版 Esc/历史返回是否经过草稿保护仍未闭环，列为 P2 兼容风险。1.15.1 的标题栏、背景和取消按钮关闭保护已实测。
+- 未做真实跨文件原子回滚；重排、规则更新和批量派生写入仍是部分成功后报告与人工恢复路径。移动成功但 route 审计失败的 UI 补偿路径有源码提示，本轮未做真实故障注入。
+- 未完成所有模态框的纯键盘、读屏、200% 缩放和高对比验证；本轮只做了关键属性表单关闭路径和主区域溢出检查。
+- 私人 vault 未用于测试；启动实验仅涉及公开/临时合成库。一次全写入链只读复核延迟报告了规则并发指针和隐藏规则复检两个 P1，均已补修并新增回归；此前四个定点片段复核“未见 P0/P1”只覆盖指定范围，不能代表完整 diff。新增规则顺序与设置补丁的定点复核结论为“未见 P0/P1”，但仍未覆盖 `saveData` 全部调用、回退消费和完整 diff，不宣称全量独立评审通过。
+
+## 第十四轮：原生能力、内容寻址缓存与热点复测（2026-12-12）
+
+本节记录当前实现证据；第十三轮及更早数字只代表对应历史版本，不与本轮最终构建混用。
+
+### 原始 API 与运行时核对
+
+- 本机 npm 临时解包 `obsidian@1.8.7` 声明：`parseYaml(yaml: string): any`、`CachedMetadata.frontmatterPosition`、`metadataCache.on("changed", (file, data, cache))`、`on("deleted")`、`on("resolved")`、`getFileCache` 与 `fileManager.processFrontMatter` 均存在。1.8.7 的 `parseYaml` 声明早于本轮安装的 1.16.0 类型包；未在 1.8.7 应用本体上实测，最低版本运行时行为仍未闭环。
+- Obsidian 1.15.1（installer 1.15.0）/ Electron 43.8.4 / Windows 11 实机：`parseYaml` 可直接解析当前 YAML 字符串；普通标量、日期字符串、重复键抛错、非法 YAML 抛错与 `yaml` 库一致。复杂键会变成 `"[ a, b ]"` 字符串键，锚点/别名会展开，顶层 `null`/数组可返回非对象，因此不能无条件替代 fail-closed 解析。
+- 社区插件提交规范要求 Node/Electron API 仅限桌面。2026-12-12 按用户确认的桌面专用范围，`manifest.json` 与示例库清单均改为 `isDesktopOnly: true`；只读扫描优先使用 `node:crypto` 的 `createHash("sha256")`，esbuild 将 `node:crypto` 保留为外部内置模块。保留已知向量探测及 `createHash`/摘要调用异常或结果不一致时的纯 JS SHA-256 回退；模块加载失败不在该回退范围内，未新增运行时依赖。
+- `processFrontMatter` 的既有实测结论再次由代码审查确认：写入仍走 `updateProperties`/`updateOrderProperty` 的原文局部变换；新增源码回归测试扫描 `main.ts`、`repository.ts`、`knowledge-repository.ts`、`property-modal.ts`，出现该调用即失败。
+
+### CPU 归因
+
+- 真实 Obsidian CDP Profiler 对 5,005 篇合成库采样：首轮扫描约 2.6–2.9 s 时，`yaml` 解析/compose 约 0.9–1.26 s，JS SHA-256 约 0.2–0.55 s，摘要/规则分类约 0.45–0.58 s，GC 最高约 0.6 s；`vault.cachedRead` 5,003 次累计墙钟约 4–20 ms，`getFirstLinkpathDest` 在该语料调用为 0（无正文链接），不是主因。
+- 优化后冷 YAML profile：原生 `parseYaml` 自身在 1,000 篇样本约 8.9 ms p50；扫描剩余主要是分类、对象分配、签名 JSON 与偶发 GC/长任务。二次 profile 的 `scan` inclusive 约 514 ms，其中 `analyzeKnowledge` 约 494 ms；后续通过属性值记忆化、作用域/规则预编译、kind 复用及完整结果签名消除重复全量分类。
+- 结论：此前 Node 侧 0.77 s 与运行时 2.6 s 的差值主要来自 Node 与 Electron JIT/GC 差异、yaml 文档对象构建、逐文件正则/数组分配和 GC，不是磁盘读取或链接解析。未声称精确归因到每一个 VM 内部帧；`(program)`/GC 无法映射到源码行。
+
+### 自动化、构建与差分
+
+- Node `crypto` 切换后完整 `npm test -- --reporter=dot`：**24 个测试文件、315 项通过**；覆盖 Node `crypto` 默认路径及字符串/字节输入、平台实现一致/不一致/调用失败、原文精确相等缓存、等长替换、复杂键/重复键/非法 YAML、原生解析拒绝与形状不符、链接全库依赖、review 决定失效、快照原文复用、`processFrontMatter` 禁用。
+- `npm run typecheck`、`npm run build`、`node --check main.js`、`git diff --check` 均通过；后者只有仓库既有的 LF→CRLF 提示，无 whitespace error。未删除或弱化既有断言。
+- 新增 `tests/reads-differential.test.ts` 直接从 UTF-8 字节构造 BOM/CRLF、注释引号、复杂键、锚点、重复键、非法 YAML、无结束 `---`、开头水平线、空映射、顶层标量、flow map、日期/前导零；逐项比较“原生辅助读取”和原 `parseFrontmatter` 的值/错误。链接样本覆盖代码块、行内代码、`%%`、HTML 注释、YAML 链接、别名与 `.md` 短链；可写夹具逐一验证属性修改前后正文完全相等。
+- 真实 Obsidian 端到端新旧差分：同一 `moxu-scale-vault` 5,005 个 Markdown、扫描结果 5,007 条，临时切换到 HEAD 旧 `main.js` 与本轮构建，剔除 `updated`、`inboxAgeDays`、`shard` 后逐 note 比较：**0 missing、0 added、0 changed，metrics 完全一致**。
+- `.tmp-fresh-vault/审计差分` 从磁盘构造 13 个 Markdown + 1 个附件，包含同名地点/别名、同名旧印、`.md#锚点`、缺失链接、Sync 冲突副本和上述 YAML/链接异常；新旧 bundle 各扫描一次，14 个条目同口径比较 **0 changed**。这不是所有可能 YAML/Markdown 语法的穷尽证明。
+
+### 性能（真实 Obsidian 1.15.1，Windows 11）
+
+固定语料：`%TEMP%\moxu-scale-vault`，5,005 个 Markdown 文件、扫描 5,007 条（含附件/索引差异），约 3.73 MB；`.tmp-fresh-vault/性能200章` 为 200 章。均为合成数据，不是作者手稿。脚本：`tests/benchmarks/obsidian-runtime.mjs`，通过官方 CLI 调用真实插件；`tests/benchmarks/reload-cache.mjs` 仅为 Node 微基准，不冒充 Obsidian 扫描。
+
+| 场景 | 旧 HEAD 同环境 | WebCrypto 构建（Node `crypto` 切换前） | 判定 |
+|---|---:|---:|---|
+| 5,005 篇知识扫描，9 次，含签名与读取 | p50 1,591.6 / p95 1,680.8 / max 1,680.8 ms | **最终构建 p50 44.8 / p95 275.9 / max 275.9 ms**（过程构建 p95 曾为 139–177 ms） | p95 < 1 s，通过（相同输入复用完整结果） |
+| 强制全量重分类，15 次 | 同上历史量级 | **p50 706.0 / p95 883.0 / max 883.0 ms**；早期 9 次采样曾出现一次 2.7 s 长任务 | 最终采样 p95 < 1 s；后台 GC/其他任务仍可能造成长尾，不承诺每次 < 1 s |
+| 清 YAML 原文缓存，9 次 | 同上 | **p50 766.0 / p95 796.7 / max 796.7 ms**（早期采样 p50 582.3 / p95 760.5） | 冷 YAML 重算 p95 < 1 s |
+| 200 章 `reloadSnapshot(false)`，31 次 | 第十三轮记录约 892 ms（条件不完全相同） | **最终构建 p50 7.8 / p95 13.8 / max 18.2 ms**（11 次过程采样曾因项目哈希导致未命中，修复后以 31 次为准） | p95 < 20 ms，通过 |
+| 200 章 `reloadSnapshot(true)`，3 次抽样 | 磁盘读主导 | 346.8–964.1 ms | 未优化，不声称 < 20 ms；强制磁盘读取路径仍可能阻塞 |
+
+切换为 Node `crypto` 后，同一台 Windows 11 / Obsidian 1.15.1 环境复测：5,005 篇重复扫描 9 次 p50 **68.0 ms**、p95 **332.9 ms**；每轮清 Markdown 原文缓存、强制重新解析和哈希 9 次 p50 **385.8 ms**、p95 **436.5 ms**，均低于知识扫描 1 s 目标。200 章常规快照两轮各 31 次分别为 p50 8.2 / 9.1 ms、p95 **27.1 / 28.7 ms**、max 45.1 / 87.9 ms；p95 未稳定达到 20 ms 目标，不能沿用切换前的达标结论。该快照路径使用同步 `sha256Hex`，不调用本轮修改的异步 Node 扫描哈希，长尾不能归因于 `createHash`；本轮未继续定位这些后台抖动。
+
+采样期间 Obsidian 后台存在 GC/其他任务，单次 max 不能当作稳定帧时间；以上数字可由仓库脚本复现，但第三方机器、主题、插件与库内容会改变结果。未测启动到可交互的完整墙钟，也未证明“启动全量校验不劣于现状”的精确阈值；插件启动仍执行全量读取与首次分类，后续重复扫描才命中结果签名。
+
+### 故障注入、写入与实机回归
+
+- 事件：真实 Obsidian 中连续修改合成笔记（含正文等长变化）后扫描，kind/摘要/hash 更新；删除后条目消失；rename/delete 清理缓存；插件 `onunload` 注销 3 个监听，重载后仍为 3 个而非累积。事件只作失效提示，即使丢弃也会因每轮读原文和链接签名而重算。
+- 外部写入：通过 Obsidian vault/adapter 路径写入后重新扫描，原文与摘要更新；未把 mtime/size 当作 Markdown 新鲜度证据。Sync 冲突副本、同名文件与缺失附件在差分语料中保持独立条目/警告，未合并。
+- 链接依赖：新增/删除同名地点或重命名后，下一轮重新执行目标与歧义判断；全库名称索引和原生 `cache.links` 纳入快照签名。自动化另有“源原文不变、原生目标从存在变缺失”导致结果对象与 unresolved 指标更新的回归。
+- 写入字节：真实 Obsidian 合成章 `审计原生/写入.md` 保存 `summary` 后，YAML 后正文逐字相等，正文 SHA-256 `912f0246cd8c36952b48d3437255bd5ac62ca77cd27614356c0eb9b370b82b7b`；用旧 YAML 版本再次保存被“属性区已变化”拒绝，外部新值未覆盖。
+- 实机插件重载、完整应用重启后加载正常，`dev:errors` 无错误。本轮只对属性保存、扫描/刷新、链接与删除做了定向回归；第十三轮的导出、重排、知识移动/撤销、规则回退、完整 UI 与中文 IME 结果不自动等同于本轮已重新全测。
+
+### 独立复核
+
+- 独立只读评审首次报告 0 P0、2 P1、2 P2：异常 YAML 的原生回退 frontmatter 未进知识签名；读取失败时快照可能复用旧元数据；循环 YAML 引用会让签名序列化抛错；事件 `offref` 调错对象。均已修复并新增定向回归，同一评审复验 **4 项 closed，未见新增可证实 P0/P1**。
+- 实机通过包装 `metadataCache.offref`/`vault.offref` 观察到一次重载发生 5 次注销调用（含旧实例与重载过程），新实例保留 3 个监听，`dev:errors` 无错误。
+- 评审未覆盖移动端、Sync、真实长期使用与全量 UI；上述结论仅限缓存/签名/YAML 定向范围。
+
+### 未验证与限制
+
+- Node `crypto` 版本生产 `main.js`：**397,674 bytes**，SHA-256 `1670BB86F483A69A4F771EBA82AC9F3930BB789389BB5B23E879BDC3360BD0C4`；已同步到 `example-vault` 与临时测试库的插件目录，两处 bundle 哈希一致。
+- **未在 Obsidian 1.8.7 应用本体验证**；仅核对了该版本 API 声明。Node `crypto` 已在 Obsidian 1.15.1 / Electron 43.8.4 / Windows 11 实机确认可用：故障注入包装 `createHash` 后，一次清缓存扫描观察到 257 次调用，摘要与纯 JS 实现一致，`dev:errors` 无错误；但最低版本运行时与 YAML 实现差异仍未闭环。当前为桌面专用，不再验证或承诺 iOS/Android 移动端。
+- **未做 Sync 双端并发、真实冲突恢复、长期作者使用、真实手稿性能、磁盘故障/权限错误、杀毒软件或网络盘压测**。
+- 未测完整启动墙钟、UI 长列表滚动与大章编辑延迟；`freshReads=true` 的强制磁盘读取仍为数百毫秒级，不属于已达标的保存后常规刷新。
+- 知识结果签名包含 mtime 作为变化信号，但实际正确性仍由原文/hash/链接内容保证；mtime 异常本身不会授权复用旧 Markdown 解析。附件仍保留原有 mtime+size 快速路径，其字节变化若两者被外部精确伪造，不在本轮威胁模型内。
+- 复用同一 `KnowledgeScanResult` / `VaultSnapshot` 对象要求调用方只读；仓库内现有 UI/导出/上下文路径未发现原地修改这些对象，UI 知识列表排序已改为不修改 `result.notes`。第三方若通过非公开插件 API 直接修改返回对象，不在兼容承诺内。
+- 本轮为性能与只读语义优化，不构成跨文件事务、Sync 冲突解决或端到端数据安全证明。
+
 ## 第十三轮：功能审计、真实性与数据安全（2026-12-12）
 
 ### 自动化与构建
@@ -566,7 +667,7 @@
 
 - 没有真实作家长期试用，不能证明它改善创作效率、情节质量或文学判断。
 - 没有提供用户私人手稿/大纲/人物资料；示例《雾港》是验证夹具，不是对用户个人流程的适配结论。
-- 没有 iOS/Android 真机测试；允许移动端安装不等于已验证。
+- 历史版本曾允许移动端安装；当前清单已改为 `isDesktopOnly: true`，不再支持 iOS/Android 移动端，也没有真机验收结论。
 - 没有 Obsidian Sync、iCloud、Git 合并或双端同时编辑冲突测试。
 - mtime 不是内容哈希或原子 CAS；同时间戳写入、mtime 回拨、外部同步延迟仍可能绕过版本检测。
 - 没有 10 MB 级单章、上千条伏笔、上万文件 vault 的性能测试。

@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { parseDocument } from "yaml";
-import { parseFrontmatter, splitDocument, updateOrderProperty, updateProperties, updateScalarProperty } from "../src/domain/frontmatter";
+import { isSimpleScalarFrontmatter, parseFrontmatter, parseFrontmatterForRead, splitDocument, updateOrderProperty, updateProperties, updateScalarProperty } from "../src/domain/frontmatter";
 
 const legacy = `---
 title: 第一章
@@ -16,6 +16,60 @@ summary: 雨夜归港
 
 [[林澈]]推开门。
 `;
+
+describe("native read-only YAML fast path", () => {
+  it.each([
+    ["type: character\nsummary: 普通文本\norder: 10", true],
+    ["# 注释\ntype: character\n", true],
+    ["type: character # 行内注释\nalias: '甲'", true],
+    ["type: character\naliases: [甲, 乙]", false],
+    ["type: chapter\ncharacters: []\nrelations: {}", true],
+    ["type: character\ncharacters:\n  - 甲", false],
+    ["relations: { to: 甲 }", false],
+    ["summary: |\n  多行正文", false],
+    ["order: &n 10\ncopy: *n", false],
+    ["? [a, b]\n: value", false],
+    ["type: character\n  goal: x", false],
+  ])("classifies only top-level scalar maps: %j", (yaml, expected) => {
+    expect(isSimpleScalarFrontmatter(yaml)).toBe(expected);
+  });
+
+  it("uses native output for simple maps but never for complex YAML", () => {
+    const native = vi.fn((yaml: string) => parseDocument(yaml).toJS());
+    const simple = "---\ntype: character\norder: 10\n---\n正文";
+    expect(parseFrontmatterForRead(simple, native)).toMatchObject({ type: "character", order: 10 });
+    expect(native).toHaveBeenCalledTimes(1);
+
+    native.mockClear();
+    const complex = "---\ntype: character\ncharacters:\n  - 甲\n---\n正文";
+    expect(parseFrontmatterForRead(complex, native)).toMatchObject({ type: "character", characters: ["甲"] });
+    expect(native).not.toHaveBeenCalled();
+  });
+
+  it("falls back for duplicate keys, invalid YAML, unsafe keys and parser rejection", () => {
+    const throwing = () => { throw new Error("native unavailable"); };
+    for (const raw of [
+      "---\ntype: character\ntype: material\n---\n正文",
+      "---\ntype: [broken\n---\n正文",
+      "---\n? [a, b]\n: value\n---\n正文",
+    ]) {
+      expect(() => parseFrontmatterForRead(raw, throwing)).toThrow();
+      expect(() => parseFrontmatterForRead(raw, (yaml) => parseDocument(yaml).toJS())).toThrow();
+    }
+    const unsafe = "---\ntype: character\n---\n正文";
+    expect(parseFrontmatterForRead(unsafe, () => JSON.parse('{"__proto__":{"polluted":true},"type":"x"}'))).toMatchObject({ type: "character" });
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+  });
+
+  it("uses the audited result for non-JSON scalar values and parser disagreements", () => {
+    const raw = "---\ntype: character\ncustom: 2026-12-12\n---\n正文";
+    const expected = parseFrontmatter(raw);
+    const date = new Date("2026-12-12");
+    const actual = parseFrontmatterForRead(raw, () => ({ type: "character", custom: date }));
+    expect(actual).toEqual(expected);
+    expect(actual?.custom).toBe("2026-12-12");
+  });
+});
 
 describe("updateOrderProperty", () => {
   it("adds order without changing any existing property or prose", () => {

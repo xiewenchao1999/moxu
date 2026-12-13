@@ -1570,8 +1570,10 @@ export class MoxuView extends ItemView {
     const list = parent.createDiv({ cls: "moxu-knowledge-list" });
     const notes = result.notes
       .filter((note) => note.state !== "excluded")
-      .sort((a, b) => Number(b.state === "needs-review") - Number(a.state === "needs-review"))
-      .slice(0, 200);
+      .map((note, index) => ({ note, index }))
+      .sort((a, b) => Number(b.note.state === "needs-review") - Number(a.note.state === "needs-review") || a.index - b.index)
+      .slice(0, 200)
+      .map(({ note }) => note);
     for (const note of notes) {
       const card = list.createEl("article", { cls: `moxu-knowledge-note state-${note.state}` });
       const head = card.createDiv({ cls: "moxu-knowledge-note-head" });

@@ -1,5 +1,6 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
-import { metadataPrefix, parseFrontmatter, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
+import { metadataPrefix, parseFrontmatter, parseFrontmatterForRead, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
+import { nativeYamlParser } from "../domain/native-yaml";
 import { countWords, extractWikilinks, manuscriptBody, maskNonProseExamples, plainTitle, wikilinkTarget } from "../domain/manuscript";
 import { assertSupportedProperties, finiteOrder, linkTarget, normalizeLinkName, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
 import { propertyLinkKey, propertyTargetPath } from "../domain/property-schema";
@@ -7,6 +8,21 @@ import type { ArcRecord, ChapterRecord, EntityRecord, FileVersion, ForeshadowRec
 import type { FolderCandidate } from "../domain/planning";
 import type { ChangeRecord } from "../domain/changes";
 import { sha256Hex } from "../knowledge/sha256";
+import { RawContentCache } from "../domain/raw-content-cache";
+import { signatureJson } from "../domain/signature";
+
+/** Raw body/frontmatter and the general form copy are represented by their
+ * hashes. Resolved relation origins and every outward scalar/list field stay
+ * in the signature so external target changes cannot reuse a stale snapshot. */
+function snapshotSignatureRecord(record: Record<string, unknown>): Record<string, unknown> {
+  const { body: _body, frontmatter: _frontmatter, formValues: _formValues, ...rest } = record;
+  return rest;
+}
+
+function projectSignatureRecord(project: ProjectRecord): Record<string, unknown> {
+  const { contentSha256: _content, metadataSha256: _metadata, ...rest } = project;
+  return rest;
+}
 
 export interface VaultSnapshot {
   project: ProjectRecord;
@@ -33,7 +49,16 @@ export class NovelRepository {
     return expected?.metadataSha256 ? this.metadataHashOrContent(raw) : sha256Hex(raw);
   }
 
+  private snapshotRawCache = new RawContentCache<{
+    fm: Record<string, unknown>;
+    contentSha256: string;
+    metadataSha256?: string;
+    wordCount: number;
+    bodyLinks: { targets: string[]; links: string[] };
+  }>();
   private linkNameIndex?: Map<string, number>;
+  private snapshotResultSignature?: string;
+  private snapshotResult?: VaultSnapshot;
 
   private rebuildLinkNameIndex(): void {
     const index = new Map<string, number>();
@@ -52,10 +77,21 @@ export class NovelRepository {
     return (this.linkNameIndex?.get(normalizeLinkName(destination)) ?? 0) > 1;
   }
 
-  private resolveBodyLinks(raw: string | undefined, sourcePath: string): { linkedPaths: string[]; ambiguousLinks: string[]; links: string[] } {
-    const body = raw === undefined ? "" : maskNonProseExamples(manuscriptBody(raw));
+  private extractBodyLinkTargets(raw: string): { targets: string[]; links: string[] } {
+    const body = maskNonProseExamples(manuscriptBody(raw));
     const targets = [...body.matchAll(/(?<!!)\[\[([^\]]+)\]\]/g)].map((match) => match[1].split("|")[0].trim());
     const links = targets.map((target) => wikilinkTarget(target).replace(/\.md$/i, ""));
+    return { targets, links: [...new Set(links)] };
+  }
+
+  private resolveBodyLinks(
+    raw: string | undefined,
+    sourcePath: string,
+    extracted?: { targets: string[]; links: string[] },
+  ): { linkedPaths: string[]; ambiguousLinks: string[]; links: string[] } {
+    // Extraction depends only on this raw text. Destination/ambiguity checks
+    // depend on the whole vault and therefore always run again.
+    const { targets, links } = extracted ?? this.extractBodyLinkTargets(raw ?? "");
     const linkedPaths = new Set<string>();
     const ambiguousLinks = new Set<string>();
     for (const target of targets) {
@@ -70,7 +106,7 @@ export class NovelRepository {
       const resolved = this.metadata.getFirstLinkpathDest(destination, sourcePath)?.path;
       if (resolved) linkedPaths.add(resolved);
     }
-    return { linkedPaths: [...linkedPaths], ambiguousLinks: [...ambiguousLinks], links: [...new Set(links)] };
+    return { linkedPaths: [...linkedPaths], ambiguousLinks: [...ambiguousLinks], links };
   }
 
   folderExists(path: string): boolean {
@@ -223,9 +259,11 @@ export class NovelRepository {
         const raw = await this.vault.read(file);
         freshRaw = raw;
         if (file.stat.mtime !== versionBefore) {
-          // Do not pair newly read text with a newer mtime; the next explicit
-          // refresh will load a consistent version.
-          continue;
+          // A changed mtime is not evidence of deletion. Skipping the project
+          // here makes reloadSnapshot clear the user's current workbench and
+          // can hide a transient save as "project not found". Fail the refresh
+          // so the previous snapshot remains installed and the user can retry.
+          throw new Error(`项目索引 ${file.path} 在读取期间发生变化；为避免混用新旧配置，已取消本次刷新，请重试。`);
         }
         try {
           // A successful fresh read with no frontmatter means the old project
@@ -277,20 +315,35 @@ export class NovelRepository {
       ),
     );
 
+    this.snapshotRawCache.retainOnly(new Set(files.map((file) => file.path)));
+    const versionBeforeAll = files.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
+    const nativeFallback = new Map<string, Record<string, unknown>>();
     await Promise.all(files.map(async (file) => {
       let raw: string | undefined;
       let parsed: Record<string, unknown> | null = null;
       let parsedFromRaw = false;
       let parseError: string | undefined;
       let readError: string | undefined;
+      let usedNativeFallback = false;
       const versionBefore = file.stat.mtime;
+      let cachedHashes: { contentSha256: string; metadataSha256?: string; wordCount: number; bodyLinks?: { targets: string[]; links: string[] } } | undefined;
       try {
         raw = includeBodies ? await (freshReads ? this.vault.read(file) : this.vault.cachedRead(file)) : "";
         if (file.stat.mtime !== versionBefore) {
           throw new Error("读取期间文件发生变化；为避免把旧内容用于写入保护，已要求重新刷新。");
         }
-        parsed = parseFrontmatter(raw);
-        parsedFromRaw = true;
+        const cached = this.snapshotRawCache.get(file.path, raw);
+        if (cached) {
+          parsed = cached.fm;
+          parsedFromRaw = true;
+          if (file.stat.mtime === versionBefore) {
+            // Hash reuse is valid because raw matched the exact previous string.
+            cachedHashes = cached;
+          }
+        } else {
+          parsed = parseFrontmatterForRead(raw, nativeYamlParser());
+          parsedFromRaw = true;
+        }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         if (raw === undefined) {
@@ -301,18 +354,33 @@ export class NovelRepository {
           parseError = message;
         }
         parsed = this.frontmatter(file);
+        usedNativeFallback = true;
       }
 
       // A successful raw read is the complete source for scalar fields,
       // including a genuinely absent frontmatter ({}). Only failed reads or
       // parse attempts may fall back to Obsidian's metadata cache.
       const fm = parsedFromRaw ? parsed ?? {} : this.frontmatter(file);
+      if (usedNativeFallback) nativeFallback.set(file.path, fm);
       const consistentRaw = includeBodies && raw !== undefined && file.stat.mtime === versionBefore ? raw : undefined;
-      const contentSha256 = consistentRaw !== undefined ? sha256Hex(consistentRaw) : undefined;
-      let metadataSha256: string | undefined;
-      if (consistentRaw !== undefined) {
+      const contentSha256 = consistentRaw !== undefined ? (cachedHashes?.contentSha256 ?? sha256Hex(consistentRaw)) : undefined;
+      let metadataSha256: string | undefined = cachedHashes?.metadataSha256;
+      if (consistentRaw !== undefined && metadataSha256 === undefined) {
         try { metadataSha256 = sha256Hex(metadataPrefix(consistentRaw)); }
         catch { metadataSha256 = contentSha256; }
+      }
+      const recordType = scalarString(fm.type);
+      const chapterLike = recordType === "chapter"
+        || (recordType === undefined && this.isInside(file.path, project.chapterFolder));
+      const extractedBodyLinks = consistentRaw !== undefined && chapterLike
+        ? cachedHashes?.bodyLinks ?? this.extractBodyLinkTargets(consistentRaw)
+        : undefined;
+      if (consistentRaw !== undefined && contentSha256 && parsedFromRaw && !cachedHashes) {
+        const wordCount = raw ? countWords(raw) : 0;
+        this.snapshotRawCache.set(file.path, consistentRaw, {
+          fm, contentSha256, metadataSha256, wordCount,
+          bodyLinks: extractedBodyLinks ?? { targets: [], links: [] },
+        });
       }
       const type = scalarString(fm.type);
       const resolveProperty = (value: unknown): string | undefined => {
@@ -328,7 +396,9 @@ export class NovelRepository {
       if (isChapter && parseError) invalid.push({ path: file.path, message: parseError });
       if (isChapter && this.isInside(file.path, project.chapterFolder)) {
         const relationForm = this.relationForm(file, fm, ["pov", "characters", "location", "arc"]);
-        const bodyLinks = this.resolveBodyLinks(raw, file.path);
+        // Extraction is raw-addressed; destination and ambiguity checks still
+        // run against the current vault on every refresh.
+        const bodyLinks = this.resolveBodyLinks(raw, file.path, extractedBodyLinks);
         const links = bodyLinks.links;
         const cacheLinks = this.metadata.getFileCache(file)?.links ?? [];
         const bodyTargetSet = new Set(links);
@@ -358,7 +428,7 @@ export class NovelRepository {
           linkedPaths: bodyLinks.linkedPaths,
           ambiguousLinks: bodyLinks.ambiguousLinks,
           unresolvedLinks: [...new Set(unresolved)],
-          wordCount: raw ? countWords(raw) : 0,
+          wordCount: raw ? (cachedHashes?.wordCount ?? countWords(raw)) : 0,
           body: raw ?? "",
           readError,
           frontmatter: fm,
@@ -458,7 +528,36 @@ export class NovelRepository {
       }
     }));
 
-    return { project, chapters, entities, threads, arcs, changes, invalid };
+    const nativeLinks = files.map((file) => [
+      file.path,
+      this.metadata.getFileCache(file)?.links?.map((link) => [link.link, link.original, link.displayText]),
+    ]);
+    // Short-link ambiguity depends on every Markdown basename and alias,
+    // including notes outside this project. Include the global name index.
+    const globalLinkNames = [...(this.linkNameIndex ?? new Map<string, number>())].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    const signature = signatureJson([
+      projectSignatureRecord(project),
+      includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, [...nativeFallback.entries()],
+      this.vault.getMarkdownFiles().map((file) => [file.path, file.stat.mtime, file.stat.size, this.metadata.getFileCache(file)?.frontmatter?.aliases]),
+      chapters.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
+      entities.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
+      threads.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
+      arcs.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
+      changes.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
+      invalid,
+    ]);
+    if (!freshReads && this.snapshotResultSignature === signature && this.snapshotResult) {
+      // Project discovery may carry fresh optional content hashes even when
+      // chapter/entity results are unchanged. Keep those write-guard values
+      // current without rebuilding the large record arrays.
+      return { ...this.snapshotResult, project };
+    }
+    const snapshot = { project, chapters, entities, threads, arcs, changes, invalid };
+    if (!freshReads) {
+      this.snapshotResultSignature = signature;
+      this.snapshotResult = snapshot;
+    }
+    return snapshot;
   }
 
   async updateProperty(

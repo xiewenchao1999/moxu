@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TFile, TFolder } from "obsidian";
 import { KnowledgeRepository } from "../src/vault/knowledge-repository";
@@ -24,11 +27,18 @@ function memVault() {
   const app = {
     vault: {
       adapter: {
+        getFullPath: undefined as ((path: string) => string) | undefined,
         exists: async (path: string) => diskPaths.has(path) || folders.has(path),
         read: async (path: string) => diskContents.get(path) ?? files.get(path)?.content,
         write: async (path: string, content: string) => {
           diskContents.set(path, content);
           diskPaths.add(path);
+        },
+        process: async (path: string, fn: (raw: string) => string) => {
+          const next = fn(diskContents.get(path) ?? "");
+          diskContents.set(path, next);
+          diskPaths.add(path);
+          return next;
         },
       },
       getMarkdownFiles: () => [...files.values()].filter((f) => f.extension === "md"),
@@ -146,6 +156,53 @@ describe("fresh vault end-to-end knowledge flow", () => {
     expect(env.diskContents.get(".trae/rules/moxu-knowledge.md")).toBe(first);
   });
 
+  it("does not overwrite a hidden Trae rule created after the absence check", async () => {
+    const root = mkdtempSync(join(tmpdir(), "moxu-trae-wx-"));
+    const rules = join(root, ".trae", "rules");
+    const absolute = join(rules, "moxu-knowledge.md");
+    const path = ".trae/rules/moxu-knowledge.md";
+    mkdirSync(rules, { recursive: true });
+    try {
+      env.app.vault.adapter.getFullPath = (candidate) => join(root, candidate);
+      const originalRead = env.app.vault.adapter.read;
+      let injected = false;
+      env.app.vault.adapter.read = async (candidate) => {
+        if (candidate === path && !injected) {
+          injected = true;
+          writeFileSync(absolute, "# 并发出现的作者规则\n", "utf8");
+          const error = Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+          throw error;
+        }
+        return originalRead(candidate);
+      };
+      await expect(env.repo.installTraeRule()).rejects.toThrow(/检查后已被其他操作创建/);
+      expect(readFileSync(absolute, "utf8")).toBe("# 并发出现的作者规则\n");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rechecks a hidden generated rule inside the adapter process callback", async () => {
+    const path = ".trae/rules/moxu-knowledge.md";
+    const generated = "<!-- moxu-generated: trae-rule-v1 -->\n旧生成内容\n";
+    env.diskPaths.add(".trae/rules");
+    env.diskContents.set(path, generated);
+    const writeSpy = vi.fn(env.app.vault.adapter.write);
+    env.app.vault.adapter.write = writeSpy;
+    const originalProcess = env.app.vault.adapter.process;
+    let once = true;
+    env.app.vault.adapter.process = vi.fn(async (candidate: string, fn: (raw: string) => string) => {
+      if (candidate === path && once) {
+        once = false;
+        env.diskContents.set(path, "# 并发出现的手写内容\n");
+      }
+      return originalProcess(candidate, fn);
+    });
+    await expect(env.repo.installTraeRule()).rejects.toThrow(/读取后被修改|变化/);
+    expect(env.diskContents.get(path)).toBe("# 并发出现的手写内容\n");
+    expect(writeSpy).not.toHaveBeenCalled();
+  });
+
   it("rejects a hand-written Trae rule that merely mentions the generated marker", async () => {
     env.diskPaths.add(".trae/rules");
     const raw = "# 注意：不要写入 moxu-generated 标记\n";
@@ -183,6 +240,37 @@ describe("fresh vault end-to-end knowledge flow", () => {
     env.files.get(chapter.path)!.content = "扫描后的新正文，旧哈希不能继续使用";
     await expect(env.repo.generateContextForCurrentProject(project as never, snapshot as never)).rejects.toThrow(/扫描后已变化/);
     expect([...env.files.keys()].some((path) => path.startsWith("_moxu/context/"))).toBe(false);
+  });
+
+  it("does not delete a stale context file after it changes from generated to author content", async () => {
+    const raw = "---\ntype: chapter\n---\n当前正文";
+    const chapterPath = "书/正文/第1章.md";
+    await env.app.vault.create(chapterPath, raw);
+    const stalePath = "_moxu/context/书/旧章-00000000.md";
+    const generated = "<!-- moxu-generated: chapter-context -->\n旧上下文\n";
+    const stale = new MemFile(stalePath, generated);
+    env.files.set(stalePath, stale);
+    const project = { path: "书/书.md", folder: "书", title: "书" };
+    const chapter = {
+      path: chapterPath, title: "第1章", order: 1, body: raw, frontmatter: {},
+      contentSha256: sha256Hex(raw), characters: [], links: [], linkedPaths: [], status: "draft", mtime: 1, size: raw.length,
+    };
+    const snapshot = { chapters: [chapter], entities: [], arcs: [], threads: [], changes: [], invalid: [] };
+    const originalRead = env.app.vault.read;
+    let firstStaleRead = true;
+    env.app.vault.read = async (file: MemFile) => {
+      if (file.path === stalePath && firstStaleRead) {
+        firstStaleRead = false;
+        stale.content = "# 作者后来写入的内容，不能删除\n";
+        return generated;
+      }
+      return originalRead(file);
+    };
+    const deleteSpy = vi.spyOn(env.app.vault, "delete");
+    await expect(env.repo.generateContextForCurrentProject(project as never, snapshot as never))
+      .rejects.toThrow(/删除前发生变化|已停止/);
+    expect(deleteSpy).not.toHaveBeenCalledWith(stale);
+    expect(env.files.get(stalePath)?.content).toBe("# 作者后来写入的内容，不能删除\n");
   });
 
   it("surfaces hidden-file read failures instead of creating over an unreadable Trae rule", async () => {

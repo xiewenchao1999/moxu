@@ -1,8 +1,10 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
+import { open as openFile } from "node:fs/promises";
 import { sha256Hex } from "../knowledge/sha256";
-import { parseFrontmatter } from "../domain/frontmatter";
+import { parseFrontmatterForRead } from "../domain/frontmatter";
+import { nativeYamlParser } from "../domain/native-yaml";
 import { extractWikilinks, sortChapters } from "../domain/manuscript";
-import { analyzeKnowledge, contentHash, defaultRules, previewRuleReplay } from "../knowledge/rules";
+import { analyzeKnowledge, defaultRules, previewRuleReplay } from "../knowledge/rules";
 import { defaultVocabulary, parseVocabulary } from "../knowledge/vocabulary";
 import { renderKnowledgeIndexJson, renderKnowledgeIndexMarkdown, renderKnowledgeShardJson, renderAgentsContract, renderTraeRule } from "../knowledge/agent";
 import { contextFileName, buildChapterContextMarkdown } from "../knowledge/context";
@@ -16,6 +18,9 @@ import {
 } from "../knowledge/types";
 import { parseRulesDocument, parseRulesEnvelope, serializeRulesDocument } from "../knowledge/rule-validation";
 import type { NovelRepository } from "./repository";
+import { RawContentCache } from "../domain/raw-content-cache";
+import { sha256HexAsync } from "../knowledge/fast-hash";
+import { signatureJson } from "../domain/signature";
 
 export const MOXU_KNOWLEDGE_FOLDER = "_moxu";
 const GENERATED = "moxu-generated";
@@ -57,13 +62,69 @@ export async function refreshKnowledgeArtifacts(deps: {
   }
 }
 
+interface ExclusiveFileWriter {
+  writeNew(path: string, content: string): Promise<void>;
+}
+
+const desktopExclusiveWriter: ExclusiveFileWriter = {
+  async writeNew(path, content) {
+    const handle = await openFile(path, "wx");
+    try {
+      await handle.writeFile(content, "utf8");
+    } finally {
+      await handle.close();
+    }
+  },
+};
+
 export class KnowledgeRepository {
   constructor(private app: App, private novel: NovelRepository) {}
 
   private get vault() { return this.app.vault; }
   private get metadata() { return this.app.metadataCache; }
   private fileCache = new Map<string, { mtime: number; size: number; file: KnowledgeFile }>();
+  private markdownCache = new RawContentCache<{ sha256: string; frontmatter: Record<string, unknown>; parseError?: string }>();
+  private eventRefs: Array<{ emitter: { offref: (ref: unknown) => void }; ref: unknown }> = [];
   private cachedLimits?: KnowledgeScanResult["limits"];
+  private analysisSignature?: string;
+  private analysisResult?: KnowledgeScanResult;
+
+  constructorEvents(): void {
+    if (this.eventRefs.length) return;
+    const metadata = this.metadata as unknown as {
+      on?: (name: string, cb: (file: TFile) => void) => unknown;
+      offref?: (ref: unknown) => void;
+    };
+    const vault = this.vault as unknown as {
+      on?: (name: string, cb: (file: TFile, oldPath?: string) => void) => unknown;
+      offref?: (ref: unknown) => void;
+    };
+    const listen = (emitter: typeof metadata | typeof vault, name: string, cb: (file: TFile, oldPath?: string) => void) => {
+      if (typeof emitter.on !== "function") return;
+      const ref = emitter.on(name, cb);
+      if (ref !== undefined && typeof emitter.offref === "function") {
+        this.eventRefs.push({ emitter: { offref: emitter.offref.bind(emitter) }, ref });
+      }
+    };
+    listen(metadata, "changed", (file) => {
+      // Events are invalidation hints only. Every scan still reads the full
+      // raw text and compares it exactly before reusing derived data.
+      this.markdownCache.delete(file.path);
+    });
+    listen(metadata, "deleted", (file) => this.markdownCache.delete(file.path));
+    listen(vault, "rename", (file, oldPath) => {
+      if (oldPath) this.markdownCache.delete(oldPath);
+      this.markdownCache.delete(file.path);
+    });
+  }
+
+  dispose(): void {
+    for (const { emitter, ref } of this.eventRefs) emitter.offref(ref);
+    this.eventRefs = [];
+    this.markdownCache.clear();
+    this.analysisSignature = undefined;
+    this.analysisResult = undefined;
+  }
 
   path(...parts: string[]): string {
     return normalizePath([MOXU_KNOWLEDGE_FOLDER, ...parts].join("/"));
@@ -213,33 +274,45 @@ export class KnowledgeRepository {
     for (const file of [...markdown, ...attachments]) {
       if (file.path.startsWith(`${MOXU_KNOWLEDGE_FOLDER}/`)) continue;
       activePaths.add(file.path);
-      const cached = this.fileCache.get(file.path);
-      if (!force && file.extension !== "md" && cached && cached.file.path === file.path
-        && cached.mtime === file.stat.mtime && cached.size === file.stat.size) {
-        // Attachments are not parsed as YAML and moveNote re-reads and hashes
-        // bytes before every move. Markdown must be read every scan: mtime and
-        // size alone cannot prove that YAML/hash evidence is still current.
-        files.push(cached.file);
-        continue;
-      }
       const isAttachment = file.extension !== "md";
       let raw = "";
       let sha256: string;
       let frontmatter: Record<string, unknown> = {};
       let parseError: string | undefined;
       if (isAttachment) {
+        const cached = this.fileCache.get(file.path);
+        if (!force && cached && cached.file.path === file.path
+          && cached.mtime === file.stat.mtime && cached.size === file.stat.size) {
+          // Attachments are not parsed as YAML and moveNote re-reads and hashes
+          // bytes before every move. Their mtime/size shortcut does not apply
+          // to Markdown, whose YAML/hash evidence needs a fresh raw read.
+          files.push(cached.file);
+          continue;
+        }
         const binary = await this.vault.readBinary(file);
         sha256 = sha256Hex(new Uint8Array(binary));
       } else {
         raw = await this.vault.cachedRead(file);
-        sha256 = contentHash(raw);
-        try { frontmatter = parseFrontmatter(raw) ?? {}; }
-        catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
-          // An opening `---` without a closing line may be prose horizontal rule.
-          // Preserve it as untyped content; only real YAML failures need review.
-          if (!message.startsWith("frontmatter 缺少单独的 --- 结束行")) parseError = message;
-          frontmatter = this.metadata.getFileCache(file)?.frontmatter ?? {};
+        const cached = this.markdownCache.get(file.path, raw);
+        if (cached) {
+          sha256 = cached.sha256;
+          frontmatter = cached.frontmatter;
+          parseError = cached.parseError;
+        } else {
+          sha256 = await sha256HexAsync(raw);
+          try {
+            // Native parsing is restricted to simple top-level scalar maps;
+            // every complex or rejected payload uses the audited fail-closed
+            // parser. metadataCache.frontmatter is never trusted as fresh input.
+            frontmatter = parseFrontmatterForRead(raw, nativeYamlParser()) ?? {};
+            this.markdownCache.set(file.path, raw, { sha256, frontmatter });
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            // An opening `---` without a closing line may be prose horizontal rule.
+            // Preserve it as untyped content; only real YAML failures need review.
+            if (!message.startsWith("frontmatter 缺少单独的 --- 结束行")) parseError = message;
+            frontmatter = this.metadata.getFileCache(file)?.frontmatter ?? {};
+          }
         }
       }
       const links = isAttachment ? [] : this.resolveLinks(raw, file.path, byBasename);
@@ -259,12 +332,41 @@ export class KnowledgeRepository {
       files.push(knowledgeFile);
     }
     for (const cachedPath of this.fileCache.keys()) if (!activePaths.has(cachedPath)) this.fileCache.delete(cachedPath);
+    this.markdownCache.retainOnly(activePaths);
+    // Classification depends on link resolution across the whole vault, not
+    // just this file's raw text. Include native destinations and ambiguity in
+    // the signature so renames/new same-named notes cannot reuse stale state.
+    const now = new Date();
+    const signature = signatureJson([
+      config.rules,
+      config.vocabulary,
+      decisions,
+      files.map((file) => [
+        file.path, file.sha256, file.size, file.mtime, file.parseError,
+        // Failed/unsafe YAML reads retain the old native-cache fallback.
+        // Include that object so a delayed metadata update cannot reuse a
+        // classification built from different fallback data.
+        file.parseError ? file.frontmatter : undefined,
+        // inboxAgeDays uses floor((now - mtime) / 86400000). Include the
+        // actual bucket so the result expires at each file's threshold, not
+        // only when a calendar/UTC date changes.
+        file.mtime ? Math.max(0, Math.floor((now.getTime() - file.mtime) / 86400000)) : undefined,
+        file.links.map((link) => [link.raw, link.target, link.unresolved, link.ambiguous]),
+      ]),
+    ]);
+    if (!force && this.analysisSignature === signature && this.analysisResult) {
+      this.cachedLimits = this.analysisResult.limits;
+      return this.analysisResult;
+    }
     const result = analyzeKnowledge(files, {
       rules: config.rules,
       vocabulary: config.vocabulary,
       decisions,
       inboxDays: 7,
+      now,
     });
+    this.analysisSignature = signature;
+    this.analysisResult = result;
     this.cachedLimits = result.limits;
     return result;
   }
@@ -489,12 +591,31 @@ export class KnowledgeRepository {
       // Hidden dot-directory file: preserve it through adapter writes only
       // after validating the generated marker and content hash.
       const expected = sha256Hex(raw);
-      if (sha256Hex((await this.vault.adapter!.read(path)) ?? "") !== expected) throw new Error(`${path} 在读取后被修改，已停止覆盖。`);
-      await this.vault.adapter!.write(path, content);
+      if (typeof this.vault.adapter.process !== "function") {
+        throw new Error(`${path} 无法执行原子读取—修改—写入；为避免覆盖并发修改，已停止。`);
+      }
+      await this.vault.adapter.process(path, (current) => {
+        if (sha256Hex(current) !== expected || !ruleHeaderPattern.test(current)) {
+          throw new Error(`${path} 在写入前发生变化或不再具有可信生成标记，已停止覆盖。`);
+        }
+        return content;
+      });
       return;
     }
-    if (!this.vault.adapter?.write) throw new Error(`${path} 不在 Obsidian 可见文件索引中，且当前环境无法通过文件适配器写入；请在真实 Obsidian 中重试。`);
-    await this.vault.adapter.write(path, content);
+    const fullPathAdapter = this.vault.adapter as unknown as { getFullPath?: (path: string) => string };
+    if (typeof fullPathAdapter.getFullPath !== "function") {
+      throw new Error(`${path} 不在 Obsidian 可见文件索引中；当前仅支持桌面文件系统的独占创建，未写入。请手动创建该规则文件后重试。`);
+    }
+    // The earlier read is only an absence check. wx is the authoritative
+    // create: another process may have written an author-owned file meanwhile.
+    try {
+      await desktopExclusiveWriter.writeNew(fullPathAdapter.getFullPath(path), content);
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === "EEXIST") {
+        throw new Error(`${path} 在检查后已被其他操作创建；为避免覆盖，已停止。请检查文件内容后重试。`);
+      }
+      throw error;
+    }
   }
 
   async generateContextForCurrentProject(project: import("../domain/types").ProjectRecord | undefined, snapshot: import("./repository").VaultSnapshot | undefined): Promise<number> {
@@ -538,7 +659,17 @@ export class KnowledgeRepository {
       if (expected.has(file.name)) continue;
       const raw = await this.vault.read(file);
       // Only remove stale files explicitly generated by Moxu; never delete user notes.
-      if (raw.startsWith(`<!-- ${GENERATED}: chapter-context`)) await this.vault.delete(file);
+      if (!raw.startsWith(`<!-- ${GENERATED}: chapter-context`)) continue;
+      const expectedRawHash = sha256Hex(raw);
+      const latest = this.vault.getFileByPath(file.path);
+      if (!(latest instanceof TFile)) continue;
+      const current = await this.vault.read(latest);
+      if (sha256Hex(current) !== expectedRawHash || !current.startsWith(`<!-- ${GENERATED}: chapter-context`)) {
+        throw new Error(`${file.path} 在删除前发生变化，已停止清理旧上下文；请检查该文件后重试。`);
+      }
+      // Obsidian has no CAS delete; a replacement after this final read remains
+      // a platform-level race, matching the generated-index cleanup boundary.
+      await this.vault.delete(latest);
     }
     for (const chapter of snapshot.chapters) {
       const markdown = buildChapterContextMarkdown(
@@ -635,26 +766,16 @@ export class KnowledgeRepository {
       historyPath = this.path(`rules.history/${stamp}-${suffix}.json`);
     }
     await this.writeAuthorData(historyPath, plan.beforeRaw);
-    const beforeFile = this.vault.getFileByPath(this.path("rules.before.json"));
-    const previousBeforeRaw = beforeFile instanceof TFile ? await this.vault.read(beforeFile) : undefined;
-    await this.writePreviousRules(plan.beforeRaw);
+    await this.vault.process(file, (current) => {
+      if (sha256Hex(current) !== plan.baseHash) throw new Error("rules.json 在写入前再次变化，已停止保存。");
+      return plan.candidateRaw;
+    });
     try {
-      await this.vault.process(file, (current) => {
-        if (sha256Hex(current) !== plan.baseHash) throw new Error("rules.json 在写入前再次变化，已停止保存。");
-        return plan.candidateRaw;
-      });
+      // Update the rollback pointer only after the main rules commit. A failed
+      // concurrent writer must never delete or restore the winner's pointer.
+      await this.writePreviousRules(plan.beforeRaw);
     } catch (error) {
-      try {
-        if (previousBeforeRaw === undefined) {
-          const created = this.vault.getFileByPath(this.path("rules.before.json"));
-          if (created instanceof TFile) await this.vault.delete(created);
-        } else {
-          await this.writePreviousRules(previousBeforeRaw);
-        }
-      } catch (rollbackError) {
-        throw new Error(`新规则写入失败：${error instanceof Error ? error.message : String(error)}。此外 rules.before.json 恢复失败：${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}；上一版完整内容仍保存在 ${historyPath}，请人工恢复该文件。`);
-      }
-      throw error;
+      throw new Error(`新规则已保存，但 rules.before.json 更新失败：${error instanceof Error ? error.message : String(error)}。上一版完整内容仍保存在 ${historyPath}；请检查回退指针，不要重复应用旧预览。`);
     }
     const versions = Object.fromEntries(parseRulesDocument(plan.candidateRaw).map((rule) => [rule.id, rule.version]));
     await this.appendLog(`rule-update changed=${plan.changed} diff=${plan.diff.length} base=${plan.baseHash.slice(0, 12)}`);

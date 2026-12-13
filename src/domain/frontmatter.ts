@@ -72,6 +72,148 @@ export function parseFrontmatter(raw: string): Record<string, unknown> | null {
   return parseFm(doc.frontmatter).root;
 }
 
+/**
+ * The native parser is allowed to accelerate only a deliberately small
+ * top-level scalar map. Lists, nested mappings, flow collections, tags,
+ * anchors, block scalars and multiline values keep using the audited parser,
+ * whose warnings and write-safety rules are part of the author-facing contract.
+ */
+function simpleScalarEntries(frontmatter: string): Array<[string, unknown]> | undefined {
+  const lines = frontmatter.split(/\r?\n/);
+  const entries: Array<[string, unknown]> = [];
+  const seen = new Set<string>();
+  for (const line of lines) {
+    if (!line.trim() || /^[ \t]*#/.test(line)) continue;
+    // Every content line must start at column zero. This excludes nested
+    // collections, continuation lines and block-scalar bodies.
+    if (/^[ \t]/.test(line)) return undefined;
+    const match = /^([^?#[\]{},&*!|>'"%@`][^:]*?)[ \t]*:(?:[ \t]+(.*?))?[ \t]*$/.exec(line);
+    if (!match || match[1] === "<<") return undefined;
+    const key = match[1].trim();
+    // Quoted/escaped keys need YAML decoding before equality checks; let the
+    // audited parser handle them instead.
+    if (!key || seen.has(key)) return undefined;
+    const value = (match[2] ?? "").trim();
+    // Empty collections are common (`characters: []`) and carry no nested
+    // values; populated flow collections stay on the audited parser.
+    if (/^[[{&*!|>]/.test(value) && value !== "[]" && value !== "{}") return undefined;
+    // Quoted values must close on this same line.
+    if ((value.startsWith('"') && !value.endsWith('"')) || (value.startsWith("'") && !value.endsWith("'"))) return undefined;
+    const expected = stableScalarValue(value);
+    if (expected === NO_FAST_SCALAR) return undefined;
+    seen.add(key);
+    entries.push([key, expected]);
+  }
+  return entries;
+}
+
+export function isSimpleScalarFrontmatter(frontmatter: string): boolean {
+  return simpleScalarEntries(frontmatter) !== undefined;
+}
+
+function stripYamlComment(value: string): string {
+  let quote = "";
+  for (let i = 0; i < value.length; i++) {
+    const char = value[i];
+    if (quote === '"' && char === "\\") { i++; continue; }
+    if (char === '"' || char === "'") {
+      if (!quote) quote = char;
+      else if (quote === char && !(char === "'" && value[i + 1] === "'")) quote = "";
+    } else if (char === "#" && !quote && (i === 0 || /\s/.test(value[i - 1]))) {
+      return value.slice(0, i).trimEnd();
+    }
+  }
+  return value;
+}
+
+const NO_FAST_SCALAR = Symbol("not a stable scalar");
+const QUOTED_SCALAR = Symbol("quoted scalar");
+
+/** Only scalar forms whose value can be predicted independently of the app. */
+function stableScalarValue(source: string): unknown {
+  const value = stripYamlComment(source).trim();
+  if (!value || value === "~" || value === "null" || value === "Null" || value === "NULL") return null;
+  if (value === "[]") return [];
+  if (value === "{}") return {};
+  if (/^"(?:[^"\\]|\\.)*"$/.test(value) || /^'(?:[^']|'')*'$/.test(value)) {
+    // Any double-quoted escape is left to the audited parser rather than
+    // depending on YAML-version-specific escape support.
+    return value.startsWith('"') && value.includes("\\") ? NO_FAST_SCALAR : QUOTED_SCALAR;
+  }
+  if (/^(?:true|false|True|False|TRUE|FALSE)$/.test(value)) return /^true$/i.test(value);
+  if (/^-?(?:0|[1-9][0-9]*)$/.test(value)) {
+    const number = Number(value);
+    return Number.isSafeInteger(number) ? number : NO_FAST_SCALAR;
+  }
+  // Dates, floats, leading-zero integers, yes/on, tags and multiline
+  // indicators stay on the audited parser. Plain strings containing colon-space
+  // or a document marker are also refused.
+  if (/^[-+]?[0-9]/.test(value)) return NO_FAST_SCALAR;
+  if (/^(?:yes|no|on|off|y|n)$/i.test(value)) return NO_FAST_SCALAR;
+  // Explicit tags, anchors, aliases, directives and multiline indicators are
+  // never treated as plain strings. Unknown punctuation is also refused: the
+  // fast path is an allowlist, not a attempt to emulate the YAML grammar.
+  if (/^[!&*|>%@`]/.test(value)) return NO_FAST_SCALAR;
+  if (/^[-?:](?:[ \t]|$)/.test(value)) return NO_FAST_SCALAR;
+  if (/:[ \t]|[ \t]#|^(?:---|\.\.\.)(?:[ \t]|$)/.test(value)) return NO_FAST_SCALAR;
+  return value;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function isPortableReadValue(value: unknown): boolean {
+  return value === null || typeof value === "string" || typeof value === "boolean"
+    || (typeof value === "number" && Number.isFinite(value))
+    || (Array.isArray(value) && value.length === 0)
+    || (isPlainObject(value) && Object.keys(value).length === 0);
+}
+
+/**
+ * Read-only YAML fast path. Any native rejection, unexpected shape or unsafe
+ * key falls back to parseFrontmatter so error text and fail-closed behavior do
+ * not depend on the Obsidian version. `nativeParse` receives only the YAML
+ * region, never the prose.
+ */
+export function parseFrontmatterForRead(
+  raw: string,
+  nativeParse?: (yaml: string) => unknown,
+): Record<string, unknown> | null {
+  const doc = splitDocument(raw);
+  if (doc.frontmatter === null) return null;
+  const simpleEntries = simpleScalarEntries(doc.frontmatter);
+  if (doc.frontmatter.trim() && simpleEntries === undefined) {
+    return parseFm(doc.frontmatter).root;
+  }
+  if (nativeParse && simpleEntries?.length) {
+    try {
+      const value: unknown = nativeParse(doc.frontmatter);
+      const entries = isPlainObject(value) ? Object.entries(value) : [];
+      const sameKeys = isPlainObject(value) && entries.length === simpleEntries.length
+        && simpleEntries.every(([key]) => Object.prototype.hasOwnProperty.call(value, key));
+      let safe = isPlainObject(value) && sameKeys && entries.every(([key]) =>
+        key !== "__proto__" && key !== "constructor" && key !== "prototype");
+      if (safe && isPlainObject(value)) {
+        for (const [key, expected] of simpleEntries) {
+          const actual = value[key];
+          if (!isPortableReadValue(actual)) { safe = false; break; }
+          if (expected === QUOTED_SCALAR) {
+            if (typeof actual !== "string") { safe = false; break; }
+          } else if (JSON.stringify(actual) !== JSON.stringify(expected)) { safe = false; break; }
+        }
+      }
+      if (safe && isPlainObject(value)) return value;
+    } catch {
+      // Duplicate keys and malformed YAML are reported by the audited parser
+      // below, preserving the plugin's existing diagnostics.
+    }
+  }
+  return parseFm(doc.frontmatter).root;
+}
+
 /** Bytes that property edits may change. Prose edits deliberately do not
  * invalidate an open form. Throws when an opening YAML region is unterminated. */
 export function metadataPrefix(raw: string): string {
