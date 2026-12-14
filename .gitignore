@@ -30,3 +30,6 @@ Thumbs.db
 # Obsidian workspace state (example vault content is kept)
 example-vault/.obsidian/workspace.json
 example-vault/.obsidian/workspace-mobile.json
+
+# 本地交付产物（changes.patch / bundle / 构建副本），不入库
+build-v0.3.0/
