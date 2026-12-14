@@ -13,7 +13,10 @@ export class MoxuSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName("当前作品").setDesc("工作台命令默认打开此作品。也可在顶部切换。").addDropdown((dropdown) => {
       for (const project of this.plugin.projects) dropdown.addOption(project.path, project.title);
       dropdown.setValue(this.plugin.settings.activeProject ?? "");
-      dropdown.onChange(async (value) => { await this.plugin.selectProject(value); });
+      dropdown.onChange(async (value) => {
+        const switched = await this.plugin.selectProject(value);
+        if (!switched) dropdown.setValue(this.plugin.currentProject?.path ?? "");
+      });
     });
 
     new Setting(containerEl)

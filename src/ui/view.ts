@@ -81,7 +81,7 @@ export class MoxuView extends ItemView {
   private outlineDraftGuard?: () => boolean;
 
   /** Run before any navigation that can change the active chapter. */
-  private canLeaveCurrentChapter(): boolean {
+  canLeaveCurrentChapter(): boolean {
     return !this.outlineDraftGuard || this.outlineDraftGuard();
   }
   private latestChapters(): ChapterRecord[] {
@@ -442,7 +442,12 @@ export class MoxuView extends ItemView {
     for (const p of this.plugin.projects) {
       select.createEl("option", { text: p.title, value: p.path, attr: p.path === project.path ? { selected: "" } : {} });
     }
-    select.addEventListener("change", () => void this.plugin.selectProject(select.value));
+    select.addEventListener("change", () => {
+      const target = select.value;
+      void this.plugin.selectProject(target).then(() => {
+        if (this.plugin.currentProject?.path !== target) select.value = this.plugin.currentProject?.path ?? "";
+      });
+    });
     const actions = titleRow.createDiv({ cls: "moxu-header-actions" });
     // Both header variants stay in the DOM; the container width decides which
     // one shows, so dragging a pane never rebuilds the view.

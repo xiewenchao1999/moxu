@@ -237,10 +237,17 @@ export default class MoxuPlugin extends Plugin {
     this.notifyProjectChanged();
   }
 
-  async selectProject(path: string) {
+  /** Project switches invalidate every inline outline editor in every view. */
+  canLeaveProject(): boolean {
+    return this.app.workspace.getLeavesOfType(VIEW_TYPE_MOXU)
+      .every((leaf) => !(leaf.view instanceof MoxuView) || leaf.view.canLeaveCurrentChapter());
+  }
+
+  async selectProject(path: string): Promise<boolean> {
     const project = this.projects.find((p) => p.path === path);
     if (!project) throw new Error("找不到作品索引，请重新扫描。");
     const switched = this.currentProject?.path !== path;
+    if (switched && !this.canLeaveProject()) return false;
     this.snapshotGate.begin(project.path);
     this.snapshot = undefined;
     this.currentProject = project;
@@ -248,6 +255,7 @@ export default class MoxuPlugin extends Plugin {
     await this.saveSettings();
     await this.reloadSnapshot();
     this.notifyProjectChanged(switched ? "project-switch" : undefined);
+    return true;
   }
 
   async reloadSnapshot(freshReads = false): Promise<VaultSnapshot | undefined> {
@@ -480,7 +488,11 @@ export default class MoxuPlugin extends Plugin {
       dailyGoal: this.settings.defaultDailyGoal,
     };
     this.projects = [project, ...this.projects.filter((p) => p.path !== indexPath)];
-    await this.selectProject(indexPath);
+    const switched = await this.selectProject(indexPath);
+    if (!switched) {
+      new Notice(`作品索引已${mode === "adopt" ? "接管" : "创建"}，但当前章纲尚未保存，暂未切换；先保存或取消草稿，再从作品下拉选择它。`, 10000);
+      return;
+    }
     if (mode === "new" && scaffold) {
       // Standard folders up front: later notes never need a mkdir detour.
       for (const name of PROJECT_SUBFOLDERS) await this.repo.createFolder(`${folder}/${name}`);
@@ -866,7 +878,10 @@ export default class MoxuPlugin extends Plugin {
     if (!file) { new Notice("请先打开一篇 Markdown 笔记。"); return; }
     // A note from another project needs its own snapshot before the form opens.
     const owner = this.projectForPath(file.path);
-    if (owner && owner.path !== this.currentProject?.path) await this.selectProject(owner.path);
+    if (owner && owner.path !== this.currentProject?.path) {
+      const switched = await this.selectProject(owner.path);
+      if (!switched) return;
+    }
     const chapter = this.snapshot?.chapters.find((item) => item.path === file.path);
     if (chapter) { await this.editChapterProperties(chapter); return; }
     const entity = this.snapshot?.entities.find((item) => item.path === file.path);

@@ -1,5 +1,205 @@
 # 验证记录
 
+## 第十七轮：Obsidian 1.15.0 兼容与性能审计（2026-12-14）
+
+本节只记录本轮新增证据；第十六轮及更早数字属于各自构建，不回改历史结论。基线为 `07efc9ecd65c40cf0fc1fcf44a8b3de3459044ec80f248da501a4b28861dc125`（`fix(ui,navigation,manifest): 修复章节切换与边界反馈并调整兼容下限`，分支 `main`，领先 `origin/main` 3 个提交）。本轮未提交、未推送，未修改 git config。
+
+### 结论与问题
+
+- 未发现 1.15.0 API 缺失、1.16+ 专属调用或性能回退证据；发现并修复 **1 个 P1 项目切换草稿守卫绕过**，以及独立复核指出的 **2 个同类 P2 调用方误继续**。除此之外未改运行时行为，未做依赖升级、视觉改版或性能重构。
+- 1.15.0 应用本体已实际运行并加载当前最终 `main.js`，不再只是“相邻版本 + 类型声明”。证据仅覆盖 Windows 11、隔离临时 vault 与本记录列出的流程，不证明所有平台、所有插件组合或未来版本。
+- 1.15.0 的属性表单 Escape 直接关闭后，会话草稿可在重开时逐字恢复；这符合第八轮已记录的设计，不是“Escape 必须弹确认”的新缺陷。X、遮罩与“取消”仍走放弃确认。草稿只存在当前插件进程内存，插件禁用、退出或崩溃后不保留。
+- 独立只读复核先指出“关闭视图后迟到失败”缺少专门用例，已补；随后发现 P2 调用方问题，已补返回值契约与回归，复核结论 **closed**。复核不是全量逐行审计，未验证极端并发和所有入口。
+
+### 本轮新发现问题与修复
+
+| 级别 | 触发条件 | 修复前证据 / 根因 | 修复 | 回归与残余风险 |
+|---|---|---|---|---|
+| P1 | 行内章纲有未保存输入时，从“切换作品”下拉选择另一作品；跟随当前笔记也可触发 | 1.15.1 实测：活动项目已变为 `雾港/雾港.md`，但 `inlineEditingPath` 仍是 `__parity_drafts__/正文/a.md`，旧 textarea 和标题 `a` 留在已删除项目上；后续刷新也不重建。根因是 `canLeaveCurrentChapter` 只用于章节导航，`selectProject` 直接清空快照并通知 project-switch，而监听器在 `inlineEditingPath` 非空时跳过 render | 插件级 `canLeaveProject()` 检查所有工作台 leaf；`selectProject` 仅在目标与当前项目不同且守卫拒绝时返回 `false`，不清理旧快照、不保存新项目；当前项目重选不拦截。主视图与设置下拉在拒绝后恢复实际 `currentProject` | `project-switch-draft.test.ts` 旧实现第一项实际失败（B 覆盖 A），修复后通过；1.15.0 与 1.15.1 最终 bundle 均实测“项目不变、下拉回退、textarea 与值保留”，取消后可切到目标作品。外部直接调用其他未检查的异步入口仍需遵守 `selectProject` 返回值 |
+| P2 | 跨项目打开属性时被草稿守卫拦截 | 旧 `selectProject` 正常 resolve，`editProperties` 会继续从旧 `snapshot` 查找并可能打开错误笔记表单 | `selectProject(): Promise<boolean>`；`editProperties` 收到 `false` 立即返回 | 变异为忽略 `false` 后，测试精确观察到旧章节 `editChapterProperties` 被调用 1 次；恢复后通过 |
+| P2 | 新建/接管作品后立即被脏章纲阻止切换 | 旧流程会继续为旧作品创建剩余目录、生成 Bases、激活视图并提示成功 | `writeProject` 在 `false` 时明确提示“作品索引已创建/接管，但暂未切换”，停止 scaffold、Bases、激活和原成功提示；已落盘的新作品索引保留，不做跨文件回滚 | 变异为忽略 `false` 后，`createFolder` 由预期 2 次增至 11 次；恢复后测试通过。索引已创建但未进入该作品是显式状态，不是创建失败 |
+
+### 版本与构建身份
+
+| 项目 | 实际值 |
+|---|---|
+| 1.15.0 运行时 | UA `obsidian/1.15.0 Chrome/150.0.7871.250 Electron/43.8.4`；`Obsidian.exe` 文件版本 1.15.0；隔离复制的 1.15.0 exe/runtime + 1.15.0 应用 asar。仅在临时副本把 CLI 管道名改为 `obsidian-parity1150-` 以避开现有实例，未修改插件；该实例用 CDP 取证据，不使用官方 CLI |
+| 1.15.1 相邻回归 | CLI `1.15.1 (installer 1.15.0)`，窗口标题 `Obsidian 1.15.1`；同一 Electron/Chrome UA |
+| 精确 API 声明 | 官方 `obsidian-api` 在 1.15.0 发布前最后一次 `obsidian.d.ts` 提交 `9abd9605ce081383674aae1ed111c456edde0688`（2026-10-05，`Add FrontmatterValue.`），blob `10b31c4787fbc3ee4b228ca403165bbf865eb165`；306,430 bytes，SHA-256 `97C86417C893DB691E401FDFFD9026E348DC96DA6BFCFA5D49A301D7FE7542A0` |
+| npm 类型包 | 仓库仍为 `obsidian@1.16.0`，锁文件同为 1.16.0；临时比较包为 `obsidian@1.14.4`。npm 无精确 1.15.0 类型包，两者都不冒充 1.15.0 声明 |
+| 官方 asar | 1.15.0 `obsidian.asar` 24,553,884 bytes，SHA-256 `0E6383301078A798F0F3BDB42BDB606D904ADA77EAB8C8FC89DA533573979248`；与 `C:\Program Files\Obsidian\resources\obsidian.asar` 相同。只能说明当前 1.15.1 的渲染应用包与 1.15.0 相同，不能把 1.15.1 主进程/installer 当成 1.15.0 |
+| Node / 构建 | Node v22.14.0、npm 10.9.2、esbuild 0.28.x、TypeScript 5.8.3；`target: es2022`、CJS、`platform: browser`；外部模块仅 `obsidian`、`electron`、`@codemirror/*`、`node:crypto`、`node:fs/promises` |
+
+### API / 运行时审计
+
+用临时 `%TEMP%\moxu-parity-1.15.0\tsconfig.json` 继承仓库配置，将 `paths.obsidian` 覆盖为上述精确 1.15.0 声明，并把 `typeRoots` 指向仓库 `node_modules/@types`、`types: ["node"]`；对 `main.ts`、`src/**/*.ts`、`tests/**/*.ts` 执行 `tsc --noEmit -p ...`，**退出码 0**。未跳过文件、未降低 strict、未改断言。与 `obsidian@1.14.4` 声明比较仅 5 行注释差异，全部是 `sidedock` → `sidebar`，无签名变化。
+
+AST 清单共 **74 个条目**（按对象/成员/访问或调用归并，不是 74 个不同 API 的穷尽证明），覆盖：
+
+| 调用/能力 | 1.15.0 证据 | 1.15.0 实测 | 结论与失败影响 |
+|---|---|---|---|
+| `Workspace.revealLeaf`、`setActiveLeaf`、`getMostRecentLeaf`、`getLeaf`、`createLeafBySplit`、`getRightLeaf`、`getLeavesOfType`、`on`、`onLayoutReady` | 精确声明存在 | 均为 function；重复打开、上下章、下拉、非章节文件、空 leaf 通过 | `revealLeaf` 后仍显式 `setActiveLeaf(...,{focus:true})`；否则堆叠标签可能只改可见页而不改活动文件 |
+| `Vault.read/cachedRead/process/create/createFolder/delete/append/getFileByPath/getAbstractFileByPath/getMarkdownFiles/getFiles/getAllLoadedFiles/on` | 精确声明存在 | 均为 function；真实读取、创建、删除、`process` 与事件路径通过 | 读取失败保留 `readError`；`process` 内复核 YAML/正文版本，不吞掉写入冲突 |
+| `Vault.adapter.read/exists/process/getFullPath/write/rename/remove/rmdir/mkdir` | 精确声明及 DataAdapter 声明 | 关键方法为 function；隐藏规则重复安装、知识扫描通过 | `getFullPath` + `node:fs/promises.open(..., "wx")` 只用于隐藏文件独占创建；`adapter.process` 复核 hash/生成头，缺失时停止 |
+| `MetadataCache.getFirstLinkpathDest/getFileCache/on("changed"/"deleted")`、`FileManager.renameFile` | 精确声明存在 | function；知识扫描、链接解析与 3 个事件监听正常 | 事件只作缓存失效提示；每轮仍读原文并比较，不把事件丢失当成内容未变证明 |
+| `ItemView.registerEvent/register`、`Modal.onHistoryBack`、`Setting`、`TextComponent`、`Menu`、`FuzzySuggestModal`、`Plugin.loadData/saveData/registerView/addCommand` | 精确声明存在 | 视图、属性表单、设置、命令与加载链路实际运行；重载后监听不累积 | X/遮罩/取消由现有捕获与 `requestMoxuClose` 守卫；Esc 由原生路径关闭，属性中心靠会话草稿恢复兜底 |
+| `parseYaml` | 精确声明存在；源码保留不可用时回退 | 插件正常读取 YAML，章节 `frontmatter.title` 与哈希存在；未直接在渲染进程 `require("obsidian")` | 不能把全局没有 `parseYaml` 或 `Modal` 误判为缺失；它们是模块导出/构建期导入 |
+| `node:crypto.createHash`、`node:fs/promises.open` | esbuild 保留外部内置模块，桌面专用清单 | 均为 function；摘要与独占创建路径可用 | 仅限桌面；模块加载失败不属于纯 JS 摘要回退范围 |
+| 1.15.1 弃用/变化 | 官方发布说明：`Array#contains`/`String#contains` 弃用；`trashFile`/`promptForDeletion` 返回值变化 | 源码未调用这些数组/字符串方法或删除 API；`.contains(` 仅 DOM `classList`/节点关系 | 未发现由这些变化引入的问题；不据此声称所有第三方插件不受影响 |
+| 1.16+ 能力 | `FileManager.createNewNote`、`Plugin.registerPropertyType`、`property-menu`、新的 `Node#instanceOf` 用法等 | 源码检索未使用；类型包中的新声明未被调用 | 构建产物未发现把高版本专属 API 带入运行时；未做所有历史版本 API 的穷举证明 |
+
+#### 逐项调用清单
+
+标记：**D**=精确 1.15.0 声明存在；**T**=main/src/tests 全量 tsc 退出 0；**F**=1.15.0 运行时探测为 function；**R**=1.15.0 实际加载/读写/导航/表单等路径覆盖。R 不表示该成员的所有调用点都逐按钮点击。位置按文件归并，“等 N 处”是 AST 条目数，不是省略未检查的调用；全部源码均在 tsc 范围内。
+
+| 调用与位置 | 1.15.0 证据 / 实测 | 1.15.1 | 失败影响与验证边界 |
+|---|---|---|---|
+| `App.fileManager`<br>src/vault/knowledge-repository.ts:555 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 F | 代表路径 | 入口对象缺失会使对应仓库/布局能力不可用；初始化或相关命令失败。 |
+| `App.metadataCache`<br>src/vault/repository.ts:41<br>src/vault/knowledge-repository.ts:84<br>main.ts:980 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 入口对象缺失会使对应仓库/布局能力不可用；初始化或相关命令失败。 |
+| `App.vault`<br>src/vault/repository.ts:40<br>src/vault/knowledge-repository.ts:83<br>src/ui/view.ts:214 等 6 处<br>main.ts:142 等 10 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 入口对象缺失会使对应仓库/布局能力不可用；初始化或相关命令失败。 |
+| `App.workspace`<br>src/vault/repository.ts:651<br>src/ui/view.ts:139 等 9 处<br>main.ts:105 等 24 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 入口对象缺失会使对应仓库/布局能力不可用；初始化或相关命令失败。 |
+| `DataAdapter.exists`<br>src/vault/knowledge-repository.ts:145 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 隐藏规则读取/独占更新失败时必须停止，不得覆盖作者内容。 |
+| `DataAdapter.process`<br>src/vault/knowledge-repository.ts:594 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 隐藏规则读取/独占更新失败时必须停止，不得覆盖作者内容。 |
+| `DataAdapter.read`<br>src/vault/knowledge-repository.ts:569 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 隐藏规则读取/独占更新失败时必须停止，不得覆盖作者内容。 |
+| `FileManager.renameFile`<br>src/vault/knowledge-repository.ts:555 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 知识移动/链接更新不可用；本轮未执行真实移动，只有声明与类型证据。 |
+| `Menu.addItem`<br>src/ui/view.ts:595 等 19 处<br>main.ts:108 等 6 处 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 对应右键/更多菜单不可用；本轮未逐项打开并点击菜单。 |
+| `Menu.addSeparator`<br>main.ts:107 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 对应右键/更多菜单不可用；本轮未逐项打开并点击菜单。 |
+| `Menu.showAtMouseEvent`<br>src/ui/view.ts:589 等 6 处 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 对应右键/更多菜单不可用；本轮未逐项打开并点击菜单。 |
+| `MetadataCache.getFileCache`<br>src/vault/repository.ts:66 等 6 处<br>src/vault/knowledge-repository.ts:314 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 链接、别名与缓存失效判断退化；扫描仍读原文，事件不是唯一新鲜度来源。 |
+| `MetadataCache.getFirstLinkpathDest`<br>src/vault/repository.ts:106 等 3 处<br>src/vault/knowledge-repository.ts:246<br>main.ts:980 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 链接、别名与缓存失效判断退化；扫描仍读原文，事件不是唯一新鲜度来源。 |
+| `Modal.close`<br>src/ui/draft-guard.ts:20 等 3 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响弹窗关闭、草稿保留与生命周期；替换 close 的旧清理问题不再引入。 |
+| `Modal.containerEl`<br>src/ui/draft-guard.ts:51 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响弹窗关闭、草稿保留与生命周期；替换 close 的旧清理问题不再引入。 |
+| `Modal.contentEl`<br>src/ui/draft-guard.ts:33 等 3 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响弹窗关闭、草稿保留与生命周期；替换 close 的旧清理问题不再引入。 |
+| `Modal.modalEl`<br>src/ui/draft-guard.ts:25 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响弹窗关闭、草稿保留与生命周期；替换 close 的旧清理问题不再引入。 |
+| `Modal.onClose`<br>src/ui/modals.ts:78 等 2 处<br>src/ui/property-modal.ts:134 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响弹窗关闭、草稿保留与生命周期；替换 close 的旧清理问题不再引入。 |
+| `Modal.onHistoryBack`<br>src/ui/draft-guard.ts:46 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 影响弹窗关闭、草稿保留与生命周期；替换 close 的旧清理问题不再引入。 |
+| `Setting.addButton`<br>src/ui/settings.ts:19 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.addDropdown`<br>src/ui/settings.ts:13<br>src/ui/property-modal.ts:255 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.addExtraButton`<br>src/ui/modals.ts:180 等 2 处<br>src/ui/property-modal.ts:309 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.addSlider`<br>src/ui/settings.ts:39 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.addText`<br>src/ui/settings.ts:47<br>src/ui/modals.ts:167 等 3 处<br>src/ui/property-modal.ts:244 等 5 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.addTextArea`<br>src/ui/property-modal.ts:326 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.addToggle`<br>src/ui/settings.ts:25 等 2 处<br>src/ui/modals.ts:226<br>src/ui/property-modal.ts:319 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.controlEl`<br>src/ui/property-modal.ts:242 等 3 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.setDesc`<br>src/ui/settings.ts:13 等 8 处<br>src/ui/modals.ts:180 等 3 处<br>src/ui/property-modal.ts:237 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.setName`<br>src/ui/settings.ts:13 等 8 处<br>src/ui/modals.ts:167 等 4 处<br>src/ui/property-modal.ts:237 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `Setting.settingEl`<br>src/ui/property-modal.ts:240 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响设置或属性表单对应控件；声明/类型通过不等于逐控件鼠标验收。 |
+| `TextComponent.getValue`<br>src/ui/settings.ts:55 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 影响文本值读取、回填或变更；保存仍经独立 YAML 版本校验。 |
+| `TextComponent.inputEl`<br>src/ui/settings.ts:54<br>src/ui/modals.ts:183<br>src/ui/property-modal.ts:246 等 9 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响文本值读取、回填或变更；保存仍经独立 YAML 版本校验。 |
+| `TextComponent.onChange`<br>src/ui/settings.ts:64<br>src/ui/modals.ts:170 等 3 处<br>src/ui/property-modal.ts:278 等 4 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响文本值读取、回填或变更；保存仍经独立 YAML 版本校验。 |
+| `TextComponent.setPlaceholder`<br>src/ui/settings.ts:51<br>src/ui/modals.ts:169 等 3 处<br>src/ui/property-modal.ts:276 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响文本值读取、回填或变更；保存仍经独立 YAML 版本校验。 |
+| `TextComponent.setValue`<br>src/ui/settings.ts:51 等 2 处<br>src/ui/modals.ts:169 等 3 处<br>src/ui/property-modal.ts:245 等 5 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响文本值读取、回填或变更；保存仍经独立 YAML 版本校验。 |
+| `TFile.basename`<br>src/vault/repository.ts:66 等 15 处<br>src/vault/knowledge-repository.ts:268 等 2 处<br>main.ts:133 等 4 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 路径、扩展名、父目录或 mtime/size 用于分类、定位和写入保护；错误会导致读错文件或拒绝写入。 |
+| `TFile.extension`<br>src/vault/knowledge-repository.ts:199 等 8 处<br>main.ts:128 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 路径、扩展名、父目录或 mtime/size 用于分类、定位和写入保护；错误会导致读错文件或拒绝写入。 |
+| `TFile.name`<br>src/vault/knowledge-repository.ts:553 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 路径、扩展名、父目录或 mtime/size 用于分类、定位和写入保护；错误会导致读错文件或拒绝写入。 |
+| `TFile.parent`<br>src/vault/repository.ts:246 等 2 处<br>src/ui/view.ts:709 等 3 处<br>main.ts:132 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 路径、扩展名、父目录或 mtime/size 用于分类、定位和写入保护；错误会导致读错文件或拒绝写入。 |
+| `TFile.path`<br>src/vault/repository.ts:151 等 32 处<br>src/vault/knowledge-repository.ts:112 等 24 处<br>src/ui/view.ts:215 等 4 处<br>main.ts:130 等 18 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 路径、扩展名、父目录或 mtime/size 用于分类、定位和写入保护；错误会导致读错文件或拒绝写入。 |
+| `TFile.stat`<br>src/vault/repository.ts:258 等 12 处<br>src/vault/knowledge-repository.ts:285 等 4 处<br>main.ts:882 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 路径、扩展名、父目录或 mtime/size 用于分类、定位和写入保护；错误会导致读错文件或拒绝写入。 |
+| `TFolder.name`<br>src/ui/view.ts:713<br>main.ts:124 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 用于目录识别与候选目录；误判会使目录创建/文件菜单目标错误。 |
+| `TFolder.path`<br>src/vault/repository.ts:239<br>src/ui/view.ts:709 等 2 处<br>main.ts:124 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 用于目录识别与候选目录；误判会使目录创建/文件菜单目标错误。 |
+| `Vault.adapter`<br>src/vault/knowledge-repository.ts:145 等 7 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.append`<br>src/vault/knowledge-repository.ts:516 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.cachedRead`<br>src/vault/repository.ts:331<br>src/vault/knowledge-repository.ts:295<br>src/ui/view.ts:1650 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.create`<br>src/vault/repository.ts:177<br>src/vault/knowledge-repository.ts:177 等 5 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.createFolder`<br>src/vault/repository.ts:138<br>src/vault/knowledge-repository.ts:149 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.delete`<br>src/vault/knowledge-repository.ts:506 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.getAbstractFileByPath`<br>src/vault/repository.ts:113<br>src/vault/knowledge-repository.ts:142 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.getAllLoadedFiles`<br>src/vault/repository.ts:237<br>main.ts:542 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.getFileByPath`<br>src/vault/repository.ts:118 等 6 处<br>src/vault/knowledge-repository.ts:134 等 24 处<br>src/ui/view.ts:1647<br>main.ts:155 等 7 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.getFiles`<br>src/vault/knowledge-repository.ts:199 等 4 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.getMarkdownFiles`<br>src/vault/repository.ts:65 等 7 处<br>src/vault/knowledge-repository.ts:265 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.on`<br>src/ui/view.ts:214 等 4 处<br>main.ts:142 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.process`<br>src/vault/repository.ts:619 等 2 处<br>src/vault/knowledge-repository.ts:407 等 4 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.read`<br>src/vault/repository.ts:142 等 5 处<br>src/vault/knowledge-repository.ts:136 等 13 处<br>main.ts:1166 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Vault.readBinary`<br>src/vault/knowledge-repository.ts:292 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 读取、扫描、创建、追加或删除失败应显式报错；不得绕过哈希与生成标记。 |
+| `Workspace.createLeafBySplit`<br>main.ts:396 | 精确 1.15.0 d.ts 存在；D+T；未逐项实机 | 未逐项 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.detachLeavesOfType`<br>main.ts:166 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.getActiveFile`<br>src/ui/view.ts:139 等 7 处<br>main.ts:410 等 7 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.getLeaf`<br>src/vault/repository.ts:651<br>main.ts:289 等 4 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.getLeavesOfType`<br>main.ts:151 等 6 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.getMostRecentLeaf`<br>main.ts:313 等 3 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.getRightLeaf`<br>main.ts:301 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.on`<br>src/ui/view.ts:213<br>main.ts:105 等 3 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.onLayoutReady`<br>main.ts:145 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.revealLeaf`<br>main.ts:292 等 4 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.rightSplit`<br>main.ts:306 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `Workspace.rootSplit`<br>src/ui/view.ts:235<br>main.ts:313 等 4 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响打开、激活、侧栏和布局；重点防止 reveal 后 activeLeaf 仍旧、旧请求覆盖新项目。 |
+| `WorkspaceLeaf.getRoot`<br>src/ui/view.ts:235<br>main.ts:320 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响笔记装载、视图恢复与主/侧栏归属；失败会表现为空白、重复标签或焦点不一致。 |
+| `WorkspaceLeaf.openFile`<br>src/vault/repository.ts:651<br>main.ts:347 等 3 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响笔记装载、视图恢复与主/侧栏归属；失败会表现为空白、重复标签或焦点不一致。 |
+| `WorkspaceLeaf.setViewState`<br>main.ts:290 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响笔记装载、视图恢复与主/侧栏归属；失败会表现为空白、重复标签或焦点不一致。 |
+| `WorkspaceLeaf.view`<br>src/ui/view.ts:1335<br>main.ts:413 等 2 处 | 精确 1.15.0 d.ts 存在；D+T；1.15.0 R | 代表路径 | 影响笔记装载、视图恢复与主/侧栏归属；失败会表现为空白、重复标签或焦点不一致。 |
+| `Workspace.setActiveLeaf(leaf,{focus:true})`<br>`src/ui/interaction-model.ts:156`；`main.ts:353` | D+T；1.15.0 F/R；1.15.1 R | 代表路径/未逐项已在证据中区分 | 堆叠标签中显式激活目标；缺失会导致可见页与 activeFile 不一致。 |
+| `Plugin.registerView/addRibbonIcon/addSettingTab/addCommand/registerEvent/loadData/saveData`<br>`main.ts:50-161,169-181` | D+T；1.15.0 R/F；1.15.1 R | 代表路径/未逐项已在证据中区分 | 插件入口、命令、视图、设置与事件注册；失败会导致功能不可用或设置不保存。 |
+| `ItemView.getViewType/getDisplayText/getIcon/onOpen/onClose/register/registerEvent/contentEl/leaf`<br>`src/ui/view.ts:188-229,1908-1915` | D+T；1.15.0 R；1.15.1 R | 代表路径/未逐项已在证据中区分 | 工作台装载、事件注册、渲染和关闭清理；关闭后迟到导航不得再报错/重绘。 |
+| `Modal.open/app/titleEl/scope`、`Notice`<br>`src/ui/modals.ts`、`src/ui/property-modal.ts`、`src/ui/draft-guard.ts` | D+T；1.15.0 R；1.15.1 R | 代表路径/未逐项已在证据中区分 | 弹窗与反馈；未逐项覆盖所有 Prompt/Confirm 文案和键盘路径。 |
+| `normalizePath`、`setIcon`、`setTooltip`<br>`src/vault/repository.ts`、`src/vault/knowledge-repository.ts`、`src/ui/icons.ts`、`src/ui/view.ts` | D+T；1.15.0 R（路径/图标/提示随视图渲染） | 代表路径/未逐项已在证据中区分 | 路径规范化、图标与按钮提示；`setTooltip` 会改 aria-label，调用后需重设导航标签。 |
+| `parseYaml`<br>`src/domain/native-yaml.ts:10` | D+T；1.15.0 间接 R（章节 YAML 正常读取） | 代表路径/未逐项已在证据中区分 | 原生 YAML 加速/兼容解析；异常或形状不符时回退原解析器，不用于放宽写入校验。 |
+| `MetadataCache.offref`、`Vault.offref`（通过窄接口）<br>`src/vault/knowledge-repository.ts:92-127` | D+T；1.15.0/1.15.1 重载后监听数为 3 | 代表路径/未逐项已在证据中区分 | 注销错误会积累监听；本轮观察数量，不证明极端重载下全部 emitter 类型均无竞争。 |
+| `DataAdapter.getFullPath`<br>`src/vault/knowledge-repository.ts:605-612` | D+T；1.15.0 F/R（隐藏规则） | 代表路径/未逐项已在证据中区分 | 把 vault 相对路径交给桌面独占创建；非桌面或不支持时停止，不越界拼接任意路径。 |
+| `node:crypto.createHash`、`node:fs/promises.open`<br>`src/knowledge/sha256.ts`、`src/vault/knowledge-repository.ts:70,612` | 1.15.0 F/R；1.15.1 R | 代表路径/未逐项已在证据中区分 | 只读摘要与隐藏文件 `wx` 创建；加载失败不落入纯 JS 摘要回退，独占创建 EEXIST 不覆盖。 |
+| DOM/平台：`ResizeObserver`、`localStorage`、`navigator.clipboard`、`window.confirm`<br>`src/ui/view.ts`、`main.ts`、`src/ui/draft-guard.ts` | D（DOM lib）；1.15.0 视图 R；剪贴板/确认框未逐项实测 | 代表路径/未逐项已在证据中区分 | 宽度监听、今日字数、复制草稿与放弃确认；API 不可用时按现有降级/错误提示处理，不等同 Obsidian 版本声明。 |
+
+| `FuzzySuggestModal`：`getItems/getItemText/onChooseItem`<br>`src/ui/modals.ts:82-95,342-354` | D+T；1.15.0 仅类加载，未逐项打开全部选择器 | 未逐项 | 章节/伏笔/目录选择；未覆盖每个 Suggest 的键盘、空列表和取消路径。 |
+| `PluginSettingTab.display/containerEl`<br>`src/ui/settings.ts:9-103` | D+T；1.15.0 设置窗口曾打开，未逐项操作全部控件 | 未逐项 | 设置页渲染和修改；加载失败降级另有 7 项设置测试。 |
+| Obsidian DOM 扩展：`createDiv/createEl/createSpan/empty/addClass/toggleClass/setText/setAttr/appendText`<br>`src/ui/view.ts`、`property-modal.ts`、`modals.ts`、`draft-guard.ts`（522 处相关 DOM 成员匹配） | 精确 1.15.0 d.ts 与 DOM lib；T；1.15.0/1.15.1 表单和视图 R | 代表路径 | 这些是 Obsidian 对 HTMLElement/Document 的声明扩展，不是 1.16+ 专属调用；本轮没有逐元素验证所有页面。 |
+| `activeWindow/activeDocument` 全局运行时用法<br>UI 以显式 `window/document` 与元素 `ownerDocument` 为主 | 精确 d.ts/DOM lib；T；1.15.0 单窗口 R；多窗口未测 | 未测多窗口 | 多窗口/弹出窗口的事件归属和焦点仍未闭环；不声称已验证。 |
+
+### 真实行为与数据安全
+
+仅使用 `%TEMP%\moxu-parity-1.15.0\instance\vault`，原始内容只有 `书/书.md` 与两章；未打开或写入私人 vault。1.15.0 初次直接打开未登记临时库时停在启动页，登记临时库并选择“信任仓库作者并启用插件”后正常加载；先前的进程退出与 CLI 管道冲突属于隔离启动配置问题，不是插件异常。
+
+| 流程 | 1.15.0 结果 |
+|---|---|
+| 初始化 | 识别 `书/书.md` 与 2 章，`readError=null`，两章均有 `contentSha256`；初始无工作台 leaf，随后主区域与右侧栏均成功打开 |
+| 导航 | A→B→C、末章提示、A 连点两次到 B、章节下拉到 C 均通过；重复打开 A 前后 markdown leaf 均为 1；切到非章节 `书/书.md` 后当前作品不切换；完成后 pending=0 |
+| 属性草稿 | X 显示“放弃尚未保存的修改？”；继续编辑保留输入；放弃后关闭且文件不变。Esc 后直接关闭，重开显示恢复横幅且标题值逐字一致，文件 SHA-256 不变 |
+| YAML CAS | 合成章在读取后同时修改 YAML 标题与正文，旧 `metadataSha256` 保存被“属性区在读取后已变化”拒绝，外部 YAML/正文均保留；载入最新版本后只更新目标标题，外部新增正文仍保留 |
+| 知识库 | 初始化、扫描、索引重建与 `_moxu/AGENTS.md` 生成通过；本轮临时项目使扫描数为 7，二次扫描同为 7；无解析中断 |
+| 隐藏规则 | `.trae/rules/moxu-knowledge.md` 首次创建与重复安装通过；该目录被 Obsidian 索引隐藏，后续清理同时使用磁盘检查 |
+| 插件重载 | 禁用/启用后重新加载 200 章项目，3 个知识事件监听保持为 3；没有累积。视图在重载时按既有布局恢复，本轮不把测试中主动开关视图造成的 leaf 数变化当成泄漏 |
+
+1.15.1 / Windows 11 / `example-vault`：
+
+- 重载当前基线 bundle 后，重复打开同一目标前后 markdown leaf 均为 1；非章节活动文件不切项目；空白 leaf 不导致异常；注入 `cachedRead`/`read` 失败后该章保留在 3 章快照且 `readError="injected cached read failure"`，解除注入后恢复。
+- Esc 草稿恢复：唯一标记逐字恢复、保存按钮为“保存修改（1）”、文件不变；随后 X→“放弃修改并关闭”成功，无残留 Modal。
+- 完整应用重启后：插件加载、当前项目 `雾港/雾港.md`、3 章、3 个知识事件监听、1 个工作台 leaf、35 个 `moxu-writing:` 命令；知识扫描 22 条、22 active、2 needsReview、`knowledgeWarning=null`。`dev:errors` 为 **No errors captured**。
+- 26 篇 example-vault Markdown 在本轮 1.15.1 回归前后 SHA-256 集合完全一致：**0 changed / 0 missing / 0 added**；测试只主动修改过临时 1.15.0 合成章。插件 `data.json` 因测试调用 `selectProject` 被补写默认值，已恢复到 HEAD；用户原有 `example-vault/.obsidian/appearance.json` 改动保持原样。
+- 长 CLI 脚本第一次因超过 Windows 命令行传参范围而无回传，改为从临时文件读取后又发现测试项目目录重叠触发自动跟随；这些失败均不计为产品缺陷。改用互不嵌套的合成项目并关闭 `followActiveNote` 后，最终取得以下有效证据：
+  - 慢打开 + 项目切换：切换前 `pending=1`，切到 project-two 后释放旧请求，`pending=0`、项目保持 two、旧 focus 不恢复；随后 `renderWriteHero` 按 two 的当前章节回填 confirmed，不是旧请求写入。
+  - 打开失败 + 重试：首次注入失败后停留 A、focus/confirmed=A、pending=0、报告 1 次；再次点击成功到 B，pending=0。
+  - 正文草稿：A 的编辑器写入唯一未保存标记，切到 B 后再回 A，文本逐字保留；这是 Obsidian 编辑器 leaf 保留，不写入文件。
+  - 行内章纲：脏 textarea 存在时点击下一章，`openChapter` 调用 0 次、活动文件仍为 A、textarea 和值保留并显示提示。项目切换入口的同类绕过则被实际复现并修复，见上表。
+- “改名/删除后旧邻居”在本轮一次未正确隔离的脚本中出现过 `calls=0`，但活动项目已被测试跟随切到其他目录，**该次不作为独立通过证据**；现有判据仍由 `interaction-model` 回归和第十六轮真实改名/删除记录支撑。变化/问题/前一章卡片等入口本轮只核对共享 `navigateToChapter` 调用链，未逐按钮重新点击。
+
+### 性能测量（不混用口径）
+
+| 环境与样本 | 缓存/读取条件 | p50 | p95 | max | 说明 |
+|---|---|---:|---:|---:|---|
+| 1.15.0，200 章合成项目，9 次 | `reloadSnapshot(false)`，首次预热后走 `cachedRead` 与精确原文/hash 复用 | **5.4 ms** | **28.7 ms** | 28.7 ms | Obsidian 渲染进程内墙钟；包含项目发现与快照刷新，不是磁盘强制读取、UI 渲染或启动 |
+| 同上，5 次 | `reloadSnapshot(true)`，每轮 `vault.read` 强制读取 | **318.1 ms** | **362.9 ms** | 362.9 ms | 强制读取/重解析路径，不能与热缓存数字比较或宣称同样达标 |
+| Node v22.14.0，200 章 / 202,406 bytes，9 次 | 真实 `NovelRepository` + 内存 vault/read mock，热缓存 | **2.13 ms** | **3.02 ms** | 3.02 ms | 仅算法/缓存参考，不含真实 metadataCache、磁盘、Electron JIT 或 UI |
+| 同上，5 次 | 同一内存 mock 的 `freshReads=true` | **2.04 ms** | **2.20 ms** | 2.20 ms | “强制读取”仍只是内存读取，不代表真实磁盘的 318 ms；本轮热/强制样本差异很小，不据此推断读取优化收益 |
+| 1.15.1，`雾港` 3 章，9 次 | `tests/benchmarks/obsidian-runtime.mjs snapshot`，热缓存 | **2.4 ms** | **7.0 ms** | 7.0 ms | 仅 3 章，不与 200 章样本比较 |
+| 1.15.1，启动分解一次 | CLI `dev:startup` | `communityPlugins.moxu-writing` **94.2 ms**；`communityPlugins` 97.3 ms；报告 total 1,939.6 ms | — | — | 单次插件初始化/启动分解，不是完整首屏可交互墙钟；`total` 与 paint 时间戳口径不能自行相减成结论 |
+
+本轮没有发现可复现的性能异常或有依据的优化收益，因此**没有修改缓存、哈希、读取或渲染策略**。200 章热缓存样本的长尾与历史一样存在，不能用单次 max 推断稳定帧时间；未测 5,000 章 UI 滚动、大章编辑、真实网络盘/杀毒软件、冷启动到可交互。
+
+### 新增回归与独立复核
+
+- `tests/interaction-model.test.ts` 新增“ignores a late open failure after the view was closed”：进行中的章节打开未决时关闭视图，随后 reject；断言不调用 `reportError`、不在关闭后 `render`。
+- 变异验证：临时删除 catch/then 中的 `if (!this.closed)` 后，该测试按预期失败（render 多调用 1 次）；恢复两处守卫后通过。单独删除 `onClose` 中的 `navigationGeneration++` 时，`closed` 与 `projectGeneration` 仍能阻断该场景，测试通过；因此该用例证明的是关闭后副作用防护，不声称单独覆盖每一代 generation 的必要性。
+- 既有 pending 测试可在删除 finally 归还时失败；项目切换、旧点击失败、render 二次异常也有定向覆盖。YAML CAS 由 `repository-write-safety.test.ts` 的正文变化/YAML 变化/缺哈希回归和本轮 1.15.0 故障实测共同支撑；`repository-race.test.ts` 只覆盖 `SnapshotGate`，不能说成它覆盖了 CAS。
+- `tests/project-switch-draft.test.ts` 最终 **5 项**：脏项目切换阻止、干净切换允许、当前项目重选不拦、跨项目属性调用方停止、新建/接管被拦后的显式提示与停止后续工作。`tests/_obsidian-stub.ts` 只补测试所需 Plugin/Modal/Setting 等基础类；`vitest.config.ts` 的 `resolveId` 只在测试导入 `../main` 时选择 `main.ts`，不进入 esbuild 生产配置。
+- 独立复核最初“未见可证实 P0/P1/P2”的结论只覆盖其当时抽查范围；随后同一复核发现上述 P2，已逐项证实、修复并确认 closed。最终结论仍不是全量无问题证明，未覆盖极端并发、所有测试有效性、移动端/Sync/长期使用。
+
+### 清理、最终门禁与未实测
+
+- 1.15.0 临时库中的 `__parity1150_flow__`、`__parity1150_perf__`、`_moxu`、测试生成的 `.trae/rules/moxu-knowledge.md`、早期失败脚本留下的空 `正文/` 及空知识目录均已删除；`app.vault.getFiles()`/`getAllLoadedFiles()` 与文件系统双重检查无残留，只剩原始 3 篇 Markdown，且 SHA-256 与实验前一致。
+- 所有 asar 解包均在 `%TEMP%\moxu-parity-1.15.0` 下；曾误删仓库根 `main.js` 的事故已在基线阶段用 Git 恢复，最终 blob 与基线一致。临时实例、运行时副本和证据文件不属于仓库交付物。
+- 最终门禁（2026-12-14）：`npm test -- --reporter=dot` 退出码 0，**26 个测试文件 / 351 项通过**；`npm run typecheck`、精确 1.15.0 声明的全量 `tsc --noEmit -p %TEMP%\moxu-parity-1.15.0\tsconfig.json`、`npm run build`、`node --check main.js`、`git diff --check` 均退出码 0。diff 检查只有既有 LF→CRLF 提示，无 whitespace error。
+- 最终生产 `main.js`：**406,390 bytes**，SHA-256 `DEEBB29F66297D92C5491E1E9D51392D7B48D2454231BDA992E4A78677B1C775`；根目录与 `example-vault/.obsidian/plugins/moxu-writing/main.js` 的字节数、SHA-256 和 Git blob 全部一致，blob 为 `d001b1fc73fa111f05009c15650f8165aa1a032dadcdb7f94ece7f4088b890c1`。`manifest.json` 两处均为 358 bytes、SHA-256 `DD9CEEB28B52ECC3C369B0EDE95748E09CD8E1A78C4295BC3CB43B84504EDCC0`、blob `150ce9ae976b43c0e7234e6e44b6511d79ca1fa84a2c57db7cbd260559a4eecb`，`minAppVersion=1.15.0`。`main.js` 与 example-vault 副本已在最终构建后同步；相对基线的变化仅为本轮项目切换守卫及调用方处理。
+- 未实测：macOS/Linux 的 1.15.0、Windows 其他版本、其他主题/第三方插件组合、多窗口/弹出窗口完整流程、移动端（明确不支持）、Obsidian Sync 双端冲突、真实作者手稿、网络盘/权限故障、杀毒软件、长期运行与极端并发、所有命令弹窗的逐按钮端到端遍历。完整重启通过不等于长期无竞争证明，1.15.1 通过也不代表所有更新版本已验证。
+
 ## 第十六轮：右侧栏章节导航（2026-12-13）
 
 ### 根因与修复

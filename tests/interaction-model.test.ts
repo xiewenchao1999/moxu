@@ -323,6 +323,28 @@ describe("chapter navigation controller", () => {
     expect((h.view as unknown as { pendingNavigations: number }).pendingNavigations).toBe(0);
   });
 
+  it("ignores a late open failure after the view was closed", async () => {
+    let rejectOpen!: (error: Error) => void;
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    const opening = new Promise<boolean>((_resolve, reject) => { rejectOpen = reject; });
+    const h = harness(async () => { markStarted(); return opening; });
+    Object.assign(h.view, {
+      unregisterWords: vi.fn(),
+      refreshTimer: undefined,
+      resizeObserver: undefined,
+    });
+    h.navigate(paths[1]);
+    await started;
+    await (h.view as unknown as { onClose(): Promise<void> }).onClose();
+    h.render.mockClear();
+    rejectOpen(new Error("late open failure"));
+    await h.flush();
+    await h.flush();
+    expect(h.reportError).not.toHaveBeenCalled();
+    expect(h.render).not.toHaveBeenCalled();
+  });
+
   it("does not let a stale failure restore focus after a newer click", async () => {
     let rejectFirst!: (error: Error) => void;
     let markFirstStarted!: () => void;
