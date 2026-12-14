@@ -13,11 +13,11 @@
 
 | 项目 | 一手材料中确认的优点 | 本项目的取舍 |
 |---|---|---|
-| [Longform](https://github.com/kevboh/longform) | 项目索引、可排序场景、字数目标、工作流编译；明确不修改场景正文，只写索引 | 采用“有序手稿 + 编译导出”；不使用集中式场景清单，避免索引与文件失联 |
+| [Longform](https://github.com/kevboh/longform) | 项目索引、可排序场景、字数目标、工作流编译；明确不修改场景正文，只写索引 | 采用“有序手稿 + 原生 Markdown”；不使用集中式场景清单，避免索引与文件失联 |
 | [WebNovel Assistant](https://github.com/HatanoChihiro/obsidian-webnovel-assistant) | 中文字数、章节导航、伏笔阶段、时间线、沉浸写作、校对等中文连载需求 | 只做中文字数和伏笔证据；不复制大型仪表盘、计时、OBS、校对和网络词库 |
 | [NovelSmith](https://github.com/palchung/obsidian-novelsmith) | 强调 Markdown/文件树是真相、场景迁移、上下文 Wiki、编译清理 | 不采用隐藏场景 ID、合并稿同步和章内场景标记，降低旧稿锁定与同步风险 |
 | [StoryLine](https://github.com/PixeroJan/obsidian-storyline) | 场景板、时间线、情节线、Setup/Payoff、Codex 双向引用、自定义字段 | 采用“埋设/兑现章节 + 未回收提醒”；不做复杂绘图、Subway Map、PDF/DOCX、Scrivener 导入 |
-| [Word-Smith](https://github.com/Sadsnake1/word-smith) | 无账号、无 AI/遥测；普通笔记保存结构；导出与修订工作流 | 采用隐私边界和普通文件；不做 HTTP、修订分支、排版和多格式导出 |
+| [Word-Smith](https://github.com/Sadsnake1/word-smith) | 无账号、无 AI/遥测；普通笔记保存结构；修订工作流 | 采用隐私边界和普通文件；不做 HTTP、修订分支、排版和多格式发布文件 |
 
 这些项目的功能广度不是本项目的目标。共同风险是：私有索引、隐藏 ID、合并编辑同步、自动修改大量属性，以及卸载后结构难以还原。墨序选择更小的闭环。
 
