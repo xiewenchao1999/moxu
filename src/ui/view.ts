@@ -34,6 +34,7 @@ import {
   resolveCompanionTab,
   densityRowHeight,
   effectiveDensity,
+  resolveDensity,
   selectAllVisible,
   selectRange,
   batchSelectionSummary,
@@ -292,6 +293,9 @@ export class MoxuView extends ItemView {
     this.contentEl.addClass("moxu-view");
     this.contentEl.toggleClass("moxu-view-sidebar", this.isSidebarView());
     this.compact = this.contentEl.clientWidth > 0 && this.contentEl.clientWidth < 560;
+    // 视图偏好只决定新会话的初始值，之后由页内控件即时切换。
+    this.density = resolveDensity(this.plugin.settings?.viewPrefs?.listDensity);
+    this.companionTab = resolveCompanionTab(this.plugin.settings?.viewPrefs?.sidebarTab);
     if (this.compact && this.isSidebarView()) this.companionTab = "write";
     this.register(this.plugin.onProjectChanged((reason) => {
       if (reason === "project-switch") {
@@ -465,6 +469,7 @@ export class MoxuView extends ItemView {
       attr: {
         role: "tab",
         "aria-selected": active ? "true" : "false",
+        id: `moxu-tab-${id}`,
         "aria-controls": `moxu-panel-${id}`,
         "aria-label": `${meta.label}${count !== undefined ? `，${count}` : ""}`,
         "data-tab": id,
@@ -849,10 +854,11 @@ export class MoxuView extends ItemView {
     menu.addItem((item) => item.setTitle("新建作品").onClick(() => void this.plugin.createProject()));
     menu.addItem((item) => item.setTitle("接管现有作品").onClick(() => void this.plugin.adoptProject()));
     if (this.project) {
-      menu.addItem((item) => item.setTitle("进入写作模式").onClick(() => void this.plugin.enterWritingMode()));
-      menu.addItem((item) => item.setTitle("打开写作伴侣侧栏").onClick(() => void this.plugin.openCompanion()));
+      menu.addItem((item) => item.setTitle("写作模式").onClick(() => void this.plugin.toggleWritingMode()));
+      menu.addItem((item) => item.setTitle("排版…").onClick(() => void this.plugin.openReadingLayout()));
+      menu.addItem((item) => item.setTitle("打开资料侧栏").onClick(() => void this.plugin.openCompanion()));
     }
-    menu.addItem((item) => item.setTitle("生成 Bases 视图").onClick(() => this.run(() => this.plugin.generateBases())));
+    menu.addItem((item) => item.setTitle("生成或更新 Bases 视图").onClick(() => this.run(() => this.plugin.generateBases())));
     if (this.project) menu.addItem((item) => item.setTitle("作品设置").onClick(() => this.plugin.editProject(this.project!)));
     menu.addItem((item) => item.setTitle("跟随当前笔记所在作品")
       .setChecked(this.plugin.settings.followActiveNote)
@@ -1110,7 +1116,7 @@ export class MoxuView extends ItemView {
       head.createSpan({
         cls: "moxu-muted",
         text: subtotal
-          ? `${subtotal.chapterCount} 章 · ${subtotal.actual.toLocaleString()} / ${subtotal.planned.toLocaleString()} 字`
+          ? `${subtotal.chapterCount} 章 · ${subtotal.actual.toLocaleString()} 字${subtotal.planned > 0 ? ` / 计划 ${subtotal.planned.toLocaleString()}` : " · 未设计划"}`
           : "0 章",
       });
       if (!group.chapters.length) {
@@ -1120,7 +1126,7 @@ export class MoxuView extends ItemView {
           .addEventListener("click", () => void this.plugin.createChapter(group.arcPath ? { arcPath: group.arcPath } : {}));
         continue;
       }
-      const rows = section.createDiv({ cls: "moxu-plan-rows" });
+      const rows = section.createDiv({ cls: "moxu-plan-items" });
       for (const chapter of group.chapters) this.renderPlanRow(rows, chapter, chapters, visiblePaths);
     }
 
@@ -1159,12 +1165,11 @@ export class MoxuView extends ItemView {
     const progress = wordProgress(chapter.wordCount, chapter.plannedWordCount);
     const statusLabel = this.statusLabel(chapter.status);
     const row = container.createDiv({
-      cls: `moxu-plan-row ${chapter.path === this.outlineChapterPath ? "is-selected" : ""} ${chapter.path === this.currentChapter(all)?.path ? "is-current" : ""}`,
+      cls: `moxu-plan-item ${chapter.path === this.outlineChapterPath ? "is-selected" : ""} ${chapter.path === this.currentChapter(all)?.path ? "is-current" : ""}`,
       attr: {
         "data-path": chapter.path,
         "data-density": this.density,
         tabindex: "0",
-        role: "button",
         style: `--moxu-row-height:${densityRowHeight(this.density)}px`,
       },
     });
@@ -1203,19 +1208,19 @@ export class MoxuView extends ItemView {
         void this.prepareReorderPreview(source, chapter.path, edge);
       });
     }
-    row.createSpan({ cls: "moxu-plan-order", text: Number.isFinite(chapter.order) ? String(chapter.order) : "—" });
+    row.createSpan({ cls: "moxu-plan-item-order", text: Number.isFinite(chapter.order) ? String(chapter.order) : "—" });
     const dot = row.createSpan({ cls: `moxu-status-dot status-${chapter.status ?? "unknown"}`, attr: { "aria-hidden": "true", title: statusLabel } });
     dot.setAttribute("data-status", statusLabel);
-    const main = row.createDiv({ cls: "moxu-plan-row-main" });
-    const title = main.createEl("button", { cls: "moxu-plan-row-title", text: chapter.title, attr: { title: "打开正文" } });
+    const main = row.createDiv({ cls: "moxu-plan-item-main" });
+    const title = main.createEl("button", { cls: "moxu-plan-item-title", text: chapter.title, attr: { title: "打开正文" } });
     title.addEventListener("click", (event) => {
       event.stopPropagation();
       void this.plugin.openChapter(chapter.path);
     });
-    const meta = main.createDiv({ cls: "moxu-plan-row-meta" });
+    const meta = main.createDiv({ cls: "moxu-plan-item-meta" });
     meta.createSpan({ text: statusLabel });
     meta.createSpan({
-      cls: "moxu-plan-row-count",
+      cls: "moxu-plan-item-count",
       text: progress.hasTarget ? `${progress.actual} / ${progress.planned}` : `${chapter.wordCount} 字 · 未设目标`,
     });
     if (chapter.arc) meta.createSpan({ text: this.plugin.repo.displayTitle(chapter.arc) });
@@ -1232,7 +1237,7 @@ export class MoxuView extends ItemView {
       if (event.key === "Enter") {
         event.preventDefault();
         void this.plugin.openChapter(chapter.path);
-      } else if (event.key === " ") {
+      } else if (event.key === " " && this.multiSelect) {
         event.preventDefault();
         this.toggleRowSelection(chapter.path, visiblePaths, event.shiftKey);
       }
@@ -1855,10 +1860,7 @@ export class MoxuView extends ItemView {
     actions.createEl("button", { cls: "moxu-button", text: "记录变化" }).addEventListener("click", () => void this.plugin.createChange(undefined, entity.path));
     actions.createEl("button", { cls: "moxu-link", text: "查看全部变化" }).addEventListener("click", () => {
       this.changeCharacter = entity.path;
-      this.tab = "threads";
-      this.threadSubview = "changes";
-      this.tabTouched = true;
-      this.render();
+      void this.openMainAt("threads", (view) => { view.threadSubview = "changes"; });
     });
 
     // 正文摘录：默认收起，按需读取，不进入扫描热路径。
@@ -1979,6 +1981,43 @@ export class MoxuView extends ItemView {
     this.tabTouched = true;
     if (options.advanced) this.projectAdvancedOpen = true;
     if (options.stats) this.projectAdvancedOpen = false;
+    this.render();
+  }
+
+  /** 侧栏触发跨页动作时，切到主区域执行，避免两套导航状态。 */
+  private async openMainAt(tab: ToolTab, configure?: (view: MoxuView) => void) {
+    if (!this.isSidebarView()) {
+      this.tab = tab;
+      configure?.(this);
+      this.tabTouched = true;
+      this.render();
+      return;
+    }
+    const leaf = await this.plugin.activateView();
+    const view = leaf.view;
+    if (!(view instanceof MoxuView)) return;
+    view.tab = tab;
+    configure?.(view);
+    view.tabTouched = true;
+    view.render();
+  }
+
+  public showThreads(subview: ThreadSubview, sensitive = false) {
+    this.tab = "threads";
+    this.threadSubview = subview;
+    this.tabTouched = true;
+    if (sensitive) {
+      this.sensitiveEnabled = true;
+      void this.refreshSensitive();
+      return;
+    }
+    this.render();
+  }
+
+  public showBibleCast() {
+    this.tab = "bible";
+    this.bibleSubview = "cast";
+    this.tabTouched = true;
     this.render();
   }
 
@@ -2439,10 +2478,7 @@ export class MoxuView extends ItemView {
     }
     const all = card.createEl("button", { cls: "moxu-link moxu-panel-foot-link", text: "查看全部变化" });
     all.addEventListener("click", () => {
-      this.tab = "threads";
-      this.threadSubview = "changes";
-      this.tabTouched = true;
-      this.render();
+      void this.openMainAt("threads", (view) => { view.threadSubview = "changes"; });
     });
   }
 
@@ -2521,11 +2557,10 @@ export class MoxuView extends ItemView {
               text: (field ?? chapter.summary ?? "标题匹配").slice(0, 140),
             });
             row.addEventListener("click", () => {
-              this.tab = "plan";
-              this.outlineChapterPath = chapter.path;
-              this.planDetailOpen = true;
-              this.tabTouched = true;
-              this.render();
+              void this.openMainAt("plan", (view) => {
+                view.outlineChapterPath = chapter.path;
+                view.planDetailOpen = true;
+              });
             });
           }
         },

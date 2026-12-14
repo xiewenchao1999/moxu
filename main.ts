@@ -161,6 +161,10 @@ export default class MoxuPlugin extends Plugin {
     command("open-lookup", "写作：打开资料（检索当前作品）", () => this.openLookup());
     command("reading-layout", "写作：排版", () => this.openReadingLayout());
     command("batch-edit", "规划：批量修改状态或所属卷", () => this.openBatchMode());
+    command("open-checks", "线索：打开核对（结构/文本/提及/敏感词）", () => this.openChecks());
+    command("open-cast-matrix", "设定：打开人物出场表", () => this.openCastMatrix());
+    command("open-stats", "作品：打开统计", () => this.openProjectStats());
+    command("sensitive-check", "线索：敏感词自查（默认关闭，可开启）", () => this.openSensitiveCheck());
     this.addCommand({
       id: "selection-to-change",
       name: "线索：将选中文字记为人物变化证据",
@@ -454,16 +458,6 @@ export default class MoxuPlugin extends Plugin {
     const leaf = await this.activateView();
     const view = leaf.view;
     if (!(view instanceof MoxuView)) return;
-    view.enterWritingMode();
-    const active = this.app.workspace.getActiveFile();
-    const ordered = sortChapters(this.snapshot?.chapters ?? []);
-    const target = ordered.find((chapter) => chapter.path === active?.path) ?? ordered[0];
-    if (target) {
-      const existing = this.app.workspace.getLeavesOfType("markdown")
-        .find((candidate) => !this.isLeafInSidebar(candidate) && this.leafFile(candidate)?.path === target.path);
-      if (existing) await this.revealChapterLeaf(existing);
-      else await this.openChapter(target.path);
-    }
     const exit = () => {
       const el = view.contentEl;
       el.removeClass("is-writing-mode");
@@ -481,8 +475,19 @@ export default class MoxuPlugin extends Plugin {
       event.preventDefault();
       exit();
     };
-    document.addEventListener("keydown", onKey, true);
+    // 先登记写作模式，再渲染，退出条才会随第一次渲染出现。
     this.writingMode = { exit };
+    document.addEventListener("keydown", onKey, true);
+    view.enterWritingMode();
+    const active = this.app.workspace.getActiveFile();
+    const ordered = sortChapters(this.snapshot?.chapters ?? []);
+    const target = ordered.find((chapter) => chapter.path === active?.path) ?? ordered[0];
+    if (target) {
+      const existing = this.app.workspace.getLeavesOfType("markdown")
+        .find((candidate) => !this.isLeafInSidebar(candidate) && this.leafFile(candidate)?.path === target.path);
+      if (existing) await this.revealChapterLeaf(existing);
+      else await this.openChapter(target.path);
+    }
   }
 
   exitWritingMode(): void {
@@ -969,6 +974,22 @@ export default class MoxuPlugin extends Plugin {
     if (companion?.view instanceof MoxuView) companion.view.showLookup();
   }
 
+  /** 打开线索 → 核对；敏感词默认关闭，需作者自行开启。 */
+  private async openChecks(): Promise<void> {
+    const leaf = await this.activateView();
+    if (leaf.view instanceof MoxuView) leaf.view.showThreads("checks");
+  }
+
+  private async openCastMatrix(): Promise<void> {
+    const leaf = await this.activateView();
+    if (leaf.view instanceof MoxuView) leaf.view.showBibleCast();
+  }
+
+  private async openSensitiveCheck(): Promise<void> {
+    const leaf = await this.activateView();
+    if (leaf.view instanceof MoxuView) leaf.view.showThreads("checks", true);
+  }
+
   /** 规划页进入多选批量模式。 */
   private async openBatchMode(): Promise<void> {
     const leaf = await this.activateView();
@@ -1193,6 +1214,11 @@ export default class MoxuPlugin extends Plugin {
         else await this.openNote(path);
       },
       reloadTarget: options.reloadTarget ?? (() => this.reloadPropertyTarget(target.path)),
+      onRemoveUnknown: async (path, keys, expected) => {
+        await this.repo.removePropertyKeys(path, keys, expected);
+        await this.reloadSnapshot();
+        this.notifyProjectChanged();
+      },
       onWrite: options.onWrite,
       saveLabel: options.saveLabel,
     }).open();

@@ -1,5 +1,6 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type MoxuPlugin from "../../main";
+import { TEMPLATE_KINDS, type TemplateKind } from "../domain/templates";
 
 export class MoxuSettingTab extends PluginSettingTab {
   constructor(app: App, private plugin: MoxuPlugin) { super(app, plugin); }
@@ -37,6 +38,90 @@ export class MoxuSettingTab extends PluginSettingTab {
       .setDesc("启动后若已选择作品，在右侧边栏打开本章上下文。关闭后仍可从命令面板或作品菜单手动打开。")
       .addToggle((toggle) => toggle.setValue(this.plugin.settings.autoOpenCompanion).onChange(async (value) => {
         await this.plugin.setAutoOpenCompanion(value);
+      }));
+
+    containerEl.createEl("h3", { text: "界面" });
+    new Setting(containerEl)
+      .setName("列表密度默认值")
+      .setDesc("规划页与设定列表的初始行高；仍可在页内切换。≤430px 时自动退回标准档。")
+      .addDropdown((dropdown) => {
+        dropdown.addOption("dense", "紧凑（32px）");
+        dropdown.addOption("standard", "标准（44px）");
+        dropdown.addOption("comfy", "宽松（56px）");
+        dropdown.setValue(this.plugin.settings.viewPrefs.listDensity);
+        dropdown.onChange(async (value) => {
+          await this.plugin.setViewPrefs({ listDensity: value === "dense" || value === "comfy" ? value : "standard" });
+          this.display();
+        });
+      });
+    new Setting(containerEl)
+      .setName("侧栏默认分段")
+      .setDesc("打开写作伴侣时先显示本章、资料还是更多；不影响主区五页。")
+      .addDropdown((dropdown) => {
+        dropdown.addOption("write", "本章");
+        dropdown.addOption("lookup", "资料");
+        dropdown.addOption("more", "更多");
+        dropdown.setValue(this.plugin.settings.viewPrefs.sidebarTab);
+        dropdown.onChange(async (value) => {
+          await this.plugin.setViewPrefs({ sidebarTab: value === "lookup" || value === "more" ? value : "write" });
+        });
+      });
+    new Setting(containerEl)
+      .setName("显示“本次”")
+      .setDesc("Header 第一行的会话字数；只在本机内存累计，关闭 Obsidian 即归零。")
+      .addToggle((toggle) => toggle.setValue(this.plugin.settings.viewPrefs.showSessionGoal).onChange(async (value) => {
+        await this.plugin.setViewPrefs({ showSessionGoal: value });
+      }));
+    new Setting(containerEl)
+      .setName("正文排版")
+      .setDesc("行距、段距、首行缩进与字号只作用于墨序打开的正文，写入 data.json，不改笔记。")
+      .addButton((button) => button.setButtonText("打开排版…").onClick(() => void this.plugin.openReadingLayout()))
+      .addButton((button) => button.setButtonText("恢复默认").onClick(async () => {
+        await this.plugin.resetReaderPrefs();
+        new Notice("已恢复默认排版并跟随 Obsidian。", 5000);
+      }));
+
+    containerEl.createEl("h3", { text: "新建模板" });
+    const templateLabels: Record<TemplateKind, string> = {
+      chapter: "章节", character: "人物", location: "地点", rule: "规则", foreshadow: "伏笔",
+    };
+    containerEl.createEl("p", {
+      cls: "moxu-settings-note",
+      text: "每行一个 YAML 字段，例如 status: draft。只允许该类型 schema 内字段；未知字段会在新建预览中列出并忽略。模板只影响新建，不改已有文件。",
+    });
+    for (const kind of TEMPLATE_KINDS) {
+      new Setting(containerEl)
+        .setName(`${templateLabels[kind]}模板`)
+        .addTextArea((area) => {
+          area.setPlaceholder("每行一个 YAML 字段")
+            .setValue(this.plugin.settings.templates[kind] ?? "");
+          area.inputEl.rows = 3;
+          area.inputEl.addEventListener("blur", () => {
+            void this.plugin.saveTemplate(kind, area.getValue());
+          });
+        })
+        .addButton((button) => button.setButtonText("清除").onClick(async () => {
+          await this.plugin.saveTemplate(kind, "");
+          this.display();
+        }));
+    }
+
+    containerEl.createEl("h3", { text: "敏感词自查" });
+    new Setting(containerEl)
+      .setName("词表路径")
+      .setDesc("vault 内 .txt 或 .md 文件；一行一词，# 开头为注释。只保存路径，不复制词表内容。")
+      .addText((text) => {
+        text.setPlaceholder("素材/敏感词.txt")
+          .setValue(this.plugin.settings.sensitiveWordListPath ?? "");
+        text.inputEl.addEventListener("blur", () => {
+          void this.plugin.saveSensitiveListPath(text.getValue().trim() || undefined);
+        });
+      })
+      .addButton((button) => button.setButtonText("检查").onClick(async () => {
+        const load = await this.plugin.loadSensitiveList();
+        if (!load) new Notice("尚未设置词表路径。", 5000);
+        else if (load.status === "ok") new Notice(`词表可读：${load.path}，共 ${load.list.words.length} 词。`, 6000);
+        else new Notice(load.message, 8000);
       }));
 
     new Setting(containerEl)
