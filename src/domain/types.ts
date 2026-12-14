@@ -21,7 +21,6 @@ export interface ProjectRecord {
   folder: string;
   title: string;
   chapterFolder: string;
-  exportFolder: string;
   dailyGoal: number;
   /** 全书目标字数；可选，只用于进度与每日配额推导，不写入章节。 */
   wordTarget?: number;

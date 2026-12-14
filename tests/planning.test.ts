@@ -87,7 +87,7 @@ describe("planning readiness", () => {
 describe("premise save and project switching", () => {
   const project = (path: string, premise?: string): ProjectRecord => ({
     path, folder: path.split("/").slice(0, -1).join("/"), title: path,
-    chapterFolder: "正文", exportFolder: "导出", dailyGoal: 1000, premise,
+    chapterFolder: "正文", dailyGoal: 1000, premise,
   });
 
   it("updates the project cache after saving and survives A→B→A", () => {

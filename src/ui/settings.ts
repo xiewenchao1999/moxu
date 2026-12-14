@@ -95,6 +95,6 @@ export class MoxuSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("数据与卸载")
-      .setDesc("卸载插件不会删除章节、人物、伏笔、order 或导出文件。作品索引与 Bases 也是普通 Markdown/YAML。");
+      .setDesc("卸载插件不会删除章节、人物、伏笔或 order。作品索引与 Bases 也是普通 Markdown/YAML。");
   }
 }

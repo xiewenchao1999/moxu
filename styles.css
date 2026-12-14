@@ -2525,7 +2525,6 @@ body,
 /* Narrow pane: the compact companion rules, now keyed to the view width. */
 @container moxu (max-width: 560px) {
   :is(.moxu-view, .modal) .moxu-writing-button,
-  :is(.moxu-view, .modal) .moxu-export-button,
   :is(.moxu-view, .modal) .moxu-stats {
     display: none;
   }
@@ -3630,41 +3629,6 @@ body,
 .moxu-welcome-advanced-actions { display: flex; flex-wrap: wrap; gap: var(--moxu-space-2); margin-top: var(--moxu-space-2); }
 .moxu-welcome-advanced > p { margin: var(--moxu-space-2) 0 0; font-size: var(--moxu-fs-xs); }
 
-/* 导出预览 */
-.moxu-export-preview { width: min(720px, 92vw); }
-.moxu-export-preview-note { margin: 0 0 var(--moxu-space-3); color: var(--text-muted); font-size: var(--moxu-fs-sm); line-height: 1.6; }
-.moxu-export-preview-chapters { margin-bottom: var(--moxu-space-3); }
-.moxu-export-preview-chapters > summary { cursor: pointer; font-weight: 600; }
-.moxu-export-preview-list { max-height: 220px; overflow: auto; margin-top: var(--moxu-space-2); border: 1px solid var(--moxu-line-quiet); border-radius: var(--moxu-radius-sm); }
-.moxu-export-preview-row { display: flex; align-items: baseline; gap: var(--moxu-space-2); padding: 4px var(--moxu-space-2); border-bottom: 1px solid var(--moxu-line-quiet); font-size: var(--moxu-fs-sm); }
-.moxu-export-preview-row:last-child { border-bottom: 0; }
-.moxu-export-preview-index { color: var(--text-faint); font-variant-numeric: tabular-nums; }
-.moxu-export-preview-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.moxu-export-preview-words { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.moxu-export-preview-samples h3 { margin: 0 0 var(--moxu-space-2); font-size: var(--moxu-fs-sm); }
-.moxu-export-preview-sample { margin-bottom: var(--moxu-space-2); }
-.moxu-export-preview-sample pre { margin: 4px 0 0; padding: var(--moxu-space-2); border-radius: var(--moxu-radius-sm); background: var(--background-secondary); font-family: var(--font-text); font-size: var(--moxu-fs-sm); white-space: pre-wrap; }
-.moxu-export-preview-output { margin: var(--moxu-space-2) 0; font-size: var(--moxu-fs-sm); word-break: break-all; }
-
-@media print {
-  .moxu-view .moxu-header,
-  .moxu-view .moxu-tabs,
-  .moxu-view .moxu-toolbar,
-  .moxu-view .moxu-footer,
-  .moxu-view .moxu-today-progress,
-  .moxu-view .moxu-reorder-preview,
-  .moxu-view .moxu-proof-actions,
-  .moxu-view .moxu-writing-history,
-  .moxu-export-preview .modal-button-container,
-  .moxu-export-preview-note { display: none !important; }
-
-  .moxu-export-preview { width: auto; max-width: none; box-shadow: none; }
-  .moxu-export-preview-list { max-height: none; overflow: visible; }
-  .moxu-export-preview-sample pre { white-space: pre-wrap; font-size: 11pt; line-height: 1.7; }
-  .moxu-export-preview-chapters,
-  .moxu-export-preview-sample { break-inside: avoid; }
-}
-
 @media (max-width: 700px) {
   .moxu-thread-board { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
   .moxu-writing-history-body { font-size: var(--moxu-fs-xs); }
@@ -3677,28 +3641,4 @@ body,
   color: var(--text-muted);
   font-size: var(--moxu-fs-sm);
   line-height: 1.8;
-}
-
-@media print {
-  @page { size: A4; margin: 20mm; }
-
-  .moxu-view .moxu-panel,
-  .moxu-view .moxu-write-rail,
-  .moxu-view .moxu-chapter-rail { display: none !important; }
-
-  .moxu-export-preview-sample strong { break-after: avoid; }
-  .moxu-export-preview-samples h3 { margin-top: 0; }
-}
-
-@media print {
-  .moxu-view button { display: none !important; }
-}
-
-@media print {
-  /*
-   * 预览中每个章节块另起一页，等效需求里的“标题分页”；首章不分页（break-before: auto），
-   * 也不注入页码计数器。选择器直接命中章节块容器，而不是相邻兄弟或某段文字（Q5）。
-   */
-  .moxu-export-preview-samples > .moxu-export-preview-sample { break-before: page; }
-  .moxu-export-preview-samples > .moxu-export-preview-sample:first-of-type { break-before: auto; }
 }

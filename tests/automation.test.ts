@@ -3,9 +3,8 @@ import { nextChapterOrder, outlineSaveValues, rankChapterFolders, PROJECT_SUBFOL
 import { NovelRepository } from "../src/vault/repository";
 
 describe("chapter folder candidates", () => {
-  it("prefers direct children with Markdown and never offers the export folder", () => {
+  it("prefers direct children with Markdown", () => {
     const ranked = rankChapterFolders([
-      { path: "小说/雾港/导出", markdownCount: 12 },
       { path: "旧稿/章节", markdownCount: 30 },
       { path: "小说/雾港/正文", markdownCount: 3 },
       { path: "小说/雾港/人物", markdownCount: 2 },
@@ -17,7 +16,6 @@ describe("chapter folder candidates", () => {
   it("keeps the project folder itself when it holds the manuscript", () => {
     const ranked = rankChapterFolders([
       { path: "旧稿", markdownCount: 4 },
-      { path: "旧稿/导出", markdownCount: 1 },
     ], "旧稿");
     expect(ranked.map((candidate) => candidate.path)).toEqual(["旧稿"]);
   });
@@ -54,7 +52,7 @@ describe("inline outline save", () => {
 
 describe("project scaffold", () => {
   it("covers every folder later notes are written into", () => {
-    for (const name of ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "导出", "附件"]) {
+    for (const name of ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "附件"]) {
       expect(PROJECT_SUBFOLDERS).toContain(name);
     }
   });

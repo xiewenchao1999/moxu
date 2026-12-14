@@ -7,7 +7,6 @@ const paths: Record<string, string> = {
   checks: "M9 11l3 3L22 4 M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
   plus: "M12 5v14M5 12h14",
   sort: "M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 4v16",
-  export: "M12 3v12M7 10l5 5 5-5 M5 21h14",
   refresh: "M20 6v5h-5 M4 18v-5h5 M18.5 9A7 7 0 0 0 6 6.5L4 11 M5.5 15A7 7 0 0 0 18 17.5l2-4.5",
   arrow: "M9 18l6-6-6-6",
   book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",

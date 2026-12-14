@@ -54,7 +54,6 @@ const project: ProjectRecord = {
   folder: "书",
   title: "书",
   chapterFolder: "书",
-  exportFolder: "书/导出",
   dailyGoal: 1000,
 };
 
@@ -82,18 +81,6 @@ describe("chapter navigation from real Markdown metadata", () => {
 });
 
 describe("repository scan boundaries", () => {
-  it("does not ingest exports nested inside the chapter folder", async () => {
-    const { repo } = scanRepo({
-      [project.path]: "---\ntype: project\n---\n",
-      "书/第一章.md": "---\norder: 10\n---\n正文\n",
-      "书/导出/书-手稿.md": "# 书\n\n## 第一章\n\n上一次导出的整本书。\n",
-      "书/人物/林澈.md": "---\ntype: character\n---\n",
-    });
-    const snapshot = await repo.loadSnapshot(project);
-    expect(snapshot.chapters.map((chapter) => chapter.path)).toEqual(["书/第一章.md"]);
-    expect(snapshot.entities).toHaveLength(1);
-  });
-
   it("loads multiple evidence-linked change notes and preserves unresolved prior references", async () => {
     const { repo } = scanRepo({
       [project.path]: "---\ntype: project\n---\n",
@@ -170,11 +157,6 @@ prior: ["[[书/变化/前因#原因|旧称]]"]
       resolved: "书/变化/前因.md",
     });
     expect((change.formValues?.prior as Array<{ value: string }>).map((item) => item.value)).toEqual(["书/变化/前因"]);
-  });
-
-  it("refuses identical chapter and export folders instead of recursively exporting", async () => {
-    const { repo } = scanRepo({ [project.path]: "---\ntype: project\n---\n" });
-    await expect(repo.loadSnapshot({ ...project, exportFolder: "书" })).rejects.toThrow(/导出文件夹/);
   });
 
   it("does not treat an unclosed opening horizontal rule as invalid YAML", async () => {

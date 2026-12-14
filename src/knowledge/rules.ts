@@ -162,7 +162,7 @@ function detectScopes(files: readonly KnowledgeFile[]): Map<string, ProjectScope
   const bookRoots = new Set([...settingRoots].filter((root) => outlineRoots.has(root)));
   for (const file of files) {
     if (propertyValues(file, "type").includes("project")
-      && (propertyValues(file, "chapterFolder").length > 0 || propertyValues(file, "exportFolder").length > 0)) {
+      && propertyValues(file, "chapterFolder").length > 0) {
       const projectFolder = folder(file.path);
       const chapterFolder = propertyValues(file, "chapterFolder")[0]
         ?? `${projectFolder}/正文`;

@@ -138,7 +138,7 @@ obsidian rename path="书/人物/旧名.md" name="新名.md"
 obsidian move path="素材/新笔记.md" to="参考文献"
 \`\`\`
 
-命令退出码 0 不代表成功，必须读取输出；选项放在命令名之后。重命名/移动使用 \`obsidian rename|move\`，不要用文件系统 mv。CLI 的 orphans/deadends/all 是全库口径，墨序指标额外排除归档、模板、导出和 \`_moxu\`，两者数值不必相同。
+命令退出码 0 不代表成功，必须读取输出；选项放在命令名之后。重命名/移动使用 \`obsidian rename|move\`，不要用文件系统 mv。CLI 的 orphans/deadends/all 是全库口径，墨序指标额外排除归档、模板和 \`_moxu\`，两者数值不必相同。
 
 ## 验证
 

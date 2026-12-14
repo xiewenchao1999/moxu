@@ -64,7 +64,7 @@ describe("Chinese property schema", () => {
     expect(kindFromType("rule")).toBe("rule");
     expect(kindFromType("arc")).toBe("arc");
     expect(kindFromType(undefined)).toBe("unknown");
-    expect(propertyFieldsFor("project").map((f) => f.key)).toEqual(expect.arrayContaining(["chapterFolder", "exportFolder", "dailyGoal", "premise", "author", "valid_as_of"]));
+    expect(propertyFieldsFor("project").map((f) => f.key)).toEqual(expect.arrayContaining(["chapterFolder", "dailyGoal", "premise", "author", "valid_as_of"]));
     expect(propertyFieldsFor("character").find((f) => f.key === "author")?.options?.map((o) => o.value)).toEqual(["human", "agent"]);
     expect(propertyFieldsFor("chapter").find((f) => f.key === "valid_as_of")?.control).toBe("date");
     expect(propertyFieldsFor("foreshadow").map((f) => f.key)).toEqual(expect.arrayContaining(["planted", "payoff", "deadline", "status"]));

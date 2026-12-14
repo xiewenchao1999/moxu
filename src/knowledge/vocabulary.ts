@@ -131,7 +131,7 @@ export function defaultVocabulary(): Vocabulary {
     excludedPaths: [
       "(^|/)\\.obsidian/", "(^|/)\\.git/", "(^|/)\\.trash/", "(^|/)_moxu/",
       "(^|/)_模板/", "(^|/)_tools?/", "(^|/)_工具/", "(^|/)node_modules/",
-      "(^|/)导出/", "(^|/)exports?/", "(^|/)\\.screenshots/",
+      "(^|/)\\.screenshots/",
       "(^|/)_共享资料/教练记忆\\.md$", "(^|/)_共享资料/作者偏好\\.md$",
     ],
     archivePaths: ["(^|/)_归档/", "(^|/)_archive/", "(^|/)Archive/"],

@@ -50,14 +50,14 @@ describe("knowledge adversarial fixtures", () => {
     expect(conflicts.every((note) => note.state === "needs-review")).toBe(true);
   });
 
-  it("handles empty prose, unresolved links and exports inside chapter folders", () => {
+  it("handles empty prose, unresolved links and extra notes inside chapter folders", () => {
     const result = run([
       md("书/正文/第1章.md", ""),
-      md("书/正文/导出/手稿.md", "# 全稿"),
+      md("书/正文/附录/手稿.md", "# 全稿"),
       md("书/正文/第2章.md", "正文 [[不存在]]", { links: [{ raw: "不存在", unresolved: true }] }),
     ]);
     expect(result.metrics.unresolvedLinks).toBe(1);
-    expect(result.notes.some((note) => note.path.includes("导出"))).toBe(true);
+    expect(result.notes.some((note) => note.path.includes("附录"))).toBe(true);
     expect(result.notes.find((note) => note.path === "书/正文/第1章.md")?.size).toBe(0);
   });
 

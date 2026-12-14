@@ -514,7 +514,6 @@ export class MoxuView extends ItemView {
     writing.createSpan({ text: "写作模式" });
     writing.addEventListener("click", () => void this.plugin.enterWritingMode());
     this.iconButton(actions, "refresh", "刷新", () => void this.refresh());
-    this.iconButton(actions, "export", "导出干净 Markdown", () => this.run(() => this.plugin.exportManuscript())).addClass("moxu-export-button");
     const more = this.iconButton(actions, "more-horizontal", "作品与更多操作", () => this.projectMenu(more));
 
     const compactStats = header.createDiv({ cls: "moxu-compact-stats" });
@@ -675,7 +674,6 @@ export class MoxuView extends ItemView {
     if (this.project) {
       menu.addItem((item) => item.setTitle("进入写作模式").onClick(() => void this.plugin.enterWritingMode()));
       menu.addItem((item) => item.setTitle("打开写作伴侣侧栏").onClick(() => void this.plugin.openCompanion()));
-      menu.addItem((item) => item.setTitle("导出干净 Markdown").onClick(() => this.run(() => this.plugin.exportManuscript())));
     }
     menu.addItem((item) => item.setTitle("生成 Bases 视图").onClick(() => this.run(() => this.plugin.generateBases())));
     if (this.project) menu.addItem((item) => item.setTitle("作品设置").onClick(() => this.plugin.editProject(this.project!)));
@@ -793,7 +791,7 @@ export class MoxuView extends ItemView {
     steps.createEl("li", { text: "示例：先看看文件怎么组织，再决定新建还是接管。" });
     const format = wrap.createEl("button", { cls: "moxu-link moxu-welcome-format", text: "了解数据格式" });
     format.addEventListener("click", () => new InfoModal(this.app, "数据格式", [
-      "作品索引：type: project，含标题、正文文件夹、导出文件夹、每日目标，可选目标字数与截止日期。",
+      "作品索引：type: project，含标题、正文文件夹、每日目标，可选目标字数与截止日期。",
       "章节：type: chapter；计划字段 outline / goal / conflict / outcome / information / hook / plannedWordCount，事实字段 summary。",
       "人物、地点、规则、伏笔、变化都以原生 YAML 属性保存，可直接在 Obsidian 属性面板编辑。",
       "所有统计、看板与热力图都由笔记派生；派生数据可删除重建。",

@@ -14,23 +14,20 @@ export interface FolderCandidate {
 }
 
 /** Folders a new project gets in one step, so later notes never need mkdir. */
-export const PROJECT_SUBFOLDERS = ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "导出", "附件"] as const;
+export const PROJECT_SUBFOLDERS = ["正文", "人物", "地点", "世界观", "伏笔", "变化", "卷弧", "附件"] as const;
 
 /** Vault-level capture and shared knowledge folders for a fresh vault. */
 export const KNOWLEDGE_BASE_FOLDERS = ["00-收件箱", "素材", "参考文献", "附件"] as const;
 
 /**
  * Rank existing folders as chapter-folder candidates for a project folder.
- * Export folders and empty folders never win; direct children rank first.
+ * Empty folders never win; direct children rank first.
  */
 export function rankChapterFolders(candidates: readonly FolderCandidate[], projectFolder: string): FolderCandidate[] {
   const root = projectFolder.replace(/^\/+|\/+$/g, "");
-  const exportFolder = root ? `${root}/导出` : "导出";
   const direct = (path: string) => root !== "" && path.startsWith(`${root}/`) && !path.slice(root.length + 1).includes("/");
   return candidates
-    .filter((candidate) => candidate.markdownCount > 0
-      && candidate.path !== exportFolder
-      && !candidate.path.startsWith(`${exportFolder}/`))
+    .filter((candidate) => candidate.markdownCount > 0)
     .map((candidate) => ({ ...candidate, score: (direct(candidate.path) ? 100000 : 0) + candidate.markdownCount }))
     .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path, "zh-CN"))
     .map(({ path, markdownCount }) => ({ path, markdownCount }));

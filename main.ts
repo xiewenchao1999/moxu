@@ -5,7 +5,6 @@ import type { KnowledgeScanResult, Vocabulary } from "./src/knowledge/types";
 import { defaultVocabulary } from "./src/knowledge/vocabulary";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord, ReorderPlan } from "./src/domain/types";
 import { executeReorder, formatReorderFailure, planReorder } from "./src/domain/continuity";
-import { assertExportable, buildExportPreview, compileManuscript, safeFileName, uniquePath } from "./src/domain/export";
 import { toWikilink } from "./src/domain/properties";
 import { countWords, sortChapters } from "./src/domain/manuscript";
 import { applyPremiseSave, nextChapterOrder, outlineSaveValues, PROJECT_SUBFOLDERS } from "./src/domain/planning";
@@ -27,7 +26,6 @@ import { MoxuSettingTab } from "./src/ui/settings";
 import {
   ChapterSuggestModal,
   ConfirmModal,
-  ExportPreviewModal,
   FolderSuggestModal,
   ProjectModal,
   ReorderModal,
@@ -93,7 +91,6 @@ export default class MoxuPlugin extends Plugin {
     command("new-change", "新建人物变化记录", () => this.createChange());
     command("chapter-changes", "为当前章节记录人物选择与变化", () => this.createChangeForActiveChapter());
     command("reorder", "整理章节顺序（预览后写入 order）", () => this.openReorder());
-    command("export", "导出干净 Markdown 手稿", () => this.exportManuscript());
     command("generate-bases", "生成原生 Bases 视图", () => this.generateBases());
     command("knowledge-init", "初始化知识库目录（收件箱/素材/参考/附件）", () => this.initializeKnowledgeBase());
     command("knowledge-scan", "扫描知识库（只读预览）", () => this.scanKnowledge());
@@ -617,8 +614,6 @@ export default class MoxuPlugin extends Plugin {
   private async writeProject(mode: "new" | "adopt", title: string, folder: string, chapterFolder: string, scaffold: boolean) {
     folder = this.repo.assertVaultRelativePath(folder, "作品文件夹");
     chapterFolder = this.repo.assertVaultRelativePath(chapterFolder, "正文文件夹");
-    const exportFolder = this.repo.assertVaultRelativePath(`${folder}/导出`, "导出文件夹");
-    if (chapterFolder === exportFolder) throw new Error("正文文件夹和导出文件夹不能相同；请选择另一个正文目录。");
     if (mode === "adopt" && !this.repo.folderExists(folder)) throw new Error("作品文件夹不存在，请先选择已有目录。");
     const safe = title.replace(/[\\/:*?"<>|]/g, "-");
     const indexPath = `${folder}/${safe}.md`;
@@ -629,11 +624,11 @@ export default class MoxuPlugin extends Plugin {
     }
     const body = mode === "adopt"
       ? "由墨序只读接管。原有正文、属性和链接没有被批量修改。\n"
-      : `这里是作品首页。你可以自由添加梗概、主要人物、写作约定和链接。\n\n- 正文文件夹：\`${chapterFolder}\`\n- 章节使用 \`type: chapter\` 才会被识别；未标记时，正文文件夹内的 Markdown 也会自动作为旧稿读取。\n- 在墨序写作台整理顺序、查看上下文、登记伏笔并导出。\n`;
-    const content = `---\ntype: project\ntitle: ${JSON.stringify(title)}\nchapterFolder: ${JSON.stringify(chapterFolder)}\nexportFolder: ${JSON.stringify(exportFolder)}\ndailyGoal: ${this.settings.defaultDailyGoal}\npremise: null\n---\n# ${title}\n\n${body}`;
+      : `这里是作品首页。你可以自由添加梗概、主要人物、写作约定和链接。\n\n- 正文文件夹：\`${chapterFolder}\`\n- 章节使用 \`type: chapter\` 才会被识别；未标记时，正文文件夹内的 Markdown 也会自动作为旧稿读取。\n- 在墨序写作台整理顺序、查看上下文并登记伏笔。\n`;
+    const content = `---\ntype: project\ntitle: ${JSON.stringify(title)}\nchapterFolder: ${JSON.stringify(chapterFolder)}\ndailyGoal: ${this.settings.defaultDailyGoal}\npremise: null\n---\n# ${title}\n\n${body}`;
     await this.repo.create(indexPath, content);
     const project: ProjectRecord = {
-      path: indexPath, folder, title, chapterFolder, exportFolder,
+      path: indexPath, folder, title, chapterFolder,
       dailyGoal: this.settings.defaultDailyGoal,
     };
     this.projects = [project, ...this.projects.filter((p) => p.path !== indexPath)];
@@ -725,23 +720,15 @@ export default class MoxuPlugin extends Plugin {
       suggestOrder: (item) => suggestOrder(sortChapters(this.snapshot?.chapters ?? []), item.path),
       onSave: async (path, values, expected) => {
         let createdFolder: string | undefined;
-        for (const key of ["chapterFolder", "exportFolder"]) {
-          if (typeof values[key] === "string") {
-            const label = key === "chapterFolder" ? "正文文件夹" : "导出文件夹";
-            const folder = this.repo.assertVaultRelativePath(values[key], label);
-            // A folder the writer typed explicitly is created for them instead of
-            // sending them to the file tree; nothing existing is moved.
-            if (key === "chapterFolder" && !this.repo.folderExists(folder)) {
-              await this.repo.createFolder(folder);
-              createdFolder = folder;
-            }
-            values[key] = folder;
+        if (typeof values.chapterFolder === "string") {
+          const folder = this.repo.assertVaultRelativePath(values.chapterFolder, "正文文件夹");
+          // A folder the writer typed explicitly is created for them instead of
+          // sending them to the file tree; nothing existing is moved.
+          if (!this.repo.folderExists(folder)) {
+            await this.repo.createFolder(folder);
+            createdFolder = folder;
           }
-        }
-        const chapterFolder = typeof values.chapterFolder === "string" ? values.chapterFolder : this.currentProject?.chapterFolder;
-        const exportFolder = typeof values.exportFolder === "string" ? values.exportFolder : this.currentProject?.exportFolder;
-        if (chapterFolder && exportFolder && chapterFolder.replace(/\/$/, "") === exportFolder.replace(/\/$/, "")) {
-          throw new Error("正文文件夹和导出文件夹不能相同；请为导出手稿选择另一个目录。");
+          values.chapterFolder = folder;
         }
         if (target.kind === "chapter" && values.outline !== undefined && !Object.prototype.hasOwnProperty.call(values, "status") && !target.values.summary && Number(target.values.wordCount ?? 0) === 0 && !target.values.status) {
           values.status = "outlined";
@@ -1130,47 +1117,6 @@ export default class MoxuPlugin extends Plugin {
       await this.repo.updateProperty(thread.path, key, toWikilink(active.path.replace(/\.md$/i, ""), active.basename), { mtime: thread.mtime, contentSha256: thread.contentSha256, metadataSha256: thread.metadataSha256 });
       await this.reloadSnapshot();
       this.notifyProjectChanged();
-    }).open();
-  }
-
-  async exportManuscript() {
-    const project = this.requireProject();
-    const snapshot = await this.reloadSnapshot(true);
-    const activeProject = this.currentProject;
-    if (!snapshot || !activeProject || activeProject.path !== project.path) {
-      throw new Error("作品已切换或刷新过期，请重新点击导出。");
-    }
-    if (!snapshot.chapters.length) { new Notice("没有可导出的章节。"); return; }
-    assertExportable(snapshot.chapters, snapshot.invalid, (sourcePath, target) => {
-      const destination = target.split("#")[0].trim();
-      return !!this.app.metadataCache.getFirstLinkpathDest(destination, sourcePath);
-    });
-    const chapters = sortChapters(snapshot.chapters);
-    const preview = buildExportPreview(chapters);
-    const base = safeFileName(`${activeProject.title}-手稿`);
-    const path = uniquePath(activeProject.exportFolder, base, ".md", (candidate) => this.repo.fileExists(candidate));
-    // 先只读预览，确认后才创建文件；取消时导出文件夹都不会被创建。
-    new ExportPreviewModal(this.app, {
-      title: activeProject.title,
-      chapters: preview.chapters,
-      totalWords: preview.totalWords,
-      samples: preview.samples,
-      outputPath: path,
-      onConfirm: async () => {
-        if (this.currentProject?.path !== activeProject.path) {
-          throw new Error("作品已切换；为避免写错位置，本次未导出。");
-        }
-        // 预览期间若出现同名文件，不覆盖，也不静默改到 -n；要求用户重新预览确认路径。
-        if (this.repo.fileExists(path)) {
-          throw new Error(`导出路径已被占用：${path}。未覆盖任何文件，请重新点击导出以获取新的 -n 名称。`);
-        }
-        const markdown = compileManuscript(chapters, { bookTitle: activeProject.title, insertBookTitle: true });
-        if (!markdown.trim()) throw new Error("导出内容为空；未创建文件。");
-        await this.repo.createFolder(activeProject.exportFolder);
-        const file = await this.repo.create(path, markdown);
-        await this.openNote(file.path);
-        new Notice(`已导出 ${chapters.length} 章 / ${preview.totalWords.toLocaleString()} 字：${path}`, 7000);
-      },
     }).open();
   }
 

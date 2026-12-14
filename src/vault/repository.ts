@@ -284,7 +284,6 @@ export class NovelRepository {
         folder,
         title: scalarString(fm.title) ?? file.basename,
         chapterFolder: normalizePath(chapterFolder),
-        exportFolder: normalizePath(scalarString(fm.exportFolder) ?? `${folder}/导出`),
         dailyGoal: finiteOrder(fm.dailyGoal) ?? 1000,
         // 只接受正数；缺失或非法时保持“未设置”，不写回默认值。
         wordTarget: wordTarget !== undefined && wordTarget > 0 ? wordTarget : undefined,
@@ -307,13 +306,8 @@ export class NovelRepository {
     const arcs: ArcRecord[] = [];
     const changes: ChangeRecord[] = [];
     const invalid: VaultSnapshot["invalid"] = [];
-    const exportInsideChapters = this.isInside(project.exportFolder, project.chapterFolder);
-    if (normalizePath(project.exportFolder) === normalizePath(project.chapterFolder)) {
-      throw new Error("导出文件夹不能与正文文件夹相同；否则导出稿会被当成下一章。请在作品索引中把 exportFolder 改为正文目录之外的路径。");
-    }
     const files = this.vault.getMarkdownFiles().filter((file) =>
-      file.path !== project.path &&
-      !(exportInsideChapters && this.isInside(file.path, project.exportFolder)) && (
+      file.path !== project.path && (
         this.isInside(file.path, project.folder) ||
         this.isInside(file.path, project.chapterFolder)
       ),

@@ -39,7 +39,6 @@ describe("knowledge lifecycle and destination rules", () => {
       file("_模板/人物.md"),
       file("_moxu/index.md"),
       file(".obsidian/app.json"),
-      file("导出/手稿.md"),
       file("_归档/旧书/人物.md"),
     ]);
     expect(result.metrics.active).toBe(0);
