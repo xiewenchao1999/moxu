@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertExportable, compileManuscript, safeFileName, uniquePath } from "../src/domain/export";
+import { assertExportable, buildExportPreview, compileManuscript, safeFileName, uniquePath } from "../src/domain/export";
 import type { ChapterRecord } from "../src/domain/types";
 
 function chapter(title: string, body: string): ChapterRecord {
@@ -175,5 +175,37 @@ describe("manuscript export", () => {
     expect(safeFileName('a/b:*?"<>| c')).toBe("a-b- c");
     const exists = new Set(["exports/雾港.md"]);
     expect(uniquePath("exports", "雾港", ".md", (p) => exists.has(p))).toBe("exports/雾港-2.md");
+  });
+});
+
+describe("export preview", () => {
+  it("matches the chapter list and total words, and shows only three samples", () => {
+    const chapters = [
+      { ...chapter("第一章", "---\ntype: chapter\n---\n# 第一章\n\n第一段正文。\n"), wordCount: 1200 },
+      { ...chapter("第二章", "# 第二章\n\n第二段正文。\n"), wordCount: 800 },
+      { ...chapter("第三章", "# 第三章\n\n第三段正文。\n"), wordCount: 650 },
+      { ...chapter("第四章", "# 第四章\n\n第四段正文。\n"), wordCount: 400 },
+    ];
+    const preview = buildExportPreview(chapters);
+    expect(preview.chapters.map((item) => [item.title, item.wordCount])).toEqual([
+      ["第一章", 1200], ["第二章", 800], ["第三章", 650], ["第四章", 400],
+    ]);
+    expect(preview.totalWords).toBe(3050);
+    expect(preview.samples).toHaveLength(3);
+    expect(preview.samples[0].text).toContain("第一段正文");
+    expect(preview.samples[0].text).not.toContain("type: chapter");
+  });
+
+  it("truncates samples at 200 characters and marks the cut", () => {
+    const preview = buildExportPreview([chapter("长章", "字".repeat(500))], { sampleCount: 1, sampleLength: 200 });
+    expect(preview.samples[0].text).toHaveLength(201);
+    expect(preview.samples[0].text.endsWith("…")).toBe(true);
+  });
+
+  it("is empty-safe and respects zero samples", () => {
+    expect(buildExportPreview([])).toEqual({ chapters: [], totalWords: 0, samples: [] });
+    const noSamples = buildExportPreview([chapter("第一章", "正文")], { sampleCount: 0 });
+    expect(noSamples.samples).toEqual([]);
+    expect(noSamples.totalWords).toBe(3);
   });
 });

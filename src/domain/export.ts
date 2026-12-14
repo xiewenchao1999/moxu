@@ -86,3 +86,48 @@ export function uniquePath(folder: string, base: string, extension: string, exis
   }
   return candidate;
 }
+
+export interface ExportPreviewChapter {
+  path: string;
+  title: string;
+  /** 与章节列表同一口径的当前字数，供预览核对，不重新计算不同口径。 */
+  wordCount: number;
+}
+
+export interface ExportPreviewSample {
+  title: string;
+  /** 清理后的正文前 N 字；保留换行，不渲染 Markdown。 */
+  text: string;
+}
+
+export interface ExportPreview {
+  chapters: ExportPreviewChapter[];
+  totalWords: number;
+  samples: ExportPreviewSample[];
+}
+
+/** 导出前只读摘要：章节清单、合计字数与前几章片段。 */
+export function buildExportPreview(
+  chapters: ReadonlyArray<ChapterRecord>,
+  options: { sampleCount?: number; sampleLength?: number } = {},
+): ExportPreview {
+  const sampleCount = Math.max(0, options.sampleCount ?? 3);
+  const sampleLength = Math.max(0, options.sampleLength ?? 200);
+  const list = chapters.map((chapter) => ({
+    path: chapter.path,
+    title: chapter.title,
+    wordCount: Math.max(0, Math.round(chapter.wordCount || 0)),
+  }));
+  const samples = chapters.slice(0, sampleCount).map((chapter) => {
+    const cleaned = extractBody(chapter.body ?? "").replace(/\n{3,}/g, "\n\n").trim();
+    return {
+      title: chapter.title,
+      text: cleaned.length > sampleLength ? `${cleaned.slice(0, sampleLength)}…` : cleaned,
+    };
+  });
+  return {
+    chapters: list,
+    totalWords: list.reduce((sum, chapter) => sum + chapter.wordCount, 0),
+    samples,
+  };
+}

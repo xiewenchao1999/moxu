@@ -21,6 +21,7 @@ const paths: Record<string, string> = {
   "chevron-left": "M15 18l-6-6 6-6",
   "chevron-right": "M9 18l6-6-6-6",
   "chevron-down": "M6 9l6 6 6-6",
+  drag: "M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01",
   layout: "M3 3h18v18H3z M9 3v18 M21 9H9",
   "panel-right": "M3 3h18v18H3z M15 3v18",
 };

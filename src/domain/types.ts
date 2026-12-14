@@ -23,6 +23,10 @@ export interface ProjectRecord {
   chapterFolder: string;
   exportFolder: string;
   dailyGoal: number;
+  /** 全书目标字数；可选，只用于进度与每日配额推导，不写入章节。 */
+  wordTarget?: number;
+  /** 交稿截止日期；YYYY-MM-DD 时可推导每日配额，否则仅展示原文。 */
+  deadline?: string;
   premise?: string;
   frontmatter?: Record<string, unknown>;
   mtime?: number;
