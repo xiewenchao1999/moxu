@@ -419,3 +419,94 @@ export class ConfirmModal extends Modal {
     });
   }
 }
+
+export interface ExportPreviewOptions {
+  title: string;
+  chapters: ReadonlyArray<{ path: string; title: string; wordCount: number }>;
+  totalWords: number;
+  samples: ReadonlyArray<{ title: string; text: string }>;
+  outputPath: string;
+  onConfirm: () => Promise<void>;
+}
+
+/** 导出前的只读预览：章节清单、字数、清理说明与前几章片段；确认后才写文件。 */
+export class ExportPreviewModal extends Modal {
+  private saving = false;
+  constructor(app: App, private options: ExportPreviewOptions) {
+    super(app);
+  }
+
+  override onOpen() {
+    const { contentEl, titleEl, modalEl } = this;
+    modalEl.addClass("moxu-export-preview");
+    titleEl.setText(`导出手稿 · ${this.options.title}`);
+    contentEl.createEl("p", {
+      cls: "moxu-export-preview-note",
+      text: "将清理 YAML、批注、callout、块 ID 与嵌入；wikilink 转为显示文本。无法解析的链接会阻止导出。",
+    });
+    const chapters = contentEl.createEl("details", { cls: "moxu-export-preview-chapters" });
+    chapters.open = true;
+    chapters.createEl("summary", {
+      text: `章节（${this.options.chapters.length}）· 合计 ${this.options.totalWords.toLocaleString()} 字`,
+    });
+    const list = chapters.createDiv({ cls: "moxu-export-preview-list" });
+    this.options.chapters.forEach((chapter, index) => {
+      const row = list.createDiv({ cls: "moxu-export-preview-row" });
+      row.createSpan({ cls: "moxu-export-preview-index", text: String(index + 1).padStart(2, "0") });
+      row.createSpan({ cls: "moxu-export-preview-title", text: chapter.title });
+      row.createSpan({ cls: "moxu-export-preview-words", text: `${chapter.wordCount.toLocaleString()} 字` });
+    });
+    if (this.options.samples.length) {
+      const samples = contentEl.createDiv({ cls: "moxu-export-preview-samples" });
+      samples.createEl("h3", { text: `前 ${this.options.samples.length} 章预览（各前 200 字）` });
+      for (const sample of this.options.samples) {
+        const item = samples.createDiv({ cls: "moxu-export-preview-sample" });
+        item.createEl("strong", { text: sample.title });
+        item.createEl("pre", { text: sample.text || "（本章暂无可显示正文）" });
+      }
+    }
+    const output = contentEl.createEl("p", { cls: "moxu-export-preview-output" });
+    output.createSpan({ text: "输出：" });
+    output.createEl("code", { text: this.options.outputPath || "（未确定）" });
+    if (this.options.outputPath.includes("-2.md")) output.createSpan({ cls: "moxu-muted", text: "（同名文件已存在，将自动追加序号）" });
+    contentEl.createEl("p", {
+      cls: "moxu-muted moxu-export-preview-note",
+      text: "取消不会创建任何文件。打印时可直接使用本节内容作为文档主体（A4、标题分页）。",
+    });
+    const buttons = contentEl.createDiv({ cls: "modal-button-container" });
+    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
+    const ok = buttons.createEl("button", { cls: "mod-cta", text: "导出" });
+    ok.addEventListener("click", async () => {
+      if (this.saving) return;
+      this.saving = true;
+      ok.disabled = true;
+      try {
+        await this.options.onConfirm();
+        this.close();
+      } catch (error) {
+        new Notice(error instanceof Error ? error.message : String(error), 9000);
+        this.saving = false;
+        ok.disabled = false;
+      }
+    });
+  }
+}
+
+/** 欢迎页的只读说明弹窗；不写文件，也不引入额外导航。 */
+export class InfoModal extends Modal {
+  constructor(
+    app: App,
+    private heading: string,
+    private paragraphs: readonly string[],
+    private closeLabel = "知道了",
+  ) {
+    super(app);
+  }
+
+  override onOpen() {
+    this.titleEl.setText(this.heading);
+    for (const text of this.paragraphs) this.contentEl.createEl("p", { text });
+    const buttons = this.contentEl.createDiv({ cls: "modal-button-container" });
+    buttons.createEl("button", { cls: "mod-cta", text: this.closeLabel }).addEventListener("click", () => this.close());
+  }
+}
