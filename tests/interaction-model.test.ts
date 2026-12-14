@@ -26,6 +26,7 @@ import {
   primaryNavigation,
   resolveCompanionTab,
   resolveOutlineChapterPath,
+  resolveReorderDrop,
   resolveToolTab,
   selectionDraft,
   type OutlineSearchable,
@@ -706,5 +707,54 @@ describe("findChangedChapters", () => {
     expect(findChangedChapters(expected, [
       { path: "a", mtime: 1, size: 10, contentSha256: "ha" },
     ])).toEqual(["b"]);
+  });
+});
+
+describe("resolveReorderDrop（D1 拖拽版本基线）", () => {
+  const current = [
+    { path: "a", mtime: 1_000, size: 10, contentSha256: "ha" },
+    { path: "b", mtime: 1_000, size: 20, contentSha256: "hb" },
+    { path: "c", mtime: 1_000, size: 30, contentSha256: "hc" },
+  ];
+
+  it("用落点时的磁盘快照建基线：外部改稿后的下一次拖拽不再误报", () => {
+    // 拖拽开始于 2_000；磁盘上的 mtime 都早于拖拽开始，说明改稿发生在拖拽之前。
+    const result = resolveReorderDrop({
+      current, draggedPath: "c", targetPath: "a", edge: "before", modifiedSince: 2_000,
+    });
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.plan.orderedPaths).toEqual(["c", "a", "b"]);
+    expect(result.versions.get("a")).toEqual({ mtime: 1_000, size: 10, contentSha256: "ha" });
+    expect(result.versions.size).toBe(3);
+  });
+
+  it("保留 FR-01 验收 4：拖拽期间被外部修改的章节仍中止", () => {
+    const modified = current.map((item) => item.path === "b" ? { ...item, mtime: 2_500 } : item);
+    const result = resolveReorderDrop({
+      current: modified, draggedPath: "c", targetPath: "a", edge: "before", modifiedSince: 2_000,
+    });
+    expect(result).toEqual({ status: "changed", changed: ["b"] });
+  });
+
+  it("拖拽期间新增的章节同样按“文件已变化”处理", () => {
+    const withNew = [...current, { path: "d", mtime: 2_600, size: 5, contentSha256: "hd" }];
+    expect(resolveReorderDrop({
+      current: withNew, draggedPath: "a", targetPath: "c", edge: "after", modifiedSince: 2_000,
+    })).toEqual({ status: "changed", changed: ["d"] });
+  });
+
+  it("不传 modifiedSince 时只做落点计算（纯快照基线）", () => {
+    const result = resolveReorderDrop({ current, draggedPath: "a", targetPath: "b", edge: "after" });
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.plan.orderedPaths).toEqual(["b", "a", "c"]);
+  });
+
+  it("落点已失效（顺序未变或目标不存在）时返回 unavailable", () => {
+    expect(resolveReorderDrop({ current, draggedPath: "b", targetPath: "c", edge: "before" }))
+      .toEqual({ status: "unavailable" });
+    expect(resolveReorderDrop({ current, draggedPath: "x", targetPath: "a", edge: "before" }))
+      .toEqual({ status: "unavailable" });
   });
 });

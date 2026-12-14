@@ -286,6 +286,55 @@ export function findChangedChapters(
   return changed;
 }
 
+/** 从章节记录生成本次拖拽的版本基线（只保留对比所需字段）。 */
+export function chapterVersionMap(
+  chapters: ReadonlyArray<{ path: string; mtime: number; size: number; contentSha256?: string }>,
+): Map<string, ChapterVersionSnapshot> {
+  return new Map(chapters.map((chapter) => [chapter.path, {
+    mtime: chapter.mtime,
+    size: chapter.size,
+    contentSha256: chapter.contentSha256,
+  }]));
+}
+
+/**
+ * 返回在 `since`（毫秒时间戳）之后被写入过的章节路径。
+ * 用于发现「拖拽期间被外部修改」的章节，而不依赖可能过期的渲染快照。
+ */
+export function findChaptersModifiedSince(
+  chapters: ReadonlyArray<{ path: string; mtime: number }>,
+  since: number,
+): string[] {
+  return chapters.filter((chapter) => chapter.mtime > since).map((chapter) => chapter.path);
+}
+
+export type ReorderDropResolution =
+  | { status: "ok"; plan: ChapterDropPlan; versions: Map<string, ChapterVersionSnapshot> }
+  | { status: "changed"; changed: string[] }
+  | { status: "unavailable" };
+
+/**
+ * 纯函数：把一次拖拽落点解析为可确认的预览数据。
+ *
+ * - `current` 必须是落点那一刻从磁盘读到的最新章节（修复 D1：版本基线不再取自过期渲染数据）。
+ * - `modifiedSince` 是拖拽开始的毫秒时间戳，用于保留 FR-01 验收 4：拖拽期间被外部修改的章节仍中止。
+ */
+export function resolveReorderDrop(input: {
+  current: ReadonlyArray<{ path: string; mtime: number; size: number; contentSha256?: string }>;
+  draggedPath: string;
+  targetPath: string;
+  edge: ChapterDropEdge;
+  modifiedSince?: number;
+}): ReorderDropResolution {
+  if (input.modifiedSince !== undefined) {
+    const changed = findChaptersModifiedSince(input.current, input.modifiedSince);
+    if (changed.length) return { status: "changed", changed };
+  }
+  const plan = planChapterDrop(input.current, input.draggedPath, input.targetPath, input.edge);
+  if (!plan) return { status: "unavailable" };
+  return { status: "ok", plan, versions: chapterVersionMap(input.current) };
+}
+
 /**
  * 纯函数：把一次拖拽落点换算为完整章节顺序。
  * 找不到路径、拖到自己或不产生变化时返回 undefined。

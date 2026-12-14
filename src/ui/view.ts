@@ -17,7 +17,7 @@ import {
   companionPage,
   chapterBoundaryMessage,
   chapterNavigationTarget,
-  planChapterDrop,
+  resolveReorderDrop,
   resolveDisplayChapter,
   companionTabSelection,
   filterOutlineChapters,
@@ -98,6 +98,8 @@ export class MoxuView extends ItemView {
     edge: ChapterDropEdge;
   };
   private draggingPath?: string;
+  /** 本次拖拽开始的毫秒时间戳；落点时用于识别“拖拽期间被外部修改”的章节。 */
+  private dragStartedAt?: number;
   private draggingThreadPath?: string;
   private threadView: "board" | "list" = "board";
   private threadFilter: "all" | "overdue" = "all";
@@ -861,6 +863,7 @@ export class MoxuView extends ItemView {
         handle.addEventListener("dragstart", (event) => {
           event.stopPropagation();
           this.draggingPath = chapter.path;
+          this.dragStartedAt = Date.now();
           item.addClass("is-dragging");
           event.dataTransfer?.setData("text/plain", chapter.path);
           if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
@@ -945,27 +948,11 @@ export class MoxuView extends ItemView {
         const rect = item.getBoundingClientRect();
         const edge: ChapterDropEdge = event.clientY < rect.top + rect.height / 2 ? "before" : "after";
         const draggedPath = this.draggingPath;
-        const dragged = chapters.find((candidate) => candidate.path === draggedPath);
         item.removeClass("is-drop-before");
         item.removeClass("is-drop-after");
         this.draggingPath = undefined;
-        const plan = planChapterDrop(chapters, draggedPath, chapter.path, edge);
-        if (!plan || !dragged) return;
-        const reorder = planReorder(chapters, plan.orderedPaths);
-        this.reorderPreview = {
-          orderedPaths: plan.orderedPaths,
-          versions: new Map(chapters.map((candidate) => [candidate.path, {
-            mtime: candidate.mtime,
-            size: candidate.size,
-            contentSha256: candidate.contentSha256,
-          }])),
-          affected: new Set(reorder.updates.map((update) => update.path)),
-          updates: reorder.updates.length,
-          draggedTitle: dragged.title,
-          targetTitle: chapter.title,
-          edge,
-        };
-        this.render();
+        // 落点后重新读取磁盘快照再建预览：渲染闭包里的 chapters 可能已过期（D1）。
+        void this.prepareReorderPreview(draggedPath, chapter.path, edge);
       });
       const open = () => this.navigateToChapter(chapter.path);
       item.addEventListener("click", open);
@@ -1072,6 +1059,54 @@ export class MoxuView extends ItemView {
     };
     renderGrid(7, 7);
     renderGrid(30, 6);
+  }
+
+  /**
+   * 落点预览：以落点瞬间的磁盘快照建立版本基线。
+   *
+   * 修 D1：基线不再取自上一次渲染的 chapters，因此「先外部改稿、再拖拽」不会再误报
+   * 「文件已变化」；同时按拖拽开始的毫秒时间戳识别拖拽期间被写入的章节，
+   * 保留 FR-01 验收 4 的拦截能力。
+   */
+  private async prepareReorderPreview(
+    draggedPath: string,
+    targetPath: string,
+    edge: ChapterDropEdge,
+  ): Promise<void> {
+    const projectPath = this.plugin.currentProject?.path;
+    const dragStartedAt = this.dragStartedAt;
+    this.dragStartedAt = undefined;
+    const snapshot = await this.plugin.reloadSnapshot(true);
+    if (!snapshot || this.closed || this.plugin.currentProject?.path !== projectPath) return;
+    const resolution = resolveReorderDrop({
+      current: snapshot.chapters,
+      draggedPath,
+      targetPath,
+      edge,
+      modifiedSince: dragStartedAt,
+    });
+    if (resolution.status === "changed") {
+      const names = resolution.changed.slice(0, 3).map((path) => this.plugin.repo.displayTitle(path)).join("、");
+      const more = resolution.changed.length > 3 ? ` 等 ${resolution.changed.length} 章` : "";
+      new Notice(`拖拽期间章节文件发生变化：${names}${more}；已中止排序，请重新拖拽。`, 10000);
+      this.render();
+      return;
+    }
+    if (resolution.status !== "ok") return;
+    const dragged = snapshot.chapters.find((candidate) => candidate.path === draggedPath);
+    const target = snapshot.chapters.find((candidate) => candidate.path === targetPath);
+    if (!dragged || !target) return;
+    const reorder = planReorder(snapshot.chapters, resolution.plan.orderedPaths);
+    this.reorderPreview = {
+      orderedPaths: resolution.plan.orderedPaths,
+      versions: resolution.versions,
+      affected: new Set(reorder.updates.map((update) => update.path)),
+      updates: reorder.updates.length,
+      draggedTitle: dragged.title,
+      targetTitle: target.title,
+      edge,
+    };
+    this.render();
   }
 
   /** 拖拽落点预览条：确认前只展示变更集，Esc/取消不写文件。 */
