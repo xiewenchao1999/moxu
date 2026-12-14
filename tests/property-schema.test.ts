@@ -4,6 +4,7 @@ import {
   changedPropertyValues,
   ensureCurrentOption,
   isSafePropertyValue,
+  isChapterNote,
   kindFromType,
   normalizeListInput,
   propertyFieldsFor,
@@ -91,6 +92,20 @@ describe("Chinese property schema", () => {
     const options = ensureCurrentOption([{ value: "open", label: "未回收" }], "waiting");
     expect(options).toContainEqual({ value: "waiting", label: "旧值：waiting（保留）", missing: true });
     expect(ensureCurrentOption(options, "open")).toHaveLength(2);
+  });
+
+  it("识别章节口径：正文目录内无 type 的旧稿也算章节", () => {
+    expect(isChapterNote("chapter", "书/人物/x.md", "书/正文")).toBe(true);
+    expect(isChapterNote(undefined, "书/正文/第1章.md", "书/正文")).toBe(true);
+    expect(isChapterNote(undefined, "书/正文/分卷/第1章.md", "书/正文")).toBe(true);
+    // 正文目录之外的无 type 笔记仍按未知笔记处理。
+    expect(isChapterNote(undefined, "书/人物/林澈.md", "书/正文")).toBe(false);
+    // 其他显式类型不会被当成章节。
+    expect(isChapterNote("character", "书/正文/林澈.md", "书/正文")).toBe(false);
+    expect(isChapterNote("", "书/正文/第1章.md", "书/正文")).toBe(false);
+    // 正文目录为空时等价于 vault 根目录。
+    expect(isChapterNote(undefined, "第1章.md", "")).toBe(true);
+    expect(isChapterNote(undefined, "第1章.md", "/")).toBe(true);
   });
 });
 

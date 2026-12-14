@@ -6,7 +6,7 @@ import { arcProgress, planningCompletion, planningContext, projectProgress, word
 import { analyzeChangeContinuity, canonicalForeshadowStatus, changesForCharacter } from "../domain/changes";
 import { canonicalStatusValues } from "../domain/property-schema";
 import type { ChapterRecord, ContinuityIssue, EntityRecord, ForeshadowRecord, ProjectRecord } from "../domain/types";
-import { PROOFREAD_RULES, proofreadChapters, type ProofreadIssue } from "../domain/proofread";
+import { isProofreadIssueIgnored, PROOFREAD_RULES, proofreadChapters, type ProofreadIssue } from "../domain/proofread";
 import { findUnlinkedMentions, type MentionGroup } from "../domain/mentions";
 import { buildThreadBoard, statusChangeNotes, type BoardStatus } from "../domain/thread-board";
 import { dateKey, heatLevel } from "../domain/writing-history";
@@ -2310,8 +2310,9 @@ export class MoxuView extends ItemView {
     }
     const ignoredKeys = this.plugin.proofreadIgnores;
     const allText = this.proofreadIssues();
-    const textIssues = allText.filter((issue) => !ignoredKeys.has(issue.key));
-    const ignored = allText.filter((issue) => ignoredKeys.has(issue.key));
+    const isIgnored = (issue: ProofreadIssue) => isProofreadIssueIgnored(issue, ignoredKeys);
+    const textIssues = allText.filter((issue) => !isIgnored(issue));
+    const ignored = allText.filter(isIgnored);
     const mentions = this.mentionGroups();
     const mentionTotal = mentions.reduce((sum, group) => sum + group.total, 0);
 
@@ -2363,7 +2364,7 @@ export class MoxuView extends ItemView {
           void this.plugin.openChapterAtLine(issue.path, issue.line);
         });
         actions.createEl("button", { cls: "moxu-link", text: "忽略" }).addEventListener("click", () => {
-          void this.plugin.ignoreProofreadIssue(issue.key);
+          void this.plugin.ignoreProofreadIssue(issue.key, issue.legacyKey);
         });
       }
       if (textIssues.length > 200) {
@@ -2412,7 +2413,7 @@ export class MoxuView extends ItemView {
         meta.createSpan({ text: `${issue.chapterTitle} · 第 ${issue.line} 行 · ${issue.ruleLabel}` });
         const actions = row.createDiv({ cls: "moxu-proof-actions" });
         actions.createEl("button", { cls: "moxu-link", text: "恢复" }).addEventListener("click", () => {
-          void this.plugin.restoreProofreadIssue(issue.key);
+          void this.plugin.restoreProofreadIssue(issue.key, issue.legacyKey);
         });
       }
     }

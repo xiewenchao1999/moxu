@@ -3,7 +3,7 @@ import { metadataPrefix, parseFrontmatter, parseFrontmatterForRead, updateOrderP
 import { nativeYamlParser } from "../domain/native-yaml";
 import { countWords, extractWikilinks, manuscriptBody, maskNonProseExamples, plainTitle, wikilinkTarget } from "../domain/manuscript";
 import { assertSupportedProperties, finiteOrder, linkTarget, normalizeLinkName, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
-import { propertyLinkKey, propertyTargetPath } from "../domain/property-schema";
+import { isChapterNote, propertyLinkKey, propertyTargetPath } from "../domain/property-schema";
 import type { ArcRecord, ChapterRecord, EntityRecord, FileVersion, ForeshadowRecord, ProjectRecord, VaultIssue } from "../domain/types";
 import type { FolderCandidate } from "../domain/planning";
 import type { ChangeRecord } from "../domain/changes";
@@ -374,8 +374,7 @@ export class NovelRepository {
         catch { metadataSha256 = contentSha256; }
       }
       const recordType = scalarString(fm.type);
-      const chapterLike = recordType === "chapter"
-        || (recordType === undefined && this.isInside(file.path, project.chapterFolder));
+      const chapterLike = isChapterNote(recordType, file.path, project.chapterFolder);
       const extractedBodyLinks = consistentRaw !== undefined && chapterLike
         ? cachedHashes?.bodyLinks ?? this.extractBodyLinkTargets(consistentRaw)
         : undefined;
@@ -392,7 +391,7 @@ export class NovelRepository {
         if (resolved || !linkTarget(value)) return resolved;
         return `missing:${linkTarget(value)}`;
       };
-      const isChapter = type === "chapter" || (type === undefined && this.isInside(file.path, project.chapterFolder));
+      const isChapter = isChapterNote(type, file.path, project.chapterFolder);
       // An opening `---` with no closing line may simply be a horizontal rule
       // at the start of the prose. The manuscript extractor preserves it as
       // body; do not block export merely because it looked like YAML at first.

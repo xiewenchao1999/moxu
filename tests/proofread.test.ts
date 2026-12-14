@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PROOFREAD_RULES,
+  isProofreadIssueIgnored,
   proofreadChapter,
   proofreadChapters,
   type ProofreadIssue,
@@ -217,8 +218,10 @@ describe("proofreadChapter 选项与排序", () => {
     expect(mixed).toHaveLength(2);
     expect(mixed[0].match).toBe(",");
     expect(mixed[1].match).toBe(",");
-    expect(mixed[0].key).toBe("章节/第一章.md\u0000mixed-punctuation\u0000,\u00000");
-    expect(mixed[1].key).toBe("章节/第一章.md\u0000mixed-punctuation\u0000,\u00001");
+    expect(mixed[0].key).not.toBe(mixed[1].key);
+    // 旧键保留 v0.2 结构，只用于读取既有 data.json。
+    expect(mixed[0].legacyKey).toBe("章节/第一章.md\u0000mixed-punctuation\u0000,\u00000");
+    expect(mixed[1].legacyKey).toBe("章节/第一章.md\u0000mixed-punctuation\u0000,\u00001");
   });
 
   it("按行号列号排序，proofreadChapters 保持章节顺序且不去重", () => {
@@ -247,6 +250,115 @@ describe("proofreadChapter 选项与排序", () => {
       .slice(issue.matchStart, issue.matchStart + Array.from(issue.match).length)
       .join("");
     expect(highlighted).toBe(issue.match);
+  });
+});
+
+describe("proofread 忽略键稳定性", () => {
+  const lines = (...items: string[]) => items.join("\n");
+
+  function repeatedIssues(body: string): ProofreadIssue[] {
+    return byRule(run(body), "repeated-word");
+  }
+
+  it("删除更早的同文本命中后，被忽略的那一处仍保持忽略", () => {
+    const before = lines("她转身转身离开。", "他转身转身离开。", "我又转身转身离开。");
+    const first = repeatedIssues(before);
+    expect(first).toHaveLength(3);
+    const target = first[1];
+    expect(target.line).toBe(2);
+    const ignored = new Set([target.key]);
+
+    // 删除第 1 行（更早的同文本命中），原目标行前移到第 1 行。
+    const after = lines("他转身转身离开。", "我又转身转身离开。");
+    const next = repeatedIssues(after);
+    expect(next).toHaveLength(2);
+    const targetAfter = next.find((issue) => issue.line === 1)!;
+    expect(targetAfter.key).toBe(target.key);
+    expect(isProofreadIssueIgnored(targetAfter, ignored)).toBe(true);
+    // 其余命中照常提示，不再被旧序号误伤。
+    expect(isProofreadIssueIgnored(next.find((issue) => issue.line === 2)!, ignored)).toBe(false);
+  });
+
+  it("新增更早的同文本命中后，原忽略项不漂移", () => {
+    const before = lines("他转身转身离开。", "我又转身转身离开。");
+    const target = repeatedIssues(before)[0];
+    const ignored = new Set([target.key]);
+
+    const after = lines("谁转身转身离开。", "他转身转身离开。", "我又转身转身离开。");
+    const next = repeatedIssues(after);
+    expect(next).toHaveLength(3);
+    const targetAfter = next.find((issue) => issue.line === 2)!;
+    expect(targetAfter.key).toBe(target.key);
+    expect(isProofreadIssueIgnored(targetAfter, ignored)).toBe(true);
+    expect(isProofreadIssueIgnored(next.find((issue) => issue.line === 1)!, ignored)).toBe(false);
+    expect(isProofreadIssueIgnored(next.find((issue) => issue.line === 3)!, ignored)).toBe(false);
+  });
+
+  it("同文本多处：只忽略点过的那一条，恢复后重新提示", () => {
+    const body = lines("他转身转身离开。", "我又转身转身离开。");
+    const [first, second] = repeatedIssues(body);
+    expect(first.key).not.toBe(second.key);
+
+    const ignored = new Set([first.key]);
+    expect(isProofreadIssueIgnored(first, ignored)).toBe(true);
+    expect(isProofreadIssueIgnored(second, ignored)).toBe(false);
+
+    // 恢复忽略等价于从集合中删掉该键；下一次扫描该条回到提示列表。
+    ignored.delete(first.key);
+    const rescanned = repeatedIssues(body);
+    expect(rescanned.every((issue) => !isProofreadIssueIgnored(issue, ignored))).toBe(true);
+  });
+
+  it("同文本重复行按相邻上下文区分：删除更早命中后仍锚定原处", () => {
+    // 与实机报告 D3 一致：两行文字完全相同，靠上一行/下一行区分到具体一处。
+    const before = lines("她转身转身离开。", "过渡。", "他转身转身离开。", "隔开。", "他转身转身离开。");
+    const first = repeatedIssues(before);
+    expect(first).toHaveLength(3);
+    const target = first[1];
+    expect(target.line).toBe(3);
+    const ignored = new Set([target.key]);
+
+    // 删除更早的第 1 行后，原第 3 行前移到第 2 行，上下文不变。
+    const after = lines("过渡。", "他转身转身离开。", "隔开。", "他转身转身离开。");
+    const next = repeatedIssues(after);
+    expect(next).toHaveLength(2);
+    const targetAfter = next.find((issue) => issue.line === 2)!;
+    expect(targetAfter.key).toBe(target.key);
+    expect(isProofreadIssueIgnored(targetAfter, ignored)).toBe(true);
+    // 另一处同文本（第 4 行）不得被隐藏。
+    expect(isProofreadIssueIgnored(next.find((issue) => issue.line === 4)!, ignored)).toBe(false);
+  });
+
+  it("被忽略处被删除后忽略失效，且不误伤其他命中", () => {
+    const before = lines("她转身转身离开。", "他转身转身离开。", "我又转身转身离开。");
+    const target = repeatedIssues(before)[1];
+    const ignored = new Set([target.key]);
+
+    const after = lines("她转身转身离开。", "我又转身转身离开。");
+    const next = repeatedIssues(after);
+    expect(next).toHaveLength(2);
+    expect(next.every((issue) => !isProofreadIssueIgnored(issue, ignored))).toBe(true);
+  });
+
+  it("完全相同的重复块无法唯一锚定时 fail-safe：不隐藏任何命中", () => {
+    // 两处命中所在行与上下相邻行都相同，无法跨扫描区分。
+    const body = lines("垫。", "他转身转身离开。", "垫。", "垫。", "他转身转身离开。", "垫。");
+    const issues = repeatedIssues(body);
+    expect(issues).toHaveLength(2);
+    expect(issues.every((issue) => issue.ambiguous)).toBe(true);
+
+    const ignored = new Set([issues[0].key]);
+    expect(issues.every((issue) => !isProofreadIssueIgnored(issue, ignored))).toBe(true);
+    // 恢复语义不受影响。
+    ignored.clear();
+    expect(issues.every((issue) => !isProofreadIssueIgnored(issue, ignored))).toBe(true);
+  });
+
+  it("兼容 data.json 中的旧键：只有旧键时仍按忽略处理", () => {
+    const [issue] = repeatedIssues(lines("他转身转身离开。"));
+    expect(issue.key).not.toBe(issue.legacyKey);
+    expect(isProofreadIssueIgnored(issue, new Set([issue.legacyKey]))).toBe(true);
+    expect(isProofreadIssueIgnored(issue, new Set())).toBe(false);
   });
 });
 

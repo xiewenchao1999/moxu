@@ -60,8 +60,20 @@ export interface ProofreadSource {
 }
 
 export interface ProofreadIssue {
-  /** 稳定忽略键：同一章节、同一规则、同一条匹配文本的第 n 次出现。 */
+  /**
+   * 稳定忽略键：章节 + 规则 + 匹配文本 + 行内容指纹（必要时追加相邻行上下文）。
+   *
+   * 只在同规则同文本、且所在行与上下文都无法区分时才退化为无法锚定，
+   * 因此删除或新增更早的同文本命中不会让已忽略项漂移到别的行。
+   */
   key: string;
+  /** v0.2 旧忽略键（路径\0规则\0匹配文本\0出现序号）；只用于兼容 data.json 中的历史记录。 */
+  legacyKey: string;
+  /**
+   * true 表示该处无法跨扫描唯一锚定（完全相同的重复块）。
+   * 按需求裁定 fail-safe：忽略对该处无效，绝不隐藏未忽略的命中。
+   */
+  ambiguous: boolean;
   rule: ProofreadRuleId;
   ruleLabel: string;
   path: string;
@@ -126,6 +138,9 @@ const DE_COMPLEMENT_RE = new RegExp(`(?:${DE_VERBS.join("|")})的(?:${DE_DEGREES
 
 const RULE_ORDER = new Map<ProofreadRuleId, number>(
   PROOFREAD_RULES.map((rule, index) => [rule.id, index]),
+);
+const RULE_LABELS = new Map<ProofreadRuleId, string>(
+  PROOFREAD_RULES.map((rule) => [rule.id, rule.label]),
 );
 
 const EMPTY = "";
@@ -328,6 +343,38 @@ function lastIndexAtOrBefore(values: readonly number[], target: number): number 
   return low;
 }
 
+/**
+ * 行内容指纹（32 位 FNV-1a，base36）。只作为忽略键锚点，不承担安全用途。
+ * 用内容而不是行号，是为了让上方插入或删除其他行时锚点保持稳定。
+ */
+function lineFingerprint(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(36);
+}
+
+/** 旧版（v0.2）忽略键：同规则同文本按出现序号计数。仅供读取历史记录。 */
+export function legacyProofreadKey(
+  chapterPath: string,
+  rule: ProofreadRuleId,
+  match: string,
+  occurrence: number,
+): string {
+  return `${chapterPath}\u0000${rule}\u0000${match}\u0000${occurrence}`;
+}
+
+/** 是否已忽略：同时接受新键与 data.json 中遗留的旧键；无法唯一锚定的命中一律不隐藏。 */
+export function isProofreadIssueIgnored(
+  issue: Pick<ProofreadIssue, "key" | "legacyKey" | "ambiguous">,
+  ignoredKeys: ReadonlySet<string>,
+): boolean {
+  if (issue.ambiguous) return false;
+  return ignoredKeys.has(issue.key) || ignoredKeys.has(issue.legacyKey);
+}
+
 function resolveRules(options?: ProofreadOptions): ProofreadRuleId[] {
   const requested = options?.rules;
   if (!requested) return PROOFREAD_RULES.map((rule) => rule.id);
@@ -360,7 +407,32 @@ export function proofreadChapter(
   }
   const toCodePoint = (u16: number): number => lastIndexAtOrBefore(codePointStarts, u16);
 
-  const issues: ProofreadIssue[] = [];
+  // 行内容指纹按行缓存：同一行可能命中多个规则，只计算一次。
+  const lineFingerprints = new Map<number, string>();
+  const fingerprintAt = (lineIndex: number): string => {
+    if (lineIndex < 0 || lineIndex >= lineStarts.length) return "";
+    const cached = lineFingerprints.get(lineIndex);
+    if (cached !== undefined) return cached;
+    const start = lineStarts[lineIndex];
+    const end = lineIndex + 1 < lineStarts.length ? lineStarts[lineIndex + 1] - 1 : masked.length;
+    // 用原文而不是遮蔽文本：原文更贴近作者看到的那一行。
+    const fingerprint = lineFingerprint(body.slice(start, Math.max(start, end)).replace(/\r$/, "").trim());
+    lineFingerprints.set(lineIndex, fingerprint);
+    return fingerprint;
+  };
+
+  interface PendingIssue {
+    rule: ProofreadRuleId;
+    match: string;
+    lineIndex: number;
+    column: number;
+    snippet: { snippet: string; matchStart: number };
+    /** 旧键专用的“同规则同文本第 n 次出现”。 */
+    legacyOccurrence: number;
+  }
+
+  // 第一轮：只收集位置信息，先统计锚点在文件内是否唯一。
+  const pending: PendingIssue[] = [];
   for (const rule of PROOFREAD_RULES) {
     if (!rules.includes(rule.id)) continue;
     const occurrences = new Map<string, number>();
@@ -370,23 +442,66 @@ export function proofreadChapter(
 
       const cpStart = toCodePoint(found.start);
       const lineIndex = lastIndexAtOrBefore(lineStarts, found.start);
-      const column = cpStart - toCodePoint(lineStarts[lineIndex]) + 1;
-      const snippet = buildSnippet(chars, cpStart, Array.from(found.match).length);
-
-      issues.push({
-        key: `${chapter.path}\u0000${rule.id}\u0000${found.match}\u0000${occurrence}`,
+      pending.push({
         rule: rule.id,
-        ruleLabel: rule.label,
-        path: chapter.path,
-        chapterTitle: chapter.title,
-        line: lineIndex + 1 + yamlLines,
-        column,
-        snippet: snippet.snippet,
-        matchStart: snippet.matchStart,
         match: found.match,
+        lineIndex,
+        column: cpStart - toCodePoint(lineStarts[lineIndex]) + 1,
+        snippet: buildSnippet(chars, cpStart, Array.from(found.match).length),
+        legacyOccurrence: occurrence,
       });
     }
   }
+
+  // 一级锚点：行内容 + 列；二级：再加相邻两行指纹；仍重复则无法唯一区分。
+  const baseOf = (item: PendingIssue) =>
+    `${item.rule}\u0000${item.match}\u0000${fingerprintAt(item.lineIndex)}\u0000${item.column}`;
+  const contextOf = (item: PendingIssue) =>
+    `${baseOf(item)}\u0000${fingerprintAt(item.lineIndex - 1)}\u0000${fingerprintAt(item.lineIndex + 1)}`;
+  const baseCounts = new Map<string, number>();
+  const contextCounts = new Map<string, number>();
+  for (const item of pending) {
+    const base = baseOf(item);
+    baseCounts.set(base, (baseCounts.get(base) ?? 0) + 1);
+    const context = contextOf(item);
+    contextCounts.set(context, (contextCounts.get(context) ?? 0) + 1);
+  }
+
+  // 第二轮：按锚点唯一性生成忽略键。
+  const ambiguousSeen = new Map<string, number>();
+  const issues: ProofreadIssue[] = pending.map((item) => {
+    const base = baseOf(item);
+    const context = contextOf(item);
+    const lineFp = fingerprintAt(item.lineIndex);
+    let key: string;
+    let ambiguous = false;
+    if (baseCounts.get(base) === 1) {
+      key = `${chapter.path}\u0000${item.rule}\u0000${item.match}\u0000a${lineFp}:${item.column}`;
+    } else if (contextCounts.get(context) === 1) {
+      key = `${chapter.path}\u0000${item.rule}\u0000${item.match}\u0000c${lineFp}:${item.column}`
+        + `:${fingerprintAt(item.lineIndex - 1)}:${fingerprintAt(item.lineIndex + 1)}`;
+    } else {
+      // 完全相同的重复块：宁可让忽略失效，也不隐藏任何未忽略的命中。
+      ambiguous = true;
+      const seen = ambiguousSeen.get(context) ?? 0;
+      ambiguousSeen.set(context, seen + 1);
+      key = `${chapter.path}\u0000${item.rule}\u0000${item.match}\u0000!ambiguous:${item.lineIndex + 1}:${item.column}:${seen}`;
+    }
+    return {
+      key,
+      legacyKey: legacyProofreadKey(chapter.path, item.rule, item.match, item.legacyOccurrence),
+      ambiguous,
+      rule: item.rule,
+      ruleLabel: RULE_LABELS.get(item.rule) ?? item.rule,
+      path: chapter.path,
+      chapterTitle: chapter.title,
+      line: item.lineIndex + 1 + yamlLines,
+      column: item.column,
+      snippet: item.snippet.snippet,
+      matchStart: item.snippet.matchStart,
+      match: item.match,
+    };
+  });
 
   issues.sort((a, b) => a.line - b.line
     || a.column - b.column

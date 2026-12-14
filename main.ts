@@ -241,15 +241,24 @@ export default class MoxuPlugin extends Plugin {
     return averageWords(this.recentWriting(projectPath, days));
   }
 
-  async ignoreProofreadIssue(key: string): Promise<void> {
-    if (!key || this.proofreadIgnores.has(key)) return;
-    this.proofreadIgnores.add(key);
+  async ignoreProofreadIssue(key: string, legacyKey?: string): Promise<void> {
+    if (!key) return;
+    let changed = false;
+    // 用新键记录忽略的同时清掉同一处的旧键，下次落盘即完成迁移。
+    if (legacyKey && this.proofreadIgnores.delete(legacyKey)) changed = true;
+    if (!this.proofreadIgnores.has(key)) {
+      this.proofreadIgnores.add(key);
+      changed = true;
+    }
+    if (!changed) return;
     await this.saveSettings();
     this.notifyProjectChanged();
   }
 
-  async restoreProofreadIssue(key: string): Promise<void> {
-    if (!this.proofreadIgnores.delete(key)) return;
+  async restoreProofreadIssue(key: string, legacyKey?: string): Promise<void> {
+    let changed = this.proofreadIgnores.delete(key);
+    if (legacyKey && this.proofreadIgnores.delete(legacyKey)) changed = true;
+    if (!changed) return;
     await this.saveSettings();
     this.notifyProjectChanged();
   }

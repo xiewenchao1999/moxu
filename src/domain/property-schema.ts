@@ -247,6 +247,18 @@ export function kindFromType(type: unknown): PropertyKind {
   return "unknown";
 }
 
+/**
+ * 笔记是否被当前作品识别为章节：显式 `type: chapter`，或正文目录内没有 `type` 的旧稿。
+ *
+ * 与 vault 扫描共用同一口径；只做判定，不读取或写入任何属性，也不会补写 `type`。
+ */
+export function isChapterNote(type: unknown, path: string, chapterFolder: string): boolean {
+  if (type === "chapter") return true;
+  if (type !== undefined && type !== null) return false;
+  const root = chapterFolder.replace(/^\/+|\/+$/g, "");
+  return !root || path === root || path.startsWith(`${root}/`);
+}
+
 export function propertyFieldsFor(kind: PropertyKind, vocabulary: Vocabulary = defaultVocabulary()): PropertyField[] {
   const withAuthority = (fields: PropertyField[]): PropertyField[] => [...fields, AUTHOR_FIELD, VALID_AS_OF_FIELD];
   let fields: PropertyField[];
