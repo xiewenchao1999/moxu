@@ -828,7 +828,11 @@ export class MoxuView extends ItemView {
     if (unplanned > 0) {
       parent.createEl("p", { cls: "moxu-muted moxu-unplanned-note", text: `${unplanned} 章未设目标；它们不计入计划字数分母。` });
     }
-    if (this.reorderPreview) this.renderReorderPreview(parent);
+    if (this.reorderPreview) {
+      // 让预览条吸顶、工具条让位，滚动时预览说明不被工具栏遮挡（D2）。
+      parent.addClass("is-reorder-pending");
+      this.renderReorderPreview(parent);
+    }
     const list = parent.createDiv({ cls: "moxu-chapter-list", attr: { role: "list" } });
     if (visible.length === 0) {
       this.emptyState(list, query ? "没有匹配的章节" : "正文文件夹还是空的", query ? "换一个关键词。" : "新建第一章，或把已有 Markdown 放进作品的正文文件夹。");

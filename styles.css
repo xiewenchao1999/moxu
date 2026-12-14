@@ -262,7 +262,8 @@ body,
 
 :is(.moxu-view, .modal) .moxu-toolbar {
   position: sticky;
-  top: -16px;
+  /* UI设计-v2 §3.3：工具条 sticky top:0，不再使用负偏移，避免压住下方内容。 */
+  top: 0;
   z-index: 2;
   flex-wrap: wrap;
   padding: 0 0 12px;
@@ -2590,7 +2591,7 @@ body,
   max-width: none;
 }
   :is(.moxu-view, .modal) .moxu-toolbar {
-  top: -10px;
+  top: 0;
   padding-bottom: 8px;
 }
   :is(.moxu-view, .modal) .moxu-toolbar-title {
@@ -2942,10 +2943,14 @@ body,
 }
 
 :is(.moxu-view, .modal) .moxu-tab.is-active .moxu-count { background: transparent; color: var(--text-faint); }
-:is(.moxu-view, .modal) .moxu-main { padding: 12px; background: var(--moxu-native-surface); }
+/* D2：顶部内边距下移到页面，滚动容器不再有 padding-top，
+   吸顶工具条与预览条才能贴住滚动区顶部，不会有滚动内容从缝隙里穿出。 */
+:is(.moxu-view, .modal) .moxu-main { padding: 0 12px 12px; background: var(--moxu-native-surface); }
+:is(.moxu-view, .modal) .moxu-main > .moxu-page { padding-top: 12px; }
 
 :is(.moxu-view, .modal) .moxu-toolbar {
-  top: -12px;
+  /* UI设计-v2 §3.3：sticky top:0，不再用负偏移（D2）。 */
+  top: 0;
   gap: 6px;
   padding: 0 0 8px;
   background: var(--moxu-native-surface);
@@ -3405,7 +3410,15 @@ body,
   border-radius: var(--moxu-radius-md);
   background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
   font-size: var(--moxu-fs-sm);
+  /* D2：滚动时预览条自己吸顶（层级高于工具条），说明与确认/取消始终完整可见。 */
+  position: sticky;
+  top: 0;
+  z-index: 3;
 }
+
+/* 有待确认预览时工具条让位，避免两个吸顶条互相遮挡。 */
+.moxu-page.is-reorder-pending > .moxu-toolbar { position: static; }
+
 
 .moxu-reorder-preview-actions { display: flex; gap: var(--moxu-space-2); }
 
