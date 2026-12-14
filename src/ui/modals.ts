@@ -535,6 +535,7 @@ export class LayoutModal extends Modal {
   }
 
   override onOpen() {
+    this.modalEl.addClass("moxu-layout-modal");
     const { contentEl, titleEl } = this;
     titleEl.setText("排版");
     contentEl.createEl("p", {

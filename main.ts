@@ -1089,8 +1089,12 @@ export default class MoxuPlugin extends Plugin {
         characters: [],
       };
       if (options.arcPath) fields.arc = `[[${propertyTargetPath(options.arcPath)}]]`;
-      // 模板只填 schema 内字段，后写覆盖默认值；type/title 始终由新建流程决定。
-      Object.assign(fields, preview.values);
+      // 模板只填 schema 内字段；type/title/order 由新建流程决定，避免模板悄悄改排序。
+      const overrides = { ...preview.values };
+      delete overrides.type;
+      delete overrides.title;
+      delete overrides.order;
+      Object.assign(fields, overrides);
       fields.type = "chapter";
       fields.title = title;
       const lines = Object.entries(fields).map(([key, value]) => yamlEntry(key, value));
@@ -1139,7 +1143,10 @@ export default class MoxuPlugin extends Plugin {
         payoff: null,
         deadline: null,
       };
-      Object.assign(fields, preview.values);
+      const overrides = { ...preview.values };
+      delete overrides.type;
+      delete overrides.title;
+      Object.assign(fields, overrides);
       fields.type = "foreshadow";
       fields.title = title;
       const lines = Object.entries(fields).map(([key, value]) => yamlEntry(key, value));
@@ -1323,7 +1330,12 @@ export default class MoxuPlugin extends Plugin {
           ? { type: kind, title, summary: null, rule: null, limit: null, cost: null, state: null }
           : { type: kind, title, summary: null, state: null };
       // 人物/地点/规则模板只覆盖同类字段；其他类型保持默认骨架。
-      if (kind === "character" || kind === "location" || kind === "rule") Object.assign(fields, preview.values);
+      if (kind === "character" || kind === "location" || kind === "rule") {
+        const overrides = { ...preview.values };
+        delete overrides.type;
+        delete overrides.title;
+        Object.assign(fields, overrides);
+      }
       fields.type = kind;
       fields.title = title;
       const lines = Object.entries(fields).map(([key, value]) => yamlEntry(key, value));

@@ -3285,9 +3285,6 @@ body,
   --moxu-space-8: 32px;
   --moxu-control-h: 32px;
   --moxu-control-h-sm: 26px;
-  --moxu-radius-sm: 4px;
-  --moxu-radius-md: 8px;
-  --moxu-radius-lg: 12px;
   --moxu-line-quiet: var(--background-modifier-border);
   --moxu-color-success: var(--color-green, #3aa675);
   --moxu-color-warning: var(--color-orange, #d98b2b);
@@ -5068,7 +5065,7 @@ body,
 }
 
 /* 响应式：900/700/560/430 */
-@media (max-width: 900px) {
+@container moxu (max-width: 900px) {
   .moxu-view .moxu-plan-workspace,
   .moxu-view .moxu-write-grid,
   .moxu-view .moxu-project {
@@ -5085,7 +5082,7 @@ body,
   }
 }
 
-@media (max-width: 700px) {
+@container moxu (max-width: 700px) {
   .moxu-view .moxu-stats,
   .moxu-view .moxu-goal-row {
     display: none;
@@ -5105,7 +5102,7 @@ body,
   }
 }
 
-@media (max-width: 560px) {
+@container moxu (max-width: 560px) {
   .moxu-view .moxu-project-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5119,7 +5116,7 @@ body,
   }
 }
 
-@media (max-width: 430px) {
+@container moxu (max-width: 430px) {
   .moxu-view .moxu-tab {
     min-width: 36px;
     padding: 6px;
@@ -5210,4 +5207,139 @@ body,
 
 .moxu-view.is-writing-mode .moxu-write-grid {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* 资料只读预览卡（U8/FR-05）：不在 .moxu-view 内，规则直接挂全局类。 */
+.moxu-lookup-preview {
+  position: fixed;
+  z-index: var(--layer-popover, 1000);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 280px;
+  padding: 10px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  background: var(--background-primary);
+  box-shadow: 0 6px 20px var(--background-modifier-box-shadow);
+  font-size: var(--font-ui-small, 13px);
+}
+
+.moxu-lookup-preview p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.moxu-lookup-preview .moxu-button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* 作品页 ≤700 把口径说明收进 tooltip，不占版面。 */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-project-aside {
+    display: none;
+  }
+}
+
+/* 弹窗宽度按设计规范：属性 760、作品 640、排版 480。 */
+.modal.moxu-property-modal {
+  max-width: min(760px, calc(100vw - 32px));
+  max-height: 86vh;
+}
+
+.modal.moxu-project-modal {
+  max-width: min(640px, calc(100vw - 32px));
+}
+
+.modal.moxu-layout-modal {
+  max-width: min(480px, calc(100vw - 32px));
+}
+
+/* 规划页补充：故事前提、卷折叠、状态胶囊与章纲点 */
+.moxu-view .moxu-premise {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 4px 0 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--moxu-line-quiet);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  cursor: pointer;
+}
+
+.moxu-view .moxu-premise:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-premise:focus-visible {
+  box-shadow: 0 0 0 2px var(--moxu-hit-line);
+}
+
+.moxu-view .moxu-premise-label {
+  flex: 0 0 auto;
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+.moxu-view .moxu-plan-group > summary {
+  list-style: none;
+}
+
+.moxu-view .moxu-plan-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.moxu-view .moxu-plan-group[open] > summary {
+  border-bottom: 1px solid var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-plan-item .moxu-status {
+  flex: 0 0 auto;
+  min-height: 20px;
+  padding: 0 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-outline-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--text-faint);
+  border-radius: 999px;
+}
+
+.moxu-view .moxu-outline-dot.is-filled {
+  border-color: transparent;
+  background: var(--text-muted);
+}
+
+.moxu-view .moxu-drag-handle.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.moxu-view .moxu-write-goal-bar {
+  height: 3px;
+  width: 96px;
+}
+
+.moxu-view .moxu-session-micro {
+  display: inline-block;
+  width: 80px;
+  height: 3px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.moxu-view .moxu-write-session {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
 }
