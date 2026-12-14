@@ -55,6 +55,12 @@ const THREAD_LABELS: Record<string, string> = {
   open: "未兑现", paid: "已兑现", abandoned: "已放弃",
 };
 
+/**
+ * 「今日」字数的口径说明（Q3）：头部 tooltip 与写作量面板共用同一句。
+ * 口径以“从启用统计起累计”为准，与“关闭重开仍保留当日数字”的验收一致。
+ */
+export const TODAY_STATS_NOTE = "本设备统计，从启用统计起累计；删除插件数据会归零。";
+
 interface FocusSnapshot {
   className: string;
   start: number;
@@ -515,7 +521,7 @@ export class MoxuView extends ItemView {
     compactStats.createSpan({ text: targetValue.endsWith("字") ? targetValue : `${targetValue} 字` });
     compactStats.createSpan({ text: `${chapters.length} 章` });
     const compactToday = compactStats.createSpan({ cls: "moxu-today-text", text: `今日 ${todayWords}/${goal}` });
-    setTooltip(compactToday, "本设备统计：从启用统计起累计，删除插件数据会归零；跨设备不同步。");
+    this.applyTodayStatsNote(compactToday);
     if (targetNote) compactStats.createSpan({ cls: "moxu-compact-target", text: targetNote });
     const compactProgress = compactStats.createDiv({ cls: "moxu-goal moxu-goal-compact moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(goal), "aria-valuenow": String(Math.min(todayWords, goal)) } });
     compactProgress.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, todayWords / goal * 100)}%`;
@@ -526,7 +532,7 @@ export class MoxuView extends ItemView {
     this.stat(stats, "章节", `${chapters.length}`);
     const todayStat = this.stat(stats, "今日", `${todayWords} / ${goal}`);
     todayStat.addClass("moxu-today-stat");
-    setTooltip(todayStat, "本设备统计：从启用统计起累计，删除插件数据会归零；跨设备不同步。");
+    this.applyTodayStatsNote(todayStat);
     if (targetNote) stats.createSpan({ cls: "moxu-header-target-note", text: targetNote });
     const todayBar = stats.createDiv({ cls: "moxu-goal moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(goal), "aria-valuenow": String(Math.min(todayWords, goal)) } });
     todayBar.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, todayWords / goal * 100)}%`;
@@ -616,6 +622,17 @@ export class MoxuView extends ItemView {
     if (!input) return;
     input.focus();
     try { input.setSelectionRange(focus.start, focus.end); } catch { /* selection is unsupported on some input types */ }
+  }
+
+  /** 今日字数口径：悬停出 tooltip；键盘聚焦后按 Enter/空格给等价说明（Q3，非阻断项）。 */
+  private applyTodayStatsNote(el: HTMLElement): void {
+    setTooltip(el, TODAY_STATS_NOTE);
+    el.setAttribute("tabindex", "0");
+    el.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      new Notice(TODAY_STATS_NOTE, 8000);
+    });
   }
 
   private stat(parent: HTMLElement, label: string, value: string) {
@@ -1037,7 +1054,7 @@ export class MoxuView extends ItemView {
     const body = box.createDiv({ cls: "moxu-writing-history-body" });
     body.createEl("p", {
       cls: "moxu-muted",
-      text: "本设备统计：从启用统计起累计，删除插件数据会归零；不跨设备同步，也不补算安装前的历史。",
+      text: `${TODAY_STATS_NOTE}不跨设备同步，也不补算安装前的历史。`,
     });
     const renderGrid = (days: number, columns: number) => {
       const series = this.plugin.recentWriting(project.path, days);
