@@ -87,6 +87,46 @@ export function arcProgress(chapters: ChapterRecord[], arcs: ArcRecord[]): ArcGr
   return groups;
 }
 
+/** FR-02 增补：按卷汇总实际/计划字数；未设目标的章不计入计划分母。 */
+export interface ArcWordSubtotal {
+  /** 未分卷时为 undefined。 */
+  arcPath?: string;
+  arcTitle: string;
+  actual: number;
+  planned: number;
+  chapterCount: number;
+  unplannedChapters: number;
+}
+
+export function arcWordSubtotals(
+  chapters: readonly ChapterRecord[],
+  arcs: readonly ArcRecord[],
+): ArcWordSubtotal[] {
+  return arcProgress([...chapters], [...arcs]).map((group) => {
+    let actual = 0;
+    let planned = 0;
+    let unplannedChapters = 0;
+    for (const chapter of group.chapters) {
+      if (Number.isFinite(chapter.wordCount) && chapter.wordCount > 0) actual += Math.round(chapter.wordCount);
+      if (typeof chapter.plannedWordCount === "number"
+        && Number.isFinite(chapter.plannedWordCount)
+        && chapter.plannedWordCount > 0) {
+        planned += Math.round(chapter.plannedWordCount);
+      } else {
+        unplannedChapters += 1;
+      }
+    }
+    return {
+      arcPath: group.arc.path || undefined,
+      arcTitle: group.arc.title,
+      actual,
+      planned,
+      chapterCount: group.chapters.length,
+      unplannedChapters,
+    };
+  });
+}
+
 export function planningContext(
   chapter: ChapterRecord,
   chapters: ChapterRecord[],

@@ -518,3 +518,25 @@ export function proofreadChapters(
   for (const chapter of chapters) issues.push(...proofreadChapter(chapter, options));
   return issues;
 }
+
+export interface ProofreadFilterOptions {
+  ignored?: ReadonlySet<string>;
+  /** true 时隐藏已忽略项。 */
+  onlyUnignored?: boolean;
+  /** true 时只保留当前章。 */
+  onlyCurrentChapter?: boolean;
+  currentChapterPath?: string;
+}
+
+/** FR-04 增补：“只看本章 / 只看未忽略”筛选；无活动章时返回空列表。 */
+export function filterProofreadIssues(
+  issues: readonly ProofreadIssue[],
+  options: ProofreadFilterOptions = {},
+): ProofreadIssue[] {
+  if (options.onlyCurrentChapter && !options.currentChapterPath) return [];
+  return issues.filter((issue) => {
+    if (options.onlyCurrentChapter && issue.path !== options.currentChapterPath) return false;
+    if (options.onlyUnignored && options.ignored && isProofreadIssueIgnored(issue, options.ignored)) return false;
+    return true;
+  });
+}

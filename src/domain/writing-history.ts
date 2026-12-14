@@ -163,3 +163,103 @@ export function trimHistory(history: WritingHistory, endDate: string, keepDays: 
   }
   return trimmed;
 }
+
+export interface WritingStreak {
+  /** 连续写作天数。 */
+  days: number;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface WritingStreakOptions {
+  /**
+   * 今天尚未写作时，是否从昨天继续计算连续天数。
+   * 默认 true：一天还没结束就不算断签；显式 false 时今天为 0 即断签。
+   */
+  graceToday?: boolean;
+}
+
+/** 连续天数：从 endDate 向前数连续有记录的天数；删除 data.json 后为 0。 */
+export function writingStreak(
+  history: WritingHistory,
+  projectPath: string,
+  endDate: string,
+  options: WritingStreakOptions = {},
+): WritingStreak {
+  if (!isDateKey(endDate)) return { days: 0 };
+  let stamp = dateStamp(endDate);
+  let end = endDate;
+  if (!(dailyWords(history, projectPath, endDate) > 0) && options.graceToday !== false) {
+    stamp -= DAY_MS;
+    end = utcDateKey(stamp);
+  }
+  let days = 0;
+  let start = end;
+  // 上限 10 年，避免异常数据导致无限循环。
+  for (let step = 0; step < 3660; step += 1) {
+    const date = utcDateKey(stamp);
+    if (!(dailyWords(history, projectPath, date) > 0)) break;
+    days += 1;
+    start = date;
+    stamp -= DAY_MS;
+  }
+  return days > 0 ? { days, startDate: start, endDate: end } : { days: 0 };
+}
+
+export interface RecordedAverage {
+  average: number;
+  /** 参与平均的有记录天数。 */
+  recordedDays: number;
+}
+
+/**
+ * 按“有记录日”计算日均：只统计 words > 0 的日期，不把未写作日当 0 拉低均值。
+ * 界面需在 tooltip 注明该口径。
+ */
+export function averageRecordedDays(series: ReadonlyArray<{ words: number }>): RecordedAverage {
+  let total = 0;
+  let recordedDays = 0;
+  for (const point of series) {
+    if (!(point.words > 0)) continue;
+    total += point.words;
+    recordedDays += 1;
+  }
+  return {
+    average: recordedDays > 0 ? Math.round(total / recordedDays) : 0,
+    recordedDays,
+  };
+}
+
+export interface SessionSpeed {
+  words: number;
+  elapsedMinutes: number;
+  wordsPerMinute: number;
+}
+
+/** 本次会话速度：仅本次运行内有效，关闭 Obsidian 即归零。 */
+export function sessionSpeed(startWords: number, currentWords: number, elapsedMs: number): SessionSpeed {
+  const start = Number.isFinite(startWords) ? Math.max(0, Math.round(startWords)) : 0;
+  const current = Number.isFinite(currentWords) ? Math.max(0, Math.round(currentWords)) : 0;
+  const words = Math.max(0, current - start);
+  const elapsed = Number.isFinite(elapsedMs) && elapsedMs > 0 ? elapsedMs : 0;
+  const minutes = elapsed / 60_000;
+  return {
+    words,
+    elapsedMinutes: Math.round(minutes * 10) / 10,
+    wordsPerMinute: minutes > 0 && words > 0 ? Math.round(words / minutes) : 0,
+  };
+}
+
+/**
+ * 落后天数：按每日目标与本设备记录计算欠账，ceil(欠账 / 每日目标)。
+ * 调用方通常传入“不含今天”的最近 N 天序列，避免把今天尚未结束当落后。
+ */
+export function behindDays(series: ReadonlyArray<{ words: number }>, dailyGoal: number): number {
+  if (!(dailyGoal > 0) || !Number.isFinite(dailyGoal)) return 0;
+  let deficit = 0;
+  for (const point of series) {
+    const words = Number.isFinite(point.words) && point.words > 0 ? point.words : 0;
+    if (words < dailyGoal) deficit += dailyGoal - words;
+  }
+  return Math.ceil(deficit / dailyGoal);
+}

@@ -241,3 +241,24 @@ export function findUnlinkedMentions(
     || a.entityTitle.localeCompare(b.entityTitle, "zh-CN")
     || a.entityPath.localeCompare(b.entityPath));
 }
+
+/**
+ * FR-05 增补：核对页“仅本章”筛选。
+ *
+ * 只保留指定章节的出现次数并重算 total；没有活动章时返回空列表，界面据此
+ * 提示“先打开一章”。实体→章节→次数的聚合结构不变。
+ */
+export function filterMentionsByChapter(groups: readonly MentionGroup[], chapterPath?: string): MentionGroup[] {
+  if (!chapterPath) return [];
+  const result: MentionGroup[] = [];
+  for (const group of groups) {
+    const chapters = group.chapters.filter((chapter) => chapter.path === chapterPath);
+    if (!chapters.length) continue;
+    result.push({
+      ...group,
+      total: chapters.reduce((sum, chapter) => sum + chapter.count, 0),
+      chapters,
+    });
+  }
+  return result;
+}
