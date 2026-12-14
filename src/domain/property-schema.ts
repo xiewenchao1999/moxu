@@ -162,6 +162,8 @@ const PROJECT_FIELDS: PropertyField[] = [
   { key: "chapterFolder", label: "正文文件夹", control: "folder", group: "basic", help: "vault 相对路径，例如 小说/雾港/正文；也可以填作品文件夹之外的旧稿目录。", placeholder: "小说/雾港/正文" },
   { key: "exportFolder", label: "导出文件夹", control: "folder", group: "basic", help: "不能与正文文件夹相同；若位于正文目录内，导出稿会自动排除。", placeholder: "小说/雾港/导出" },
   NUMBER("dailyGoal", "每日字数目标", "只影响写作台的今日进度显示。", 1),
+  NUMBER("wordTarget", "全书目标字数", "只用于头部与规划页的进度、每日配额推导；不会写入章节或修改正文。", 1),
+  TEXT("deadline", "交稿截止日期", "可填 YYYY-MM-DD 或人类可读文本；只有可解析日期时才推导“每天需写多少”。"),
   TYPE_FIELD,
 ];
 

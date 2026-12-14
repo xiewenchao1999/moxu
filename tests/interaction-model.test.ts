@@ -17,10 +17,12 @@ import {
   resolveDisplayChapter,
   companionTabSelection,
   filterOutlineChapters,
+  findChangedChapters,
   isCompanionTab,
   isConcurrentModificationMessage,
   isImeComposing,
   isToolTab,
+  planChapterDrop,
   primaryNavigation,
   resolveCompanionTab,
   resolveOutlineChapterPath,
@@ -648,5 +650,61 @@ describe("isConcurrentModificationMessage", () => {
     expect(isConcurrentModificationMessage("文件不存在")).toBe(false);
     expect(isConcurrentModificationMessage("保存成功")).toBe(false);
     expect(isConcurrentModificationMessage("")).toBe(false);
+  });
+});
+
+describe("planChapterDrop", () => {
+  const chapters = [{ path: "a" }, { path: "b" }, { path: "c" }];
+
+  it("moves the last chapter before the first", () => {
+    expect(planChapterDrop(chapters, "c", "a", "before")).toEqual({
+      orderedPaths: ["c", "a", "b"], fromIndex: 2, toIndex: 0,
+    });
+  });
+
+  it("moves the first chapter after the last", () => {
+    expect(planChapterDrop(chapters, "a", "c", "after")).toEqual({
+      orderedPaths: ["b", "c", "a"], fromIndex: 0, toIndex: 2,
+    });
+  });
+
+  it("inserts in the intended direction when dragging downwards", () => {
+    expect(planChapterDrop(chapters, "a", "b", "after")?.orderedPaths).toEqual(["b", "a", "c"]);
+  });
+
+  it("returns undefined for a no-op or unknown target", () => {
+    expect(planChapterDrop(chapters, "b", "b", "before")).toBeUndefined();
+    expect(planChapterDrop(chapters, "b", "c", "before")).toBeUndefined();
+    expect(planChapterDrop(chapters, "x", "a", "before")).toBeUndefined();
+  });
+
+  it("never mutates the input order", () => {
+    const input = [...chapters];
+    planChapterDrop(input, "c", "a", "before");
+    expect(input.map((item) => item.path)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("findChangedChapters", () => {
+  const expected = new Map([
+    ["a", { mtime: 1, size: 10, contentSha256: "ha" }],
+    ["b", { mtime: 2, size: 20, contentSha256: "hb" }],
+  ]);
+
+  it("returns an empty list when the preview versions still match", () => {
+    expect(findChangedChapters(expected, [
+      { path: "a", mtime: 1, size: 10, contentSha256: "ha" },
+      { path: "b", mtime: 2, size: 20, contentSha256: "hb" },
+    ])).toEqual([]);
+  });
+
+  it("detects content, mtime and deletion changes", () => {
+    expect(findChangedChapters(expected, [
+      { path: "a", mtime: 1, size: 10, contentSha256: "changed" },
+      { path: "b", mtime: 3, size: 20, contentSha256: "hb" },
+    ])).toEqual(["a", "b"]);
+    expect(findChangedChapters(expected, [
+      { path: "a", mtime: 1, size: 10, contentSha256: "ha" },
+    ])).toEqual(["b"]);
   });
 });

@@ -249,3 +249,64 @@ export function selectionDraft(
 export function isConcurrentModificationMessage(message: string): boolean {
   return /在读取后被修改|已在外部修改|读取期间文件发生变化|SHA-256 不一致/.test(message);
 }
+
+/** 拖拽落点：把 draggedPath 放到 targetPath 之前或之后。 */
+export type ChapterDropEdge = "before" | "after";
+
+export interface ChapterDropPlan {
+  orderedPaths: string[];
+  fromIndex: number;
+  toIndex: number;
+}
+
+/** 拖拽预览时记录的章节版本；确认前用于发现外部修改。 */
+export interface ChapterVersionSnapshot {
+  mtime: number;
+  size: number;
+  contentSha256?: string;
+}
+
+/** 返回在预览后被外部修改或删除的章节路径；顺序与当前快照一致。 */
+export function findChangedChapters(
+  expected: ReadonlyMap<string, ChapterVersionSnapshot>,
+  current: ReadonlyArray<{ path: string; mtime: number; size: number; contentSha256?: string }>,
+): string[] {
+  const changed: string[] = [];
+  const byPath = new Map(current.map((chapter) => [chapter.path, chapter]));
+  for (const [path, version] of expected) {
+    const chapter = byPath.get(path);
+    if (!chapter) {
+      changed.push(path);
+      continue;
+    }
+    if (chapter.mtime !== version.mtime || chapter.size !== version.size || chapter.contentSha256 !== version.contentSha256) {
+      changed.push(path);
+    }
+  }
+  return changed;
+}
+
+/**
+ * 纯函数：把一次拖拽落点换算为完整章节顺序。
+ * 找不到路径、拖到自己或不产生变化时返回 undefined。
+ */
+export function planChapterDrop(
+  chapters: readonly { path: string }[],
+  draggedPath: string,
+  targetPath: string,
+  edge: ChapterDropEdge,
+): ChapterDropPlan | undefined {
+  const paths = chapters.map((chapter) => chapter.path);
+  const fromIndex = paths.indexOf(draggedPath);
+  const targetIndex = paths.indexOf(targetPath);
+  if (fromIndex < 0 || targetIndex < 0 || draggedPath === targetPath) return undefined;
+  const next = [...paths];
+  next.splice(fromIndex, 1);
+  let insert = targetIndex + (edge === "after" ? 1 : 0);
+  // 先移除再插入：落点在原位置之后时要向前补偿一位。
+  if (fromIndex < insert) insert -= 1;
+  insert = Math.max(0, Math.min(insert, next.length));
+  next.splice(insert, 0, draggedPath);
+  if (next.every((path, index) => path === paths[index])) return undefined;
+  return { orderedPaths: next, fromIndex, toIndex: insert };
+}

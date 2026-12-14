@@ -278,6 +278,7 @@ export class NovelRepository {
       if (fm.type !== "project") continue;
       const folder = file.parent?.path ?? "";
       const chapterFolder = scalarString(fm.chapterFolder) ?? `${folder}/正文`;
+      const wordTarget = finiteOrder(fm.wordTarget);
       projects.push({
         path: file.path,
         folder,
@@ -285,6 +286,9 @@ export class NovelRepository {
         chapterFolder: normalizePath(chapterFolder),
         exportFolder: normalizePath(scalarString(fm.exportFolder) ?? `${folder}/导出`),
         dailyGoal: finiteOrder(fm.dailyGoal) ?? 1000,
+        // 只接受正数；缺失或非法时保持“未设置”，不写回默认值。
+        wordTarget: wordTarget !== undefined && wordTarget > 0 ? wordTarget : undefined,
+        deadline: scalarString(fm.deadline),
         premise: scalarString(fm.premise),
         frontmatter: fm,
         mtime: file.stat.mtime,
