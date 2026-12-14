@@ -36,7 +36,7 @@ import {
   type ProjectModalPrefill,
 } from "./src/ui/modals";
 import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from "./src/ui/property-modal";
-import { kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
+import { isChapterNote, kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
 import { metadataPrefix, parseFrontmatter } from "./src/domain/frontmatter";
 import { sha256Hex } from "./src/knowledge/sha256";
 import { chapterBoundaryMessage, findChangedChapters, revealAndActivateLeaf, selectionDraft, type ChapterVersionSnapshot } from "./src/ui/interaction-model";
@@ -798,7 +798,9 @@ export default class MoxuPlugin extends Plugin {
     this.openPropertyCenter({
       path: chapter.path,
       title: chapter.title,
-      kind: chapter.frontmatter?.type === undefined || chapter.frontmatter?.type === null ? "unknown" : "chapter",
+      // 章节识别复用领域共享口径（isChapterNote）：正文目录内没有 type 的旧稿也按章节处理，
+      // 使「计划字数」出现在基本信息；只判定，不补写 type（Q6 / D5）。
+      kind: isChapterNote(chapter.frontmatter?.type, chapter.path, this.currentProject?.chapterFolder ?? "") ? "chapter" : "unknown",
       mtime: chapter.mtime,
       contentSha256: chapter.contentSha256,
       metadataSha256: chapter.metadataSha256,
