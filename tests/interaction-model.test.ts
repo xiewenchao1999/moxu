@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Notice } from "obsidian";
 import { MoxuView } from "../src/ui/view";
+import { planReorder } from "../src/domain/continuity";
+import type { ChapterRecord } from "../src/domain/types";
 
 vi.mock("obsidian", async (importOriginal) => {
   const actual = await importOriginal<typeof import("obsidian")>();
@@ -15,6 +17,7 @@ import {
   chapterNavigationTarget,
   revealAndActivateLeaf,
   resolveDisplayChapter,
+  resolveReorderDropFromChapters,
   companionTabSelection,
   filterOutlineChapters,
   findChangedChapters,
@@ -756,5 +759,124 @@ describe("resolveReorderDrop（D1 拖拽版本基线）", () => {
       .toEqual({ status: "unavailable" });
     expect(resolveReorderDrop({ current, draggedPath: "x", targetPath: "a", edge: "before" }))
       .toEqual({ status: "unavailable" });
+  });
+});
+
+describe("resolveReorderDropFromChapters（N1 扫描顺序≠显示顺序）", () => {
+  /** 只构造排序与落点需要字段；mtime 走基线校验。 */
+  function chapter(path: string, title: string, order: number): ChapterRecord {
+    return {
+      path,
+      title,
+      order,
+      status: "draft",
+      characters: [],
+      links: [],
+      wordCount: 0,
+      body: "",
+      mtime: 1_000,
+      size: 10,
+      contentSha256: `h-${path}`,
+      frontmatter: {},
+    } as unknown as ChapterRecord;
+  }
+
+  it("3 章：snapshot.chapters 是读取完成顺序时，落点按显示顺序计算", () => {
+    // 磁盘 order：雨夜 10 / 空白 20 / 潮声 40；快照数组是 Promise.all 完成顺序（乱序）。
+    const scanOrder = [
+      chapter("空白的一页.md", "第2章 空白的一页", 20),
+      chapter("潮声之外.md", "第3章 潮声之外", 40),
+      chapter("雨夜归港.md", "第1章 雨夜归港", 10),
+    ];
+    const result = resolveReorderDropFromChapters({
+      chapters: scanOrder,
+      draggedPath: "潮声之外.md",
+      targetPath: "雨夜归港.md",
+      edge: "before",
+      modifiedSince: 2_000,
+    });
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    // 期望按显示顺序落点：潮声 → 雨夜 → 空白（不是扫描顺序 空白 → 潮声 → 雨夜）
+    expect(result.plan.orderedPaths).toEqual(["潮声之外.md", "雨夜归港.md", "空白的一页.md"]);
+    expect(result.plan.orderedPaths).not.toEqual(scanOrder.map((item) => item.path));
+
+    const reorder = planReorder(scanOrder, result.plan.orderedPaths);
+    expect(reorder.updates).toEqual([
+      { path: "潮声之外.md", from: 40, to: 10 },
+      { path: "雨夜归港.md", from: 10, to: 20 },
+      { path: "空白的一页.md", from: 20, to: 30 },
+    ]);
+    expect(result.versions.size).toBe(3);
+  });
+
+  it("8 章：乱序快照只改必要的 3 条 order，不再影响整本", () => {
+    const display = Array.from({ length: 8 }, (_, index) => chapter(
+      `ch${index + 1}.md`,
+      `第${index + 1}章`,
+      (index + 1) * 10,
+    ));
+    // 快照数组逆序，模拟读取完成顺序
+    const scanOrder = [...display].reverse();
+
+    const result = resolveReorderDropFromChapters({
+      chapters: scanOrder,
+      draggedPath: "ch3.md",
+      targetPath: "ch1.md",
+      edge: "before",
+      modifiedSince: 2_000,
+    });
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.plan.orderedPaths).toEqual([
+      "ch3.md", "ch1.md", "ch2.md", "ch4.md", "ch5.md", "ch6.md", "ch7.md", "ch8.md",
+    ]);
+
+    const reorder = planReorder(scanOrder, result.plan.orderedPaths);
+    // 移动 1 章只动前 3 条；带 N1 缺陷时会变成 8 条
+    expect(reorder.updates.length).toBe(3);
+    expect(reorder.unchanged).toBe(5);
+    expect(reorder.updates).toEqual([
+      { path: "ch3.md", from: 30, to: 10 },
+      { path: "ch1.md", from: 10, to: 20 },
+      { path: "ch2.md", from: 20, to: 30 },
+    ]);
+  });
+
+  it("保持 D1 行为：数组乱序时，拖拽期间改稿仍中止", () => {
+    const scanOrder = [
+      chapter("b.md", "第2章", 20),
+      chapter("a.md", "第1章", 10),
+    ];
+    scanOrder[0].mtime = 2_500;
+    expect(resolveReorderDropFromChapters({
+      chapters: scanOrder,
+      draggedPath: "a.md",
+      targetPath: "b.md",
+      edge: "after",
+      modifiedSince: 2_000,
+    })).toEqual({ status: "changed", changed: ["b.md"] });
+  });
+
+  it("保持 D1 行为：拖拽前就发生的改稿不误报", () => {
+    const scanOrder = [
+      chapter("b.md", "第2章", 20),
+      chapter("a.md", "第1章", 10),
+    ];
+    scanOrder[0].mtime = 1_500;
+    expect(resolveReorderDropFromChapters({
+      chapters: scanOrder,
+      draggedPath: "a.md",
+      targetPath: "b.md",
+      edge: "before",
+      modifiedSince: 2_000,
+    }).status).toBe("unavailable"); // a 已在 b 之前，落点无变化
+    expect(resolveReorderDropFromChapters({
+      chapters: scanOrder,
+      draggedPath: "b.md",
+      targetPath: "a.md",
+      edge: "before",
+      modifiedSince: 2_000,
+    }).status).toBe("ok");
   });
 });

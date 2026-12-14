@@ -1,5 +1,7 @@
-export type ToolTab = "write" | "chapters" | "outline" | "changes" | "bible" | "threads" | "knowledge" | "checks";
+import { sortChapters } from "../domain/manuscript";
+import type { ChapterRecord } from "../domain/types";
 
+export type ToolTab = "write" | "chapters" | "outline" | "changes" | "bible" | "threads" | "knowledge" | "checks";
 export type CompanionTab = "write" | "lookup" | "more";
 
 export const TOOL_TABS: readonly ToolTab[] = [
@@ -333,6 +335,27 @@ export function resolveReorderDrop(input: {
   const plan = planChapterDrop(input.current, input.draggedPath, input.targetPath, input.edge);
   if (!plan) return { status: "unavailable" };
   return { status: "ok", plan, versions: chapterVersionMap(input.current) };
+}
+
+/**
+ * 落点解析（N1）：快照里的 `chapters` 是 `Promise.all` 的读取完成顺序，不是显示顺序。
+ * 这里先按视图同一口径 `sortChapters` 排成显示顺序，再做落点计算与版本基线，
+ * 避免按内部扫描顺序重排全书 order。
+ */
+export function resolveReorderDropFromChapters(input: {
+  chapters: readonly ChapterRecord[];
+  draggedPath: string;
+  targetPath: string;
+  edge: ChapterDropEdge;
+  modifiedSince?: number;
+}): ReorderDropResolution {
+  return resolveReorderDrop({
+    current: sortChapters([...input.chapters]),
+    draggedPath: input.draggedPath,
+    targetPath: input.targetPath,
+    edge: input.edge,
+    modifiedSince: input.modifiedSince,
+  });
 }
 
 /**

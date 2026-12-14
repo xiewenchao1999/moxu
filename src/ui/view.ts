@@ -17,7 +17,7 @@ import {
   companionPage,
   chapterBoundaryMessage,
   chapterNavigationTarget,
-  resolveReorderDrop,
+  resolveReorderDropFromChapters,
   resolveDisplayChapter,
   companionTabSelection,
   filterOutlineChapters,
@@ -1099,8 +1099,11 @@ export class MoxuView extends ItemView {
     this.dragStartedAt = undefined;
     const snapshot = await this.plugin.reloadSnapshot(true);
     if (!snapshot || this.closed || this.plugin.currentProject?.path !== projectPath) return;
-    const resolution = resolveReorderDrop({
-      current: snapshot.chapters,
+    // N1：snapshot.chapters 是读取完成顺序，必须先按显示顺序（sortChapters）再算落点，
+    // 否则 planReorder 会按内部扫描顺序重排全书 order。
+    const chapters = sortChapters(snapshot.chapters);
+    const resolution = resolveReorderDropFromChapters({
+      chapters: snapshot.chapters,
       draggedPath,
       targetPath,
       edge,
@@ -1114,10 +1117,10 @@ export class MoxuView extends ItemView {
       return;
     }
     if (resolution.status !== "ok") return;
-    const dragged = snapshot.chapters.find((candidate) => candidate.path === draggedPath);
-    const target = snapshot.chapters.find((candidate) => candidate.path === targetPath);
+    const dragged = chapters.find((candidate) => candidate.path === draggedPath);
+    const target = chapters.find((candidate) => candidate.path === targetPath);
     if (!dragged || !target) return;
-    const reorder = planReorder(snapshot.chapters, resolution.plan.orderedPaths);
+    const reorder = planReorder(chapters, resolution.plan.orderedPaths);
     this.reorderPreview = {
       orderedPaths: resolution.plan.orderedPaths,
       versions: resolution.versions,
