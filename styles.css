@@ -3695,6 +3695,10 @@ body,
 }
 
 @media print {
-  /* 预览中每章另起一页，等效“标题分页”；不注入页码计数器。 */
-  .moxu-export-preview-sample + .moxu-export-preview-sample { break-before: page; }
+  /*
+   * 预览中每个章节块另起一页，等效需求里的“标题分页”；首章不分页（break-before: auto），
+   * 也不注入页码计数器。选择器直接命中章节块容器，而不是相邻兄弟或某段文字（Q5）。
+   */
+  .moxu-export-preview-samples > .moxu-export-preview-sample { break-before: page; }
+  .moxu-export-preview-samples > .moxu-export-preview-sample:first-of-type { break-before: auto; }
 }
