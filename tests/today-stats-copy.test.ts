@@ -11,8 +11,11 @@ describe("今日字数口径文案（Q3）", () => {
     expect(TODAY_STATS_NOTE).toContain("删除插件数据会归零");
   });
 
-  it("页面不再出现与“重开仍保留”矛盾的“本次运行起累计”", () => {
-    expect(VIEW_SOURCE).not.toContain("本次运行起累计");
+  it("v0.3 的“本次”明确按会话累计，与“今日”的持久口径分开", () => {
+    // v0.3 设计把 Header 第一行固定为本次 / 今日 / 今日需写；
+    // “本次”必须是会话级并写明关闭即归零，才不会与“今日”已持久化相矛盾。
+    expect(VIEW_SOURCE).toContain("本次运行起累计，关闭 Obsidian 即归零");
+    expect(VIEW_SOURCE).not.toContain("今日运行起累计");
   });
 
   it("头部与写作量面板都通过同一常量输出，不各写一套", () => {

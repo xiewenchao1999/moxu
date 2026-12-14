@@ -32,6 +32,14 @@ import {
   resolveReorderDrop,
   resolveToolTab,
   selectionDraft,
+  legacyRoute,
+  densityRowHeight,
+  effectiveDensity,
+  resolveDensity,
+  toggleSelection,
+  selectRange,
+  selectAllVisible,
+  batchSelectionSummary,
   type OutlineSearchable,
 } from "../src/ui/interaction-model";
 
@@ -378,17 +386,8 @@ describe("chapter navigation controller", () => {
 });
 
 describe("interaction navigation", () => {
-  it("defines the main tool order", () => {
-    expect(TOOL_TABS).toEqual([
-      "chapters",
-      "write",
-      "outline",
-      "changes",
-      "bible",
-      "threads",
-      "knowledge",
-      "checks",
-    ]);
+  it("defines the five main pages in order", () => {
+    expect(TOOL_TABS).toEqual(["write", "plan", "bible", "threads", "project"]);
   });
 
   it("recognizes only valid tool tabs", () => {
@@ -396,7 +395,7 @@ describe("interaction navigation", () => {
       expect(isToolTab(tab)).toBe(true);
     }
 
-    for (const value of ["lookup", "more", "unknown", "", " write ", null, undefined]) {
+    for (const value of ["lookup", "more", "chapters", "outline", "knowledge", "unknown", "", " write ", null, undefined]) {
       expect(isToolTab(value)).toBe(false);
     }
   });
@@ -406,7 +405,7 @@ describe("interaction navigation", () => {
       expect(isCompanionTab(tab)).toBe(true);
     }
 
-    for (const value of ["chapters", "outline", "checks", "", null, undefined]) {
+    for (const value of ["chapters", "outline", "checks", "plan", "", null, undefined]) {
       expect(isCompanionTab(value)).toBe(false);
     }
   });
@@ -424,7 +423,6 @@ describe("interaction navigation", () => {
 
   it("renders a selected companion tool instead of its parent more grid", () => {
     expect(companionPage("more", "knowledge")).toBe("knowledge");
-    expect(companionPage("more", "changes")).toBe("changes");
     expect(companionPage("more")).toBe("more");
     expect(companionPage("write", "knowledge")).toBe("write");
     expect(companionPage("lookup", "knowledge")).toBe("lookup");
@@ -440,11 +438,11 @@ describe("interaction navigation", () => {
   });
 
   it("resolves tool tabs with defaults and explicit fallbacks", () => {
-    expect(resolveToolTab("outline")).toBe("outline");
-    expect(resolveToolTab(null)).toBe("chapters");
-    expect(resolveToolTab(undefined)).toBe("chapters");
-    expect(resolveToolTab("lookup")).toBe("chapters");
-    expect(resolveToolTab("invalid", "checks")).toBe("checks");
+    expect(resolveToolTab("bible")).toBe("bible");
+    expect(resolveToolTab(null)).toBe("plan");
+    expect(resolveToolTab(undefined)).toBe("plan");
+    expect(resolveToolTab("lookup")).toBe("plan");
+    expect(resolveToolTab("invalid", "threads")).toBe("threads");
     expect(resolveToolTab("more", "bible")).toBe("bible");
   });
 
@@ -878,5 +876,41 @@ describe("resolveReorderDropFromChapters（N1 扫描顺序≠显示顺序）", (
       edge: "before",
       modifiedSince: 2_000,
     }).status).toBe("ok");
+  });
+});
+
+describe("v0.3 五页 IA 与视图状态", () => {
+  it("旧 8 页签逐条映射到新 IA，且不产生第二个一级页", () => {
+    expect(legacyRoute("write")).toEqual({ tab: "write" });
+    expect(legacyRoute("chapters")).toEqual({ tab: "plan" });
+    expect(legacyRoute("outline")).toEqual({ tab: "plan", openDetail: true });
+    expect(legacyRoute("changes")).toEqual({ tab: "threads", threadSubview: "changes" });
+    expect(legacyRoute("threads")).toEqual({ tab: "threads", threadSubview: "foreshadow" });
+    expect(legacyRoute("checks")).toEqual({ tab: "threads", threadSubview: "checks" });
+    expect(legacyRoute("bible")).toEqual({ tab: "bible", bibleSubview: "cards" });
+    expect(legacyRoute("knowledge")).toEqual({ tab: "project", projectAdvanced: true });
+    expect(legacyRoute("unknown")).toBeUndefined();
+    expect(legacyRoute(null)).toBeUndefined();
+  });
+
+  it("密度三档对应 32/44/56，≤430 强制标准档", () => {
+    expect(densityRowHeight("dense")).toBe(32);
+    expect(densityRowHeight("standard")).toBe(44);
+    expect(densityRowHeight("comfy")).toBe(56);
+    expect(effectiveDensity("dense", 380)).toBe("standard");
+    expect(effectiveDensity("dense", 900)).toBe("dense");
+    expect(resolveDensity("comfy")).toBe("comfy");
+    expect(resolveDensity("invalid")).toBe("standard");
+  });
+
+  it("多选支持 Ctrl 切换、Shift 连选与全选筛选结果", () => {
+    expect(toggleSelection(["a"], "b")).toEqual(["a", "b"]);
+    expect(toggleSelection(["a", "b"], "a")).toEqual(["b"]);
+    expect(selectRange(["a", "b", "c", "d"], ["a"], "b", "d")).toEqual(["a", "b", "c", "d"]);
+    expect(selectRange(["a", "b", "c"], [], "c", "a")).toEqual(["a", "b", "c"]);
+    expect(selectRange(["a", "b"], [], "x", "b")).toEqual(["b"]);
+    expect(selectAllVisible(["a"], ["a", "b", "c"])).toEqual(["a", "b", "c"]);
+    expect(batchSelectionSummary(5, true)).toBe("已选 5 章（已筛选，仅影响已选 5 章）");
+    expect(batchSelectionSummary(5, false)).toBe("已选 5 章");
   });
 });

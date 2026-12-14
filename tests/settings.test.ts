@@ -10,6 +10,14 @@ describe("normalizeSettings", () => {
       countMode: "characters",
       followActiveNote: false,
       autoOpenCompanion: false,
+      viewPrefs: {
+        listDensity: "comfy",
+        sidebarTab: "lookup",
+        showSessionGoal: false,
+        reader: { lineHeight: 2, paraGap: 1, indent: 0, fontSize: 18, followTheme: false },
+      },
+      templates: { chapter: "status: draft" },
+      sensitiveWordListPath: "素材/敏感词.txt",
     })).toEqual({
       activeProject: "书/书.md",
       overdueThreshold: 12,
@@ -17,6 +25,14 @@ describe("normalizeSettings", () => {
       countMode: "characters",
       followActiveNote: false,
       autoOpenCompanion: false,
+      viewPrefs: {
+        listDensity: "comfy",
+        sidebarTab: "lookup",
+        showSessionGoal: false,
+        reader: { lineHeight: 2, paraGap: 1, indent: 0, fontSize: 18, followTheme: false },
+      },
+      templates: { chapter: "status: draft" },
+      sensitiveWordListPath: "素材/敏感词.txt",
     });
   });
 

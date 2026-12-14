@@ -2,8 +2,15 @@ import { App, FuzzySuggestModal, Modal, Notice, Setting, type TextComponent } fr
 import type { ChapterRecord, ForeshadowRecord } from "../domain/types";
 import type { NovelRepository } from "../vault/repository";
 import { rankChapterFolders } from "../domain/planning";
+import type { BatchPlan } from "../domain/batch";
+import type { ReaderPrefs } from "../domain/settings";
 import { guardDraftClose, requestModalClose } from "./draft-guard";
 import { isImeComposing } from "./interaction-model";
+
+export interface PromptPreview {
+  lines: string[];
+  templateLabel?: string;
+}
 
 export class TextPromptModal extends Modal {
   private value: string;
@@ -17,6 +24,7 @@ export class TextPromptModal extends Modal {
     initial: string,
     private onSubmit: (value: string) => Promise<void> | void,
     private multiline = false,
+    private preview?: () => PromptPreview,
   ) {
     super(app);
     this.value = initial;
@@ -35,6 +43,15 @@ export class TextPromptModal extends Modal {
     } else {
       input = contentEl.createEl("input", { cls: "moxu-input", attr: { type: "text" } });
       input.value = this.value;
+    }
+    // FR-16：新建前只读预览将创建的字段，不新增步骤。
+    if (this.preview) {
+      const preview = this.preview();
+      if (preview.lines.length) {
+        const box = contentEl.createDiv({ cls: "moxu-template-preview", attr: { role: "status" } });
+        for (const line of preview.lines) box.createEl("p", { text: line });
+        if (preview.templateLabel) box.createEl("p", { cls: "moxu-muted", text: `模板：${preview.templateLabel}` });
+      }
     }
     input.addEventListener("input", () => { this.value = input.value; });
     input.addEventListener("keydown", (event) => {
@@ -436,5 +453,158 @@ export class InfoModal extends Modal {
     for (const text of this.paragraphs) this.contentEl.createEl("p", { text });
     const buttons = this.contentEl.createDiv({ cls: "modal-button-container" });
     buttons.createEl("button", { cls: "mod-cta", text: this.closeLabel }).addEventListener("click", () => this.close());
+  }
+}
+
+/** FR-09 批量确认：逐行列出“章节 / 字段 / 旧值 → 新值”，确认前不写文件。 */
+export class BatchConfirmModal extends Modal {
+  constructor(app: App, private plan: BatchPlan, private onConfirm: () => Promise<void>) {
+    super(app);
+  }
+
+  override onOpen() {
+    const { contentEl, titleEl } = this;
+    titleEl.setText(`批量修改 ${this.plan.rows.length} 章`);
+    contentEl.createEl("p", {
+      cls: "moxu-modal-note",
+      text: `只写入“${this.plan.field === "arc" ? "所属卷" : "状态"}”这一列，其余属性与正文不动。${this.plan.filtered ? "当前处于筛选状态，仅影响已选章节。" : ""}`,
+    });
+    if (this.plan.errors.length) {
+      const alert = contentEl.createDiv({ cls: "moxu-banner is-warning", attr: { role: "alert" } });
+      for (const error of this.plan.errors) alert.createEl("p", { text: error });
+    }
+    const wrap = contentEl.createDiv({ cls: "moxu-batch-table-wrap", attr: { tabindex: "0" } });
+    const table = wrap.createEl("table", { cls: "moxu-batch-table" });
+    const head = table.createEl("thead").createEl("tr");
+    for (const label of ["章节", "字段", "旧值 → 新值"]) head.createEl("th", { text: label, attr: { scope: "col" } });
+    const body = table.createEl("tbody");
+    for (const row of this.plan.rows) {
+      const tr = body.createEl("tr");
+      tr.createEl("td", { text: row.title });
+      tr.createEl("td", { text: row.field === "arc" ? "所属卷" : "状态" });
+      tr.createEl("td", { text: row.changed ? `${row.fromLabel || "未设置"} → ${row.toLabel}` : `${row.toLabel}（不变）` });
+    }
+    if (this.plan.unchanged > 0) {
+      contentEl.createEl("p", { cls: "moxu-muted", text: `${this.plan.unchanged} 章已是目标值，不会重复写入。` });
+    }
+    const buttons = contentEl.createDiv({ cls: "modal-button-container" });
+    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
+    const ok = buttons.createEl("button", { cls: "mod-cta", text: "确认写入" });
+    ok.disabled = !this.plan.ok || (!this.plan.updates.length && this.plan.unchanged > 0);
+    ok.addEventListener("click", async () => {
+      ok.disabled = true;
+      try {
+        await this.onConfirm();
+        this.close();
+      } catch (error) {
+        new Notice(error instanceof Error ? error.message : String(error), 10000);
+        ok.disabled = false;
+      }
+    });
+  }
+}
+
+/** 敏感词词表选择：只允许 vault 内 .txt / .md 文件。 */
+export class SensitiveFileSuggestModal extends FuzzySuggestModal<string> {
+  constructor(app: App, private files: string[], private onChoose: (path: string) => void) {
+    super(app);
+    this.setPlaceholder("选择 vault 内的 .txt 或 .md 词表文件");
+  }
+  getItems() { return this.files; }
+  getItemText(item: string) { return item; }
+  onChooseItem(item: string) { this.onChoose(item); }
+}
+
+export interface LayoutModalOptions {
+  value: ReaderPrefs;
+  onChange: (prefs: ReaderPrefs) => Promise<void>;
+  onReset: () => Promise<void>;
+  onFollowTheme: () => Promise<void>;
+}
+
+/** FR-22a 排版：四个参数只写 data.json，并即时作用于 moxu 打开的正文。 */
+export class LayoutModal extends Modal {
+  private current: ReaderPrefs;
+  constructor(app: App, private options: LayoutModalOptions) {
+    super(app);
+    this.current = { ...options.value };
+  }
+
+  private number(value: number, digits = 2): string {
+    return Number(value.toFixed(digits)).toString();
+  }
+
+  override onOpen() {
+    const { contentEl, titleEl } = this;
+    titleEl.setText("排版");
+    contentEl.createEl("p", {
+      cls: "moxu-modal-note",
+      text: "只作用于墨序打开的正文，不改任何笔记，也不改变颜色与主题。",
+    });
+    const rows = contentEl.createDiv({ cls: "moxu-layout-rows" });
+    const add = (
+      label: string,
+      key: "lineHeight" | "paraGap" | "indent" | "fontSize",
+      min: number,
+      max: number,
+      step: number,
+      format: (value: number) => string,
+    ) => {
+      const row = rows.createDiv({ cls: "moxu-layout-row" });
+      const id = `moxu-layout-${key}`;
+      row.createEl("label", { text: label, attr: { for: id } });
+      const input = row.createEl("input", {
+        cls: "moxu-layout-range",
+        attr: { id, type: "range", min: String(min), max: String(max), step: String(step) },
+      });
+      const fallback = key === "fontSize" ? 16 : key === "lineHeight" ? 1.75 : key === "paraGap" ? 0.6 : 2;
+      input.value = String(this.current[key] ?? fallback);
+      const output = row.createSpan({ cls: "moxu-layout-value", text: format(Number(input.value)) });
+      input.addEventListener("input", () => {
+        const value = Number(input.value);
+        this.current = { ...this.current, [key]: value, followTheme: key === "fontSize" ? false : this.current.followTheme };
+        this.options.value = this.current;
+        output.setText(format(value));
+        void this.options.onChange(this.current);
+      });
+      input.setAttribute("aria-valuetext", output.textContent ?? "");
+    };
+    add("行距", "lineHeight", 1.2, 2.2, 0.05, (value) => this.number(value));
+    add("段距", "paraGap", 0, 2, 0.1, (value) => `${this.number(value)}em`);
+    add("首行缩进", "indent", 0, 3, 0.5, (value) => `${this.number(value)}em`);
+    add("字号", "fontSize", 14, 24, 1, (value) => `${Math.round(value)}px`);
+
+    const follow = contentEl.createDiv({ cls: "moxu-layout-follow" });
+    const followLabel = follow.createEl("label");
+    const followBox = followLabel.createEl("input", { attr: { type: "checkbox" } });
+    followBox.checked = this.current.followTheme;
+    followLabel.append(document.createTextNode(" 字号跟随 Obsidian 主题"));
+    followBox.addEventListener("change", () => {
+      this.current = { ...this.current, followTheme: followBox.checked, fontSize: followBox.checked ? undefined : this.current.fontSize };
+      void this.options.onChange(this.current);
+      new Notice(followBox.checked ? "字号已跟随主题。" : "字号已改为自定义。", 4000);
+    });
+
+    const presets = contentEl.createDiv({ cls: "moxu-layout-presets", attr: { role: "group", "aria-label": "排版预设" } });
+    for (const [id, label, value] of [
+      ["default", "默认", { lineHeight: 1.75, paraGap: 0.6, indent: 2, fontSize: undefined, followTheme: true }],
+      ["compact", "紧凑", { lineHeight: 1.55, paraGap: 0.35, indent: 2, fontSize: 15, followTheme: false }],
+      ["loose", "宽松", { lineHeight: 1.95, paraGap: 0.9, indent: 2, fontSize: 17, followTheme: false }],
+    ] as const) {
+      presets.createEl("button", { cls: "moxu-button", text: label, attr: { "data-preset": id } }).addEventListener("click", () => {
+        this.current = { ...this.current, ...value } as ReaderPrefs;
+        void this.options.onChange(this.current);
+        this.close();
+        new LayoutModal(this.app, this.options).open();
+      });
+    }
+
+    const buttons = contentEl.createDiv({ cls: "modal-button-container" });
+    buttons.createEl("button", { text: "恢复默认" }).addEventListener("click", async () => {
+      await this.options.onReset();
+      this.close();
+      new Notice("已恢复默认排版并跟随 Obsidian。", 5000);
+    });
+    buttons.createEl("button", { cls: "mod-cta", text: "完成" }).addEventListener("click", () => this.close());
   }
 }

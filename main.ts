@@ -1,6 +1,7 @@
 import { Notice, Plugin, TFile, TFolder, WorkspaceLeaf } from "obsidian";
 import { NovelRepository, type VaultSnapshot } from "./src/vault/repository";
 import { KnowledgeRepository, refreshKnowledgeArtifacts as refreshKnowledgeArtifactsSafely } from "./src/vault/knowledge-repository";
+import { SensitiveWordStore, type SensitiveListLoad } from "./src/vault/sensitive-store";
 import type { KnowledgeScanResult, Vocabulary } from "./src/knowledge/types";
 import { defaultVocabulary } from "./src/knowledge/vocabulary";
 import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord, ReorderPlan } from "./src/domain/types";
@@ -20,6 +21,14 @@ import {
   trimHistory,
   type WritingHistory,
 } from "./src/domain/writing-history";
+import {
+  normalizeSensitiveIgnored,
+  normalizeSensitiveListPath,
+  scanSensitiveWords,
+  type SensitiveHit,
+} from "./src/domain/sensitive";
+import { previewTemplate, type TemplateKind } from "./src/domain/templates";
+import type { BatchField } from "./src/domain/batch";
 import { SnapshotGate } from "./src/vault/snapshot-gate";
 import { MoxuView, VIEW_TYPE_MOXU } from "./src/ui/view";
 import { MoxuSettingTab } from "./src/ui/settings";
@@ -27,18 +36,20 @@ import {
   ChapterSuggestModal,
   ConfirmModal,
   FolderSuggestModal,
+  LayoutModal,
   ProjectModal,
   ReorderModal,
   TextPromptModal,
   ThreadSuggestModal,
   type ProjectModalPrefill,
+  type PromptPreview,
 } from "./src/ui/modals";
 import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from "./src/ui/property-modal";
 import { isChapterNote, kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
 import { metadataPrefix, parseFrontmatter } from "./src/domain/frontmatter";
 import { sha256Hex } from "./src/knowledge/sha256";
 import { chapterBoundaryMessage, findChangedChapters, revealAndActivateLeaf, selectionDraft, type ChapterVersionSnapshot } from "./src/ui/interaction-model";
-import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings } from "./src/domain/settings";
+import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings, type ReaderPrefs, type ViewPrefs } from "./src/domain/settings";
 
 /** 校对忽略项只接受非空字符串，并限制总量，避免 data.json 被异常数据撑大。 */
 function normalizeIgnoreKeys(value: unknown): string[] {
@@ -48,6 +59,23 @@ function normalizeIgnoreKeys(value: unknown): string[] {
     .map((item) => item.trim());
   return [...new Set(keys)].slice(0, 5000);
 }
+
+/** 模板值序列化为 YAML 行；只输出标量/字符串数组，复杂结构在预览阶段已被忽略。 */
+function yamlEntry(key: string, value: unknown): string {
+  if (Array.isArray(value)) {
+    return `${key}: [${value.map((item) => JSON.stringify(String(item))).join(", ")}]`;
+  }
+  if (typeof value === "number" || typeof value === "boolean") return `${key}: ${value}`;
+  return `${key}: ${JSON.stringify(String(value))}`;
+}
+
+const TEMPLATE_KIND_LABELS: Record<TemplateKind, string> = {
+  chapter: "章节",
+  character: "人物",
+  location: "地点",
+  rule: "规则",
+  foreshadow: "伏笔",
+};
 
 export default class MoxuPlugin extends Plugin {
   override settings: MoxuSettings = { ...DEFAULT_SETTINGS };
@@ -68,59 +96,79 @@ export default class MoxuPlugin extends Plugin {
   writingHistory: WritingHistory = {};
   /** 校对忽略项同样是派生数据，键由“路径+规则+片段”组成。 */
   proofreadIgnores = new Set<string>();
+  /** FR-24 敏感词忽略记录：只存派生数据，不存词表正文。 */
+  sensitiveIgnored = new Set<string>();
+  /** 本次运行起累计的字数；关闭 Obsidian 即归零，不写任何存储。 */
+  private sessionWords = new Map<string, number>();
+  private sessionStartedAt = Date.now();
+  private sensitiveStore!: SensitiveWordStore;
+  private statusBarEl?: HTMLElement;
+  private writingMode?: { exit: () => void };
   private historySaveTimer?: ReturnType<typeof setTimeout>;
 
   override async onload() {
     await this.loadSettings();
     this.repo = new NovelRepository(this.app);
     this.knowledge = new KnowledgeRepository(this.app, this.repo);
+    this.sensitiveStore = new SensitiveWordStore(this.app);
     this.knowledge.constructorEvents();
     this.registerView(VIEW_TYPE_MOXU, (leaf) => new MoxuView(leaf, this));
     this.addRibbonIcon("book-open", "打开墨序写作台", () => void this.activateView());
     this.addSettingTab(new MoxuSettingTab(this.app, this));
+    this.statusBarEl = this.addStatusBarItem();
+    this.statusBarEl.addClass("moxu-status-selection");
+    this.statusBarEl.hide();
+    this.registerDomEvent(document, "selectionchange", () => this.refreshSelectionStatus());
 
+    // FR-18：命令按六类前缀分组，命令 ID 与 v0.2.3 完全一致，只改显示名。
     const command = (id: string, name: string, action: () => Promise<unknown> | unknown) =>
       this.addCommand({ id, name, callback: () => this.runAction(async () => action()) });
-    command("open-moxu", "打开墨序写作台（主区域）", () => this.activateView());
-    command("open-companion", "打开写作伴侣（右侧边栏）", () => this.openCompanion());
-    command("writing-mode", "进入写作模式（正文 + 写作伴侣）", () => this.enterWritingMode());
-    command("new-project", "新建作品", () => this.createProject());
-    command("adopt-project", "接管现有作品", () => this.adoptProject());
-    command("new-chapter", "新建章节", () => this.createChapter());
-    command("new-thread", "新建伏笔", () => this.createForeshadow());
-    command("new-change", "新建人物变化记录", () => this.createChange());
-    command("chapter-changes", "为当前章节记录人物选择与变化", () => this.createChangeForActiveChapter());
-    command("reorder", "整理章节顺序（预览后写入 order）", () => this.openReorder());
-    command("generate-bases", "生成原生 Bases 视图", () => this.generateBases());
-    command("knowledge-init", "初始化知识库目录（收件箱/素材/参考/附件）", () => this.initializeKnowledgeBase());
-    command("knowledge-scan", "扫描知识库（只读预览）", () => this.scanKnowledge());
-    command("knowledge-rebuild", "重建知识库索引与标记（仅 _moxu 派生物）", () => this.rebuildKnowledge());
-    command("knowledge-context", "为当前作品生成只读 Agent 上下文包", () => this.generateKnowledgeContext());
-    command("knowledge-agents", "生成 _moxu/AGENTS.md 交接契约", () => this.generateKnowledgeAgents());
-    command("knowledge-trae-rule", "安装 Trae 知识库项目规则（需确认）", () => this.installKnowledgeTraeRule());
-    command("knowledge-clear-marks", "清空派生标记（不删除笔记或规则）", () => this.clearKnowledgeMarks());
-    command("knowledge-rules", "编辑归宿规则并预览差异（确认后保存）", () => this.editKnowledgeRules());
-    command("knowledge-replay", "预览上一版与当前规则的重放差异", () => this.replayKnowledgeRules());
-    command("knowledge-rollback", "预览并回退到上一版规则（生成新版本）", () => this.rollbackKnowledgeRules());
-    command("chapter-properties", "编辑当前章节全部属性（中文表单）", () => this.editActiveChapter());
-    command("note-properties", "编辑当前笔记属性（中文表单）", () => this.editActiveProperties());
-    command("edit-project", "编辑当前作品属性", () => this.editProjectFromCurrent());
-    command("link-plant", "将当前章节设为某伏笔的埋设章节", () => this.linkCurrentChapter("planted"));
-    command("link-payoff", "将当前章节设为某伏笔的兑现章节", () => this.linkCurrentChapter("payoff"));
-    command("chapter-outline", "编辑当前章纲", () => this.editActiveOutline());
-    command("new-arc", "新建卷/故事弧", () => this.createArc());
-    command("new-entity", "新建人物", () => this.createEntity("character"));
-    command("new-background", "新建故事背景", () => this.createEntity("background"));
-    command("new-rule", "新建世界规则", () => this.createEntity("rule"));
-    command("edit-premise", "编辑故事前提", () => this.editPremise());
+    command("open-moxu", "写作：打开墨序写作台（主区域）", () => this.activateView());
+    command("open-companion", "写作：打开资料面板（右侧边栏）", () => this.openCompanion());
+    command("writing-mode", "写作：写作模式（只收起墨序界面）", () => this.toggleWritingMode());
+    command("new-project", "作品：新建作品", () => this.createProject());
+    command("adopt-project", "作品：接管现有作品", () => this.adoptProject());
+    command("new-chapter", "规划：新建章节", () => this.createChapter());
+    command("new-thread", "线索：新建伏笔", () => this.createForeshadow());
+    command("new-change", "线索：新建人物变化记录", () => this.createChange());
+    command("chapter-changes", "线索：为当前章节记录人物选择与变化", () => this.createChangeForActiveChapter());
+    command("reorder", "规划：整理顺序（安全模式，预览后写入）", () => this.openReorder());
+    command("generate-bases", "作品：生成或更新 Bases 视图", () => this.generateBases());
+    command("knowledge-init", "高级：初始化知识库目录（收件箱/素材/参考/附件）", () => this.initializeKnowledgeBase());
+    command("knowledge-scan", "高级：扫描知识库（只读预览）", () => this.scanKnowledge());
+    command("knowledge-rebuild", "高级：重建知识库索引与标记（仅 _moxu 派生物）", () => this.rebuildKnowledge());
+    command("knowledge-context", "高级：为当前作品生成只读 Agent 上下文包", () => this.generateKnowledgeContext());
+    command("knowledge-agents", "高级：生成 _moxu/AGENTS.md 交接契约", () => this.generateKnowledgeAgents());
+    command("knowledge-trae-rule", "高级：安装 Trae 知识库项目规则（需确认）", () => this.installKnowledgeTraeRule());
+    command("knowledge-clear-marks", "高级：清空派生标记（不删除笔记或规则）", () => this.clearKnowledgeMarks());
+    command("knowledge-rules", "高级：编辑归宿规则并预览差异（确认后保存）", () => this.editKnowledgeRules());
+    command("knowledge-replay", "高级：预览上一版与当前规则的重放差异", () => this.replayKnowledgeRules());
+    command("knowledge-rollback", "高级：预览并回退到上一版规则（生成新版本）", () => this.rollbackKnowledgeRules());
+    command("chapter-properties", "规划：编辑当前章节全部属性（中文表单）", () => this.editActiveChapter());
+    command("note-properties", "规划：编辑当前笔记属性（中文表单）", () => this.editActiveProperties());
+    command("edit-project", "作品：编辑当前作品属性（目标、截止日期、每日目标）", () => this.editProjectFromCurrent());
+    command("link-plant", "线索：将当前章节设为某伏笔的埋设章节", () => this.linkCurrentChapter("planted"));
+    command("link-payoff", "线索：将当前章节设为某伏笔的兑现章节", () => this.linkCurrentChapter("payoff"));
+    command("chapter-outline", "规划：编辑当前章纲", () => this.editActiveOutline());
+    command("new-arc", "规划：新建卷", () => this.createArc());
+    command("new-entity", "设定：新建人物", () => this.createEntity("character"));
+    command("new-background", "设定：新建故事背景", () => this.createEntity("background"));
+    command("new-rule", "设定：新建世界规则", () => this.createEntity("rule"));
+    command("edit-premise", "作品：编辑故事前提", () => this.editPremise());
+    command("next-chapter", "写作：下一章", () => this.jumpChapter(1));
+    command("previous-chapter", "写作：上一章", () => this.jumpChapter(-1));
+    command("jump-current-chapter", "写作：跳到本章", () => this.jumpToActiveChapter());
+    command("open-lookup", "写作：打开资料（检索当前作品）", () => this.openLookup());
+    command("reading-layout", "写作：排版", () => this.openReadingLayout());
+    command("batch-edit", "规划：批量修改状态或所属卷", () => this.openBatchMode());
     this.addCommand({
       id: "selection-to-change",
-      name: "将选中文字记为人物变化证据",
+      name: "线索：将选中文字记为人物变化证据",
       editorCallback: (editor, ctx) => this.runAction(() => this.createChangeFromSelection(editor.getSelection(), ctx.file?.path)),
     });
     this.addCommand({
       id: "selection-to-entity",
-      name: "用选中文字新建人物",
+      name: "设定：用选中文字新建人物",
       editorCallback: (editor) => this.runAction(() => this.createEntityFromSelection("character", editor.getSelection())),
     });
 
@@ -159,6 +207,8 @@ export default class MoxuPlugin extends Plugin {
 
     this.registerEvent(this.app.workspace.on("file-open", (file) => {
       this.trackWords(file);
+      this.syncReaderLeaves();
+      this.refreshSelectionStatus();
       void this.followActiveNote(file);
     }));
     this.registerEvent(this.app.vault.on("modify", (file) => {
@@ -185,6 +235,8 @@ export default class MoxuPlugin extends Plugin {
 
   override onunload() {
     this.knowledge?.dispose();
+    this.exitWritingMode();
+    this.clearReaderLayouts();
     if (this.historySaveTimer) {
       clearTimeout(this.historySaveTimer);
       this.historySaveTimer = undefined;
@@ -208,6 +260,7 @@ export default class MoxuPlugin extends Plugin {
     // 历史与忽略项都是派生数据：结构损坏时归零，不让读取失败影响插件启动。
     this.writingHistory = normalizeWritingHistory(data.writingHistory);
     this.proofreadIgnores = new Set(normalizeIgnoreKeys(data.proofreadIgnores));
+    this.sensitiveIgnored = new Set(normalizeSensitiveIgnored(data.sensitiveIgnored));
   }
 
   async saveSettings() {
@@ -215,6 +268,7 @@ export default class MoxuPlugin extends Plugin {
       ...this.settings,
       writingHistory: this.writingHistory,
       proofreadIgnores: [...this.proofreadIgnores],
+      sensitiveIgnored: [...this.sensitiveIgnored],
     });
   }
 
@@ -236,6 +290,276 @@ export default class MoxuPlugin extends Plugin {
 
   averageWriting(projectPath: string, days: number): number {
     return averageWords(this.recentWriting(projectPath, days));
+  }
+
+  /** 本次运行起累计（不持久化）；用于 Header 的“本次”口径。 */
+  sessionWriting(projectPath: string): number {
+    return this.sessionWords.get(projectPath) ?? 0;
+  }
+
+  sessionMinutes(): number {
+    return Math.max(1, Math.round((Date.now() - this.sessionStartedAt) / 60000));
+  }
+
+  async setViewPrefs(patch: Partial<Omit<ViewPrefs, "reader">>): Promise<void> {
+    this.settings.viewPrefs = { ...this.settings.viewPrefs, ...patch };
+    await this.saveSettings();
+  }
+
+  async setReaderPrefs(patch: Partial<ReaderPrefs>): Promise<void> {
+    this.settings.viewPrefs = {
+      ...this.settings.viewPrefs,
+      reader: { ...this.settings.viewPrefs.reader, ...patch },
+    };
+    await this.saveSettings();
+    this.applyReaderLayout();
+  }
+
+  async resetReaderPrefs(): Promise<void> {
+    this.settings.viewPrefs = {
+      ...this.settings.viewPrefs,
+      reader: { ...DEFAULT_SETTINGS.viewPrefs.reader, followTheme: true, fontSize: undefined },
+    };
+    await this.saveSettings();
+    this.applyReaderLayout();
+  }
+
+  async saveTemplate(kind: TemplateKind, text: string): Promise<void> {
+    const templates = { ...this.settings.templates };
+    if (text.trim()) templates[kind] = text.trim();
+    else delete templates[kind];
+    this.settings.templates = templates;
+    await this.saveSettings();
+    this.notifyProjectChanged();
+  }
+
+  /** 新建前预览：模板只允许 schema 内字段；未知字段在弹窗中提示且不写入。 */
+  templatePreview(kind: TemplateKind) {
+    return previewTemplate(kind, this.settings.templates[kind] ?? "", this.knowledgeVocabulary);
+  }
+
+  /** FR-24：读取作者指定的词表；未设置或路径失效时返回可展示的引导状态。 */
+  async loadSensitiveList(): Promise<SensitiveListLoad | undefined> {
+    const path = normalizeSensitiveListPath(this.settings.sensitiveWordListPath);
+    if (!path) return undefined;
+    return this.sensitiveStore.load(path);
+  }
+
+  async saveSensitiveListPath(path: string | undefined): Promise<void> {
+    this.settings.sensitiveWordListPath = path ? normalizeSensitiveListPath(path) : undefined;
+    await this.saveSettings();
+    this.notifyProjectChanged();
+  }
+
+  /** 只扫描当前作品正文；词表为空或未开启时零扫描。 */
+  async scanSensitive(): Promise<{ load: SensitiveListLoad | undefined; hits: SensitiveHit[]; total: number }> {
+    const load = await this.loadSensitiveList();
+    if (!load || load.status !== "ok" || !load.list.words.length) return { load, hits: [], total: 0 };
+    const chapters = (this.snapshot?.chapters ?? []).map((chapter) => ({
+      path: chapter.path,
+      title: chapter.title,
+      body: chapter.body,
+    }));
+    const result = scanSensitiveWords(chapters, load.list.words);
+    return { load, hits: result.hits, total: result.total };
+  }
+
+  async ignoreSensitiveHit(key: string): Promise<void> {
+    if (!key || this.sensitiveIgnored.has(key)) return;
+    this.sensitiveIgnored.add(key);
+    await this.saveSettings();
+    this.notifyProjectChanged();
+  }
+
+  async restoreSensitiveHit(key: string): Promise<void> {
+    if (!this.sensitiveIgnored.delete(key)) return;
+    await this.saveSettings();
+    this.notifyProjectChanged();
+  }
+
+  async clearSensitiveIgnores(): Promise<void> {
+    if (!this.sensitiveIgnored.size) return;
+    this.sensitiveIgnored.clear();
+    await this.saveSettings();
+    this.notifyProjectChanged();
+  }
+
+  /**
+   * FR-09 批量写入：先整批预检版本，再逐章只写目标字段。
+   * 任一章预检或写入失败即停止后续写入，并返回已完成与失败清单，调用方据此提示；
+   * 不触碰正文、不自动创建卷。
+   */
+  async batchUpdateChapters(
+    paths: readonly string[],
+    field: BatchField,
+    value: string,
+  ): Promise<{ updated: number; failed: Array<{ title: string; reason: string }> }> {
+    const project = this.requireProject();
+    const snapshot = await this.reloadSnapshot(true);
+    if (!snapshot || this.currentProject?.path !== project.path) {
+      return { updated: 0, failed: [{ title: "当前作品", reason: "作品已切换或刷新过期，请重试。" }] };
+    }
+    const targets = snapshot.chapters.filter((chapter) => paths.includes(chapter.path));
+    const missing = paths.filter((path) => !targets.some((chapter) => chapter.path === path));
+    if (missing.length) {
+      return { updated: 0, failed: missing.map((path) => ({ title: this.repo.displayTitle(path), reason: "章节已不在当前作品中。" })) };
+    }
+    const failed: Array<{ title: string; reason: string }> = [];
+    // 先整批预检，避免写到一半才发现某个文件被外部修改。
+    for (const chapter of targets) {
+      try {
+        await this.repo.preflightVersion(chapter.path, {
+          mtime: chapter.mtime,
+          contentSha256: chapter.contentSha256,
+          metadataSha256: chapter.metadataSha256,
+        });
+      } catch (error) {
+        return {
+          updated: 0,
+          failed: [{ title: chapter.title, reason: error instanceof Error ? error.message : String(error) }],
+        };
+      }
+    }
+    let updated = 0;
+    for (const chapter of targets) {
+      try {
+        await this.repo.updateProperty(chapter.path, field, value, {
+          mtime: chapter.mtime,
+          contentSha256: chapter.contentSha256,
+          metadataSha256: chapter.metadataSha256,
+        });
+        updated += 1;
+      } catch (error) {
+        failed.push({ title: chapter.title, reason: error instanceof Error ? error.message : String(error) });
+        break;
+      }
+    }
+    await this.reloadSnapshot();
+    this.notifyProjectChanged();
+    return { updated, failed };
+  }
+
+  /** 写作模式只收起 moxu 自己的界面；不新开窗口、不接管宿主全屏。 */
+  async toggleWritingMode(): Promise<void> {
+    if (this.writingMode) this.exitWritingMode();
+    else await this.enterMainWritingMode();
+  }
+
+  isWritingMode(): boolean {
+    return !!this.writingMode;
+  }
+
+  private async enterMainWritingMode(): Promise<void> {
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+    const leaf = await this.activateView();
+    const view = leaf.view;
+    if (!(view instanceof MoxuView)) return;
+    view.enterWritingMode();
+    const active = this.app.workspace.getActiveFile();
+    const ordered = sortChapters(this.snapshot?.chapters ?? []);
+    const target = ordered.find((chapter) => chapter.path === active?.path) ?? ordered[0];
+    if (target) {
+      const existing = this.app.workspace.getLeavesOfType("markdown")
+        .find((candidate) => !this.isLeafInSidebar(candidate) && this.leafFile(candidate)?.path === target.path);
+      if (existing) await this.revealChapterLeaf(existing);
+      else await this.openChapter(target.path);
+    }
+    const exit = () => {
+      const el = view.contentEl;
+      el.removeClass("is-writing-mode");
+      el.querySelector(".moxu-exit-bar")?.remove();
+      this.writingMode = undefined;
+      document.removeEventListener("keydown", onKey, true);
+      // 焦点回到进入前的触发控件；控件已不存在时回到视图。
+      if (trigger?.isConnected) trigger.focus();
+      else el.focus();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // 弹窗/菜单打开时 Esc 先关上层，不退出写作模式。
+      if (document.querySelector(".modal-container .modal")) return;
+      event.preventDefault();
+      exit();
+    };
+    document.addEventListener("keydown", onKey, true);
+    this.writingMode = { exit };
+  }
+
+  exitWritingMode(): void {
+    this.writingMode?.exit();
+    this.writingMode = undefined;
+  }
+
+  /** 正文排版只作用于 moxu 打开的正文叶子，移除时清空类与变量。 */
+  private readerLeaves = new Set<HTMLElement>();
+
+  async openReadingLayout(): Promise<void> {
+    new LayoutModal(this.app, {
+      value: this.settings.viewPrefs.reader,
+      onChange: async (reader) => this.setReaderPrefs(reader),
+      onReset: async () => this.resetReaderPrefs(),
+      onFollowTheme: async () => this.resetReaderPrefs(),
+    }).open();
+  }
+
+  private markReaderLeaf(leaf: WorkspaceLeaf | undefined | null): void {
+    if (!leaf) return;
+    const container = (leaf.view as unknown as { containerEl?: HTMLElement }).containerEl;
+    if (!container) return;
+    this.readerLeaves.add(container);
+    this.applyReaderLayout();
+  }
+
+  private clearReaderLayouts(): void {
+    for (const el of this.readerLeaves) {
+      el.removeClass("is-moxu-reader");
+      for (const name of ["--moxu-reader-line-height", "--moxu-reader-para-gap", "--moxu-reader-indent", "--moxu-reader-size"]) {
+        el.style.removeProperty(name);
+      }
+    }
+    this.readerLeaves.clear();
+  }
+
+  private applyReaderLayout(): void {
+    const prefs = this.settings.viewPrefs.reader;
+    for (const el of this.readerLeaves) {
+      if (!el.isConnected) {
+        this.readerLeaves.delete(el);
+        continue;
+      }
+      el.addClass("is-moxu-reader");
+      el.style.setProperty("--moxu-reader-line-height", String(prefs.lineHeight ?? 1.75));
+      el.style.setProperty("--moxu-reader-para-gap", `${prefs.paraGap ?? 0.6}em`);
+      el.style.setProperty("--moxu-reader-indent", `${prefs.indent ?? 2}em`);
+      if (prefs.followTheme || prefs.fontSize === undefined) el.style.removeProperty("--moxu-reader-size");
+      else el.style.setProperty("--moxu-reader-size", `${prefs.fontSize}px`);
+    }
+  }
+
+  private refreshSelectionStatus(): void {
+    const el = this.statusBarEl;
+    if (!el) return;
+    const leaf = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
+    const file = this.leafFile(leaf);
+    const owner = file ? this.projectForPath(file.path) : undefined;
+    const editor = (leaf?.view as unknown as { editor?: { getSelection(): string } } | undefined)?.editor;
+    const selection = editor?.getSelection() ?? "";
+    if (!owner || owner.path !== this.currentProject?.path || !selection.trim()) {
+      el.hide();
+      el.setText("");
+      return;
+    }
+    el.setText(`选区 ${selection.replace(/\s/g, "").length} 字`);
+    el.show();
+    el.setAttribute("aria-label", "选区字数，点击打开统计");
+    el.onclick = () => void this.openProjectStats();
+  }
+
+  /** 打开作品页并滚动到统计区。 */
+  async openProjectStats(): Promise<void> {
+    const leaf = await this.activateView();
+    const view = leaf.view;
+    if (view instanceof MoxuView) view.showPage("project", { stats: true });
   }
 
   async ignoreProofreadIssue(key: string, legacyKey?: string): Promise<void> {
@@ -455,6 +779,7 @@ export default class MoxuPlugin extends Plugin {
       .find((leaf) => !this.isLeafInSidebar(leaf) && this.leafFile(leaf)?.path === path);
     if (existing) {
       await this.revealChapterLeaf(existing);
+      this.markReaderLeaf(existing);
       return true;
     }
     const project = this.currentProject;
@@ -463,9 +788,38 @@ export default class MoxuPlugin extends Plugin {
     if (recent && currentPath && project && this.repo.isInside(currentPath, project.chapterFolder)) {
       await recent.openFile(file);
       await this.revealChapterLeaf(recent);
+      this.markReaderLeaf(recent);
       return true;
     }
-    return this.openNote(path);
+    const opened = await this.openNote(path);
+    if (opened) {
+      const leaf = this.app.workspace.getLeavesOfType("markdown")
+        .find((candidate) => !this.isLeafInSidebar(candidate) && this.leafFile(candidate)?.path === path);
+      this.markReaderLeaf(leaf);
+    }
+    return opened;
+  }
+
+  /** 关闭或切到非章节笔记时移除正文排版，避免影响其他笔记。 */
+  private syncReaderLeaves(): void {
+    const chapterPaths = new Set(this.snapshot?.chapters.map((chapter) => chapter.path) ?? []);
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      const container = (leaf.view as unknown as { containerEl?: HTMLElement }).containerEl;
+      if (!container) continue;
+      const file = this.leafFile(leaf);
+      const keep = !!file && chapterPaths.has(file.path) && this.readerLeaves.has(container);
+      if (keep) {
+        this.applyReaderLayout();
+        continue;
+      }
+      if (container.hasClass("is-moxu-reader")) {
+        container.removeClass("is-moxu-reader");
+        for (const name of ["--moxu-reader-line-height", "--moxu-reader-para-gap", "--moxu-reader-indent", "--moxu-reader-size"]) {
+          container.style.removeProperty(name);
+        }
+      }
+      this.readerLeaves.delete(container);
+    }
   }
 
   /** 打开章节并把编辑器光标定位到指定行（1 起算）；失败时退化为普通打开。 */
@@ -553,27 +907,72 @@ export default class MoxuPlugin extends Plugin {
     await this.revealChapterLeaf(leaf);
   }
 
-  /** One command that prepares the actual writing layout. */
+  /** 兼容既有入口：写作模式只收起 moxu 自身界面，并在主区域打开正文。 */
   async enterWritingMode(): Promise<void> {
     if (!this.currentProject) {
       await this.activateView();
       return;
     }
+    if (!this.writingMode) await this.enterMainWritingMode();
     const snapshot = this.snapshot ?? await this.reloadSnapshot();
     const ordered = sortChapters(snapshot?.chapters ?? []);
     const active = this.app.workspace.getActiveFile();
     const target = ordered.find((chapter) => chapter.path === active?.path) ?? ordered[0];
-    const companion = await this.openCompanion(false);
-    if (companion?.view instanceof MoxuView) companion.view.showWriteTab();
     if (!target) {
-      new Notice("作品里还没有章节；可以先在大纲中新建一章。");
-      await this.activateView();
+      new Notice("作品里还没有章节；可以先在规划页新建一章。");
       return;
     }
     const existing = this.app.workspace.getLeavesOfType("markdown")
       .find((leaf) => !this.isLeafInSidebar(leaf) && this.leafFile(leaf)?.path === target.path);
     if (existing) await this.revealChapterLeaf(existing);
     else await this.openChapter(target.path);
+  }
+
+  /** FR-18 写作流：上一章 / 下一章；无活动章时提示而不是报错。 */
+  private async jumpChapter(direction: -1 | 1): Promise<void> {
+    if (!this.currentProject) {
+      new Notice("请先创建或接管一个作品。");
+      return;
+    }
+    const chapters = sortChapters(this.snapshot?.chapters ?? []);
+    if (!chapters.length) {
+      new Notice("当前作品还没有可切换的章节。");
+      return;
+    }
+    const active = this.app.workspace.getActiveFile()?.path;
+    const index = chapters.findIndex((chapter) => chapter.path === active);
+    const target = index < 0
+      ? chapters[0]
+      : chapters[Math.max(0, Math.min(chapters.length - 1, index + direction))];
+    if (target.path === active && index >= 0) {
+      new Notice(direction < 0 ? "已经是第一章。" : "已经是最后一章。");
+      return;
+    }
+    await this.openChapter(target.path);
+  }
+
+  private async jumpToActiveChapter(): Promise<void> {
+    const active = this.app.workspace.getActiveFile()?.path;
+    const chapter = this.snapshot?.chapters.find((item) => item.path === active);
+    if (!chapter) {
+      new Notice("当前笔记不在本作品的章节中；请先打开一章正文。");
+      return;
+    }
+    await this.openChapter(chapter.path);
+    const leaf = await this.activateView(false);
+    if (leaf.view instanceof MoxuView) leaf.view.focusChapter(chapter.path);
+  }
+
+  /** 写作流：直接打开侧栏资料检索并聚焦输入。 */
+  private async openLookup(): Promise<void> {
+    const companion = await this.openCompanion(true);
+    if (companion?.view instanceof MoxuView) companion.view.showLookup();
+  }
+
+  /** 规划页进入多选批量模式。 */
+  private async openBatchMode(): Promise<void> {
+    const leaf = await this.activateView();
+    if (leaf.view instanceof MoxuView) leaf.view.beginBatch();
   }
 
   /** Right-click a chapter: show its plan and cast in the sidebar without leaving the note. */
@@ -655,32 +1054,80 @@ export default class MoxuPlugin extends Plugin {
 
   async createChapter(options: { arcPath?: string } = {}) {
     const project = this.requireProject();
+    const preview = this.templatePreview("chapter");
     new TextPromptModal(this.app, "新建章节", "章节名", `第${(this.snapshot?.chapters.length ?? 0) + 1}章`, async (title) => {
       const safe = title.replace(/[\\/:*?"<>|]/g, "-");
       const path = `${project.chapterFolder}/${safe}.md`;
       if (this.repo.fileExists(path)) throw new Error("同名章节已存在，请换一个名称或直接打开旧章节。");
       const order = nextChapterOrder(sortChapters(this.snapshot?.chapters ?? []));
-      const arc = options.arcPath ? `\narc: ${JSON.stringify(`[[${propertyTargetPath(options.arcPath)}]]`)}` : "";
-      const content = `---\ntype: chapter\ntitle: ${JSON.stringify(title)}\norder: ${order}\nstatus: draft\ncharacters: []${arc}\n---\n# ${title}\n\n`;
+      const fields: Record<string, unknown> = {
+        type: "chapter",
+        title,
+        order,
+        status: "draft",
+        characters: [],
+      };
+      if (options.arcPath) fields.arc = `[[${propertyTargetPath(options.arcPath)}]]`;
+      // 模板只填 schema 内字段，后写覆盖默认值；type/title 始终由新建流程决定。
+      Object.assign(fields, preview.values);
+      fields.type = "chapter";
+      fields.title = title;
+      const lines = Object.entries(fields).map(([key, value]) => yamlEntry(key, value));
+      const content = `---\n${lines.join("\n")}\n---\n# ${title}\n\n`;
       const file = await this.repo.create(path, content);
       await this.reloadSnapshot();
       this.notifyProjectChanged();
       await this.openChapter(file.path);
-    }).open();
+    }, false, () => this.promptPreview("chapter")).open();
+  }
+
+  /** 供作品页模板区复用的新建前预览。 */
+  promptPreviewFor(kind: TemplateKind): PromptPreview {
+    return this.promptPreview(kind);
+  }
+
+  /** 新建前预览：字段清单 + 被忽略的未知字段。 */
+  private promptPreview(kind: TemplateKind): PromptPreview {
+    const preview = this.templatePreview(kind);
+    if (preview.empty) return { lines: [], templateLabel: undefined };
+    const lines: string[] = [];
+    if (preview.error) {
+      lines.push(`模板无法解析，将使用默认字段：${preview.error}`);
+    } else if (preview.fields.length) {
+      lines.push(`将创建 ${preview.fields.length} 个字段：${preview.fields.map((field) => field.label).join("、")}`);
+      lines.push("只影响这次新建，不改任何已有文件。");
+    }
+    if (preview.ignoredKeys.length) {
+      lines.push(`已忽略 ${preview.ignoredKeys.length} 个未知字段：${preview.ignoredKeys.join("、")}`);
+    }
+    return { lines, templateLabel: this.settings.templates[kind] ? `${TEMPLATE_KIND_LABELS[kind]}模板（自定义）` : undefined };
   }
 
   async createForeshadow() {
     this.requireProject();
+    const preview = this.templatePreview("foreshadow");
     new TextPromptModal(this.app, "新建伏笔", "伏笔名称", "未兑现的线索", async (title) => {
       const folder = `${this.currentProject!.folder}/伏笔`;
       const path = `${folder}/${title.replace(/[\\/:*?"<>|]/g, "-")}.md`;
       if (this.repo.fileExists(path)) throw new Error("同名伏笔笔记已存在。");
-      const content = `---\ntype: foreshadow\ntitle: ${JSON.stringify(title)}\nstatus: open\nplanted: null\npayoff: null\ndeadline: null\n---\n# ${title}\n\n## 埋设内容\n\n\n## 计划兑现\n\n\n## 实际兑现\n\n`;
+      const fields: Record<string, unknown> = {
+        type: "foreshadow",
+        title,
+        status: "open",
+        planted: null,
+        payoff: null,
+        deadline: null,
+      };
+      Object.assign(fields, preview.values);
+      fields.type = "foreshadow";
+      fields.title = title;
+      const lines = Object.entries(fields).map(([key, value]) => yamlEntry(key, value));
+      const content = `---\n${lines.join("\n")}\n---\n# ${title}\n\n## 埋设内容\n\n\n## 计划兑现\n\n\n## 实际兑现\n\n`;
       await this.repo.create(path, content);
       await this.reloadSnapshot();
       this.notifyProjectChanged();
       new Notice("伏笔笔记已创建；请在写作台选择埋设与兑现章节。");
-    }).open();
+    }, false, () => this.promptPreview("foreshadow")).open();
   }
 
   private propertyCandidates(field: PropertyField): PropertyCandidate[] {
@@ -838,21 +1285,28 @@ export default class MoxuPlugin extends Plugin {
   async createEntity(kind: "character" | "location" | "background" | "faction" | "item" | "rule" = "character", initialName = "") {
     const project = this.requireProject();
     const labels = { character: "人物", location: "地点", background: "故事背景", faction: "势力", item: "物品", rule: "世界规则" };
+    const templateKind: TemplateKind = kind === "character" ? "character" : kind === "location" ? "location" : kind === "rule" ? "rule" : "character";
+    const preview = this.templatePreview(templateKind);
     new TextPromptModal(this.app, `新建${labels[kind]}`, "名称", initialName, async (title) => {
       const folder = kind === "character" ? "人物" : kind === "location" ? "地点" : "世界观";
       const path = `${project.folder}/${folder}/${title.replace(/[\\/:*?"<>|]/g, "-")}.md`;
       if (this.repo.fileExists(path)) throw new Error("同名设定笔记已存在。");
-      const fields = kind === "character"
-        ? "desire: null\nfear: null\nflaw: null\nboundary: null\nvoice: null\nstate: null"
+      const fields: Record<string, unknown> = kind === "character"
+        ? { type: kind, title, summary: null, desire: null, fear: null, flaw: null, boundary: null, voice: null, state: null }
         : kind === "rule" || kind === "item" || kind === "faction"
-          ? "rule: null\nlimit: null\ncost: null\nstate: null"
-          : "state: null";
-      await this.repo.create(path, `---\ntype: ${kind}\ntitle: ${JSON.stringify(title)}\nsummary: null\n${fields}\n---\n# ${title}\n\n`);
+          ? { type: kind, title, summary: null, rule: null, limit: null, cost: null, state: null }
+          : { type: kind, title, summary: null, state: null };
+      // 人物/地点/规则模板只覆盖同类字段；其他类型保持默认骨架。
+      if (kind === "character" || kind === "location" || kind === "rule") Object.assign(fields, preview.values);
+      fields.type = kind;
+      fields.title = title;
+      const lines = Object.entries(fields).map(([key, value]) => yamlEntry(key, value));
+      await this.repo.create(path, `---\n${lines.join("\n")}\n---\n# ${title}\n\n`);
       await this.reloadSnapshot();
       this.notifyProjectChanged();
       const entity = this.snapshot?.entities.find((item) => item.path === path);
       if (entity) this.editEntity(entity);
-    }).open();
+    }, false, () => this.promptPreview(templateKind)).open();
   }
 
   async editEntity(entity: EntityRecord) {
@@ -928,7 +1382,7 @@ export default class MoxuPlugin extends Plugin {
     }).open();
   }
 
-  private async createChangeForActiveChapter() {
+  async createChangeForActiveChapter() {
     const active = this.app.workspace.getActiveFile();
     const chapter = this.snapshot?.chapters.find((item) => item.path === active?.path);
     if (!chapter) { new Notice("请先打开一个章节，或在“变化”页选择来源章节。"); return; }
@@ -1109,7 +1563,7 @@ export default class MoxuPlugin extends Plugin {
     }).open();
   }
 
-  private async linkCurrentChapter(key: "planted" | "payoff") {
+  async linkCurrentChapter(key: "planted" | "payoff") {
     const active = this.app.workspace.getActiveFile();
     if (!active) { new Notice("请先打开章节。"); return; }
     const threads = this.snapshot?.threads ?? [];
@@ -1348,6 +1802,8 @@ export default class MoxuPlugin extends Plugin {
       if (delta > 0) {
         const date = dateKey(new Date());
         this.writingHistory = addDailyWords(this.writingHistory, projectPath, date, delta);
+        // “本次”口径只在内存累计，关闭 Obsidian 即归零。
+        this.sessionWords.set(projectPath, this.sessionWriting(projectPath) + delta);
         this.scheduleHistorySave();
         const total = dailyWords(this.writingHistory, projectPath, date);
         this.wordListeners.forEach((listener) => listener(projectPath, total));

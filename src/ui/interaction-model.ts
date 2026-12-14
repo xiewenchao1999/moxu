@@ -1,22 +1,30 @@
 import { sortChapters } from "../domain/manuscript";
 import type { ChapterRecord } from "../domain/types";
 
-export type ToolTab = "write" | "chapters" | "outline" | "changes" | "bible" | "threads" | "knowledge" | "checks";
+/**
+ * v0.3 五页 IA：写作 / 规划 / 设定 / 线索 / 作品。
+ *
+ * 旧的 8 个页签不再作为一级导航出现，但能力全部保留在页内子视图与卡片里；
+ * 旧路由只做一次跳转（见 legacyRoute），不保留第二套导航。
+ */
+export type ToolTab = "write" | "plan" | "bible" | "threads" | "project";
 export type CompanionTab = "write" | "lookup" | "more";
+/** 侧栏“更多”里可以就地打开的低频工具页。 */
+export type CompanionTool = "knowledge";
 
-export const TOOL_TABS: readonly ToolTab[] = [
-  "chapters",
-  "write",
-  "outline",
-  "changes",
-  "bible",
-  "threads",
-  "knowledge",
-  "checks",
-];
+export const TOOL_TABS: readonly ToolTab[] = ["write", "plan", "bible", "threads", "project"];
 
 const TOOL_TAB_SET = new Set<string>(TOOL_TABS);
 const COMPANION_TAB_SET = new Set<string>(["write", "lookup", "more"]);
+
+/** 页内子视图：线索三视图、设定卡片/出场表、规划详情形态。 */
+export type ThreadSubview = "foreshadow" | "changes" | "checks";
+export type BibleSubview = "cards" | "cast";
+export type Density = "dense" | "standard" | "comfy";
+
+export const THREAD_SUBVIEWS: readonly ThreadSubview[] = ["foreshadow", "changes", "checks"];
+export const BIBLE_SUBVIEWS: readonly BibleSubview[] = ["cards", "cast"];
+export const DENSITIES: readonly Density[] = ["dense", "standard", "comfy"];
 
 const OUTLINE_SEARCH_FIELDS = [
   "title",
@@ -48,9 +56,9 @@ export function isCompanionTab(value: string | null | undefined): value is Compa
   return value != null && COMPANION_TAB_SET.has(value);
 }
 
-export type CompanionPage = "write" | "lookup" | "more" | ToolTab;
+export type CompanionPage = "write" | "lookup" | "more" | CompanionTool;
 
-export function companionPage(tab: CompanionTab, tool?: ToolTab): CompanionPage {
+export function companionPage(tab: CompanionTab, tool?: CompanionTool): CompanionPage {
   if (tab === "lookup") return "lookup";
   // A selected tool is a drill-down from "more"; it must take precedence over
   // the parent tab, otherwise every tool click renders the tool grid again.
@@ -60,16 +68,16 @@ export function companionPage(tab: CompanionTab, tool?: ToolTab): CompanionPage 
 
 export function companionTabSelection(tab: CompanionTab): {
   tab: CompanionTab;
-  tool?: ToolTab;
+  tool?: CompanionTool;
 } {
   // Every primary tab, including "more", exits a tool drill-down. This makes
   // the visible "更多" tab a reliable return path as well as the back link.
   return { tab, tool: undefined };
 }
 
-export function companionBack(currentTab: CompanionTab, currentTool?: ToolTab): {
+export function companionBack(currentTab: CompanionTab, currentTool?: CompanionTool): {
   tab: CompanionTab;
-  tool?: ToolTab;
+  tool?: CompanionTool;
 } {
   return currentTool ? { tab: "more", tool: undefined } : { tab: currentTab, tool: currentTool };
 }
@@ -81,8 +89,97 @@ export function primaryNavigation(mode: "main" | "sidebar"): Array<ToolTab | "lo
   return ["write", "lookup", "more"];
 }
 
-export function resolveToolTab(value: string | null | undefined, fallback: ToolTab = "chapters"): ToolTab {
+export function resolveToolTab(value: string | null | undefined, fallback: ToolTab = "plan"): ToolTab {
   return isToolTab(value) ? value : fallback;
+}
+
+export type LegacyTab =
+  | "write" | "chapters" | "outline" | "changes"
+  | "threads" | "checks" | "bible" | "knowledge";
+
+export interface LegacyRoute {
+  tab: ToolTab;
+  threadSubview?: ThreadSubview;
+  bibleSubview?: BibleSubview;
+  /** 作品页展开“高级”，滚动到知识库入口。 */
+  projectAdvanced?: boolean;
+  /** 规划页打开右详情并选中指定章。 */
+  openDetail?: boolean;
+}
+
+/**
+ * 旧 8 页签 → 新 5 页的一次性路由映射（UI设计-v3 §2.2.1）。
+ * 只做跳转，不保留旧页签 UI，也不产生第二份可编辑列表。
+ */
+export function legacyRoute(legacy: string | null | undefined): LegacyRoute | undefined {
+  switch (legacy) {
+    case "write": return { tab: "write" };
+    case "chapters": return { tab: "plan" };
+    case "outline": return { tab: "plan", openDetail: true };
+    case "changes": return { tab: "threads", threadSubview: "changes" };
+    case "threads": return { tab: "threads", threadSubview: "foreshadow" };
+    case "checks": return { tab: "threads", threadSubview: "checks" };
+    case "bible": return { tab: "bible", bibleSubview: "cards" };
+    case "knowledge": return { tab: "project", projectAdvanced: true };
+    default: return undefined;
+  }
+}
+
+/** 密度三档的行高（px），用于列表页与键盘/样式断言。 */
+export function densityRowHeight(density: Density): number {
+  if (density === "dense") return 32;
+  if (density === "comfy") return 56;
+  return 44;
+}
+
+/** ≤430 时紧凑档会丢失两行信息，按设计强制标准档。 */
+export function effectiveDensity(density: Density, width: number): Density {
+  return width > 0 && width <= 430 && density === "dense" ? "standard" : density;
+}
+
+export function isDensity(value: string | null | undefined): value is Density {
+  return value != null && (DENSITIES as readonly string[]).includes(value);
+}
+
+export function resolveDensity(value: string | null | undefined, fallback: Density = "standard"): Density {
+  return isDensity(value) ? value : fallback;
+}
+
+/** Ctrl/⌘ 点选：已选则移除，未选则加入。 */
+export function toggleSelection(selected: readonly string[], path: string): string[] {
+  return selected.includes(path)
+    ? selected.filter((item) => item !== path)
+    : [...selected, path];
+}
+
+/**
+ * Shift 连选：在“当前筛选后的可见顺序”上取 from→to 的闭区间并合并。
+ * 找不到任一端时退化为单选（不猜测范围）。
+ */
+export function selectRange(
+  orderedPaths: readonly string[],
+  selected: readonly string[],
+  from: string,
+  to: string,
+): string[] {
+  const start = orderedPaths.indexOf(from);
+  const end = orderedPaths.indexOf(to);
+  if (start < 0 || end < 0) return selected.includes(to) ? [...selected] : [...selected, to];
+  const [lo, hi] = start <= end ? [start, end] : [end, start];
+  const range = orderedPaths.slice(lo, hi + 1);
+  return [...new Set([...selected, ...range])];
+}
+
+/** 全选当前筛选结果；已在集合中的项不重复。 */
+export function selectAllVisible(selected: readonly string[], visiblePaths: readonly string[]): string[] {
+  return [...new Set([...selected, ...visiblePaths])];
+}
+
+/** 批量确认条的范围文案（筛选时写明仅影响已选）。 */
+export function batchSelectionSummary(count: number, filtered: boolean): string {
+  return filtered
+    ? `已选 ${count} 章（已筛选，仅影响已选 ${count} 章）`
+    : `已选 ${count} 章`;
 }
 
 export function resolveCompanionTab(
