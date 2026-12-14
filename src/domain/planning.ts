@@ -1,4 +1,5 @@
 import { sortChapters } from "./manuscript";
+import { dateKey } from "./writing-history";
 import type { ArcRecord, ChapterRecord, EntityRecord, ProjectRecord } from "./types";
 
 export interface ArcGroup {
@@ -121,6 +122,107 @@ export function planningCompletion(chapter: ChapterRecord) {
     hasActualSummary: !!chapter.summary,
     hasProse: chapter.wordCount > 0,
   };
+}
+
+/** 单章“实际 / 计划”进度；未设目标时 hasTarget=false，界面不应显示 0/0。 */
+export interface WordProgress {
+  hasTarget: boolean;
+  actual: number;
+  planned: number;
+  percent: number;
+  remaining: number;
+  exceeded: number;
+}
+
+export function wordProgress(actual: number, planned?: number): WordProgress {
+  const safeActual = Number.isFinite(actual) && actual > 0 ? Math.round(actual) : 0;
+  const hasTarget = typeof planned === "number" && Number.isFinite(planned) && planned > 0;
+  const target = hasTarget ? Math.round(planned) : 0;
+  return {
+    hasTarget,
+    actual: safeActual,
+    planned: target,
+    percent: hasTarget ? Math.min(100, Math.round((safeActual / target) * 100)) : 0,
+    remaining: hasTarget ? Math.max(0, target - safeActual) : 0,
+    exceeded: hasTarget ? Math.max(0, safeActual - target) : 0,
+  };
+}
+
+/** 全书进度与每日配额；全部由章节与作品索引推导，不写回任何笔记。 */
+export interface ProjectProgress {
+  actual: number;
+  planned: number;
+  unplannedChapters: number;
+  wordTarget?: number;
+  /** 距离全书目标还差多少字；未设目标时为 undefined。 */
+  targetRemaining?: number;
+  targetExceeded?: number;
+  deadline?: string;
+  /** 距离截止日的整天数；今天截止按 1 天计算，已过期为 0。 */
+  daysLeft?: number;
+  overdueDays?: number;
+  /** 每日需写字数，向上取整到百位；无目标、无截止或已写完时为 0/undefined。 */
+  dailyQuota?: number;
+}
+
+function dateOnlyMs(value: string | undefined): number | undefined {
+  if (!value) return undefined;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return undefined;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const ms = Date.UTC(year, month - 1, day);
+  const date = new Date(ms);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return undefined;
+  return ms;
+}
+
+export function projectProgress(
+  chapters: ReadonlyArray<{ wordCount: number; plannedWordCount?: number }>,
+  project: { wordTarget?: number; deadline?: string },
+  today = dateKey(new Date()),
+): ProjectProgress {
+  let actual = 0;
+  let planned = 0;
+  let plannedCount = 0;
+  for (const chapter of chapters) {
+    if (Number.isFinite(chapter.wordCount) && chapter.wordCount > 0) actual += Math.round(chapter.wordCount);
+    if (typeof chapter.plannedWordCount === "number" && Number.isFinite(chapter.plannedWordCount) && chapter.plannedWordCount > 0) {
+      planned += Math.round(chapter.plannedWordCount);
+      plannedCount++;
+    }
+  }
+  const wordTarget = typeof project.wordTarget === "number" && Number.isFinite(project.wordTarget) && project.wordTarget > 0
+    ? Math.round(project.wordTarget)
+    : undefined;
+  const progress: ProjectProgress = {
+    actual,
+    planned,
+    unplannedChapters: Math.max(0, chapters.length - plannedCount),
+  };
+  if (wordTarget !== undefined) {
+    progress.wordTarget = wordTarget;
+    progress.targetRemaining = Math.max(0, wordTarget - actual);
+    progress.targetExceeded = Math.max(0, actual - wordTarget);
+    if (project.deadline) progress.deadline = project.deadline;
+    const todayMs = dateOnlyMs(today);
+    const deadlineMs = dateOnlyMs(project.deadline);
+    if (todayMs !== undefined && deadlineMs !== undefined) {
+      if (deadlineMs >= todayMs) {
+        progress.daysLeft = Math.max(1, Math.round((deadlineMs - todayMs) / 86400000));
+      } else {
+        progress.daysLeft = 0;
+        progress.overdueDays = Math.max(1, Math.round((todayMs - deadlineMs) / 86400000));
+      }
+      if (progress.targetRemaining > 0 && progress.daysLeft > 0) {
+        progress.dailyQuota = Math.ceil(progress.targetRemaining / progress.daysLeft / 100) * 100;
+      } else {
+        progress.dailyQuota = 0;
+      }
+    }
+  }
+  return progress;
 }
 
 /** Apply a premise save without making a slow background save change projects. */

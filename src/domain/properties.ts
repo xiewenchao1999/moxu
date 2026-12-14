@@ -19,7 +19,7 @@ export const EDITABLE_TEXT_PROPERTIES = [
   "summary", "state", "desire", "fear", "flaw", "boundary", "voice",
   "rule", "cost", "limit", "outline", "goal", "conflict", "outcome",
   "hook", "information", "premise", "status", "arc", "planted", "payoff",
-  "deadline", "title", "type", "order", "plannedWordCount", "dailyGoal",
+  "deadline", "title", "type", "order", "plannedWordCount", "dailyGoal", "wordTarget",
   "chapterFolder", "exportFolder", "chapter", "evidence", "pressure",
   "options", "plan", "choice", "inaction", "action", "consequence", "after",
 ] as const;

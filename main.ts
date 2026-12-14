@@ -3,20 +3,31 @@ import { NovelRepository, type VaultSnapshot } from "./src/vault/repository";
 import { KnowledgeRepository, refreshKnowledgeArtifacts as refreshKnowledgeArtifactsSafely } from "./src/vault/knowledge-repository";
 import type { KnowledgeScanResult, Vocabulary } from "./src/knowledge/types";
 import { defaultVocabulary } from "./src/knowledge/vocabulary";
-import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord } from "./src/domain/types";
+import type { ArcRecord, ChapterRecord, EntityRecord, ForeshadowRecord, ProjectRecord, ReorderPlan } from "./src/domain/types";
 import { executeReorder, formatReorderFailure, planReorder } from "./src/domain/continuity";
-import { assertExportable, compileManuscript, safeFileName, uniquePath } from "./src/domain/export";
+import { assertExportable, buildExportPreview, compileManuscript, safeFileName, uniquePath } from "./src/domain/export";
 import { toWikilink } from "./src/domain/properties";
 import { countWords, sortChapters } from "./src/domain/manuscript";
 import { applyPremiseSave, nextChapterOrder, outlineSaveValues, PROJECT_SUBFOLDERS } from "./src/domain/planning";
 import { changeNoteTemplate, type ChangeRecord } from "./src/domain/changes";
 import { SessionWordTracker } from "./src/domain/word-tracker";
+import {
+  addDailyWords,
+  averageWords,
+  dailyWords,
+  dateKey,
+  normalizeWritingHistory,
+  recentDays,
+  trimHistory,
+  type WritingHistory,
+} from "./src/domain/writing-history";
 import { SnapshotGate } from "./src/vault/snapshot-gate";
 import { MoxuView, VIEW_TYPE_MOXU } from "./src/ui/view";
 import { MoxuSettingTab } from "./src/ui/settings";
 import {
   ChapterSuggestModal,
   ConfirmModal,
+  ExportPreviewModal,
   FolderSuggestModal,
   ProjectModal,
   ReorderModal,
@@ -28,8 +39,17 @@ import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from
 import { kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
 import { metadataPrefix, parseFrontmatter } from "./src/domain/frontmatter";
 import { sha256Hex } from "./src/knowledge/sha256";
-import { chapterBoundaryMessage, revealAndActivateLeaf, selectionDraft } from "./src/ui/interaction-model";
+import { chapterBoundaryMessage, findChangedChapters, revealAndActivateLeaf, selectionDraft, type ChapterVersionSnapshot } from "./src/ui/interaction-model";
 import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings } from "./src/domain/settings";
+
+/** 校对忽略项只接受非空字符串，并限制总量，避免 data.json 被异常数据撑大。 */
+function normalizeIgnoreKeys(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const keys = value
+    .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    .map((item) => item.trim());
+  return [...new Set(keys)].slice(0, 5000);
+}
 
 export default class MoxuPlugin extends Plugin {
   override settings: MoxuSettings = { ...DEFAULT_SETTINGS };
@@ -46,6 +66,11 @@ export default class MoxuPlugin extends Plugin {
   private wordQueues = new Map<string, Promise<void>>();
   private snapshotGate = new SnapshotGate();
   private settingsWarning?: string;
+  /** 写作历史是派生数据，存放在插件 data.json，可删除重建。 */
+  writingHistory: WritingHistory = {};
+  /** 校对忽略项同样是派生数据，键由“路径+规则+片段”组成。 */
+  proofreadIgnores = new Set<string>();
+  private historySaveTimer?: ReturnType<typeof setTimeout>;
 
   override async onload() {
     await this.loadSettings();
@@ -163,6 +188,11 @@ export default class MoxuPlugin extends Plugin {
 
   override onunload() {
     this.knowledge?.dispose();
+    if (this.historySaveTimer) {
+      clearTimeout(this.historySaveTimer);
+      this.historySaveTimer = undefined;
+      void this.saveSettings().catch(() => undefined);
+    }
     this.app.workspace.detachLeavesOfType(VIEW_TYPE_MOXU);
   }
 
@@ -175,10 +205,62 @@ export default class MoxuPlugin extends Plugin {
       console.error("Moxu: settings load failed; using defaults", error);
     }
     this.settings = normalizeSettings(saved);
+    const data = saved && typeof saved === "object" && !Array.isArray(saved)
+      ? saved as Record<string, unknown>
+      : {};
+    // 历史与忽略项都是派生数据：结构损坏时归零，不让读取失败影响插件启动。
+    this.writingHistory = normalizeWritingHistory(data.writingHistory);
+    this.proofreadIgnores = new Set(normalizeIgnoreKeys(data.proofreadIgnores));
   }
 
   async saveSettings() {
-    await this.saveData(this.settings);
+    await this.saveData({
+      ...this.settings,
+      writingHistory: this.writingHistory,
+      proofreadIgnores: [...this.proofreadIgnores],
+    });
+  }
+
+  /** 写作量按日累计后延迟落盘，避免每次按键都写 data.json。 */
+  private scheduleHistorySave() {
+    clearTimeout(this.historySaveTimer);
+    this.historySaveTimer = setTimeout(() => {
+      this.historySaveTimer = undefined;
+      // 保留约 400 天，避免派生数据无限增长；裁剪不影响笔记。
+      this.writingHistory = trimHistory(this.writingHistory, dateKey(new Date()), 400);
+      void this.saveSettings().catch((error) => console.warn("Moxu: unable to persist writing history", error));
+    }, 800);
+  }
+
+  /** 近 N 天写作量（升序，缺省补 0），供热力图与日均使用。 */
+  recentWriting(projectPath: string, days: number) {
+    return recentDays(this.writingHistory, projectPath, dateKey(new Date()), days);
+  }
+
+  averageWriting(projectPath: string, days: number): number {
+    return averageWords(this.recentWriting(projectPath, days));
+  }
+
+  async ignoreProofreadIssue(key: string, legacyKey?: string): Promise<void> {
+    if (!key) return;
+    let changed = false;
+    // 用新键记录忽略的同时清掉同一处的旧键，下次落盘即完成迁移。
+    if (legacyKey && this.proofreadIgnores.delete(legacyKey)) changed = true;
+    if (!this.proofreadIgnores.has(key)) {
+      this.proofreadIgnores.add(key);
+      changed = true;
+    }
+    if (!changed) return;
+    await this.saveSettings();
+    this.notifyProjectChanged();
+  }
+
+  async restoreProofreadIssue(key: string, legacyKey?: string): Promise<void> {
+    let changed = this.proofreadIgnores.delete(key);
+    if (legacyKey && this.proofreadIgnores.delete(legacyKey)) changed = true;
+    if (!changed) return;
+    await this.saveSettings();
+    this.notifyProjectChanged();
   }
 
   async setFollowActiveNote(value: boolean) {
@@ -192,8 +274,8 @@ export default class MoxuPlugin extends Plugin {
   }
 
   todayWords(projectPath: string): number {
-    const key = `moxu:words:${projectPath}:${new Date().toDateString()}`;
-    return Number(localStorage.getItem(key) ?? 0);
+    // 从 data.json 的按日历史读取；跨天自动归零，关闭重开仍保留当天数值。
+    return dailyWords(this.writingHistory, projectPath, dateKey(new Date()));
   }
 
   onProjectChanged(listener: (reason?: "project-switch") => void) {
@@ -389,6 +471,73 @@ export default class MoxuPlugin extends Plugin {
     return this.openNote(path);
   }
 
+  /** 打开章节并把编辑器光标定位到指定行（1 起算）；失败时退化为普通打开。 */
+  async openChapterAtLine(path: string, line: number): Promise<boolean> {
+    const opened = await this.openChapter(path);
+    if (!opened) return false;
+    const leaf = this.app.workspace.getLeavesOfType("markdown")
+      .find((candidate) => !this.isLeafInSidebar(candidate) && this.leafFile(candidate)?.path === path);
+    // 不导入 MarkdownView：用编辑器的最小结构做鸭子类型，避免测试桩缺类。
+    const editor = (leaf?.view as unknown as {
+      editor?: {
+        lineCount(): number;
+        setCursor(position: { line: number; ch: number }): void;
+        scrollIntoView?(range: unknown, center?: boolean): void;
+        focus?(): void;
+      };
+    } | undefined)?.editor;
+    if (!editor) return true;
+    const target = Math.max(0, Math.min(Math.max(0, Math.round(line) - 1), Math.max(0, editor.lineCount() - 1)));
+    editor.setCursor({ line: target, ch: 0 });
+    editor.scrollIntoView?.({ from: { line: target, ch: 0 }, to: { line: target, ch: 0 } }, true);
+    editor.focus?.();
+    return true;
+  }
+
+  /**
+   * 拖拽排序的写入端：先重新读取快照，按完整顺序生成变更集，再逐章预检/写入 order。
+   * 任一章在预览后被外部修改，预检会中止全部写入。
+   */
+  async reorderChapters(
+    orderedPaths: string[],
+    expectedVersions?: ReadonlyMap<string, ChapterVersionSnapshot>,
+  ): Promise<ReorderPlan> {
+    const project = this.requireProject();
+    const snapshot = await this.reloadSnapshot(true);
+    if (!snapshot || this.currentProject?.path !== project.path) {
+      throw new Error("作品已切换或刷新过期，请重新拖拽。");
+    }
+    // 预览后若章节被外部修改或删除，直接中止，不回退到“按最新内容继续写”。
+    if (expectedVersions) {
+      const changed = findChangedChapters(expectedVersions, snapshot.chapters);
+      if (changed.length) {
+        const names = changed.slice(0, 3).map((path) => this.repo.displayTitle(path)).join("、");
+        throw new Error(`文件已变化：${names}${changed.length > 3 ? ` 等 ${changed.length} 章` : ""} 在拖拽预览后被修改或删除；已中止写入，请重新拖拽。`);
+      }
+    }
+    const plan = planReorder(snapshot.chapters, orderedPaths);
+    if (!plan.updates.length) {
+      new Notice("顺序没有变化。");
+      return plan;
+    }
+    const expected = new Map(snapshot.chapters.map((chapter) => [chapter.path, {
+      mtime: chapter.mtime,
+      contentSha256: chapter.contentSha256,
+      metadataSha256: chapter.metadataSha256,
+    }]));
+    const result = await executeReorder(
+      plan.updates,
+      expected,
+      (path, order, version) => this.repo.updateOrder(path, order, version),
+      (path, version) => this.repo.preflightVersion(path, version),
+    );
+    await this.reloadSnapshot();
+    this.notifyProjectChanged();
+    if (result.failed) throw new Error(formatReorderFailure(result));
+    new Notice(`已更新 ${result.completed.length} 个 order 属性。`);
+    return plan;
+  }
+
   async openNoteInSplit(path: string): Promise<void> {
     if (!this.snapshot?.chapters.some((chapter) => chapter.path === path)) {
       new Notice(chapterBoundaryMessage("missing")!);
@@ -471,6 +620,26 @@ export default class MoxuPlugin extends Plugin {
     const exportFolder = this.repo.assertVaultRelativePath(`${folder}/导出`, "导出文件夹");
     if (chapterFolder === exportFolder) throw new Error("正文文件夹和导出文件夹不能相同；请选择另一个正文目录。");
     if (mode === "adopt" && !this.repo.folderExists(folder)) throw new Error("作品文件夹不存在，请先选择已有目录。");
+    if (mode === "adopt") {
+      // 目录里已有作品索引（type: project）时直接复用，避免下拉出现同名重复作品。
+      const existing = await this.repo.projectIndexesInFolder(folder);
+      if (existing.length) {
+        const reuse = existing.find((project) => project.title === title)
+          ?? [...existing].sort((a, b) => a.path.localeCompare(b.path))[0];
+        this.projects = [
+          ...this.projects.filter((project) => !existing.some((item) => item.path === project.path)),
+          ...existing,
+        ];
+        const switched = await this.selectProject(reuse.path);
+        if (!switched) {
+          new Notice(`该文件夹已有作品索引「${reuse.title}」；当前章纲尚未保存，暂未切换，先保存或取消草稿。`, 10000);
+          return;
+        }
+        await this.activateView();
+        new Notice(`该文件夹已有作品索引「${reuse.title}」；已复用并读取，未新建索引。`, 10000);
+        return;
+      }
+    }
     const safe = title.replace(/[\\/:*?"<>|]/g, "-");
     const indexPath = `${folder}/${safe}.md`;
     if (this.repo.fileExists(indexPath)) throw new Error("同名作品索引已存在，请换一个作品名。");
@@ -649,7 +818,9 @@ export default class MoxuPlugin extends Plugin {
     this.openPropertyCenter({
       path: chapter.path,
       title: chapter.title,
-      kind: chapter.frontmatter?.type === undefined || chapter.frontmatter?.type === null ? "unknown" : "chapter",
+      // 无 type 的旧章节点同样是章节（按正文目录识别）。用章节表单展示，让
+      // plannedWordCount 以中文「计划字数」出现；保存时不会擅自补写 type。
+      kind: "chapter",
       mtime: chapter.mtime,
       contentSha256: chapter.contentSha256,
       metadataSha256: chapter.metadataSha256,
@@ -995,14 +1166,32 @@ export default class MoxuPlugin extends Plugin {
       return !!this.app.metadataCache.getFirstLinkpathDest(destination, sourcePath);
     });
     const chapters = sortChapters(snapshot.chapters);
-    const markdown = compileManuscript(chapters, { bookTitle: activeProject.title, insertBookTitle: true });
-    if (!markdown.trim()) throw new Error("导出内容为空；未创建文件。");
-    await this.repo.createFolder(activeProject.exportFolder);
+    const preview = buildExportPreview(chapters);
     const base = safeFileName(`${activeProject.title}-手稿`);
     const path = uniquePath(activeProject.exportFolder, base, ".md", (candidate) => this.repo.fileExists(candidate));
-    const file = await this.repo.create(path, markdown);
-    await this.openNote(file.path);
-    new Notice(`已导出 ${chapters.length} 章：${path}`, 7000);
+    // 先只读预览，确认后才创建文件；取消时导出文件夹都不会被创建。
+    new ExportPreviewModal(this.app, {
+      title: activeProject.title,
+      chapters: preview.chapters,
+      totalWords: preview.totalWords,
+      samples: preview.samples,
+      outputPath: path,
+      onConfirm: async () => {
+        if (this.currentProject?.path !== activeProject.path) {
+          throw new Error("作品已切换；为避免写错位置，本次未导出。");
+        }
+        // 预览期间若出现同名文件，不覆盖，也不静默改到 -n；要求用户重新预览确认路径。
+        if (this.repo.fileExists(path)) {
+          throw new Error(`导出路径已被占用：${path}。未覆盖任何文件，请重新点击导出以获取新的 -n 名称。`);
+        }
+        const markdown = compileManuscript(chapters, { bookTitle: activeProject.title, insertBookTitle: true });
+        if (!markdown.trim()) throw new Error("导出内容为空；未创建文件。");
+        await this.repo.createFolder(activeProject.exportFolder);
+        const file = await this.repo.create(path, markdown);
+        await this.openNote(file.path);
+        new Notice(`已导出 ${chapters.length} 章 / ${preview.totalWords.toLocaleString()} 字：${path}`, 7000);
+      },
+    }).open();
   }
 
   async generateBases() {
@@ -1231,10 +1420,10 @@ export default class MoxuPlugin extends Plugin {
       const words = countWords(raw);
       const delta = this.wordTracker.update(file.path, words);
       if (delta > 0) {
-        const key = `moxu:words:${projectPath}:${new Date().toDateString()}`;
-        const current = Number(localStorage.getItem(key) ?? 0);
-        const total = current + delta;
-        localStorage.setItem(key, String(total));
+        const date = dateKey(new Date());
+        this.writingHistory = addDailyWords(this.writingHistory, projectPath, date, delta);
+        this.scheduleHistorySave();
+        const total = dailyWords(this.writingHistory, projectPath, date);
         this.wordListeners.forEach((listener) => listener(projectPath, total));
       }
     }).catch((error) => console.warn("Moxu: unable to count changed chapter", file.path, error));

@@ -278,6 +278,7 @@ export class NovelRepository {
       if (fm.type !== "project") continue;
       const folder = file.parent?.path ?? "";
       const chapterFolder = scalarString(fm.chapterFolder) ?? `${folder}/正文`;
+      const wordTarget = finiteOrder(fm.wordTarget);
       projects.push({
         path: file.path,
         folder,
@@ -285,6 +286,9 @@ export class NovelRepository {
         chapterFolder: normalizePath(chapterFolder),
         exportFolder: normalizePath(scalarString(fm.exportFolder) ?? `${folder}/导出`),
         dailyGoal: finiteOrder(fm.dailyGoal) ?? 1000,
+        // 只接受正数；缺失或非法时保持“未设置”，不写回默认值。
+        wordTarget: wordTarget !== undefined && wordTarget > 0 ? wordTarget : undefined,
+        deadline: scalarString(fm.deadline),
         premise: scalarString(fm.premise),
         frontmatter: fm,
         mtime: file.stat.mtime,
@@ -293,6 +297,19 @@ export class NovelRepository {
       });
     }
     return projects;
+  }
+
+  /**
+   * 指定目录内已有的作品索引（type: project）。
+   * 只认直接父目录等于该目录的笔记；接管时用它避免在同一目录重复创建索引。
+   */
+  async projectIndexesInFolder(folder: string): Promise<ProjectRecord[]> {
+    const target = normalizePath(folder);
+    const files = this.vault.getMarkdownFiles()
+      .filter((file) => normalizePath(file.parent?.path ?? "") === target);
+    if (!files.length) return [];
+    const projects = await this.findProjects(files.map((file) => file.path));
+    return projects.filter((project) => normalizePath(project.folder) === target);
   }
 
   async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false): Promise<VaultSnapshot> {
