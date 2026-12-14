@@ -376,3 +376,30 @@ function formatProperty(key: string, rendered: string, eol: string): string {
   if (lines.length === 1 && !lines[0].startsWith("- ")) return `${key}: ${lines[0]}`;
   return `${key}:${eol}${lines.map((line) => `  ${line}`).join(eol)}`;
 }
+
+/**
+ * 删除指定的顶层 YAML 键，保留其它行（含注释与顺序）与正文。
+ *
+ * 只用于“移除未知旧字段”（R-06）：键名必须是简单标量键；对象/列表字段的
+ * 缩进行会一并删除，避免留下孤立子行。正文与 BOM、换行风格保持原样。
+ */
+export function removeTopLevelProperties(raw: string, keys: readonly string[]): string {
+  const doc = splitDocument(raw);
+  if (doc.frontmatter === null) return raw;
+  const removable = new Set(keys.filter((key) => /^[A-Za-z0-9_-]+$/.test(key)));
+  if (!removable.size) return raw;
+  const lines = doc.frontmatter.split(/\r?\n/);
+  const kept: string[] = [];
+  let skipping = false;
+  for (const line of lines) {
+    const top = /^([A-Za-z0-9_-]+)[ \t]*:/.exec(line);
+    if (top) skipping = removable.has(top[1]);
+    if (!skipping) kept.push(line);
+  }
+  const original = doc.frontmatter.split(/\r?\n/);
+  if (kept.length === original.length) return raw;
+  // 删除块之后，把 YAML 末尾多余的空行收掉，避免在结束分隔线前留下空行。
+  while (kept.length && kept[kept.length - 1].trim() === "") kept.pop();
+  if (!kept.length) return `${doc.bom}${doc.body}`;
+  return `${doc.bom}---${doc.eol}${kept.join(doc.eol)}${doc.eol}---${doc.eol}${doc.body}`;
+}

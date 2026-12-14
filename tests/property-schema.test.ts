@@ -123,12 +123,12 @@ describe("unknown and complex properties", () => {
       "long.key": "保留",
     }, known);
     const byKey = new Map(fields.map((field) => [field.key, field]));
-    expect(byKey.get("reviewer")?.control).toBe("text");
-    expect(byKey.get("priority")?.control).toBe("number");
-    expect(byKey.get("tagsCustom")?.control).toBe("list");
+    // R-06：未知旧字段一律只读，删除只能走独立确认，不在属性表单内。
+    expect(byKey.get("reviewer")?.control).toBe("readonly");
+    expect(byKey.get("priority")?.control).toBe("readonly");
+    expect(byKey.get("tagsCustom")?.control).toBe("readonly");
     expect(byKey.get("nested")?.control).toBe("readonly");
     expect(byKey.get("listObjects")?.control).toBe("readonly");
-    expect(byKey.get("priority")?.control).toBe("number");
     expect(byKey.get("scores")?.control).toBe("readonly");
     expect(byKey.get("评审人")?.control).toBe("readonly");
     expect(byKey.get("long.key")?.control).toBe("readonly");

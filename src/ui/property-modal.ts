@@ -15,7 +15,7 @@ import {
   type PropertyKind,
 } from "../domain/property-schema";
 import { normalizeStringList, scalarString } from "../domain/properties";
-import { TextPromptModal } from "./modals";
+import { ConfirmModal, TextPromptModal } from "./modals";
 import { copyTextToClipboard, guardDraftClose, requestModalClose } from "./draft-guard";
 import { isConcurrentModificationMessage } from "./interaction-model";
 import { defaultVocabulary } from "../knowledge/vocabulary";
@@ -65,6 +65,8 @@ export interface PropertyModalOptions {
   focusKey?: string;
   onAfterSave?: () => Promise<void> | void;
   reloadTarget?: () => Promise<PropertyTarget | undefined>;
+  /** R-06：未知旧字段的删除只在这里发生，且必须另行确认。 */
+  onRemoveUnknown?: (path: string, keys: string[], expected?: import("../domain/types").FileVersion) => Promise<void>;
   onWrite?: () => Promise<void>;
   writeLabel?: string;
   saveLabel?: string;
@@ -99,6 +101,7 @@ export class PropertyCenterModal extends Modal {
   private saving = false;
   private conflict?: string;
   private recovered?: PropertyDraftSnapshot;
+  private unknownKeys: string[] = [];
 
   constructor(app: App, private options: PropertyModalOptions) {
     super(app);
@@ -145,6 +148,7 @@ export class PropertyCenterModal extends Modal {
     const known = safeKnownFields(propertyFieldsFor(kind, this.options.vocabulary ?? defaultVocabulary()), original, this.target.unsupportedProperties ?? []);
     const knownKeys = new Set(known.map((field) => field.key));
     const unknown = unknownPropertyFields(original, knownKeys);
+    this.unknownKeys = unknown.map((field) => field.key);
     this.fields = [...known, ...unknown];
     this.original = Object.fromEntries(this.fields.map((field) => [field.key, displayValue(field, values[field.key])]));
     this.drafts = { ...this.original };
@@ -209,6 +213,30 @@ export class PropertyCenterModal extends Modal {
         contentEl.createEl("h3", { cls: "moxu-property-group", text: propertyGroupLabel(group) });
       }
       for (const field of fields) this.renderField(contentEl, field);
+      if (group === "advanced" && this.showAdvanced && this.unknownKeys.length && this.options.onRemoveUnknown) {
+        const row = contentEl.createDiv({ cls: "moxu-inline-actions moxu-unknown-actions" });
+        const button = row.createEl("button", {
+          cls: "moxu-button",
+          text: `移除未知字段（${this.unknownKeys.length}）…`,
+        });
+        button.addEventListener("click", () => {
+          new ConfirmModal(
+            this.app,
+            "移除未知旧字段",
+            `将删除 ${this.unknownKeys.length} 个顶层属性：${this.unknownKeys.join("、")}。这是独立操作，不影响正文，也不会自动删除其它插件字段。`,
+            "确认移除",
+            async () => {
+              await this.options.onRemoveUnknown?.(this.target.path, this.unknownKeys, {
+                mtime: this.target.mtime,
+                contentSha256: this.target.contentSha256,
+                metadataSha256: this.target.metadataSha256,
+              });
+              new Notice("已移除未知字段；请刷新后核对。", 5000);
+              this.close();
+            },
+          ).open();
+        });
+      }
     }
 
     const buttons = contentEl.createDiv({ cls: "modal-button-container moxu-property-actions" });

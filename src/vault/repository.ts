@@ -1,5 +1,5 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
-import { metadataPrefix, parseFrontmatter, parseFrontmatterForRead, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
+import { metadataPrefix, parseFrontmatter, parseFrontmatterForRead, removeTopLevelProperties, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
 import { nativeYamlParser } from "../domain/native-yaml";
 import { countWords, extractWikilinks, manuscriptBody, maskNonProseExamples, plainTitle, wikilinkTarget } from "../domain/manuscript";
 import { assertSupportedProperties, finiteOrder, linkTarget, normalizeLinkName, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
@@ -630,6 +630,16 @@ export class NovelRepository {
         this.assertUniqueLinkNames(added, path);
       }
       return transformProperties(raw, values);
+    });
+  }
+
+  /** 删除未知旧字段（R-06）：仅删顶层键，保留其它属性与正文；写入前校验版本。 */
+  async removePropertyKeys(path: string, keys: readonly string[], expected?: number | FileVersion): Promise<void> {
+    const file = this.vault.getFileByPath(path);
+    if (!file) throw new Error(`文件不存在：${path}`);
+    await this.vault.process(file, (raw) => {
+      this.assertVersion(file, raw, expected);
+      return removeTopLevelProperties(raw, keys);
     });
   }
 

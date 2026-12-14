@@ -385,26 +385,16 @@ export function unknownPropertyFields(
   return Object.entries(fm)
     .filter(([key]) => !knownKeys.has(key))
     .map(([key, value]) => {
-      const keyWritable = canEditPropertyKey(key);
-      // The list editor round-trips text scalars. Numeric/boolean lists need
-      // their native types preserved, so they remain read-only here.
-      const scalarList = Array.isArray(value) && value.every((item) => typeof item === "string");
-      const complex = !keyWritable || (value !== null && typeof value === "object" && (
-        !Array.isArray(value) || !scalarList
-      )) || (Array.isArray(value) && !scalarList);
-      const control: PropertyControl = complex
-        ? "readonly"
-        : Array.isArray(value) ? "list" : typeof value === "number" ? "number" : typeof value === "boolean" ? "boolean" : "text";
+      // v0.3 R-06：未知旧字段一律只读，避免表单保存时把别的插件/模板字段
+      // 误写成墨序的语义；删除走表单外的“移除未知字段”确认，不在这里提供入口。
+      void value;
       return {
         key,
         label: `旧字段 · ${key}`,
-        help: complex
-          ? "这是对象或对象列表，墨序不会覆盖；请在 Obsidian 属性面板或文本模式中编辑。"
-          : "这是笔记中原有的属性，保留英文键名，避免破坏你的模板或其他插件。",
-        control,
+        help: "旧字段只读：墨序不会覆盖、也不会在保存时复活已删除的字段。需要清理请使用表单外的“移除未知字段”（需确认）。",
+        control: "readonly" as PropertyControl,
         group: "advanced" as const,
         advanced: true,
-        allowCustom: control === "list",
       };
     });
 }
