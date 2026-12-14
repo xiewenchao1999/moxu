@@ -5343,3 +5343,54 @@ body,
   color: var(--text-muted);
   font-size: var(--moxu-fs-xs);
 }
+
+/* 规划行目标条与状态分布横条 */
+.moxu-view .moxu-plan-item-bar {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 3px;
+  margin: 0;
+}
+
+.moxu-view .moxu-plan-item-bar .moxu-goal-fill {
+  background: var(--text-muted);
+}
+
+.moxu-view .moxu-status-dist {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 4px 0 10px;
+}
+
+.moxu-view .moxu-status-dist-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-status-dist-label {
+  color: var(--text-muted);
+}
+
+.moxu-view .moxu-status-dist-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+}
+
+.moxu-view .moxu-status-dist-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-accent) 62%, var(--background-modifier-border));
+}
+
+.moxu-view .moxu-status-dist-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

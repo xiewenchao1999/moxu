@@ -1297,6 +1297,20 @@ export class MoxuView extends ItemView {
       cls: "moxu-plan-item-count",
       text: progress.hasTarget ? `${progress.actual} / ${progress.planned}` : `${chapter.wordCount} 字 · 未设目标`,
     });
+    if (progress.hasTarget) {
+      const goalBar = meta.createDiv({
+        cls: "moxu-goal moxu-plan-item-bar",
+        attr: {
+          role: "progressbar",
+          "aria-label": `${chapter.title} 计划进度`,
+          "aria-valuemin": "0",
+          "aria-valuemax": String(progress.planned),
+          "aria-valuenow": String(progress.actual),
+          "aria-valuetext": `${progress.percent}%`,
+        },
+      });
+      goalBar.createSpan({ cls: "moxu-goal-fill" }).style.width = `${progress.percent}%`;
+    }
     if (chapter.arc) meta.createSpan({ text: this.plugin.repo.displayTitle(chapter.arc) });
     const statusButton = row.createEl("button", { cls: `moxu-status status-${chapter.status ?? "unknown"}`, text: statusLabel });
     statusButton.addEventListener("click", (event) => {
@@ -2777,7 +2791,7 @@ export class MoxuView extends ItemView {
           }
         },
       };
-    });
+    }, 20);
 
     this.searchGroup(results, "卷", () => {
       const arcs = snapshot.arcs.filter((arc) => [arc.title, arc.goal, arc.conflict, arc.outcome].filter(Boolean).join(" ").toLocaleLowerCase().includes(lower));
@@ -2912,6 +2926,7 @@ export class MoxuView extends ItemView {
     parent: HTMLElement,
     label: string,
     build: () => { total: number; note?: string; render: (body: HTMLElement, limit: number) => void },
+    defaultLimit = 4,
   ) {
     const group = build();
     const section = parent.createEl("section", { cls: "moxu-search-group" });
@@ -2923,7 +2938,7 @@ export class MoxuView extends ItemView {
       section.createEl("p", { cls: "moxu-muted moxu-search-empty", text: "本组无结果。" });
       return;
     }
-    const limit = this.lookupExpanded.has(label) ? 200 : 4;
+    const limit = this.lookupExpanded.has(label) ? 200 : defaultLimit;
     group.render(section, limit);
     if (group.total > limit) {
       section.createEl("button", { cls: "moxu-link", text: `展开全部 ${group.total} 条` }).addEventListener("click", () => {
@@ -3302,8 +3317,15 @@ export class MoxuView extends ItemView {
       ["阅读时长", `约 ${data.readingMinutes} 分钟`],
       ["章数", String(data.chapters.length)],
     ] as const) summary.createSpan({ cls: "moxu-chip is-static", text: `${label} ${value}` });
-    const statusRow = stats.createDiv({ cls: "moxu-stats-chips" });
-    for (const item of data.statusDistribution) statusRow.createSpan({ cls: "moxu-chip is-static", text: `${item.label} ${item.count}` });
+    const statusDist = stats.createDiv({ cls: "moxu-status-dist" });
+    const statusTotal = Math.max(1, data.statusDistribution.reduce((sum, item) => sum + item.count, 0));
+    for (const item of data.statusDistribution) {
+      const row = statusDist.createDiv({ cls: "moxu-status-dist-row" });
+      row.createSpan({ cls: "moxu-status-dist-label", text: item.label });
+      const track = row.createDiv({ cls: "moxu-status-dist-track", attr: { role: "img", "aria-label": `${item.label} ${item.count} 章` } });
+      track.createSpan({ cls: "moxu-status-dist-fill" }).style.width = `${Math.round(item.count / statusTotal * 100)}%`;
+      row.createSpan({ cls: "moxu-status-dist-count", text: String(item.count) });
+    }
     if (data.chapters.length) {
       const tableWrap = stats.createDiv({ cls: "moxu-stats-table-wrap", attr: { tabindex: "0", role: "region", "aria-label": "每章统计，可横向滚动" } });
       const table = tableWrap.createEl("table", { cls: "moxu-stats-table" });
