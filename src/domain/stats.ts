@@ -106,7 +106,7 @@ export function chapterStats(chapter: StatsChapter, mode: "mixed" | "characters"
     plannedWordCount: planned,
     difference: planned !== undefined ? wordCount - planned : undefined,
     dialogueWordCount: dialogue,
-    dialogueRatio: wordCount > 0 ? dialogue / wordCount : 0,
+    dialogueRatio: wordCount > 0 ? Math.min(1, dialogue / wordCount) : 0,
     readingMinutes: readingMinutes(wordCount),
     status: chapter.status ?? "draft",
   };

@@ -73,6 +73,11 @@ describe("FR-17 对话占比与阅读时长", () => {
     expect(stats.dialogueRatio).toBe(0);
     expect(stats.readingMinutes).toBe(4);
   });
+
+  it("字数口径异常时对话占比封顶为 100%，不出现超过 1 的进度条", () => {
+    const stats = chapterStats({ path: "第1章.md", title: "一", body: "“今天下雨了。”", wordCount: 2 });
+    expect(stats.dialogueRatio).toBe(1);
+  });
 });
 
 describe("FR-17 状态分布与作品统计", () => {
