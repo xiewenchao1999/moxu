@@ -2335,8 +2335,8 @@ body,
   --moxu-space-5: 20px;
   --moxu-elev-1: 0 1px 2px color-mix(in srgb, var(--text-normal) 7%, transparent);
   --moxu-elev-2: 0 10px 26px -14px color-mix(in srgb, var(--text-normal) 20%, transparent);
-  --moxu-ring: 2px solid color-mix(in srgb, var(--text-accent) 60%, transparent);
-  --moxu-ring-color: color-mix(in srgb, var(--text-accent) 60%, transparent);
+  /* F.5：焦点环令牌只在共享令牌块（:is(.moxu-view, .modal)）定义一次：
+     --moxu-ring 是完整阴影值（box-shadow 用），--moxu-ring-color 是颜色（outline 用）。 */
   --moxu-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -3292,8 +3292,9 @@ body,
   --moxu-color-warning: var(--color-orange, #d98b2b);
   --moxu-color-danger: var(--color-red, #d6544e);
   --moxu-color-info: var(--color-blue, #4f8fd6);
+  /* F.5：焦点环统一走 --moxu-ring（完整阴影值）/ --moxu-ring-color（outline 颜色），
+     --moxu-hit-line 只用于检索命中。 */
   --moxu-ring: 0 0 0 2px var(--background-modifier-border-focus);
-  /* UI32-03：--moxu-ring 在 .moxu-view 内是完整阴影值，outline 需要颜色令牌。 */
   --moxu-ring-color: var(--background-modifier-border-focus);
   --moxu-ease: 120ms ease;
   --moxu-shadow-1: 0 1px 3px rgb(0 0 0 / 0.12);
@@ -3445,28 +3446,31 @@ body,
 
 .moxu-heatmap-grid {
   display: grid;
-  grid-template-columns: repeat(var(--moxu-heat-columns, 7), 24px);
+  grid-template-columns: repeat(var(--moxu-heat-columns, 7), 12px);
   gap: 2px;
 }
 
-/* H4 / UI32-02：格占位 24×24（命中即本格、互不重叠），色块由 ::before 画 12×12（≤700 为 10×10）。 */
+/* F.1：方案 A——格就是可见色块（12×12、间距 2、圆角 2），命中即格本身，
+   不再用 ::before 画色块、::after 或负 inset 扩边。可达性由容器 roving 承担。 */
 .moxu-heatmap-cell {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  border-radius: 2px;
-  background: transparent;
-}
-
-.moxu-heatmap-cell::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
+  display: block;
+  width: 12px;
+  height: 12px;
   border-radius: 2px;
   background: var(--moxu-heat-color, var(--background-modifier-border));
 }
 
-.moxu-heatmap-cell:focus-visible { outline: none; box-shadow: var(--moxu-ring); }
+/* F.3 / H8：hover 只在可见格上加 1px 外描边，不扩命中、不盖掉数据色。 */
+.moxu-heatmap-cell:hover { box-shadow: 0 0 0 1px var(--text-muted); }
+
+/* 容器是唯一 Tab 停靠点，焦点由活动格承担（F.2）。 */
+.moxu-heatmap-grid:focus-visible { outline: none; }
+
+/* F.2：活动格焦点环贴住 12px 格（outline-offset 1px）。 */
+.moxu-heatmap-cell.is-active {
+  outline: 2px solid var(--moxu-ring-color);
+  outline-offset: 1px;
+}
 .moxu-heatmap-cell.level-0 { --moxu-heat-color: color-mix(in srgb, var(--background-modifier-border) 55%, transparent); }
 .moxu-heatmap-cell.level-1 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 28%, transparent); }
 .moxu-heatmap-cell.level-2 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 55%, transparent); }
@@ -3956,7 +3960,7 @@ body,
 }
 
 .moxu-view .moxu-plan-item:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--moxu-hit-line);
+  box-shadow: inset var(--moxu-ring);
 }
 
 .moxu-view .moxu-plan-item-order {
@@ -5260,7 +5264,7 @@ body,
 }
 
 .moxu-view .moxu-premise:focus-visible {
-  box-shadow: 0 0 0 2px var(--moxu-hit-line);
+  box-shadow: var(--moxu-ring);
 }
 
 .moxu-view .moxu-premise-label {
@@ -5738,7 +5742,7 @@ body,
 }
 
 .moxu-view .moxu-heatmap.is-month .moxu-heatmap-grid {
-  grid-template-columns: repeat(var(--moxu-heat-columns, 6), 24px);
+  grid-template-columns: repeat(var(--moxu-heat-columns, 6), 12px);
 }
 
 /* D-09 / J1：检索分组容器与截断提示。 */
@@ -5831,21 +5835,16 @@ body,
   }
 }
 
-/* D-05 窄屏：≤700 时 30 天压成 10×3（格 10×10）。 */
+/* F.1：≤700 时 30 天压成 10×3（10×10、间距 2），7 天档不压缩。 */
 @container moxu (max-width: 700px) {
   .moxu-view .moxu-heatmap.is-month .moxu-heatmap-grid {
-    grid-template-columns: repeat(10, 24px);
+    grid-template-columns: repeat(10, 10px);
     gap: 2px;
   }
 
-  /* 视觉 10×10，命中区仍是 24×24。 */
   .moxu-view .moxu-heatmap.is-month .moxu-heatmap-cell {
-    width: 24px;
-    height: 24px;
-  }
-
-  .moxu-view .moxu-heatmap.is-month .moxu-heatmap-cell::before {
-    inset: 7px;
+    width: 10px;
+    height: 10px;
   }
 }
 
@@ -5864,26 +5863,15 @@ body,
    ≤430 统计的容器查询联动、焦点环与死类清理后的补充。
    --------------------------------------------------------------------------- */
 
-/* H4 / UI32-02：命中区就是格本身 24×24（gap 2，互不重叠），不再用负 inset 扩边。
-   色块缩进由 ::before 的 inset 控制，视觉仍为 12×12。 */
+/* F.1：撞击区就是格本身（gap 2，互不重叠），不再需要 24 占位覆盖。
+   这里只保留间距常量，几何由基础规则统一给出。 */
 .moxu-view .moxu-heatmap-grid {
   gap: 2px;
 }
 
-.moxu-view .moxu-heatmap-cell {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  border-radius: 2px;
-}
-
-.moxu-view .moxu-heatmap-cell::before {
-  inset: 6px;
-  border-radius: 2px;
-}
-
 .moxu-view .moxu-heatmap-cell:hover {
-  background: var(--background-modifier-hover);
+  /* F.3 / H8：只描边，不改底色、不扩包围盒。 */
+  box-shadow: 0 0 0 1px var(--text-muted);
 }
 
 /* P3-6 / UI31-05：7/30 分段与侧栏分段同一口径，外框 28、内段 22（宿主主题 button 固定 30）。 */
@@ -6076,5 +6064,18 @@ body,
   .moxu-view.moxu-view-sidebar .moxu-write-top .moxu-chapter-position {
     display: none;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   v0.3.4：D-33 容器测量口径修正。
+   宿主 `.workspace-leaf-content .view-content` 自带 12px 内边距（0-2-0），
+   会压过插件的 `.moxu-view { padding: 0 }`（0-1-0）；容器查询按内容盒判定，
+   于是断点整体右移 24px（720 被当成 696 → 走 ≤700 档）。
+   这里用同元素双类（0-2-0，且插件样式在宿主之后加载）与宿主路径（0-3-0）
+   两道声明清零内边距，使容器宽 = 面板宽，380 / 431 / 700 / 701 按规范生效。
+   --------------------------------------------------------------------------- */
+.moxu-view.moxu-view,
+.workspace-leaf-content .view-content.moxu-view {
+  padding: 0;
 }
 

@@ -12,7 +12,7 @@ import { buildThreadBoard, statusChangeNotes, type BoardStatus } from "../domain
 import { dateKey, heatLevel } from "../domain/writing-history";
 import { buildRecap, formatRecapPlainText, type RecapScope } from "../domain/recap";
 import { parseChapterHeadings, searchManuscript } from "../domain/search";
-import { buildCastMatrix } from "../domain/cast-matrix";
+import { buildCastMatrix, type CastMatrix } from "../domain/cast-matrix";
 import { characterStateAtChapter } from "../domain/as-of";
 import { planBatchPropertyChange, type BatchField } from "../domain/batch";
 import { projectStats } from "../domain/stats";
@@ -30,6 +30,7 @@ import {
   resolveDisplayChapter,
   companionTabSelection,
   filterOutlineChapters,
+  heatmapKeyboardTarget,
   isImeComposing,
   resolveCompanionTab,
   densityRowHeight,
@@ -51,6 +52,9 @@ import {
 import { BatchConfirmModal, ConfirmModal, InfoModal, SensitiveFileSuggestModal, TextPromptModal } from "./modals";
 
 export const VIEW_TYPE_MOXU = "moxu-writing-view";
+
+/** 热力图容器与格的 id 前缀：主区域与侧栏可能各有一份视图，避免 id 重复。 */
+let heatmapViewSeq = 0;
 
 type Tab = ToolTab;
 
@@ -180,6 +184,10 @@ export class MoxuView extends ItemView {
   private frequencyCache?: { signature: string; issues: FrequencyIssue[] };
   /** 热力图范围：同一时刻只呈现一个网格，默认 30 天（R-01）。 */
   private historyRange: 7 | 30 = 30;
+  /** 热力图格 id 前缀（容器 aria-activedescendant 指向它）。 */
+  private heatUid = `moxu-heat-${++heatmapViewSeq}`;
+  /** 出场表本次渲染用的档位：跨 700 时按它判断是否需要换一套 DOM。 */
+  private castRenderedNarrow?: boolean;
   /** 高频词/重复短语默认关闭，各自独立开关（R-08 / D-27）。 */
   private frequencyRules = new Set<FrequencyRuleId>();
 
@@ -391,6 +399,12 @@ export class MoxuView extends ItemView {
     if (this.closed) return;
     const width = this.contentEl.clientWidth;
     const next = width > 0 && width < 560;
+    // F.4：出场表只渲染当前宽度需要的一套 DOM；跨 700 时重渲染换档（两向都即时生效）。
+    if (this.tab === "bible" && this.bibleSubview === "cast" && this.castRenderedNarrow !== undefined
+      && this.castRenderedNarrow !== this.castNarrowWidth()) {
+      this.render();
+      return;
+    }
     if (next === this.compact) return;
     this.compact = next;
     // Layout is container-query driven, so a resize must not rebuild the DOM:
@@ -1575,6 +1589,7 @@ export class MoxuView extends ItemView {
     }
 
     const toggle = body.createDiv({ cls: "moxu-segmented moxu-heatmap-range", attr: { role: "tablist", "aria-label": "热力图范围" } });
+    const rangeButtons: Array<{ days: 7 | 30; button: HTMLButtonElement }> = [];
     for (const days of [7, 30] as const) {
       const active = this.historyRange === days;
       const button = toggle.createEl("button", {
@@ -1582,33 +1597,89 @@ export class MoxuView extends ItemView {
         text: `${days} 天`,
         attr: { role: "tab", "aria-selected": active ? "true" : "false", tabindex: active ? "0" : "-1", "data-days": String(days) },
       });
-      button.addEventListener("click", () => {
-        this.historyRange = days;
-        this.render();
-      });
+      rangeButtons.push({ days, button });
     }
     this.bindRoving(toggle, "data-days");
 
     const days = this.historyRange;
-    const series = this.plugin.recentWriting(project.path, days);
-    const max = Math.max(0, ...series.map((point) => point.words));
     const section = body.createDiv({ cls: `moxu-heatmap ${days === 30 ? "is-month" : "is-week"}` });
-    const grid = section.createDiv({ cls: "moxu-heatmap-grid", attr: { role: "list", "aria-label": `近 ${days} 天写作量` } });
-    grid.style.setProperty("--moxu-heat-columns", String(days === 7 ? 7 : 6));
-    for (const point of series) {
-      const level = heatLevel(point.words, max);
-      const cell = grid.createSpan({
-        cls: `moxu-heatmap-cell level-${level}`,
-        attr: {
-          role: "listitem",
-          tabindex: "0",
-          title: `${point.date}：${point.words.toLocaleString()} 字`,
-          "aria-label": `${point.date}，${point.words.toLocaleString()} 字`,
-        },
+    // F.2：整张网格只有一个 Tab 停靠点，格不进 Tab 链；活动格由方向键移动。
+    const grid = section.createDiv({ cls: "moxu-heatmap-grid", attr: { tabindex: "0", role: "list" } });
+    let cells: HTMLElement[] = [];
+    let activeIndex = -1;
+
+    /** 当前列数由布局决定（7 天 7；30 天宽版 6、≤700 10），↑↓ 与 Home/End 依赖它。 */
+    const columnCount = (): number => {
+      const raw = typeof getComputedStyle === "function" ? getComputedStyle(grid).gridTemplateColumns : "";
+      const count = raw.split(" ").filter((part) => part && part !== "none").length;
+      return count > 0 ? count : (this.historyRange === 7 ? 7 : 6);
+    };
+
+    const setActiveCell = (index: number): void => {
+      if (!cells.length) return;
+      const next = Math.max(0, Math.min(cells.length - 1, index));
+      cells.forEach((cell, position) => {
+        const on = position === next;
+        cell.classList.toggle("is-active", on);
+        if (on) cell.setAttribute("aria-current", "date");
+        else cell.removeAttribute("aria-current");
       });
-      cell.dataset.words = String(point.words);
-    }
+      activeIndex = next;
+      grid.setAttribute("aria-activedescendant", cells[next]?.id ?? "");
+    };
+
+    /** F.2：7/30 切换只重建网格；活动格回「今天」，焦点留在容器，不重建整页。 */
+    const paint = (): void => {
+      const range = this.historyRange;
+      const points = this.plugin.recentWriting(project.path, range);
+      const top = Math.max(0, ...points.map((point) => point.words));
+      section.className = `moxu-heatmap ${range === 30 ? "is-month" : "is-week"}`;
+      grid.style.setProperty("--moxu-heat-columns", String(range === 7 ? 7 : 6));
+      grid.setAttribute("aria-label", `近 ${range} 天写作量，方向键浏览`);
+      grid.empty();
+      cells = points.map((point, index) => {
+        const cell = grid.createSpan({
+          cls: `moxu-heatmap-cell level-${heatLevel(point.words, top)}`,
+          attr: {
+            id: `${this.heatUid}-${index}`,
+            role: "listitem",
+            title: `${point.date}：${point.words.toLocaleString()} 字`,
+            "aria-label": `${point.date}，${point.words.toLocaleString()} 字`,
+          },
+        });
+        cell.dataset.words = String(point.words);
+        return cell;
+      });
+      activeIndex = -1;
+      setActiveCell(cells.length - 1);
+    };
+
+    grid.addEventListener("keydown", (event) => {
+      if (!cells.length) return;
+      const current = activeIndex >= 0 ? activeIndex : cells.length - 1;
+      const next = heatmapKeyboardTarget(event.key, current, columnCount(), cells.length);
+      if (next === undefined) return;
+      event.preventDefault();
+      setActiveCell(next);
+    });
+
+    paint();
     section.createSpan({ cls: "moxu-heatmap-legend", text: "少 ▢▢▣▢ 多" });
+
+    for (const entry of rangeButtons) {
+      entry.button.addEventListener("click", () => {
+        if (this.historyRange === entry.days) return;
+        this.historyRange = entry.days;
+        for (const other of rangeButtons) {
+          const on = other === entry;
+          other.button.classList.toggle("is-active", on);
+          other.button.setAttribute("aria-selected", on ? "true" : "false");
+          other.button.tabIndex = on ? 0 : -1;
+        }
+        paint();
+        grid.focus();
+      });
+    }
   }
 
   /**
@@ -2078,6 +2149,10 @@ export class MoxuView extends ItemView {
 
   /** FR-13 出场表：宽屏矩阵双固定；≤700 降级为人物行 + 卷分布 chips。 */
   private renderCastMatrix(parent: HTMLElement, entities: EntityRecord[]) {
+    // F.4 / D-33：唯一切换点是 @container moxu (max-width: 700px)；档位先记下，
+    // 空状态也要记，否则 syncWidth() 会反复判定「档位不符」。
+    const narrow = this.castNarrowWidth();
+    this.castRenderedNarrow = narrow;
     const snapshot = this.plugin.snapshot!;
     const chapters = this.latestChapters();
     const characters = entities.filter((entity) => entity.kind === "character");
@@ -2109,8 +2184,12 @@ export class MoxuView extends ItemView {
     });
     legend.setAttribute("aria-hidden", "false");
 
-    // R-16 / UI32-01：矩阵与窄版人物卡始终一起渲染，由容器宽切换，
-    // 保证「窄窗口直接打开」和「宽渲染后缩窄」两条路径都有章节 chips。
+    // F.4 / D-33：为免 200 章 × 200 人时窄窗还白建约 4 万节点的矩阵，
+    // 只建当前容器宽需要的一套；跨 700 时由 syncWidth() 重渲染（两向都正确）。
+    if (narrow) {
+      this.renderCastCards(parent, matrix);
+      return;
+    }
 
     const wrap = parent.createDiv({ cls: "moxu-cast-table-wrap", attr: { tabindex: "0", role: "region", "aria-label": "人物出场表，可横向滚动" } });
     const table = wrap.createEl("table", { cls: "moxu-cast-table", attr: { role: "grid", "aria-label": "人物 × 章节出场表" } });
@@ -2156,6 +2235,8 @@ export class MoxuView extends ItemView {
           cls: `moxu-cast-cell ${cell.appeared ? "is-present" : "is-absent"}`,
           text: cell.appeared ? "●" : "·",
           attr: {
+            // D-36：grid 的单元格显式声明 gridcell，读屏才按网格播报。
+            role: "gridcell",
             "aria-label": `${row.title}，第 ${columnIndex + 1} 章，${cell.appeared ? "出场" : "未出场"}`,
           },
         });
@@ -2170,8 +2251,51 @@ export class MoxuView extends ItemView {
       rowIndex += 1;
     }
 
-    // R-16：≤700 退化为「人物行 + 最后出场/缺席 + 章节 chips」，与宽版同源、字段不减。
+    // 单元格 roving：单一点击/键盘委托，避免 600 个监听器拖慢渲染（D3）。
+    const cellAt = (r: number, c: number) =>
+      tbody.querySelector<HTMLElement>(`td.moxu-cast-cell[data-row="${r}"][data-col="${c}"]`);
+    table.addEventListener("click", (event) => {
+      const cell = (event.target as HTMLElement).closest<HTMLElement>("td.moxu-cast-cell");
+      if (!cell?.dataset.path) return;
+      void this.plugin.openChapter(cell.dataset.path);
+    });
+    table.addEventListener("keydown", (event) => {
+      const current = (event.target as HTMLElement).closest<HTMLElement>("td.moxu-cast-cell");
+      if (!current) return;
+      const r = Number(current.dataset.row ?? 0);
+      const c = Number(current.dataset.col ?? 0);
+      const rows = matrix.rows.length;
+      const cols = matrix.columns.length;
+      let next: HTMLElement | null = null;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (current.dataset.path) void this.plugin.openChapter(current.dataset.path);
+        return;
+      }
+      if (event.key === "ArrowUp") next = cellAt(Math.max(0, r - 1), c);
+      else if (event.key === "ArrowDown") next = cellAt(Math.min(rows - 1, r + 1), c);
+      else if (event.key === "ArrowLeft") next = cellAt(r, Math.max(0, c - 1));
+      else if (event.key === "ArrowRight") next = cellAt(r, Math.min(cols - 1, c + 1));
+      else if (event.key === "Home") next = cellAt(r, 0);
+      else if (event.key === "End") next = cellAt(r, cols - 1);
+      else return;
+      event.preventDefault();
+      current.tabIndex = -1;
+      if (next) {
+        next.tabIndex = 0;
+        next.focus();
+      }
+    });
+  }
+
+  /**
+   * R-16：≤700 的「人物行 + 最后出场/缺席 + 章节 chips」，与矩阵同源、字段不减。
+   * 只在窄档渲染，节点量随人数线性增长，不再附带整张矩阵。
+   */
+  private renderCastCards(parent: HTMLElement, matrix: CastMatrix) {
     const cards = parent.createDiv({ cls: "moxu-cast-cards", attr: { role: "list", "aria-label": "人物出场（窄版）" } });
+    // 渲染条件已判定为窄档；显式给 display，避免首帧宽度未知时被容器规则藏起来。
+    cards.style.display = "flex";
     for (const row of matrix.rows) {
       const card = cards.createDiv({ cls: "moxu-cast-card", attr: { role: "listitem" } });
       const cardHead = card.createDiv({ cls: "moxu-cast-card-head" });
@@ -2219,42 +2343,21 @@ export class MoxuView extends ItemView {
         });
       }
     }
+  }
 
-    // 单元格 roving：单一点击/键盘委托，避免 600 个监听器拖慢渲染（D3）。
-    const cellAt = (r: number, c: number) =>
-      tbody.querySelector<HTMLElement>(`td.moxu-cast-cell[data-row="${r}"][data-col="${c}"]`);
-    table.addEventListener("click", (event) => {
-      const cell = (event.target as HTMLElement).closest<HTMLElement>("td.moxu-cast-cell");
-      if (!cell?.dataset.path) return;
-      void this.plugin.openChapter(cell.dataset.path);
-    });
-    table.addEventListener("keydown", (event) => {
-      const current = (event.target as HTMLElement).closest<HTMLElement>("td.moxu-cast-cell");
-      if (!current) return;
-      const r = Number(current.dataset.row ?? 0);
-      const c = Number(current.dataset.col ?? 0);
-      const rows = matrix.rows.length;
-      const cols = matrix.columns.length;
-      let next: HTMLElement | null = null;
-      if (event.key === "Enter") {
-        event.preventDefault();
-        if (current.dataset.path) void this.plugin.openChapter(current.dataset.path);
-        return;
-      }
-      if (event.key === "ArrowUp") next = cellAt(Math.max(0, r - 1), c);
-      else if (event.key === "ArrowDown") next = cellAt(Math.min(rows - 1, r + 1), c);
-      else if (event.key === "ArrowLeft") next = cellAt(r, Math.max(0, c - 1));
-      else if (event.key === "ArrowRight") next = cellAt(r, Math.min(cols - 1, c + 1));
-      else if (event.key === "Home") next = cellAt(r, 0);
-      else if (event.key === "End") next = cellAt(r, cols - 1);
-      else return;
-      event.preventDefault();
-      current.tabIndex = -1;
-      if (next) {
-        next.tabIndex = 0;
-        next.focus();
-      }
-    });
+  /**
+   * F.4：与 `@container moxu (max-width: 700px)` 同口径——容器内容盒宽度。
+   * 宿主 `.view-content` 的内边距（若未被清零）也要扣掉，避免渲染档位与 CSS 档位不一致。
+   */
+  private castNarrowWidth(): boolean {
+    const el = this.contentEl;
+    if (!el || typeof getComputedStyle !== "function") return false;
+    const style = getComputedStyle(el);
+    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    const width = el.clientWidth - padding;
+    // 尚未布局（宽度 0）时先建窄档：节点少，宽度确定后由 syncWidth() 重渲染。
+    if (width <= 0) return true;
+    return width <= 700;
   }
 
   private contentWidth(): number {

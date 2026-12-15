@@ -323,6 +323,36 @@ export function isImeComposing(event: { isComposing?: boolean } | KeyboardEvent)
   return event.isComposing === true;
 }
 
+/**
+ * F.2：热力图网格的方向键移动。
+ *
+ * 整张网格只有一个 Tab 停靠点，活动格用方向键走：←/→ 前后一天（跨行连续），
+ * ↑/↓ 上/下一行且步长等于当前列数（7 天档 7；30 天宽版 6、≤700 为 10），
+ * Home/End 到行首/行尾；返回 undefined 表示该键不处理（Enter/Space 无动作）。
+ */
+export function heatmapKeyboardTarget(
+  key: string,
+  current: number,
+  columns: number,
+  total: number,
+): number | undefined {
+  if (total <= 0) return undefined;
+  const span = Math.max(1, columns);
+  const from = Math.max(0, Math.min(total - 1, current));
+  let next: number;
+  switch (key) {
+    case "ArrowLeft": next = from - 1; break;
+    case "ArrowRight": next = from + 1; break;
+    // ↑↓ 只在行间跳：首行再上、末行再下都留在原格（7 天档单行时因此无动作）。
+    case "ArrowUp": next = from - span < 0 ? from : from - span; break;
+    case "ArrowDown": next = from + span > total - 1 ? from : from + span; break;
+    case "Home": next = from - (from % span); break;
+    case "End": next = from - (from % span) + span - 1; break;
+    default: return undefined;
+  }
+  return Math.max(0, Math.min(total - 1, next));
+}
+
 export function selectionDraft(
   selection: string | null | undefined,
 ): { evidence: string; suggestedName: string } | null {

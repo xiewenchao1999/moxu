@@ -21,6 +21,7 @@ import {
   companionTabSelection,
   filterOutlineChapters,
   findChangedChapters,
+  heatmapKeyboardTarget,
   isCompanionTab,
   isConcurrentModificationMessage,
   isImeComposing,
@@ -912,5 +913,27 @@ describe("v0.3 五页 IA 与视图状态", () => {
     expect(selectAllVisible(["a"], ["a", "b", "c"])).toEqual(["a", "b", "c"]);
     expect(batchSelectionSummary(5, true)).toBe("已选 5 章（已筛选，仅影响已选 5 章）");
     expect(batchSelectionSummary(5, false)).toBe("已选 5 章");
+  });
+
+  it("热力图方向键：←→ 逐天、↑↓ 按当前列数、Home/End 行首尾", () => {
+    // 7 天档：单行，↑↓ 无动作（钳在 0 与末尾）。
+    expect(heatmapKeyboardTarget("ArrowLeft", 0, 7, 7)).toBe(0);
+    expect(heatmapKeyboardTarget("ArrowRight", 6, 7, 7)).toBe(6);
+    expect(heatmapKeyboardTarget("ArrowUp", 3, 7, 7)).toBe(3);
+    expect(heatmapKeyboardTarget("ArrowDown", 3, 7, 7)).toBe(3);
+    // 30 天宽版 6 列：↓ 跨 6 天，↑ 回上一行。
+    expect(heatmapKeyboardTarget("ArrowDown", 1, 6, 30)).toBe(7);
+    expect(heatmapKeyboardTarget("ArrowUp", 7, 6, 30)).toBe(1);
+    // ≤700 为 10 列：↓ 步长 10，末行再 ↓ 不动。
+    expect(heatmapKeyboardTarget("ArrowDown", 4, 10, 30)).toBe(14);
+    expect(heatmapKeyboardTarget("ArrowDown", 24, 10, 30)).toBe(24);
+    // Home/End 落在当前行首尾。
+    expect(heatmapKeyboardTarget("Home", 13, 6, 30)).toBe(12);
+    expect(heatmapKeyboardTarget("End", 13, 6, 30)).toBe(17);
+    expect(heatmapKeyboardTarget("End", 26, 6, 30)).toBe(29);
+    // Enter/Space 无动作，由调用方保留默认行为。
+    expect(heatmapKeyboardTarget("Enter", 3, 6, 30)).toBeUndefined();
+    expect(heatmapKeyboardTarget(" ", 3, 6, 30)).toBeUndefined();
+    expect(heatmapKeyboardTarget("ArrowRight", 0, 6, 0)).toBeUndefined();
   });
 });
