@@ -19,6 +19,8 @@ export interface CurrentChapterCheckOptions {
   enabled: ReadonlySet<CurrentCheckRule>;
   proofreadRules?: ProofreadRuleId[];
   minFrequencyCount?: number;
+  /** 高频词/重复短语子开关；缺省两者都计算，保持领域旧调用行为。 */
+  frequencyRules?: readonly import("./text-frequency").FrequencyRuleId[];
   sensitiveWords?: readonly string[];
   mentionEntities?: readonly MentionEntity[];
   mentionMinLength?: number;
@@ -112,6 +114,7 @@ export function currentChapterChecks(
         minCount: options.minFrequencyCount,
         maxIssues: Number.MAX_SAFE_INTEGER,
         offset: 0,
+        rules: options.frequencyRules,
       });
       const ignored = options.onlyUnignored ? options.ignoredFrequency : undefined;
       const start = startAfterKey(page.issues, options.after?.frequency, (issue) => issue.key);

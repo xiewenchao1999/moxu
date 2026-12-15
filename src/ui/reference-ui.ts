@@ -1,0 +1,380 @@
+/**
+ * FR-26：设定实体详情中的只读显式引用区。
+ * 计数单位是章节/变化来源记录；M（应扫描成功记录）、N（失败记录）、R
+ * （当前实体的引用来源）是三个不同分母，不能互相替代。
+ */
+
+import type { VaultSnapshot } from "../vault/repository";
+import type { ProjectRecord, ChapterRecord, EntityRecord } from "../domain/types";
+import type { ChangeRecord } from "../domain/changes";
+import {
+  buildReferenceIndexFromSnapshot,
+  classifyReferenceFiles,
+  type ReferenceEntry,
+  type ReferenceReason,
+} from "../domain/reference-index";
+import { sortChapters } from "../domain/manuscript";
+import { renderReviewStatus, type ReviewHost, type ReviewTarget } from "./review-ui";
+
+const PAGE_SIZE = 50;
+
+const REASON_LABELS: Record<ReferenceReason, string> = {
+  pov: "视角 pov",
+  characters: "在场 characters",
+  location: "地点 location",
+  "body-link": "正文链接",
+  "change-character": "变化人物 characters",
+};
+
+const RECORD_TYPE_LABELS = {
+  chapter: "章节",
+  change: "变化",
+  entity: "人物/实体",
+  thread: "伏笔",
+  arc: "卷",
+  unknown: "未识别记录",
+} as const;
+
+const OUT_OF_SCOPE_LABELS: Record<string, string> = {
+  foreshadow: "伏笔反向引用",
+  arc: "卷反向引用",
+  "other-entity-references": "其他设定笔记反向链接",
+  "change-body-wikilink": "变化自由正文里的 wikilink",
+  "prior-downstream": "prior 下游展开",
+};
+
+export interface ReferencePanelState {
+  open: boolean;
+  type: "all" | "chapter" | "change";
+  reason: "all" | ReferenceReason;
+  shown: number;
+  coverageOpen: boolean;
+}
+
+export interface ReferenceActions {
+  openChapter(path: string): void;
+  openChapterProperty(path: string, field: "pov" | "characters" | "location"): void;
+  openChapterLine(path: string, line: number): void;
+  editChange(change: ChangeRecord): void;
+  openNote(path: string): void;
+  filterChangesByCharacter(entity: EntityRecord): void;
+  searchChangesByName(entity: EntityRecord): void;
+  showUnlinkedMentions(entity: EntityRecord): void;
+  showStructure(): void;
+  reviewForEntry(entry: ReferenceEntry): { host: ReviewHost; target: ReviewTarget } | undefined;
+}
+
+interface ReferenceContext {
+  snapshot: VaultSnapshot;
+  project: ProjectRecord;
+  entity: EntityRecord;
+  actions: ReferenceActions;
+  allMarkdownPaths: readonly string[];
+}
+
+const indexCache = new WeakMap<VaultSnapshot, { projectPath: string; pathsKey: string; index: ReturnType<typeof buildReferenceIndexFromSnapshot> }>();
+
+function referenceIndex(snapshot: VaultSnapshot, project: ProjectRecord, allMarkdownPaths: readonly string[]) {
+  const pathsKey = allMarkdownPaths.join("\n");
+  const cached = indexCache.get(snapshot);
+  if (cached?.projectPath === project.path && cached.pathsKey === pathsKey) return cached.index;
+  const files = classifyReferenceFiles(snapshot, {
+    projectPath: project.path,
+    projectFolder: project.folder,
+    chapterFolder: project.chapterFolder,
+    allMarkdownPaths,
+  });
+  const index = buildReferenceIndexFromSnapshot(snapshot, {
+    unrecognizedNotes: files.unrecognizedNotes,
+    outOfScope: {
+      files: files.outOfScopeFiles,
+      sourceTypes: ["foreshadow", "arc", "other-entity-references", "change-body-wikilink", "prior-downstream"],
+    },
+  });
+  indexCache.set(snapshot, { projectPath: project.path, pathsKey, index });
+  return index;
+}
+
+export function entityReferenceCount(snapshot: VaultSnapshot, project: ProjectRecord, entity: EntityRecord, allMarkdownPaths: readonly string[]): number {
+  return referenceIndex(snapshot, project, allMarkdownPaths).entriesFor(entity.path).length;
+}
+
+function chapterOrderLabel(chapter: ChapterRecord | undefined, entry: ReferenceEntry): string {
+  const order = chapter?.order ?? entry.chapterOrder;
+  if (typeof order !== "number" || !Number.isFinite(order)) return "顺序未知";
+  return `第 ${String(order).padStart(2, "0")} 章`;
+}
+
+function rawLineContext(raw: string | undefined, line: number | undefined, entity: EntityRecord): string {
+  if (!raw || line === undefined) return "";
+  const text = raw.split(/\r?\n/)[Math.max(0, line - 1)]?.trim() ?? "";
+  if (!text) return "";
+  const names = [entity.title, ...entity.aliases].filter(Boolean);
+  const index = names.map((name) => text.indexOf(name)).find((value) => value >= 0) ?? 0;
+  const start = Math.max(0, index - 24);
+  const end = Math.min(text.length, Math.max(index + 24, start + 48));
+  return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
+}
+
+function changePreview(change: ChangeRecord): string {
+  return [change.choice, change.inaction, change.action, change.consequence, change.after]
+    .find((value) => value?.trim())?.trim().slice(0, 140) ?? "";
+}
+
+export function defaultReferenceState(open = false): ReferencePanelState {
+  return { open, type: "all", reason: "all", shown: PAGE_SIZE, coverageOpen: false };
+}
+
+export function renderReferencePanel(
+  container: HTMLElement,
+  context: ReferenceContext,
+  state: ReferencePanelState,
+): void {
+  container.empty();
+  const { snapshot, project, entity, actions } = context;
+  const index = referenceIndex(snapshot, project, context.allMarkdownPaths);
+  const chapterOrder = new Map(sortChapters(snapshot.chapters).map((chapter, position) => [chapter.path, position]));
+  const all = index.entriesFor(entity.path).sort((a, b) => {
+    if (a.recordType !== b.recordType) return a.recordType === "chapter" ? -1 : 1;
+    if (a.recordType === "chapter") {
+      const aUnknown = a.chapterOrder === undefined || !Number.isFinite(a.chapterOrder);
+      const bUnknown = b.chapterOrder === undefined || !Number.isFinite(b.chapterOrder);
+      if (aUnknown !== bUnknown) return aUnknown ? 1 : -1;
+    } else {
+      const ai = a.chapterPath ? chapterOrder.get(a.chapterPath) : undefined;
+      const bi = b.chapterPath ? chapterOrder.get(b.chapterPath) : undefined;
+      if ((ai === undefined) !== (bi === undefined)) return ai === undefined ? 1 : -1;
+      if (ai !== undefined && bi !== undefined && ai !== bi) return ai - bi;
+    }
+    return a.title.localeCompare(b.title, "zh-CN") || a.path.localeCompare(b.path);
+  });
+  const availableReasons = new Set(all.flatMap((entry) => entry.reasons));
+  const filtered = all.filter((entry) => state.type === "all" || entry.recordType === state.type)
+    .filter((entry) => state.reason === "all" || entry.reasons.includes(state.reason));
+  const visible = filtered.slice(0, state.shown);
+  const failed = [...new Map(index.coverage.incompleteRecords.map((record) => [`${record.recordType}\0${record.path}\0${record.reason}`, record])).values()];
+  const included = [
+    ...snapshot.chapters, ...snapshot.changes, ...snapshot.entities, ...snapshot.threads, ...snapshot.arcs,
+  ].filter((record) => !record.readError && !record.parseError).length;
+
+  const details = container.createEl("details", { cls: "moxu-reference-section" });
+  details.open = state.open;
+  details.addEventListener("toggle", () => {
+    state.open = details.open;
+    if (details.open) container.querySelector<HTMLElement>(".moxu-reference-type button")?.focus();
+  });
+  const summary = details.createEl("summary");
+  summary.createSpan({ cls: "moxu-reference-title", text: "显式引用" });
+  summary.createSpan({ cls: "moxu-count", text: `${all.length} 条记录` });
+  summary.createSpan({ cls: "moxu-muted moxu-reference-summary-note", text: "按来源记录去重" });
+  if (!state.open) return;
+
+  const body = details.createDiv({ cls: "moxu-reference-body" });
+  body.createEl("p", {
+    cls: "moxu-muted moxu-reference-scope",
+    text: "仅章节 / 变化的直接链接与已登记关系；不含裸名、语义影响或 prior 下游。",
+  });
+
+  const filters = body.createDiv({ cls: "moxu-reference-filters" });
+  const types: Array<{ value: ReferencePanelState["type"]; label: string; count: number }> = [
+    { value: "all", label: "全部", count: all.length },
+    { value: "chapter", label: "章节", count: all.filter((entry) => entry.recordType === "chapter").length },
+    { value: "change", label: "变化", count: all.filter((entry) => entry.recordType === "change").length },
+  ];
+  const typeGroup = filters.createDiv({ cls: "moxu-segmented moxu-reference-type", attr: { role: "group", "aria-label": "引用记录类型" } });
+  for (const item of types) {
+    const button = typeGroup.createEl("button", {
+      cls: `moxu-segment moxu-reference-filter ${state.type === item.value ? "is-active" : ""}`,
+      text: `${item.label} ${item.count}`,
+      attr: { "aria-pressed": state.type === item.value ? "true" : "false" },
+    });
+    button.addEventListener("click", () => { state.type = item.value; state.shown = PAGE_SIZE; renderReferencePanel(container, context, state); });
+  }
+  filters.createSpan({ cls: "moxu-muted", text: "字段" });
+  const reasonSelect = filters.createEl("select", { cls: "moxu-select", attr: { "aria-label": "按引用原因筛选" } });
+  reasonSelect.createEl("option", { value: "all", text: "全部关系" });
+  for (const reason of ["pov", "characters", "location", "body-link", "change-character"] as const) {
+    const count = all.filter((entry) => entry.reasons.includes(reason)).length;
+    const option = reasonSelect.createEl("option", {
+      value: reason,
+      text: `${REASON_LABELS[reason]} ${count}`,
+      attr: state.reason === reason ? { selected: "" } : {},
+    });
+    if (!availableReasons.has(reason)) option.disabled = true;
+  }
+  reasonSelect.addEventListener("change", () => {
+    state.reason = reasonSelect.value as ReferencePanelState["reason"];
+    state.shown = PAGE_SIZE;
+    renderReferencePanel(container, context, state);
+  });
+
+  const outgoing = body.createDiv({ cls: "moxu-reference-outgoing" });
+  if (entity.kind === "character") {
+    outgoing.createEl("button", { cls: "moxu-link", text: "按人物筛选变化" }).addEventListener("click", () => actions.filterChangesByCharacter(entity));
+  } else {
+    outgoing.createEl("button", { cls: "moxu-link", text: "在变化字段中搜索名称" }).addEventListener("click", () => actions.searchChangesByName(entity));
+    outgoing.createSpan({ cls: "moxu-muted", text: "字面检索，不是变化人物关系" });
+  }
+
+  const coverage = body.createDiv({ cls: `moxu-reference-coverage ${failed.length ? "has-warning" : ""}` });
+  coverage.createSpan({ text: `已纳入 ${included} 条可用记录；${failed.length} 个应扫描记录未完成；当前得到 R=${all.length} 条引用` });
+  if (failed.length) coverage.createSpan({ cls: "moxu-soft-warning", text: "不能宣称全部显式引用已列出" });
+  const coverageDetails = body.createEl("details", { cls: "moxu-reference-coverage-details" });
+  coverageDetails.open = state.coverageOpen;
+  coverageDetails.addEventListener("toggle", () => { state.coverageOpen = coverageDetails.open; });
+  coverageDetails.createEl("summary", { text: "范围与未覆盖" });
+  const coverageBody = coverageDetails.createDiv({ cls: "moxu-reference-coverage-body" });
+  if (failed.length) {
+    coverageBody.createEl("p", { cls: "moxu-soft-warning", text: `N=${failed.length}，只含章节、变化、人物/实体、伏笔、卷的读取或 YAML 失败；不与下列分类相加。` });
+    for (const failure of failed) {
+      const row = coverageBody.createDiv({ cls: "moxu-reference-issue" });
+      row.createEl("button", { cls: "moxu-link", text: `${RECORD_TYPE_LABELS[failure.recordType]} · ${failure.title || failure.path}` })
+        .addEventListener("click", () => actions.openNote(failure.path));
+      row.createSpan({ cls: "moxu-muted", text: `${failure.reason === "read-error" ? "读取失败" : "YAML 无效"}：${failure.message}` });
+    }
+  } else {
+    coverageBody.createEl("p", { text: "没有应扫描记录的读取或 YAML 失败。" });
+  }
+  coverageBody.createEl("p", { text: `未识别旧笔记 U=${index.coverage.unrecognizedNotes}：未作为实体/变化纳入，不会自动修改 type。` });
+  coverageBody.createEl("p", { text: `范围外文件 F=${index.coverage.outOfScope.files}：作品索引、附件、无关 Markdown、_moxu 与知识库派生物不计入失败。` });
+  coverageBody.createEl("p", { text: `首版主动不索引的来源类型：${index.coverage.outOfScope.sourceTypes.map((item) => OUT_OF_SCOPE_LABELS[item] ?? item).join("、")}。这些不是失败。` });
+  if (index.coverage.linkIssues.length) {
+    coverageBody.createEl("p", { text: `未解析 / 歧义 ${index.coverage.linkIssues.length}：不猜测目标，不计入当前实体，也不计入 N。` });
+    for (const issue of index.coverage.linkIssues.slice(0, 30)) {
+      const row = coverageBody.createDiv({ cls: "moxu-reference-issue" });
+      row.createEl("button", { cls: "moxu-link", text: `${issue.kind === "ambiguous" ? "歧义" : "断链"}：${issue.name}` })
+        .addEventListener("click", () => actions.openNote(issue.path));
+      if (issue.kind === "ambiguous") row.createEl("button", { cls: "moxu-link", text: "去结构核对" }).addEventListener("click", actions.showStructure);
+    }
+  }
+
+  body.createEl("button", {
+    cls: "moxu-link moxu-reference-mention-entry",
+    text: "在核对中查看未链接名称",
+    attr: { title: "名称线索，不等于出场或显式引用；不会计入上方引用总数" },
+  }).addEventListener("click", () => actions.showUnlinkedMentions(entity));
+
+  if (!all.length && !failed.length) {
+    body.createEl("p", { cls: "moxu-muted moxu-reference-empty", text: "当前作品没有可解析的章节 / 变化显式引用。只包括正文 wikilink 与已登记关系，不代表没有需要修改的位置。" });
+    return;
+  }
+  if (!all.length && failed.length) {
+    body.createEl("p", { cls: "moxu-soft-warning moxu-reference-empty", text: "暂未得到可归属的显式引用；上方仍有未完成记录，不能据此判断没有引用。" });
+    return;
+  }
+  if (!filtered.length) {
+    const empty = body.createDiv({ cls: "moxu-reference-empty" });
+    empty.createEl("p", { text: "当前筛选没有显式引用" });
+    empty.createEl("button", {
+      cls: "moxu-button", text: "清除筛选",
+    }).addEventListener("click", () => { state.type = "all"; state.reason = "all"; state.shown = PAGE_SIZE; renderReferencePanel(container, context, state); });
+    return;
+  }
+
+  const chapters = new Map(snapshot.chapters.map((chapter) => [chapter.path, chapter]));
+  const changes = new Map(snapshot.changes.map((change) => [change.path, change]));
+  const groups: Array<{ type: "chapter" | "change"; title: string }> = [
+    { type: "chapter", title: `章节 ${types[1].count}` },
+    { type: "change", title: `变化 ${types[2].count}` },
+  ];
+  for (const group of groups) {
+    const entries = visible.filter((entry) => entry.recordType === group.type);
+    if (!entries.length || (state.type !== "all" && state.type !== group.type)) continue;
+    const groupEl = body.createDiv({ cls: "moxu-reference-group" });
+    groupEl.createEl("h4", { text: group.title });
+    for (const entry of entries) {
+      if (entry.recordType === "chapter") renderChapterReference(groupEl, entry, chapters.get(entry.path), context);
+      else renderChangeReference(groupEl, entry, changes.get(entry.path), chapters, context);
+    }
+  }
+
+  const footer = body.createDiv({ cls: "moxu-reference-pager" });
+  footer.createSpan({ cls: "moxu-muted", text: `已显示 ${visible.length} / 共 ${filtered.length} 条筛选记录${filtered.length !== all.length ? `（全部 ${all.length}）` : ""}` });
+  if (visible.length < filtered.length) {
+    const more = footer.createEl("button", { cls: "moxu-button", text: `继续显示剩余 ${filtered.length - visible.length} 条` });
+    more.addEventListener("click", () => {
+      state.shown += PAGE_SIZE;
+      renderReferencePanel(container, context, state);
+      const buttons = container.querySelectorAll<HTMLButtonElement>(".moxu-reference-pager button");
+      if (state.shown < filtered.length) buttons[buttons.length - 1]?.focus();
+      else container.querySelector<HTMLElement>(".moxu-reference-pager-status")?.focus();
+    });
+  } else {
+    const done = footer.createSpan({ cls: "moxu-muted moxu-reference-pager-status", text: "已显示当前筛选的全部记录", attr: { tabindex: "-1" } });
+    if (filtered.length > PAGE_SIZE) done.focus();
+  }
+}
+
+function reasonChips(row: HTMLElement, entry: ReferenceEntry) {
+  const reasons = row.createDiv({ cls: "moxu-reference-reasons" });
+  for (const reason of entry.reasons) {
+    reasons.createSpan({ cls: "moxu-chip is-static", text: REASON_LABELS[reason], attr: { title: reason } });
+  }
+}
+
+function renderChapterReference(parent: HTMLElement, entry: ReferenceEntry, chapter: ChapterRecord | undefined, context: ReferenceContext) {
+  const card = parent.createEl("article", { cls: "moxu-reference-entry" });
+  const head = card.createDiv({ cls: "moxu-reference-entry-head" });
+  head.createSpan({ cls: "moxu-reference-order", text: chapterOrderLabel(chapter, entry) });
+  const title = head.createEl("button", { cls: "moxu-link moxu-reference-entry-title", text: entry.title });
+  title.addEventListener("click", () => context.actions.openChapter(entry.path));
+  const review = context.actions.reviewForEntry(entry);
+  if (review) renderReviewStatus(head, review.host, review.target);
+  reasonChips(card, entry);
+  for (const reason of entry.reasons.filter((item) => item !== "body-link")) {
+    const value = reason === "pov" ? chapter?.pov : reason === "location" ? chapter?.location : undefined;
+    const values = reason === "characters" ? chapter?.characters ?? [] : value ? [value] : [];
+    const names = values.map((item) => context.snapshot.entities.find((entity) => entity.path === item || item.endsWith(`/${entity.path}`))?.title ?? item.replace(/^missing:|^ambiguous:/, ""));
+    if (names.length) card.createEl("p", { cls: "moxu-reference-context", text: names.join("、") });
+  }
+  for (const location of entry.locations.filter((item) => item.reason === "body-link").slice(0, 3)) {
+    const line = location.line;
+    const snippet = rawLineContext(chapter?.body, line, context.entity);
+    if (snippet) card.createEl("p", { cls: "moxu-reference-context", text: `${snippet}${line ? `（正文第 ${line} 行）` : ""}` });
+  }
+  const actions = card.createDiv({ cls: "moxu-reference-entry-actions" });
+  for (const reason of entry.reasons) {
+    if (reason === "change-character") continue;
+    if (reason === "body-link") {
+      const line = entry.locations.find((item) => item.reason === reason)?.line;
+      if (line) actions.createEl("button", { cls: "moxu-link", text: `正文第 ${line} 行` }).addEventListener("click", () => context.actions.openChapterLine(entry.path, line));
+    } else {
+      actions.createEl("button", { cls: "moxu-link", text: `${reason} 字段` })
+        .addEventListener("click", () => context.actions.openChapterProperty(entry.path, reason));
+    }
+  }
+  actions.createEl("button", { cls: "moxu-link", text: "打开章节" }).addEventListener("click", () => context.actions.openChapter(entry.path));
+}
+
+function renderChangeReference(
+  parent: HTMLElement,
+  entry: ReferenceEntry,
+  change: ChangeRecord | undefined,
+  chapters: Map<string, ChapterRecord>,
+  context: ReferenceContext,
+) {
+  const card = parent.createEl("article", { cls: "moxu-reference-entry" });
+  const head = card.createDiv({ cls: "moxu-reference-entry-head" });
+  head.createSpan({ cls: `moxu-change-kind ${change?.status === "actual" ? "is-actual" : "is-planned"}`, text: change?.status === "actual" ? "actual" : change?.status === "planned" ? "planned" : change?.status || "旧状态" });
+  const title = head.createEl("button", { cls: "moxu-link moxu-reference-entry-title", text: entry.title });
+  title.addEventListener("click", () => { if (change) context.actions.editChange(change); else context.actions.openNote(entry.path); });
+  const review = change ? context.actions.reviewForEntry(entry) : undefined;
+  if (review) renderReviewStatus(head, review.host, review.target);
+  reasonChips(card, entry);
+  const chapter = entry.chapterPath ? chapters.get(entry.chapterPath) : undefined;
+  const source = card.createDiv({ cls: "moxu-reference-source" });
+  source.createSpan({ cls: "moxu-muted", text: chapter ? `${chapterOrderLabel(chapter, entry)} · ${chapter.title}` : "来源章未解析" });
+  if (change && change.status === "actual") {
+    const preview = changePreview(change);
+    if (preview) card.createEl("p", { cls: "moxu-reference-context", text: `choice / 行动等记录内容：${preview}` });
+  }
+  const actions = card.createDiv({ cls: "moxu-reference-entry-actions" });
+  if (change) actions.createEl("button", { cls: "moxu-link", text: "打开变化" }).addEventListener("click", () => context.actions.editChange(change));
+  if (chapter) actions.createEl("button", { cls: "moxu-link", text: "来源章" }).addEventListener("click", () => context.actions.openChapter(chapter.path));
+  actions.createEl("button", { cls: "moxu-link", text: "原笔记" }).addEventListener("click", () => context.actions.openNote(entry.path));
+}
+
+/** 供变化来源排序复用；未知来源置后，不依赖 order 必填。 */
+export function sortedReferenceChapters(snapshot: VaultSnapshot): ChapterRecord[] {
+  return sortChapters(snapshot.chapters);
+}

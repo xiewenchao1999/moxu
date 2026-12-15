@@ -14,8 +14,17 @@ import {
   type ReviewReceipts,
 } from "../domain/review-fingerprint";
 import { sha256Hex } from "../knowledge/sha256";
+import { metadataPrefix } from "../domain/frontmatter";
 import type { NovelRepository } from "./repository";
 import type { ReviewReceiptStore } from "./review-receipt-store";
+
+/** 确认前原文/字段/来源发生变化；与 data.json 写入失败分开提示。 */
+export class ReviewContentConflictError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = "ReviewContentConflictError";
+  }
+}
 
 export interface ConfirmReviewInput {
   projectPath: string;
@@ -47,15 +56,27 @@ export class ReviewService {
     expectedBodyHashes?: ReadonlyMap<string, string>;
   }): Promise<ReviewReceipt> {
     const latestTarget = await this.host.repo.readLatestNote(input.notePath);
-    if (!latestTarget) throw new Error("被复核笔记不存在或不可读，请刷新后重试。");
-    const latestRawHash = sha256Hex(latestTarget.raw);
+    if (!latestTarget) throw new ReviewContentConflictError("被复核笔记不存在或不可读，请刷新后重试。");
+    // fields-only 只要求 YAML 元数据区与界面版本一致，不能因无关正文保存而中止；
+    // fields-and-body 的来源正文在下方另行重读、比对 expectedBodyHashes。
+    const recordedMetadataHash = input.note.metadataSha256?.replace(/^sha256:/, "");
     const recordedRawHash = input.note.contentSha256?.replace(/^sha256:/, "");
-    if (!recordedRawHash || recordedRawHash !== latestRawHash) {
-      throw new Error("被复核笔记缺少可验证的最新原文哈希，或在扫描后已变化；请刷新后重试。");
+    let sameTargetVersion = false;
+    if (recordedMetadataHash) {
+      try {
+        sameTargetVersion = recordedMetadataHash === sha256Hex(metadataPrefix(latestTarget.raw));
+      } catch {
+        sameTargetVersion = false;
+      }
+    } else if (recordedRawHash) {
+      sameTargetVersion = recordedRawHash === sha256Hex(latestTarget.raw);
+    }
+    if (!sameTargetVersion) {
+      throw new ReviewContentConflictError("被复核笔记缺少可验证的最新属性版本，或 YAML 在扫描后已变化；请刷新后重试。");
     }
     const currentFieldsHash = hashReviewFields(input.kind, input.note);
     if (input.expectedFieldsHash && input.expectedFieldsHash !== currentFieldsHash) {
-      throw new Error("复核字段在确认前已变化，请重新打开最新内容后再标记。");
+      throw new ReviewContentConflictError("复核字段在确认前已变化，请重新打开最新内容后再标记。");
     }
 
     const bodySources: Array<{ path: string; bodySha256: string }> = [];
@@ -63,13 +84,13 @@ export class ReviewService {
       if (!input.sourcePaths?.length) throw new Error("来源章缺失或不唯一，不能按正文复核。");
       for (const path of [...new Set(input.sourcePaths)]) {
         const source = await this.host.repo.readLatestNote(path);
-        if (!source) throw new Error(`来源章不可用：${path}`);
+        if (!source) throw new ReviewContentConflictError(`来源章不可用：${path}`);
         const body = reviewBodyFromRaw(source.raw);
-        if (!body.ok) throw new Error(`来源章 YAML 或正文边界无法安全解析：${path}`);
+        if (!body.ok) throw new ReviewContentConflictError(`来源章 YAML 或正文边界无法安全解析：${path}`);
         const bodySha256 = `sha256:${sha256Hex(body.body)}`;
         const expected = input.expectedBodyHashes?.get(path);
         if (!expected || expected.replace(/^sha256:/, "") !== bodySha256.replace(/^sha256:/, "")) {
-          throw new Error("来源正文缺少同版预检哈希或在确认前已变化，请重新扫描后再复核。");
+          throw new ReviewContentConflictError("来源正文缺少同版预检哈希或在确认前已变化，请重新扫描后再复核。");
         }
         bodySources.push({ path, bodySha256 });
       }

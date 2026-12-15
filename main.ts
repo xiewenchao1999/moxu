@@ -49,6 +49,7 @@ import {
   type PromptPreview,
 } from "./src/ui/modals";
 import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from "./src/ui/property-modal";
+import { SensitiveFileSuggestModal } from "./src/ui/modals";
 import { isChapterNote, kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
 import { metadataPrefix, parseFrontmatter, renderScalarValue } from "./src/domain/frontmatter";
 import { resolveWritingModeFocus, shouldRestoreWritingFocus } from "./src/ui/focus";
@@ -58,6 +59,9 @@ import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings, type ReaderPref
 import { PluginDataStore } from "./src/vault/plugin-data-store";
 import { ReviewReceiptStore } from "./src/vault/review-receipt-store";
 import { normalizeReviewReceipts, type ReviewReceipts } from "./src/domain/review-fingerprint";
+import { ReviewService } from "./src/vault/review-service";
+import { FreshScanCoordinator } from "./src/vault/fresh-scan";
+import { recoverIgnoreKey, type IgnoreRuleGroup } from "./src/domain/ignore-recovery";
 
 /** 校对忽略项只接受非空字符串，并限制总量，避免 data.json 被异常数据撑大。 */
 function normalizeIgnoreKeys(value: unknown): string[] {
@@ -114,6 +118,14 @@ export default class MoxuPlugin extends Plugin {
   /** FR-27：所有 data.json 更新共用安全读取、损坏禁写与串行合并队列。 */
   readonly pluginData = new PluginDataStore(this);
   readonly reviewReceipts = new ReviewReceiptStore(this.pluginData);
+  readonly reviewService = new ReviewService({
+    repo: { readLatestNote: (path) => this.repo.readLatestNote(path) },
+    receiptStore: this.reviewReceipts,
+    setReceipts: (receipts) => { this.reviewReceiptData = receipts; this.notifyProjectChanged(); },
+  });
+  readonly freshScan = new FreshScanCoordinator({
+    loadSnapshot: (project, includeBodies, freshReads) => this.repo.loadSnapshot(project, includeBodies, freshReads),
+  });
   reviewReceiptData: ReviewReceipts = {};
   /** 写作历史是派生数据，存放在插件 data.json，可删除重建。 */
   writingHistory: WritingHistory = {};
@@ -394,6 +406,20 @@ export default class MoxuPlugin extends Plugin {
     this.notifyProjectChanged();
   }
 
+  chooseSensitiveList(onSelected?: () => void): void {
+    const files = this.app.vault.getAllLoadedFiles()
+      .filter((file) => file instanceof TFile && /\.(txt|md)$/i.test(file.path))
+      .map((file) => file.path)
+      .sort((a, b) => a.localeCompare(b, "zh-CN"));
+    if (!files.length) {
+      new Notice("vault 里还没有 .txt 或 .md 文件；先新建一份词表（一行一词）。", 8000);
+      return;
+    }
+    new SensitiveFileSuggestModal(this.app, files, (path) => {
+      void this.saveSensitiveListPath(path).then(() => onSelected?.());
+    }).open();
+  }
+
   /** 只扫描当前作品正文；词表为空或未开启时零扫描。 */
   async scanSensitive(): Promise<{ load: SensitiveListLoad | undefined; hits: SensitiveHit[]; total: number }> {
     const load = await this.loadSensitiveList();
@@ -410,21 +436,37 @@ export default class MoxuPlugin extends Plugin {
   async ignoreSensitiveHit(key: string): Promise<void> {
     if (!key || this.sensitiveIgnored.has(key)) return;
     this.sensitiveIgnored.add(key);
-    await this.saveSettings();
-    this.notifyProjectChanged();
+    try {
+      await this.saveSettings();
+      this.notifyProjectChanged();
+    } catch (error) {
+      this.sensitiveIgnored.delete(key);
+      throw error;
+    }
   }
 
   async restoreSensitiveHit(key: string): Promise<void> {
     if (!this.sensitiveIgnored.delete(key)) return;
-    await this.saveSettings();
-    this.notifyProjectChanged();
+    try {
+      await this.saveSettings();
+      this.notifyProjectChanged();
+    } catch (error) {
+      this.sensitiveIgnored.add(key);
+      throw error;
+    }
   }
 
   async clearSensitiveIgnores(): Promise<void> {
     if (!this.sensitiveIgnored.size) return;
+    const previous = new Set(this.sensitiveIgnored);
     this.sensitiveIgnored.clear();
-    await this.saveSettings();
-    this.notifyProjectChanged();
+    try {
+      await this.saveSettings();
+      this.notifyProjectChanged();
+    } catch (error) {
+      this.sensitiveIgnored = previous;
+      throw error;
+    }
   }
 
   /**
@@ -668,6 +710,7 @@ export default class MoxuPlugin extends Plugin {
 
   async ignoreProofreadIssue(key: string, legacyKey?: string): Promise<void> {
     if (!key) return;
+    const previous = new Set(this.proofreadIgnores);
     let changed = false;
     // 用新键记录忽略的同时清掉同一处的旧键，下次落盘即完成迁移。
     if (legacyKey && this.proofreadIgnores.delete(legacyKey)) changed = true;
@@ -676,15 +719,56 @@ export default class MoxuPlugin extends Plugin {
       changed = true;
     }
     if (!changed) return;
-    await this.saveSettings();
-    this.notifyProjectChanged();
+    try {
+      await this.saveSettings();
+      this.notifyProjectChanged();
+    } catch (error) {
+      this.proofreadIgnores = previous;
+      throw error;
+    }
   }
 
   async restoreProofreadIssue(key: string, legacyKey?: string): Promise<void> {
-    let changed = this.proofreadIgnores.delete(key);
-    if (legacyKey && this.proofreadIgnores.delete(legacyKey)) changed = true;
-    if (!changed) return;
-    await this.saveSettings();
+    const removed: string[] = [];
+    if (this.proofreadIgnores.delete(key)) removed.push(key);
+    if (legacyKey && this.proofreadIgnores.delete(legacyKey)) removed.push(legacyKey);
+    if (!removed.length) return;
+    try {
+      await this.saveSettings();
+      this.notifyProjectChanged();
+    } catch (error) {
+      for (const item of removed) this.proofreadIgnores.add(item);
+      throw error;
+    }
+  }
+
+  /** 只清除稳定规则分组，不能用一个“全部校对”跨基础校对与高频规则误删。 */
+  async clearProofreadIgnoreGroup(group: IgnoreRuleGroup): Promise<void> {
+    if (group === "sensitive") throw new Error("敏感词忽略请使用独立清除入口。");
+    const previous = new Set(this.proofreadIgnores);
+    for (const key of previous) {
+      if (recoverIgnoreKey(key, "proofread").group === group) this.proofreadIgnores.delete(key);
+    }
+    if (previous.size === this.proofreadIgnores.size) return;
+    try {
+      await this.saveSettings();
+      this.notifyProjectChanged();
+    } catch (error) {
+      this.proofreadIgnores = previous;
+      throw error;
+    }
+  }
+
+  async reloadPluginData(): Promise<void> {
+    await this.loadSettings();
+    this.notifyProjectChanged();
+  }
+
+  async clearReviewReceipts(scope: "project" | "all"): Promise<void> {
+    if (this.pluginData.isBlocked) throw new Error("data.json 不能安全读取，清除操作已禁用。请先备份、修复并重新读取。");
+    this.reviewReceiptData = scope === "all"
+      ? await this.reviewReceipts.clearAll()
+      : await this.reviewReceipts.clearProject(this.currentProject?.path ?? "");
     this.notifyProjectChanged();
   }
 

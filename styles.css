@@ -6246,3 +6246,192 @@ body,
   overscroll-behavior: contain;
 }
 
+/* moxu v0.4.0：FR-26～28 的组合布局。只复用 v3.4 令牌，不新增主题或颜色。 */
+
+/* FR-27：复核状态行 */
+.moxu-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--moxu-space-2);
+  min-height: 30px;
+  margin-top: var(--moxu-space-2);
+  padding-top: var(--moxu-space-2);
+  border-top: 1px solid var(--moxu-border-quiet);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-review-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  line-height: 1.55;
+}
+
+.moxu-review-main { overflow-wrap: anywhere; }
+.moxu-review-status.is-current .moxu-review-main { color: var(--moxu-color-success, var(--text-success)); }
+.moxu-review-status.is-warning .moxu-review-main { color: var(--moxu-color-warning, var(--text-warning)); }
+.moxu-review-time { font-size: var(--moxu-fs-xs); }
+.moxu-review-actions { display: flex; flex: 0 0 auto; align-items: center; gap: var(--moxu-space-2); }
+.moxu-review-actions .moxu-link,
+.moxu-reference-entry-actions .moxu-link,
+.moxu-reference-outgoing .moxu-link,
+.moxu-reference-coverage-body .moxu-link,
+.moxu-checks-v4 .moxu-proof-actions .moxu-link,
+.moxu-checks-v4 .moxu-mention-row .moxu-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 2px;
+}
+
+.moxu-review-compact {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  white-space: nowrap;
+}
+.moxu-review-compact.is-warning { color: var(--moxu-color-warning, var(--text-warning)); }
+.moxu-review-compact.is-current { color: var(--moxu-color-success, var(--text-success)); }
+.moxu-kv-review { min-width: 0; }
+.moxu-kv-review .moxu-review-row { margin: 0 0 6px; padding-top: 0; border-top: 0; }
+.moxu-entity-fields-v4 { row-gap: 2px; }
+
+.moxu-review-modal { width: 480px; max-width: calc(100vw - 32px); }
+.moxu-review-modal .moxu-modal-note { margin-bottom: var(--moxu-space-3); }
+.moxu-review-fields { line-height: 1.7; }
+.moxu-review-mode { display: flex; flex-direction: column; gap: var(--moxu-space-2); margin: var(--moxu-space-3) 0; }
+.moxu-review-option { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border: 1px solid var(--moxu-border-quiet); border-radius: var(--moxu-radius-control); cursor: pointer; }
+.moxu-review-option input { margin-top: 3px; }
+.moxu-review-option-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.moxu-review-option-title { font-weight: 600; }
+.moxu-review-option-body .moxu-muted { font-size: var(--moxu-fs-xs); line-height: 1.55; }
+.moxu-review-modal-actions { position: sticky; bottom: 0; padding-top: var(--moxu-space-3); background: var(--background-primary); }
+
+/* FR-26：实体显式引用 */
+.moxu-reference-section {
+  margin-top: var(--moxu-space-3);
+  border-top: 1px solid var(--moxu-border-quiet);
+}
+.moxu-reference-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.moxu-reference-title { flex: 0 0 auto; }
+.moxu-reference-summary-note { font-weight: 400; }
+.moxu-reference-body { padding: 0 0 var(--moxu-space-3); }
+.moxu-reference-scope { margin: 4px 0 8px; line-height: 1.6; }
+.moxu-reference-filters,
+.moxu-reference-outgoing,
+.moxu-reference-entry-actions,
+.moxu-reference-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.moxu-reference-filters { margin-bottom: 8px; }
+.moxu-reference-outgoing { margin: 4px 0 8px; }
+.moxu-reference-coverage { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--moxu-border-quiet); font-size: var(--moxu-fs-xs); line-height: 1.55; }
+.moxu-reference-coverage.has-warning { color: var(--moxu-color-warning, var(--text-warning)); }
+.moxu-reference-coverage-details { margin: 4px 0 8px; font-size: var(--moxu-fs-xs); }
+.moxu-reference-coverage-body { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; color: var(--text-muted); line-height: 1.6; }
+.moxu-reference-issue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; overflow-wrap: anywhere; }
+.moxu-reference-mention-entry { margin: 6px 0 10px; }
+.moxu-reference-group { margin-top: 10px; }
+.moxu-reference-group > h4 { margin: 0 0 6px; font-size: var(--moxu-fs-sm); }
+.moxu-reference-entry { padding: 9px 0; border-top: 1px solid var(--moxu-border-quiet); }
+.moxu-reference-entry-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+.moxu-reference-entry-title { font-weight: 600; text-align: left; }
+.moxu-reference-order,
+.moxu-change-kind { font-size: var(--moxu-fs-xs); font-variant-numeric: tabular-nums; }
+.moxu-reference-reasons { margin: 6px 0; }
+.moxu-reference-reasons .moxu-chip { min-height: 22px; }
+.moxu-reference-context { display: -webkit-box; margin: 4px 0; overflow: hidden; color: var(--text-muted); font-size: var(--moxu-fs-xs); line-height: 1.6; overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.moxu-reference-entry-actions { margin-top: 6px; }
+.moxu-reference-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: var(--moxu-fs-xs); }
+.moxu-reference-pager-status:focus,
+.moxu-checks-all-shown:focus { outline: 2px solid var(--moxu-color-accent, var(--interactive-accent)); outline-offset: 2px; }
+.moxu-writing-reference-jump { margin: 6px 0; }
+.moxu-entity-card-detail { margin-top: 8px; }
+.moxu-entity-card-detail > summary { min-height: 24px; color: var(--text-muted); cursor: pointer; font-size: var(--moxu-fs-xs); }
+
+/* FR-26：变化检索沿用原工具区与卡片 */
+.moxu-change-search-tools { align-items: center; }
+.moxu-change-query { flex: 1 1 240px; min-width: 160px; max-width: 360px; }
+.moxu-change-query input { width: 100%; }
+.moxu-change-search-help { flex: 1 0 100%; line-height: 1.55; }
+.moxu-change-search-matches { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.moxu-change-search-match { padding-left: 8px; border-left: 2px solid var(--moxu-border-quiet); }
+.moxu-change-search-match p { margin: 2px 0 0; font-size: var(--moxu-fs-xs); line-height: 1.6; overflow-wrap: anywhere; }
+.moxu-change-search-match details { margin-top: 4px; }
+.moxu-change-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; font-size: var(--moxu-fs-xs); }
+
+/* FR-28：共享覆盖条、进度与真实计数 */
+.moxu-scan-coverage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px 16px;
+  align-items: start;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--moxu-border-quiet);
+  border-radius: var(--moxu-radius-panel);
+}
+.moxu-scan-coverage-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: var(--moxu-fs-xs); line-height: 1.55; overflow-wrap: anywhere; }
+.moxu-checks-kicker { color: var(--text-muted); font-size: var(--moxu-fs-xs); }
+.moxu-coverage-status { font-weight: 600; }
+.moxu-coverage-status.is-complete { color: var(--moxu-color-success, var(--text-success)); }
+.moxu-coverage-status.is-partial,
+.moxu-coverage-status.is-failed { color: var(--moxu-color-warning, var(--text-warning)); }
+.moxu-scan-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.moxu-scan-actions .moxu-button { min-height: 26px; }
+.moxu-scan-progress { height: 4px; margin: 4px 0 6px; overflow: hidden; border-radius: 2px; background: var(--background-secondary); }
+.moxu-incomplete-scope { margin: 0 0 10px; font-size: var(--moxu-fs-xs); }
+.moxu-incomplete-body { display: flex; flex-direction: column; gap: 5px; padding: 8px 0; line-height: 1.55; }
+.moxu-incomplete-body p { margin: 0; overflow-wrap: anywhere; }
+.moxu-checks-v4-filters { row-gap: 8px; }
+.moxu-checks-count-text { color: var(--text-normal); font-size: var(--moxu-fs-xs); font-variant-numeric: tabular-nums; }
+.moxu-checks-section-switch { margin: 6px 0; }
+.moxu-checks-count-line { margin: 6px 0; color: var(--text-muted); font-size: var(--moxu-fs-xs); font-variant-numeric: tabular-nums; }
+.moxu-checks-more { margin: 4px 0 8px; }
+.moxu-checks-all-shown { margin: 6px 0; }
+.moxu-proof-issue.is-stale { border-left: 2px solid var(--moxu-color-warning, var(--text-warning)); padding-left: 8px; }
+.moxu-ambiguous-mentions { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; padding: 8px; border: 1px solid var(--moxu-border-quiet); border-radius: var(--moxu-radius-panel); }
+.moxu-ambiguous-mentions h4 { margin: 0; font-size: var(--moxu-fs-sm); }
+.moxu-checks-scope-help { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--moxu-border-quiet); font-size: var(--moxu-fs-xs); line-height: 1.65; }
+.moxu-checks-scope-help p { margin: 6px 0; }
+.moxu-ignore-undo { position: sticky; bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 12px; width: max-content; max-width: 100%; min-height: 32px; margin: 8px auto 0; padding: 4px 12px; border: 1px solid var(--moxu-border-quiet); border-radius: var(--moxu-radius-control); background: var(--background-primary); font-size: var(--moxu-fs-xs); }
+.moxu-data-blocked-alert { margin-bottom: 10px; }
+.moxu-data-blocked-alert p { margin: 0 0 6px; }
+
+@container moxu (max-width: 900px) {
+  .moxu-scan-coverage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .moxu-scan-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+@container moxu (max-width: 700px) {
+  .moxu-scan-coverage { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 10px; }
+  .moxu-scan-actions { grid-column: auto; }
+  .moxu-change-query { flex-basis: 100%; max-width: none; }
+  .moxu-review-row { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .moxu-review-actions { width: 100%; justify-content: flex-end; }
+  .moxu-review-compact { margin-left: 0; white-space: normal; }
+  .moxu-reference-entry-head { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .moxu-reference-entry-actions { gap: 4px 12px; }
+  .moxu-reference-summary-note { flex-basis: 100%; }
+  .moxu-checks-v4 .moxu-mention-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .moxu-checks-count-line { line-height: 1.6; }
+}
+
+@container moxu (max-width: 430px) {
+  .moxu-reference-filters > .moxu-segmented { width: 100%; }
+  .moxu-reference-filters .moxu-select { max-width: 100%; }
+  .moxu-scan-actions .moxu-button { flex: 1 1 auto; }
+}

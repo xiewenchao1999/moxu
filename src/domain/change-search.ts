@@ -46,6 +46,8 @@ export interface ChangeSearchOptions {
   characterPath?: string;
   status?: "planned" | "actual" | "all" | string;
   chapterPath?: string;
+  /** 选定具体字段后，所有词都必须同时落在该字段；缺省为可跨字段 AND。 */
+  field?: ChangeSearchField;
 }
 
 export interface ChangeSearchPage {
@@ -162,7 +164,8 @@ export function searchChanges(
       results.push({ change, matches: [] });
       continue;
     }
-    const searchable = fields.map((item) => ({ ...item, normalized: normalizeText(item.value) }));
+    const scopedFields = options.field ? fields.filter((item) => item.field === options.field) : fields;
+    const searchable = scopedFields.map((item) => ({ ...item, normalized: normalizeText(item.value) }));
     const matchedTermsByField = new Map<ChangeSearchField, Set<string>>();
     let allTermsMatch = true;
     for (const term of terms) {

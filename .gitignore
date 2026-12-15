@@ -33,3 +33,4 @@ example-vault/.obsidian/workspace-mobile.json
 
 # 本地交付产物（changes.patch / bundle / 构建副本），不入库
 build-v0.3.0/
+build-v0.4.0/

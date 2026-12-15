@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ReviewService } from "../src/vault/review-service";
 import { hashReviewBody, hashReviewFields, type ReviewNote } from "../src/domain/review-fingerprint";
 import { sha256Hex } from "../src/knowledge/sha256";
+import { metadataPrefix } from "../src/domain/frontmatter";
 
 const raw = "---\ntype: change\nstatus: actual\nchoice: 交出旧册\n---\n备注";
 const note: ReviewNote & { contentSha256: string } = {
@@ -54,6 +55,19 @@ describe("FR-27 确认前复检", () => {
     const h = harness({ targetRaw: raw.replace("旧册", "新册") });
     await expect(h.service.confirmParsed({ ...base, mode: "fields-only" })).rejects.toThrow(/已变化/);
     expect(h.save).not.toHaveBeenCalled();
+  });
+
+  it("fields-only 不因无关正文新保存而中止：元数据哈希一致即可签发", async () => {
+    const metadataNote = { ...note, metadataSha256: sha256Hex(metadataPrefix(raw)) };
+    const changedBody = raw.replace("备注", "正文已继续写作");
+    const h = harness({ targetRaw: changedBody });
+    await h.service.confirmParsed({
+      ...base,
+      note: metadataNote,
+      expectedFieldsHash: hashReviewFields("change-actual", metadataNote),
+      mode: "fields-only",
+    });
+    expect(h.save).toHaveBeenCalledOnce();
   });
 
   it("字段预检哈希不一致时拒绝，即使 contentSha256 恰好来自同一旧对象也不签发", async () => {

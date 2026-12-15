@@ -1,6 +1,6 @@
 {
   "name": "moxu-obsidian",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "墨序：文件优先的 Obsidian 长篇小说写作台",
   "main": "main.js",
@@ -15,6 +15,7 @@
   "devDependencies": {
     "@types/node": "^22.15.0",
     "esbuild": "^0.28.2",
+    "happy-dom": "^20.14.6",
     "obsidian": "^1.16.0",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"

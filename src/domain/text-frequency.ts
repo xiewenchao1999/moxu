@@ -75,6 +75,8 @@ export interface FrequencyOptions {
   minCount?: number;
   /** 最多返回条数，默认 20。 */
   maxIssues?: number;
+  /** 只计算已开启的子规则；缺省保持两种规则都分析。 */
+  rules?: readonly FrequencyRuleId[];
 }
 
 export interface FrequencyFilterOptions {
@@ -157,7 +159,11 @@ function collectFrequencyIssues(source: FrequencySource, options: FrequencyOptio
   const minCount = Number.isFinite(options.minCount) && (options.minCount as number) > 1
     ? Math.floor(options.minCount as number)
     : 8;
-  const found = [...highFrequencyMatches(masked, minCount), ...repeatedPhraseMatches(masked)];
+  const enabledRules = new Set(options.rules ?? FREQUENCY_RULES.map((rule) => rule.id));
+  const found = [
+    ...(enabledRules.has("high-frequency-word") ? highFrequencyMatches(masked, minCount) : []),
+    ...(enabledRules.has("repeated-phrase") ? repeatedPhraseMatches(masked) : []),
+  ];
   if (!found.length) return [];
 
   const starts = lineStarts(body);

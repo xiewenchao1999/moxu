@@ -1,6 +1,7 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type MoxuPlugin from "../../main";
 import { TEMPLATE_KINDS, type TemplateKind } from "../domain/templates";
+import { ConfirmModal } from "./modals";
 
 export class MoxuSettingTab extends PluginSettingTab {
   constructor(app: App, private plugin: MoxuPlugin) { super(app, plugin); }
@@ -176,6 +177,32 @@ export class MoxuSettingTab extends PluginSettingTab {
         } finally {
           button.setDisabled(false);
         }
+      }));
+
+    const receiptCount = (scope: "project" | "all") => {
+      const projects = scope === "project"
+        ? [this.plugin.currentProject?.path].filter((path): path is string => !!path)
+        : Object.keys(this.plugin.reviewReceiptData);
+      return projects.reduce((sum, path) => sum + Object.keys(this.plugin.reviewReceiptData[path]?.items ?? {}).length, 0);
+    };
+    new Setting(containerEl)
+      .setName("复核标记")
+      .setDesc("只存于 data.json，可删除且不影响 Markdown；不自动清理已移动或缺失笔记的旧回执。")
+      .addButton((button) => button.setButtonText("清除当前作品复核标记").setDisabled(this.plugin.pluginData.isBlocked || !this.plugin.currentProject).onClick(() => {
+        const count = receiptCount("project");
+        new ConfirmModal(this.app, "清除当前作品复核标记", `将删除当前作品下 ${count} 条最新复核回执，保留其他作品、设置、历史、忽略项与未知字段；不删除任何 Markdown。`, "清除当前作品", async () => {
+          await this.plugin.clearReviewReceipts("project");
+          new Notice("当前作品的复核标记已清除。", 5000);
+          this.display();
+        }).open();
+      }))
+      .addButton((button) => button.setButtonText("清除全部复核标记").setDisabled(this.plugin.pluginData.isBlocked).onClick(() => {
+        const count = receiptCount("all");
+        new ConfirmModal(this.app, "清除全部复核标记", `将删除全部作品共 ${count} 条复核回执，保留设置、写作历史、忽略项、未知字段和所有 Markdown。`, "清除全部", async () => {
+          await this.plugin.clearReviewReceipts("all");
+          new Notice("全部复核标记已清除。", 5000);
+          this.display();
+        }).open();
       }));
 
     new Setting(containerEl)
