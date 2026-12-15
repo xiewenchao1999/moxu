@@ -168,18 +168,20 @@ function matchText(text: string, query: string): Haystack {
   return { text: loweredText, needle: loweredQuery };
 }
 
-/** 非重叠命中；中文按字面，英文大小写不敏感。 */
-function findOffsets(text: string, query: string): number[] {
+/** 非重叠命中；中文按字面，英文大小写不敏感。只保留前 keep 个偏移，其余只计数。 */
+function findOffsets(text: string, query: string, keep = Number.POSITIVE_INFINITY): { count: number; offsets: number[] } {
   const haystack = matchText(text, query);
   const offsets: number[] = [];
+  let count = 0;
   let from = 0;
   while (from <= haystack.text.length - haystack.needle.length) {
     const at = haystack.text.indexOf(haystack.needle, from);
     if (at < 0) break;
-    offsets.push(at);
+    count += 1;
+    if (offsets.length < keep) offsets.push(at);
     from = at + Math.max(1, haystack.needle.length);
   }
-  return offsets;
+  return { count, offsets };
 }
 
 /** 检索当前作品正文；返回按章节顺序排列的分组结果。 */
@@ -217,16 +219,19 @@ export function searchManuscript(
   let emittedSnippets = 0;
   const allGroups: ChapterSearchResult[] = [];
   for (const chapter of scopeChapters) {
+    // D-41：先做一次原始字面预筛——不含命中的章节不必遮蔽 YAML/代码，省掉整段正则。
+    if (!chapter.body.includes(trimmed)) continue;
     const { body, yamlLines } = splitLeadingYaml(chapter.body);
     const masked = maskProse(body);
-    const offsets = findOffsets(masked, trimmed);
-    if (!offsets.length) continue;
-    totalMatches += offsets.length;
     // 片段行总数是组级硬上限：计满后仍继续统计 totalMatches，供组标题显示真实总数。
     const remaining = Math.max(0, snippetLimit - emittedSnippets);
+    // 只需要保留要展示的偏移，命中上万的词不再为每章分配大数组（计数仍然精确）。
+    const found = findOffsets(masked, trimmed, Math.min(perChapter, remaining));
+    if (!found.count) continue;
+    totalMatches += found.count;
     if (remaining === 0) continue;
     const starts = lineStarts(body);
-    const occurrences = offsets.slice(0, Math.min(perChapter, remaining)).map((offset) => {
+    const occurrences = found.offsets.slice(0, Math.min(perChapter, remaining)).map((offset) => {
       const snippet = snippetAt(body, starts, offset, trimmed.length, { lead: 12, trail: 12, max: 48 });
       return {
         line: snippet.line + yamlLines,
@@ -240,7 +245,7 @@ export function searchManuscript(
     allGroups.push({
       path: chapter.path,
       title: chapter.title,
-      count: offsets.length,
+      count: found.count,
       occurrences,
     });
   }

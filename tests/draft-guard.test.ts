@@ -16,6 +16,7 @@ class FakeElement {
   private readonly classes = new Set<string>();
   parentElement?: FakeElement;
   textContent = "";
+  isConnected = true;
 
   constructor(_tag = "div", className = "") {
     this.classList = new FakeClassList(this.classes);
@@ -120,36 +121,107 @@ function escapeEvent(): KeyEvent {
   return event;
 }
 
-describe("guardDraftClose Escape (D-35)", () => {
+/** D-40：Esc 现在挂在 document 捕获阶段，测试需要一个最小 document 替身。 */
+class FakeDocument {
+  private listeners: Listener[] = [];
+  modals: FakeElement[] = [];
+
+  addEventListener(type: string, listener: Listener): void {
+    if (type === "keydown") this.listeners.push(listener);
+  }
+
+  removeEventListener(type: string, listener: Listener): void {
+    if (type !== "keydown") return;
+    this.listeners = this.listeners.filter((item) => item !== listener);
+  }
+
+  querySelectorAll(): FakeElement[] {
+    return this.modals.filter((item) => item.isConnected);
+  }
+
+  dispatchKey(event: KeyEvent): void {
+    for (const listener of [...this.listeners]) listener(event);
+  }
+
+  get keydownCount(): number {
+    return this.listeners.length;
+  }
+}
+
+function withDocument(run: (doc: FakeDocument, modal: FakeModal) => void): void {
+  const doc = new FakeDocument();
+  const modal = new FakeModal();
+  doc.modals.push(modal.modalEl);
+  (globalThis as unknown as { document?: unknown }).document = doc;
+  (globalThis as unknown as { window?: unknown }).window = doc;
+  try {
+    run(doc, modal);
+  } finally {
+    delete (globalThis as unknown as { document?: unknown }).document;
+    delete (globalThis as unknown as { window?: unknown }).window;
+  }
+}
+
+describe("guardDraftClose Escape（D-35 / D-40）", () => {
   it("有脏数据时 Esc 先出确认条，不直接关闭表单", () => {
-    const modal = new FakeModal();
-    const discard = vi.fn();
-    guardDraftClose(modal as unknown as Modal, () => true, () => false, discard);
-    const event = escapeEvent();
-    modal.containerEl.dispatch("keydown", event);
-    expect(event.defaultPrevented).toBe(true);
-    expect(event.stopped).toBe(true);
-    expect(modal.closed).toBe(0);
-    expect(modal.contentEl.children[0]?.classList.contains("moxu-close-confirm")).toBe(true);
-    expect(discard).not.toHaveBeenCalled();
+    withDocument((doc, modal) => {
+      const discard = vi.fn();
+      guardDraftClose(modal as unknown as Modal, () => true, () => false, discard);
+      const event = escapeEvent();
+      doc.dispatchKey(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(event.stopped).toBe(true);
+      expect(modal.closed).toBe(0);
+      expect(modal.contentEl.children[0]?.classList.contains("moxu-close-confirm")).toBe(true);
+      expect(discard).not.toHaveBeenCalled();
+    });
   });
 
   it("无脏数据时 Esc 与 X 同路径，直接关闭", () => {
-    const modal = new FakeModal();
-    guardDraftClose(modal as unknown as Modal, () => false, () => false);
-    const event = escapeEvent();
-    modal.containerEl.dispatch("keydown", event);
-    expect(event.defaultPrevented).toBe(true);
-    expect(modal.closed).toBe(1);
+    withDocument((doc, modal) => {
+      guardDraftClose(modal as unknown as Modal, () => false, () => false);
+      const event = escapeEvent();
+      doc.dispatchKey(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(modal.closed).toBe(1);
+    });
   });
 
   it("输入法组字中的 Esc 不当作关闭", () => {
-    const modal = new FakeModal();
-    guardDraftClose(modal as unknown as Modal, () => false, () => false);
-    const event = escapeEvent();
-    event.isComposing = true;
-    modal.containerEl.dispatch("keydown", event);
-    expect(event.defaultPrevented).toBe(false);
-    expect(modal.closed).toBe(0);
+    withDocument((doc, modal) => {
+      guardDraftClose(modal as unknown as Modal, () => false, () => false);
+      const event = escapeEvent();
+      event.isComposing = true;
+      doc.dispatchKey(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(modal.closed).toBe(0);
+    });
+  });
+
+  it("嵌套弹窗只有最上层处理 Esc，底层不抢", () => {
+    withDocument((doc, modal) => {
+      const child = new FakeModal();
+      doc.modals.push(child.modalEl);
+      const parentDiscard = vi.fn();
+      guardDraftClose(modal as unknown as Modal, () => true, () => false, parentDiscard);
+      guardDraftClose(child as unknown as Modal, () => false, () => false);
+      const event = escapeEvent();
+      doc.dispatchKey(event);
+      expect(child.closed).toBe(1);
+      expect(modal.closed).toBe(0);
+      expect(parentDiscard).not.toHaveBeenCalled();
+    });
+  });
+
+  it("弹窗已从 DOM 移除后 Esc 不再被它拦住", () => {
+    withDocument((doc, modal) => {
+      guardDraftClose(modal as unknown as Modal, () => false, () => false);
+      modal.containerEl.isConnected = false;
+      modal.modalEl.isConnected = false;
+      const event = escapeEvent();
+      doc.dispatchKey(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(doc.keydownCount).toBe(0);
+    });
   });
 });

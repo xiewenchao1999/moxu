@@ -2513,7 +2513,7 @@ body,
 
 /* Narrow pane: the compact companion rules, now keyed to the view width. */
 @container moxu (max-width: 560px) {
-  :is(.moxu-view, .modal) .moxu-writing-button,
+  /* D-42：§3.1 规定「写作模式」只在 ≤430 收进 ⋯，431–560 仍保留可直接点击的入口。 */
   :is(.moxu-view, .modal) .moxu-stats {
     display: none;
   }
@@ -5194,11 +5194,9 @@ body,
   }
 }
 
-/* 紧凑统计只在 ≤700 出现；写作模式只保留正文列。 */
-.moxu-view .moxu-compact-stats {
-  display: none;
-}
-
+/* D-39：紧凑统计的默认隐藏已由基础规则（.moxu-compact-stats{display:none}）承担；
+   这里不能再写同特异性的 display:none——它会盖掉 ≤700 的 display:flex，
+   导致 700/560/431/430 的「全书 + 今日」整层消失。 */
 .moxu-view.is-writing-mode .moxu-write-grid {
   grid-template-columns: minmax(0, 1fr);
 }

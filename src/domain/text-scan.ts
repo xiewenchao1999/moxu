@@ -109,6 +109,25 @@ function codePointLength(text: string): number {
   return Array.from(text).length;
 }
 
+/** 区间 [from, to) 内的码点数；不建数组，长行上不会为每个命中复制整行。 */
+function codePointCount(text: string, from: number, to: number): number {
+  let count = 0;
+  for (let index = from; index < to; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff && index + 1 < to) {
+      const next = text.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) index += 1;
+    }
+    count += 1;
+  }
+  return count;
+}
+
+/** 低位代理项：以它为起点切窗口会把一个字符劈开，需要回退/前进一格。 */
+function isLowSurrogate(code: number): boolean {
+  return code >= 0xdc00 && code <= 0xdfff;
+}
+
 /**
  * 以命中处为中心截取单行片段。
  *
@@ -130,14 +149,23 @@ export function snippetAt(
   const lineIndex = lastIndexAtOrBefore(starts, index);
   const lineStart = starts[lineIndex];
   const lineEnd = lineIndex + 1 < starts.length ? starts[lineIndex + 1] - 1 : text.length;
-  const rawLine = text.slice(lineStart, lineEnd).replace(/\r$/, "");
-  const points = Array.from(rawLine);
-  const startPoint = codePointLength(text.slice(lineStart, index));
+  // D-41：只截命中附近的窗口，不再为每个命中把整行 Array.from 一遍——
+  // “一章一行 / 一个长段落”的正文里，旧写法是 O(行宽 × 命中数)，实测可达秒级。
+  const startPoint = codePointCount(text, lineStart, index);
   let matchPoints = Math.max(1, codePointLength(text.slice(index, index + length)));
   if (matchPoints > max) matchPoints = max;
 
-  let before = Math.min(lead, startPoint);
-  let after = Math.min(trail, points.length - startPoint - matchPoints);
+  const buffer = lead + trail + max + 4;
+  let windowFrom = Math.max(lineStart, index - buffer);
+  if (windowFrom > lineStart && isLowSurrogate(text.charCodeAt(windowFrom))) windowFrom -= 1;
+  let windowTo = Math.min(lineEnd, index + Math.max(length, 1) + buffer);
+  if (windowTo < lineEnd && isLowSurrogate(text.charCodeAt(windowTo))) windowTo += 1;
+  if (windowTo === lineEnd && windowTo > windowFrom && text.charCodeAt(windowTo - 1) === 13) windowTo -= 1;
+  const points = Array.from(text.slice(windowFrom, windowTo));
+  const matchStart = codePointCount(text, windowFrom, index);
+
+  let before = Math.min(lead, startPoint, matchStart);
+  let after = Math.min(trail, points.length - matchStart - matchPoints);
   if (before < 0) before = 0;
   if (after < 0) after = 0;
   let excess = before + matchPoints + after - max;
@@ -149,13 +177,13 @@ export function snippetAt(
     before -= 1;
     excess -= 1;
   }
-  const from = startPoint - before;
-  const to = Math.min(points.length, startPoint + matchPoints + after);
+  const from = matchStart - before;
+  const to = Math.min(points.length, matchStart + matchPoints + after);
   return {
     line: lineIndex + 1,
     column: startPoint + 1,
     snippet: points.slice(from, to).join(""),
-    matchStart: startPoint - from,
+    matchStart: before,
   };
 }
 

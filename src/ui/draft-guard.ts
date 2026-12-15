@@ -49,14 +49,29 @@ export function guardDraftClose(
   // method. Replacing close() instead broke Modal.open()'s own cleanup.
   modal.onHistoryBack = requestClose;
 
-  // D-35 / §7.2：Esc 必须与 X、遮罩、取消走同一条 requestClose，
-  // 有脏数据时先出确认条，不能静默关闭丢掉草稿。
-  modal.containerEl.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.isComposing) return;
+  // D-35 / D-40：Esc 必须与 X、遮罩、取消走同一条 requestClose，有脏数据时先出确认条。
+  // 宿主在 document 阶段处理 Escape，挂在 containerEl 的捕获会晚于它；改挂 window 捕获
+  // （捕获链最外层），只处理「最上层的墨序弹窗」，不吞宿主菜单与其它弹层。
+  const root: (Window & typeof globalThis) | undefined = typeof window === "undefined" ? undefined : window;
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape") return;
+    if (typeof document === "undefined") return;
+    if (!modal.containerEl.isConnected) {
+      cleanupKeyDown();
+      return;
+    }
+    const modals = document.querySelectorAll<HTMLElement>(".modal-container .modal");
+    if (modals.length && modals[modals.length - 1] !== modal.modalEl) return;
+    if (event.isComposing) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     requestClose();
-  }, true);
+  };
+  const cleanupKeyDown = (): void => {
+    root?.removeEventListener("keydown", onKeyDown, true);
+  };
+  // 弹窗关闭后靠 isConnected 自清理：下一次 Esc 时顺带摘掉，避免长期占用监听。
+  root?.addEventListener("keydown", onKeyDown, true);
 
   modal.contentEl.addEventListener("compositionstart", () => { composing = true; }, true);
   modal.contentEl.addEventListener("compositionend", () => { composing = false; }, true);
