@@ -2336,6 +2336,7 @@ body,
   --moxu-elev-1: 0 1px 2px color-mix(in srgb, var(--text-normal) 7%, transparent);
   --moxu-elev-2: 0 10px 26px -14px color-mix(in srgb, var(--text-normal) 20%, transparent);
   --moxu-ring: 2px solid color-mix(in srgb, var(--text-accent) 60%, transparent);
+  --moxu-ring-color: color-mix(in srgb, var(--text-accent) 60%, transparent);
   --moxu-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -2389,7 +2390,8 @@ body,
 }
 
 .moxu-view :focus-visible {
-  outline: var(--moxu-ring);
+  /* UI32-03：--moxu-ring 是阴影值，outline 必须用颜色令牌，否则整条声明被丢弃。 */
+  outline: 2px solid var(--moxu-ring-color, var(--background-modifier-border-focus));
   outline-offset: 1px;
 }
 
@@ -3291,6 +3293,8 @@ body,
   --moxu-color-danger: var(--color-red, #d6544e);
   --moxu-color-info: var(--color-blue, #4f8fd6);
   --moxu-ring: 0 0 0 2px var(--background-modifier-border-focus);
+  /* UI32-03：--moxu-ring 在 .moxu-view 内是完整阴影值，outline 需要颜色令牌。 */
+  --moxu-ring-color: var(--background-modifier-border-focus);
   --moxu-ease: 120ms ease;
   --moxu-shadow-1: 0 1px 3px rgb(0 0 0 / 0.12);
 }
@@ -3441,22 +3445,32 @@ body,
 
 .moxu-heatmap-grid {
   display: grid;
-  grid-template-columns: repeat(var(--moxu-heat-columns, 7), 12px);
-  gap: 3px;
+  grid-template-columns: repeat(var(--moxu-heat-columns, 7), 24px);
+  gap: 2px;
 }
 
+/* H4 / UI32-02：格占位 24×24（命中即本格、互不重叠），色块由 ::before 画 12×12（≤700 为 10×10）。 */
 .moxu-heatmap-cell {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: var(--background-modifier-border);
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 2px;
+  background: transparent;
+}
+
+.moxu-heatmap-cell::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 2px;
+  background: var(--moxu-heat-color, var(--background-modifier-border));
 }
 
 .moxu-heatmap-cell:focus-visible { outline: none; box-shadow: var(--moxu-ring); }
-.moxu-heatmap-cell.level-0 { background: color-mix(in srgb, var(--background-modifier-border) 55%, transparent); }
-.moxu-heatmap-cell.level-1 { background: color-mix(in srgb, var(--interactive-accent) 28%, transparent); }
-.moxu-heatmap-cell.level-2 { background: color-mix(in srgb, var(--interactive-accent) 55%, transparent); }
-.moxu-heatmap-cell.level-3 { background: color-mix(in srgb, var(--interactive-accent) 85%, transparent); }
+.moxu-heatmap-cell.level-0 { --moxu-heat-color: color-mix(in srgb, var(--background-modifier-border) 55%, transparent); }
+.moxu-heatmap-cell.level-1 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 28%, transparent); }
+.moxu-heatmap-cell.level-2 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 55%, transparent); }
+.moxu-heatmap-cell.level-3 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 85%, transparent); }
 .moxu-heatmap-legend { color: var(--text-faint); font-size: var(--moxu-fs-xs); letter-spacing: 1px; }
 
 /* 核对页分区 */
@@ -3964,7 +3978,7 @@ body,
 }
 
 .moxu-view .moxu-plan-item-title {
-  overflow: hidden;
+  overflow: visible;
   padding: 0;
   border: 0;
   background: transparent;
@@ -3973,6 +3987,14 @@ body,
   font-size: var(--moxu-fs-base);
   font-weight: 600;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* UI32-07：文本截断改由内部 span 承担，按钮保留可外扩的命中区。 */
+.moxu-view .moxu-plan-item-title-text {
+  display: block;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4476,26 +4498,6 @@ body,
 
 .moxu-view .moxu-cast-cell.is-absent {
   color: var(--text-faint);
-}
-
-.moxu-view .moxu-cast-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.moxu-view .moxu-cast-row {
-  padding: 8px 10px;
-  border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius-panel);
-  background: var(--moxu-surface);
-}
-
-.moxu-view .moxu-cast-row-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .moxu-view .moxu-cast-legend {
@@ -5704,7 +5706,8 @@ body,
 
 .moxu-view .moxu-cast-table td.moxu-cast-cell:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--moxu-hit-line);
+  /* H5 / UI32-04：--moxu-ring 是完整阴影值，直接展开；不复用检索命中线。 */
+  box-shadow: inset var(--moxu-ring);
 }
 
 .moxu-view .moxu-cast-table td.moxu-cast-cell.is-present {
@@ -5735,7 +5738,7 @@ body,
 }
 
 .moxu-view .moxu-heatmap.is-month .moxu-heatmap-grid {
-  grid-template-columns: repeat(var(--moxu-heat-columns, 6), 12px);
+  grid-template-columns: repeat(var(--moxu-heat-columns, 6), 24px);
 }
 
 /* D-09 / J1：检索分组容器与截断提示。 */
@@ -5831,13 +5834,18 @@ body,
 /* D-05 窄屏：≤700 时 30 天压成 10×3（格 10×10）。 */
 @container moxu (max-width: 700px) {
   .moxu-view .moxu-heatmap.is-month .moxu-heatmap-grid {
-    grid-template-columns: repeat(10, 10px);
+    grid-template-columns: repeat(10, 24px);
     gap: 2px;
   }
 
+  /* 视觉 10×10，命中区仍是 24×24。 */
   .moxu-view .moxu-heatmap.is-month .moxu-heatmap-cell {
-    width: 10px;
-    height: 10px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .moxu-view .moxu-heatmap.is-month .moxu-heatmap-cell::before {
+    inset: 7px;
   }
 }
 
@@ -5856,27 +5864,26 @@ body,
    ≤430 统计的容器查询联动、焦点环与死类清理后的补充。
    --------------------------------------------------------------------------- */
 
-/* D-05 / UI31-13：热力图格 12×12、圆角 2、间距 2（≤700 为 10×10）。 */
+/* H4 / UI32-02：命中区就是格本身 24×24（gap 2，互不重叠），不再用负 inset 扩边。
+   色块缩进由 ::before 的 inset 控制，视觉仍为 12×12。 */
 .moxu-view .moxu-heatmap-grid {
   gap: 2px;
 }
 
 .moxu-view .moxu-heatmap-cell {
   position: relative;
+  width: 24px;
+  height: 24px;
   border-radius: 2px;
 }
 
-/* H4 / UI31-05：视觉 12×12（≤700 10×10），命中区扩到 ≥24×24。
-   格本身不承载动作，只用于悬停/聚焦提示，重叠区按 DOM 顺序归属。 */
-.moxu-view .moxu-heatmap-cell::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
+.moxu-view .moxu-heatmap-cell::before {
+  inset: 6px;
+  border-radius: 2px;
 }
 
-.moxu-view .moxu-heatmap-cell:hover,
-.moxu-view .moxu-heatmap-cell:focus-visible {
-  z-index: 2;
+.moxu-view .moxu-heatmap-cell:hover {
+  background: var(--background-modifier-hover);
 }
 
 /* P3-6 / UI31-05：7/30 分段与侧栏分段同一口径，外框 28、内段 22（宿主主题 button 固定 30）。 */
@@ -5903,23 +5910,23 @@ body,
   gap: 0;
 }
 
-/* 宿主主题给 button 固定 30px；行内标题按钮改为随内容高度，避免撑破定高行。 */
-.moxu-view .moxu-plan-item .moxu-plan-item-title {
+/* 宿主主题给 button 固定 30px；只有紧凑行（32px）需要标题按钮随内容高度。 */
+.moxu-view .moxu-plan-item[data-density="dense"] .moxu-plan-item-title {
+  position: relative;
   height: auto;
   min-height: 0;
+  line-height: 16px;
 }
 
-.moxu-view .moxu-plan-item[data-density="dense"] .moxu-plan-item-title {
-  line-height: 16px;
+/* H4 / UI32-07：紧凑行标题视觉 16px，用伪元素把命中区补到 24，不改变行高。 */
+.moxu-view .moxu-plan-item[data-density="dense"] .moxu-plan-item-title::before {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
 }
 
 .moxu-view .moxu-plan-item[data-density="dense"] .moxu-plan-item-meta {
   line-height: 13px;
-}
-
-/* H5 / UI31-11：矩阵单元格焦点环走焦点令牌，不复用检索命中线。 */
-.moxu-view .moxu-cast-table td.moxu-cast-cell:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--moxu-ring);
 }
 
 /* §4.3 / UI31-13：未出场用次要文字色承载数据，不用 --text-faint。 */
@@ -5951,6 +5958,9 @@ body,
 .moxu-view .moxu-exit-bar {
   box-sizing: border-box;
   height: var(--moxu-exitbar-h, 24px);
+  /* UI32-06：§7.2 规定右对齐文本按钮，底色用 --background-secondary。 */
+  justify-content: flex-end;
+  background: var(--background-secondary);
   border-bottom: 0;
   box-shadow: inset 0 -1px 0 var(--moxu-line-quiet);
 }
@@ -5972,8 +5982,8 @@ body,
 }
 
 .moxu-view .moxu-exit-bar button:focus-visible {
-  outline: 2px solid var(--moxu-ring);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: inset var(--moxu-ring);
 }
 
 /* R-16：窄版默认不占位（宽版仍用矩阵，宽窄同源）。 */
@@ -5996,6 +6006,12 @@ body,
   justify-content: space-between;
   gap: 8px;
   min-height: 24px;
+}
+
+/* UI32-05：≤560 会全局隐藏 .moxu-count，但「N 章」是 R-16 要求保留的字段。 */
+.moxu-view .moxu-cast-card-head .moxu-count {
+  display: inline-block;
+  flex: 0 0 auto;
 }
 
 .moxu-view .moxu-cast-card-facts {
@@ -6034,8 +6050,8 @@ body,
 }
 
 .moxu-view .moxu-cast-chip:focus-visible {
-  outline: 2px solid var(--moxu-ring);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: var(--moxu-ring);
 }
 
 .moxu-view .moxu-cast-chip-more {
@@ -6052,6 +6068,13 @@ body,
 
   .moxu-view .moxu-cast-cards {
     display: flex;
+  }
+}
+
+/* UI32-08：≤360 让出首行位置文本的宽度给章节标题下拉。 */
+@container moxu (max-width: 360px) {
+  .moxu-view.moxu-view-sidebar .moxu-write-top .moxu-chapter-position {
+    display: none;
   }
 }
 

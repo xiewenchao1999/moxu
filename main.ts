@@ -489,8 +489,8 @@ export default class MoxuPlugin extends Plugin {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      // 弹窗/菜单打开时 Esc 先关上层，不退出写作模式。
-      if (document.querySelector(".modal-container .modal")) return;
+      // 弹窗/菜单/联想弹层打开时 Esc 先关上层，不退出写作模式（UI32-09）。
+      if (document.querySelector(".modal-container .modal, .menu-container, .menu, .suggestion-container")) return;
       event.preventDefault();
       exit();
     };

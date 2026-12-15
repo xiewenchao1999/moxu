@@ -1291,7 +1291,10 @@ export class MoxuView extends ItemView {
     });
     void outlineDot;
     const main = row.createDiv({ cls: "moxu-plan-item-main" });
-    const title = main.createEl("button", { cls: "moxu-plan-item-title", text: chapter.title, attr: { title: "打开正文" } });
+    const title = main.createEl("button", { cls: "moxu-plan-item-title", attr: { title: "打开正文" } });
+    // UI32-07：省略号挂在内部 span 上，按钮本身不再 overflow:hidden，
+    // 紧凑行才能用 ::before 把命中区补到 24×24。
+    title.createSpan({ cls: "moxu-plan-item-title-text", text: chapter.title });
     title.addEventListener("click", (event) => {
       event.stopPropagation();
       void this.plugin.openChapter(chapter.path);
@@ -2099,29 +2102,15 @@ export class MoxuView extends ItemView {
       const notice = parent.createDiv({ cls: "moxu-banner is-info", attr: { role: "status" } });
       for (const warning of matrix.warnings) notice.createEl("p", { text: warning });
     }
-    const narrow = this.contentWidth() <= 700;
+    // UI32-09：图例不再用「·」同时充当分隔符与未出场符号。
     const legend = parent.createEl("p", {
       cls: "moxu-muted moxu-cast-legend",
-      text: "● 出场（characters / pov / 正文链接任一） · · 未出场 · 最后出场与缺席只在 order 完整且不重复时给出",
+      text: "● 出场（characters / pov / 正文链接任一）；· 未出场；最后出场与缺席只在 order 完整且不重复时给出",
     });
     legend.setAttribute("aria-hidden", "false");
 
-    if (narrow) {
-      const list = parent.createDiv({ cls: "moxu-cast-rows" });
-      for (const row of matrix.rows) {
-        const card = list.createEl("article", { cls: "moxu-cast-row" });
-        const head = card.createDiv({ cls: "moxu-cast-row-head" });
-        const name = head.createEl("button", { cls: "moxu-link", text: row.title });
-        name.addEventListener("click", () => void this.plugin.openNote(row.characterPath));
-        head.createSpan({ cls: "moxu-count", text: `${row.appearanceCount} 章` });
-        const arcs = card.createDiv({ cls: "moxu-cast-arcs" });
-        for (const arc of row.arcCounts) arcs.createSpan({ cls: "moxu-chip is-static", text: `${arc.arcTitle} ${arc.count}` });
-        if (row.lastAppearance) {
-          card.createEl("p", { cls: "moxu-muted", text: `最后出场：${row.lastAppearance.title} · 缺席 ${row.absenceCount ?? 0} 章` });
-        }
-      }
-      return;
-    }
+    // R-16 / UI32-01：矩阵与窄版人物卡始终一起渲染，由容器宽切换，
+    // 保证「窄窗口直接打开」和「宽渲染后缩窄」两条路径都有章节 chips。
 
     const wrap = parent.createDiv({ cls: "moxu-cast-table-wrap", attr: { tabindex: "0", role: "region", "aria-label": "人物出场表，可横向滚动" } });
     const table = wrap.createEl("table", { cls: "moxu-cast-table", attr: { role: "grid", "aria-label": "人物 × 章节出场表" } });
@@ -2466,11 +2455,11 @@ export class MoxuView extends ItemView {
     const arcTitle = chapter.arc ? this.plugin.snapshot!.arcs.find((item) => item.path === chapter.arc)?.title : undefined;
     const povTitle = chapter.pov ? this.plugin.repo.displayTitle(chapter.pov) : undefined;
     if (sidebarHero) {
-      // D-06：侧栏 320 宽放不下卷/视角，移入标题 tooltip，把行宽留给“当前/目标 + 进度条”。
-      heading.querySelector("h2")?.setAttribute(
-        "title",
-        [chapter.title, arcTitle, povTitle ? `视角 ${povTitle}` : ""].filter(Boolean).join(" · "),
-      );
+      // D-06 / UI32-08：侧栏 320 宽放不下卷/视角，tooltip 挂在可见的章节下拉上，
+      // 不再依赖被裁成 1×1 的 h2（那等于 tooltip 不可达）。
+      const fullTitle = [chapter.title, arcTitle, povTitle ? `视角 ${povTitle}` : ""].filter(Boolean).join(" · ");
+      select.setAttribute("title", fullTitle);
+      select.setAttribute("aria-label", `切换章节：${fullTitle}`);
     } else {
       if (arcTitle) meta.createSpan({ text: arcTitle });
       if (povTitle) meta.createSpan({ text: `视角 ${povTitle}` });
