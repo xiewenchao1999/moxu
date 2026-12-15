@@ -50,7 +50,8 @@ import {
 } from "./src/ui/modals";
 import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from "./src/ui/property-modal";
 import { isChapterNote, kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
-import { metadataPrefix, parseFrontmatter } from "./src/domain/frontmatter";
+import { metadataPrefix, parseFrontmatter, renderScalarValue } from "./src/domain/frontmatter";
+import { resolveWritingModeFocus } from "./src/ui/focus";
 import { sha256Hex } from "./src/knowledge/sha256";
 import { chapterBoundaryMessage, findChangedChapters, revealAndActivateLeaf, selectionDraft, type ChapterVersionSnapshot } from "./src/ui/interaction-model";
 import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings, type ReaderPrefs, type ViewPrefs } from "./src/domain/settings";
@@ -483,9 +484,8 @@ export default class MoxuPlugin extends Plugin {
       el.querySelector(".moxu-exit-bar")?.remove();
       this.writingMode = undefined;
       document.removeEventListener("keydown", onKey, true);
-      // 焦点回到进入前的触发控件；控件已不存在时回到视图。
-      if (trigger?.isConnected) trigger.focus();
-      else el.focus();
+      // R-15：焦点回进入前的触发控件；控件失效或命令面板入口时回落 Hero 主按钮。
+      this.restoreFocusAfterWritingMode(view, trigger);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -510,6 +510,31 @@ export default class MoxuPlugin extends Plugin {
         && this.leafFile(candidate)?.path === target.path
         && candidate.parent !== leaf.parent);
     if (existing) await this.revealChapterLeaf(existing);
+    // R-15：正文不在他组可见时，不切标签组，焦点落到退出条按钮（不得落 BODY）。
+    else view.focusExitBar();
+  }
+
+  /**
+   * R-15 焦点兜底：优先触发控件；命令面板入口、控件已被重渲染销毁或不可见时，
+   * 回落到写作页 Hero 主按钮（「打开正文 / 回到光标」），最后兜底视图本身。
+   * 任何路径结束后 document.activeElement 都不得是 BODY。
+   */
+  private restoreFocusAfterWritingMode(view: MoxuView, trigger?: HTMLElement): void {
+    const fallback = (): void => {
+      const target = resolveWritingModeFocus(view.contentEl, null) ?? view.contentEl;
+      if (!target.hasAttribute("tabindex") && !(target instanceof HTMLButtonElement)) target.setAttribute("tabindex", "-1");
+      target.focus();
+    };
+    const target = resolveWritingModeFocus(view.contentEl, trigger);
+    if (target) {
+      if (!target.hasAttribute("tabindex") && !(target instanceof HTMLButtonElement)) target.setAttribute("tabindex", "-1");
+      target.focus();
+    }
+    if (document.activeElement === document.body || !document.activeElement) fallback();
+    // 宿主关闭面板/菜单时可能再改一次焦点，异步再兜一次。
+    window.setTimeout(() => {
+      if (document.activeElement === document.body) fallback();
+    }, 0);
   }
 
   exitWritingMode(): void {
@@ -1430,7 +1455,8 @@ export default class MoxuPlugin extends Plugin {
       const characterLink = characterPath ? `[[${propertyTargetPath(characterPath)}]]` : undefined;
       let template = changeNoteTemplate(title, chapterLink, characterLink);
       if (draft) {
-        const evidenceYaml = `evidence: ${JSON.stringify(draft.evidence)}\n`;
+        // R-18 同口径：选中文本走 PLAIN 发射器，普通文本不加多余引号；需要引号的值仍保留。
+        const evidenceYaml = `evidence: ${renderScalarValue(draft.evidence)}\n`;
         template = template.replace("evidence: null\n", evidenceYaml);
       }
       await this.repo.create(path, template);

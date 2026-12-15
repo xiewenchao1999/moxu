@@ -2181,6 +2181,56 @@ export class MoxuView extends ItemView {
       rowIndex += 1;
     }
 
+    // R-16：≤700 退化为「人物行 + 最后出场/缺席 + 章节 chips」，与宽版同源、字段不减。
+    const cards = parent.createDiv({ cls: "moxu-cast-cards", attr: { role: "list", "aria-label": "人物出场（窄版）" } });
+    for (const row of matrix.rows) {
+      const card = cards.createDiv({ cls: "moxu-cast-card", attr: { role: "listitem" } });
+      const cardHead = card.createDiv({ cls: "moxu-cast-card-head" });
+      const cardName = cardHead.createEl("button", { cls: "moxu-link", text: row.title });
+      cardName.addEventListener("click", () => void this.plugin.openNote(row.characterPath));
+      cardHead.createSpan({ cls: "moxu-count", text: `${row.appearanceCount} 章` });
+      const facts = card.createDiv({ cls: "moxu-cast-card-facts" });
+      facts.createSpan({ cls: "moxu-muted", text: `最后出场 ${row.lastAppearance?.title ?? "—"}` });
+      facts.createSpan({ cls: "moxu-muted", text: `缺席 ${row.absenceCount ?? 0} 章` });
+      const chips = card.createDiv({ cls: "moxu-cast-chips" });
+      const appeared: Array<{ index: number; path: string; title: string }> = [];
+      row.cells.forEach((cell, index) => {
+        if (!cell.appeared) return;
+        const column = matrix.columns[index];
+        appeared.push({
+          index: column?.index ?? index + 1,
+          path: cell.chapterPath,
+          title: column?.title ?? `第 ${index + 1} 章`,
+        });
+      });
+      if (!appeared.length) {
+        chips.createSpan({ cls: "moxu-muted", text: "尚未出场" });
+        continue;
+      }
+      const addChip = (entry: { index: number; path: string; title: string }) => {
+        const chip = chips.createEl("button", {
+          cls: "moxu-cast-chip",
+          text: String(entry.index).padStart(2, "0"),
+          attr: { title: `第 ${entry.index} 章 ${entry.title}`, "aria-label": `第 ${entry.index} 章 ${entry.title}，打开正文` },
+        });
+        chip.addEventListener("click", () => void this.plugin.openChapter(entry.path));
+      };
+      const visibleChips = 6;
+      appeared.slice(0, visibleChips).forEach(addChip);
+      if (appeared.length > visibleChips) {
+        const rest = appeared.slice(visibleChips);
+        const more = chips.createEl("button", {
+          cls: "moxu-link moxu-cast-chip-more",
+          text: `展开全部 ${appeared.length} 章`,
+          attr: { "aria-label": `${row.title} 的全部 ${appeared.length} 个出场章` },
+        });
+        more.addEventListener("click", () => {
+          more.remove();
+          rest.forEach(addChip);
+        });
+      }
+    }
+
     // 单元格 roving：单一点击/键盘委托，避免 600 个监听器拖慢渲染（D3）。
     const cellAt = (r: number, c: number) =>
       tbody.querySelector<HTMLElement>(`td.moxu-cast-cell[data-row="${r}"][data-col="${c}"]`);
@@ -2285,6 +2335,14 @@ export class MoxuView extends ItemView {
   public enterWritingMode() {
     this.contentEl.addClass("is-writing-mode");
     this.render();
+  }
+
+  /** R-15：正文不在他组可见时，进入写作模式后把焦点停在退出条按钮上。 */
+  public focusExitBar(): boolean {
+    const button = this.contentEl.querySelector<HTMLElement>(".moxu-exit-bar button");
+    if (!button) return false;
+    button.focus();
+    return document.activeElement === button;
   }
   /** The writing companion: what is useful beside the prose, not the full workbench. */
   /** 写作页：本章工作台；侧栏是同一信息架构的精简版。 */

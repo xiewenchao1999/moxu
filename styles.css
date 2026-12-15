@@ -5941,3 +5941,117 @@ body,
     display: flex;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   v0.3.2 收尾：R-15 写作模式焦点链路（退出条 24px）、R-16 ≤700 章节 chips。
+   --------------------------------------------------------------------------- */
+
+/* B10 / R-15：退出条 24px（border-box），宿主 button{height:30px} 不得撑高。
+   分隔线改用 inset 阴影，内容盒保持整 24 容纳 24px 按钮。 */
+.moxu-view .moxu-exit-bar {
+  box-sizing: border-box;
+  height: var(--moxu-exitbar-h, 24px);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-exit-bar button {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  font-size: var(--moxu-fs-xs, 11px);
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.moxu-view .moxu-exit-bar button:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-exit-bar button:focus-visible {
+  outline: 2px solid var(--moxu-ring);
+  outline-offset: 1px;
+}
+
+/* R-16：窄版默认不占位（宽版仍用矩阵，宽窄同源）。 */
+.moxu-view .moxu-cast-cards {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.moxu-view .moxu-cast-card {
+  padding: 6px 8px;
+  border: 1px solid var(--moxu-line-quiet);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+}
+
+.moxu-view .moxu-cast-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.moxu-view .moxu-cast-card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--moxu-fs-xs, 11px);
+}
+
+.moxu-view .moxu-cast-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* E10/H4：chip 视觉 20×20，命中区 ≥24×24（padding 扩展）。 */
+.moxu-view .moxu-cast-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--moxu-line-quiet);
+  border-radius: var(--radius-s);
+  background: var(--moxu-surface-sunken);
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-xs, 11px);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-cast-chip:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-cast-chip:focus-visible {
+  outline: 2px solid var(--moxu-ring);
+  outline-offset: 1px;
+}
+
+.moxu-view .moxu-cast-chip-more {
+  height: 24px;
+  padding: 0 4px;
+  font-size: var(--moxu-fs-xs, 11px);
+}
+
+/* D4 / H6：≤700 用人物卡 + 章节 chips，矩阵隐藏，无横向溢出。 */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-cast-table-wrap {
+    display: none;
+  }
+
+  .moxu-view .moxu-cast-cards {
+    display: flex;
+  }
+}
+
