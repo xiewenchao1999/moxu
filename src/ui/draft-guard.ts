@@ -4,7 +4,10 @@ interface CloseRequester {
   requestMoxuClose?: () => void;
 }
 
-/** Confirm user-initiated dismissal without replacing Modal.close(). */
+/**
+ * 统一弹窗的关闭路径：X / 遮罩 / 取消 / Esc / 历史返回都先经过脏数据确认。
+ * close() 以「包装 + 委托原始实现」的方式接管，保证 Modal 自身清理不被破坏（D-40）。
+ */
 export function guardDraftClose(
   modal: Modal,
   isDirty: () => boolean,
@@ -40,7 +43,13 @@ export function guardDraftClose(
     buttons.createEl("button", {
       cls: "mod-warning",
       text: "放弃修改并关闭",
-    }).addEventListener("click", () => { onDiscard?.(); modal.close(); });
+    }).addEventListener("click", () => {
+      onDiscard?.();
+      // 已明确放弃，绕过 close() 包装里的脏数据判断（D-40）。
+      forceClose = true;
+      modal.close();
+      forceClose = false;
+    });
     bar.scrollIntoView({ block: "nearest" });
     keep.focus();
   };
@@ -49,17 +58,31 @@ export function guardDraftClose(
   // method. Replacing close() instead broke Modal.open()'s own cleanup.
   modal.onHistoryBack = requestClose;
 
-  // D-35 / D-40：Esc 必须与 X、遮罩、取消走同一条 requestClose，有脏数据时先出确认条。
-  // 宿主在 document 阶段处理 Escape，挂在 containerEl 的捕获会晚于它；改挂 window 捕获
-  // （捕获链最外层），只处理「最上层的墨序弹窗」，不吞宿主菜单与其它弹层。
+  // D-40：宿主的 Escape 监听同样挂在 window 捕获、且启动时先注册，实测插件监听
+  // 执行时弹窗已被关掉——所以不能只靠键盘监听。这里把实例的 close() 包一层：
+  // 宿主（或任何内部调用）触发关闭时，脏数据先走确认条，干净数据才真正关闭；
+  // 真正的关闭始终委托给原始的 close()，Modal.open() 的清理逻辑不受影响。
+  const originalClose = modal.close.bind(modal);
+  let forceClose = false;
+  modal.close = () => {
+    if (forceClose) {
+      originalClose();
+      return;
+    }
+    if (isSaving() || composing) return;
+    if (!isDirty()) {
+      originalClose();
+      return;
+    }
+    requestClose();
+  };
+
+  // D-35 / D-40：Esc 仍需在插件先拿到事件时立刻拦下（宿主菜单之外的弹层不受影响）。
+  // 监听改挂 window 捕获（捕获链最外层），只处理「最上层的墨序弹窗」。
   const root: (Window & typeof globalThis) | undefined = typeof window === "undefined" ? undefined : window;
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== "Escape") return;
     if (typeof document === "undefined") return;
-    if (!modal.containerEl.isConnected) {
-      cleanupKeyDown();
-      return;
-    }
     const modals = document.querySelectorAll<HTMLElement>(".modal-container .modal");
     if (modals.length && modals[modals.length - 1] !== modal.modalEl) return;
     if (event.isComposing) return;
@@ -70,8 +93,14 @@ export function guardDraftClose(
   const cleanupKeyDown = (): void => {
     root?.removeEventListener("keydown", onKeyDown, true);
   };
-  // 弹窗关闭后靠 isConnected 自清理：下一次 Esc 时顺带摘掉，避免长期占用监听。
   root?.addEventListener("keydown", onKeyDown, true);
+
+  // UI36-01：监听的生命周期跟随弹窗，关闭时立刻摘掉，不再长期持有 modal 实例。
+  const previousOnClose = modal.onClose;
+  modal.onClose = function (this: Modal) {
+    cleanupKeyDown();
+    previousOnClose?.call(this);
+  };
 
   modal.contentEl.addEventListener("compositionstart", () => { composing = true; }, true);
   modal.contentEl.addEventListener("compositionend", () => { composing = false; }, true);

@@ -5082,6 +5082,12 @@ body,
     display: none;
   }
 
+  /* D-43：窄版按 §3.1 只保留一行「全书 · 章数 · 今日 ▁」，
+     标题行里的全书卡（同一组数字 + 进度条）不再重复展示。 */
+  .moxu-view .moxu-book-stat {
+    display: none;
+  }
+
   .moxu-view .moxu-compact-stats {
     display: flex;
   }
@@ -5877,6 +5883,13 @@ body,
 .moxu-view .moxu-heatmap-cell:hover {
   /* F.3 / H8：只描边，不改底色、不扩包围盒。 */
   box-shadow: 0 0 0 1px var(--text-muted);
+}
+
+/* D-44 / UI36-02：「今天」格带着 .is-active 的内描边，普通 hover 规则会被它顶掉，
+   表现为鼠标移上去没有任何变化。这里补齐活动格的 hover：保留内描边，再叠 1px
+   外描边；仅在不处于焦点态时生效，焦点三态（无焦/有环/失焦复位）保持原样。 */
+.moxu-heatmap-grid:not(:focus-visible) .moxu-heatmap-cell.is-active:hover {
+  box-shadow: inset 0 0 0 1px var(--text-muted), 0 0 0 1px var(--text-muted);
 }
 
 /* P3-6 / UI31-05：7/30 分段与侧栏分段同一口径，外框 28、内段 22（宿主主题 button 固定 30）。 */

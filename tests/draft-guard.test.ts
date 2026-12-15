@@ -213,15 +213,65 @@ describe("guardDraftClose Escape（D-35 / D-40）", () => {
     });
   });
 
-  it("弹窗已从 DOM 移除后 Esc 不再被它拦住", () => {
+  it("弹窗关闭（onClose）后立刻摘掉 window 监听，不再长期持有实例", () => {
     withDocument((doc, modal) => {
       guardDraftClose(modal as unknown as Modal, () => false, () => false);
-      modal.containerEl.isConnected = false;
-      modal.modalEl.isConnected = false;
+      expect(doc.keydownCount).toBe(1);
+      (modal as unknown as { onClose: () => void }).onClose();
+      expect(doc.keydownCount).toBe(0);
       const event = escapeEvent();
       doc.dispatchKey(event);
       expect(event.defaultPrevented).toBe(false);
-      expect(doc.keydownCount).toBe(0);
+    });
+  });
+
+  it("宿主直接调用 close()（Esc 被宿主抢前）时，脏数据仍出确认条", () => {
+    withDocument((_doc, modal) => {
+      const discard = vi.fn();
+      guardDraftClose(modal as unknown as Modal, () => true, () => false, discard);
+      // 模拟宿主 Esc：它先拿到事件，直接调 close()，插件的键盘监听来不及执行。
+      modal.close();
+      expect(modal.closed).toBe(0);
+      expect(modal.contentEl.children[0]?.classList.contains("moxu-close-confirm")).toBe(true);
+      expect(discard).not.toHaveBeenCalled();
+      // 再次 close() 不会叠加第二条确认条（FakeElement.prepend 不去重，用 Set 计唯一节点）。
+      modal.close();
+      const bars = new Set(modal.contentEl.children.filter((child) => child.classList.contains("moxu-close-confirm")));
+      expect(bars.size).toBe(1);
+      expect(modal.closed).toBe(0);
+    });
+  });
+
+  it("干净状态下宿主调用 close() 正常关闭", () => {
+    withDocument((_doc, modal) => {
+      guardDraftClose(modal as unknown as Modal, () => false, () => false);
+      modal.close();
+      expect(modal.closed).toBe(1);
+    });
+  });
+
+  it("点「放弃修改并关闭」绕过脏数据判断，真正关闭", () => {
+    withDocument((_doc, modal) => {
+      const discard = vi.fn();
+      guardDraftClose(modal as unknown as Modal, () => true, () => false, discard);
+      modal.close();
+      const bar = modal.contentEl.children[0];
+      const actions = bar.children.find((child) => child.classList.contains("moxu-inline-actions"));
+      const giveUp = actions?.children.find((child) => child.classList.contains("mod-warning"));
+      expect(giveUp).toBeTruthy();
+      giveUp?.dispatch("click", new FakeEvent(giveUp));
+      expect(discard).toHaveBeenCalledTimes(1);
+      expect(modal.closed).toBe(1);
+    });
+  });
+
+  it("组字过程中 close() 不关闭（宿主 Esc 在输入法组字时被吞掉）", () => {
+    withDocument((_doc, modal) => {
+      guardDraftClose(modal as unknown as Modal, () => true, () => false);
+      modal.contentEl.dispatch("compositionstart", new FakeEvent(modal.contentEl));
+      modal.close();
+      expect(modal.closed).toBe(0);
+      expect(modal.contentEl.children.some((child) => child.classList.contains("moxu-close-confirm"))).toBe(false);
     });
   });
 });
