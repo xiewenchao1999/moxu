@@ -2,8 +2,10 @@
 
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Window } from "happy-dom";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { MoxuView } from "../src/ui/view";
 import {
   defaultReferenceState,
@@ -370,4 +372,84 @@ describe("DR-v041-03/04：窄屏计数与弱分隔线源码/DOM 回归", () => {
     expect(count.textContent).toBe("1 条记录");
     expect(count.isConnected).toBe(true);
   });
+
+  const browserCandidates = [
+    process.env.CHROME_BIN,
+    "/opt/google/chrome/chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ].filter((path): path is string => Boolean(path));
+  const browser = browserCandidates.find((path) => existsSync(path));
+  const browserIt = browser ? it : it.skip;
+
+  browserIt("真实 Chromium 计算样式：380/316 计数可见、其他计数隐藏，人物/引用弱分隔为 1px", () => {
+    if (!browser) return;
+    const profile = mkdtempSync(join(tmpdir(), "moxu-v042-chrome-"));
+    const dir = mkdtempSync(join(tmpdir(), "moxu-v042-style-"));
+    const css = readFileSync(resolve(process.cwd(), "styles.css"), "utf8");
+    // Chrome 直接执行临时测量页并把 JSON 写入 DOM，不引入浏览器自动化依赖。
+    const htmlFile = join(dir, "style.html");
+    const measurement = `<!doctype html><html data-theme="dark"><head><style id="moxu-css"></style></head><body><pre id="result">pending</pre><script>
+      const css = ${JSON.stringify(css)};
+      document.getElementById("moxu-css").textContent = ":root{--background-modifier-border:rgb(60,60,60);--background-modifier-hover:rgb(40,40,40);--background-primary:rgb(30,30,30);--text-muted:rgb(160,160,160);--text-faint:rgb(102,102,102);--text-normal:rgb(220,220,220);--text-accent:rgb(100,160,230);--interactive-accent:rgb(80,130,200);--background-modifier-border-focus:rgb(100,160,230);--background-secondary:rgb(36,36,36)}" + css;
+      const results = [];
+      for (const theme of ["dark", "light"]) {
+        document.documentElement.dataset.theme = theme;
+        if (theme === "light") document.getElementById("moxu-css").textContent = ":root{--background-modifier-border:rgb(210,210,210);--background-modifier-hover:rgb(240,240,240);--background-primary:rgb(255,255,255);--text-muted:rgb(100,100,100);--text-faint:rgb(150,150,150);--text-normal:rgb(30,30,30);--text-accent:rgb(40,100,180);--interactive-accent:rgb(50,110,190);--background-modifier-border-focus:rgb(40,100,180);--background-secondary:rgb(246,246,246)}" + css;
+        for (const width of [380, 316]) {
+          document.getElementById("view")?.remove();
+          const view = document.createElement("div");
+          view.id = "view";
+          view.className = "moxu-view";
+          view.style.width = width + "px";
+          view.innerHTML = '<button class="moxu-tab"><span class="moxu-count" id="tab-count">3</span></button><div class="moxu-main"><div class="moxu-page"><div class="moxu-kv-review"><div class="moxu-review-row" id="review-row">state</div></div><details class="moxu-reference-section" id="reference"><summary><span class="moxu-reference-title">显式引用</span><span class="moxu-count" id="ref-count">4 条记录</span></summary><div class="moxu-reference-body"><div class="moxu-reference-coverage" id="coverage">coverage</div><article class="moxu-reference-entry" id="entry">entry</article></div></details></div></div>';
+          document.body.append(view);
+          for (const open of [false, true]) {
+            view.querySelector("#reference").open = open;
+            const read = (selector) => {
+              const el = view.querySelector(selector);
+              const style = getComputedStyle(el);
+              const rect = el.getBoundingClientRect();
+              return { display: style.display, width: rect.width, height: rect.height, borderTopWidth: style.borderTopWidth };
+            };
+            const main = view.querySelector(".moxu-main");
+            results.push({ theme, width, open, refCount: read("#ref-count"), tabCount: read("#tab-count"), reviewRow: read("#review-row"), section: read(".moxu-reference-section"), coverage: read("#coverage"), entry: read("#entry"), overflow: main.scrollWidth - main.clientWidth });
+          }
+        }
+      }
+      document.getElementById("result").textContent = JSON.stringify(results);
+    </script></body></html>`;
+    writeFileSync(htmlFile, measurement);
+    const chrome = spawnSync(browser, [
+      "--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+      `--user-data-dir=${profile}`, "--virtual-time-budget=2000", "--dump-dom", `file://${htmlFile}`,
+    ], { encoding: "utf8", timeout: 30000 });
+    rmSync(profile, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
+    expect(chrome.status, chrome.stderr).toBe(0);
+    const match = /<pre id="result">([\s\S]*?)<\/pre>/.exec(chrome.stdout);
+    expect(match, "Chromium 应输出样式测量 JSON").toBeTruthy();
+    const results = JSON.parse(match![1].replace(/&quot;/g, '"').replace(/&amp;/g, "&")) as Array<{
+      theme: string; width: number; open: boolean; overflow: number;
+      refCount: { display: string; width: number; height: number };
+      tabCount: { display: string };
+      reviewRow: { borderTopWidth: string }; section: { borderTopWidth: string };
+      coverage: { borderTopWidth: string }; entry: { borderTopWidth: string };
+    }>;
+    expect(results).toHaveLength(8);
+    for (const result of results) {
+      expect(result.refCount.display, JSON.stringify(result)).not.toBe("none");
+      expect(result.refCount.width, JSON.stringify(result)).toBeGreaterThan(0);
+      expect(result.refCount.height, JSON.stringify(result)).toBeGreaterThan(0);
+      expect(result.tabCount.display).toBe("none");
+      expect(result.reviewRow.borderTopWidth).toBe("1px");
+      expect(result.section.borderTopWidth).toBe("1px");
+      if (result.open) {
+        expect(result.coverage.borderTopWidth).toBe("1px");
+        expect(result.entry.borderTopWidth).toBe("1px");
+      }
+      expect(result.overflow).toBe(0);
+    }
+  }, 40000);
 });
