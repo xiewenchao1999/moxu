@@ -54,7 +54,7 @@ describe("repository property write safety", () => {
     const file = chapter(`---\ntitle: 第一章\ncharacters:\n  - "[[林澈]]"\nsummary: 旧摘要\n---\n正文不要动。\n`);
     const { repo } = repositoryWith([file]);
     await repo.updateProperties(file.path, { summary: "新摘要", goal: "找到信" }, 10);
-    expect(file.raw).toContain('summary: "新摘要"');
+    expect(file.raw).toContain("summary: 新摘要");
     expect(file.raw).toMatch(/goal: ["']?找到信["']?/);
     expect(file.raw).toContain("[[林澈]]");
     expect(file.raw.endsWith("正文不要动。\n")).toBe(true);
@@ -91,7 +91,7 @@ reviewer: 保留我
       choice: "她交出信",
       consequence: "阿照开口",
     }, 10);
-    expect(file.raw).toContain('status: "actual"');
+    expect(file.raw).toContain("status: actual");
     expect(file.raw).toContain("她交出信");
     expect(file.raw).toContain("阿照开口");
     expect(file.raw).toContain("[[旧变化]]");
@@ -211,7 +211,7 @@ choice: null
     file.stat.mtime = 11;
     await repo.updateProperties(file.path, { summary: "新摘要" }, expected);
     expect(file.raw).toContain("自动保存后的新正文，不能丢");
-    expect(file.raw).toContain('summary: "新摘要"');
+    expect(file.raw).toContain("summary: 新摘要");
     expect(file.raw).toContain("title: 第一章");
   });
 

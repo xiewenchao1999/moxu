@@ -118,6 +118,17 @@ describe("updateOrderProperty", () => {
     expect(() => updateScalarProperty(raw, "__proto__", "x")).toThrow(/属性名/);
   });
 
+  it("writes plain scalars without adding quotes, keeping native YAML style", () => {
+    const raw = `---\ntitle: 第一章\nstatus: draft\n---\n正文\n`;
+    const next = updateScalarProperty(raw, "status", "revising");
+    expect(next).toBe(`---\ntitle: 第一章\nstatus: revising\n---\n正文\n`);
+    expect(updateScalarProperty(raw, "summary", "新摘要")).toContain("summary: 新摘要");
+    // 需要引号才能保持字符串语义的值仍由 YAML 自行加引号。
+    const numeric = updateScalarProperty(raw, "status", "1");
+    expect(parseDocument(numeric).toJS().status).toBe("1");
+    expect(numeric).toContain('status: "1"');
+  });
+
   it("sets link properties as quoted wikilinks and arrays as native YAML lists", () => {
     const raw = `---\ntitle: 第一章\n---\n正文\n`;
     const linked = updateScalarProperty(raw, "pov", "[[林澈]]");

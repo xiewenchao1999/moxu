@@ -1,9 +1,48 @@
 import { parseFrontmatter, splitDocument } from "./frontmatter";
 import type { ChapterRecord } from "./types";
 
+const CHINESE_DIGITS: Record<string, number> = {
+  〇: 0, 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4,
+  五: 5, 六: 6, 七: 7, 八: 8, 九: 9,
+};
+const CHINESE_UNITS: Record<string, number> = { 十: 10, 百: 100, 千: 1000 };
+const CHAPTER_NUMERAL = new RegExp(`第([〇零一二三四五六七八九十百千两]+)(?=[章回节卷部篇])`, "g");
+
+/** 解析「一」「十一」「二十」「一百零一」等章节序号写法；非法组合返回 undefined。 */
+function chineseNumber(token: string): number | undefined {
+  let total = 0;
+  let current = 0;
+  let matched = false;
+  for (const char of token) {
+    if (Object.hasOwn(CHINESE_DIGITS, char)) {
+      current = CHINESE_DIGITS[char];
+      matched = true;
+    } else if (Object.hasOwn(CHINESE_UNITS, char)) {
+      total += (current || 1) * CHINESE_UNITS[char];
+      current = 0;
+      matched = true;
+    } else {
+      return undefined;
+    }
+  }
+  return matched ? total + current : undefined;
+}
+
+/**
+ * 排序键：把「第一章」「第二十章」归一为「第1章」「第20章」，
+ * 使无 YAML 章节与有 order 章节共用同一套自然序，
+ * 避免纯拼音序把「第二章」排到「第一章」之前（需求裁定 D-26）。
+ */
+function naturalKey(text: string): string {
+  return text.replace(CHAPTER_NUMERAL, (whole, token: string) => {
+    const value = chineseNumber(token);
+    return value === undefined ? whole : `第${value}`;
+  });
+}
+
 export function naturalCompare(a: string, b: string): number {
-  const ax = a.split(/(\d+(?:\.\d+)?)/g).filter(Boolean);
-  const bx = b.split(/(\d+(?:\.\d+)?)/g).filter(Boolean);
+  const ax = naturalKey(a).split(/(\d+(?:\.\d+)?)/g).filter(Boolean);
+  const bx = naturalKey(b).split(/(\d+(?:\.\d+)?)/g).filter(Boolean);
   for (let i = 0; i < Math.max(ax.length, bx.length); i++) {
     if (ax[i] === undefined) return -1;
     if (bx[i] === undefined) return 1;

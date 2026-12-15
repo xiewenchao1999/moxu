@@ -318,8 +318,10 @@ function replacePair(raw: string, key: string, value: unknown, orderMode = false
 }
 
 function stringifyValue(value: unknown): string {
+  // 保持原生 YAML 风格：普通标量不加多余引号（如 status: revising）；
+  // 需要引号的形态（数字样字符串、布尔、wikilink、含特殊标点等）由 yaml 自行判定。
   return stringify(value, {
-    defaultStringType: "QUOTE_DOUBLE",
+    defaultStringType: "PLAIN",
     defaultKeyType: "PLAIN",
     lineWidth: 0,
   }).trimEnd();

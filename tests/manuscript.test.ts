@@ -45,6 +45,25 @@ describe("chapter ordering", () => {
     const duplicate = [chapter("a", 10), chapter("b", 10), chapter("c")];
     expect(sortChapters(duplicate).map((c) => c.path)).toEqual(["a", "b", "c"]);
   });
+
+  it("sorts chapters without YAML by natural title order, including Chinese numerals", () => {
+    const paths = [
+      "零属性旧稿/第二章-续.md",
+      "零属性旧稿/第一章 没有YAML.md",
+      "零属性旧稿/第十章.md",
+      "零属性旧稿/第十一章.md",
+    ].map((p) => chapter(p));
+    expect(sortChapters(paths).map((c) => c.path)).toEqual([
+      "零属性旧稿/第一章 没有YAML.md",
+      "零属性旧稿/第二章-续.md",
+      "零属性旧稿/第十章.md",
+      "零属性旧稿/第十一章.md",
+    ]);
+    // 有 order 时仍以 order 为准，自然序只做同 order 的稳定回退。
+    expect(naturalCompare("第一章 没有YAML.md", "第二章-续.md")).toBeLessThan(0);
+    expect(naturalCompare("第二章.md", "第10章.md")).toBeLessThan(0);
+    expect(naturalCompare("第1章.md", "第一章.md")).toBe(0);
+  });
 });
 
 describe("extractBody", () => {

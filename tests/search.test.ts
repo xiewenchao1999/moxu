@@ -156,6 +156,40 @@ describe("FR-12 正文检索", () => {
     expect(dense.truncated).toBe(true);
   });
 
+  it("正文组片段行总数按 20 封顶，跨章累计且保留真实总数", () => {
+    // 25 章 × 3 处 = 75 处，片段行最多 20 条（需求裁定 R-03：不是 20 章 × 单章 3 条）。
+    const many = Array.from({ length: 25 }, (_, index) => ch(`第${index + 1}章.md`, (index + 1) * 10, "灯光灯光灯光"));
+    const result = searchManuscript(many, "灯光", { occurrencesPerChapter: 3 });
+    const rows = result.groups.reduce((sum, group) => sum + group.occurrences.length, 0);
+    expect(rows).toBe(20);
+    expect(result.groups.map((group) => group.path)).toEqual([
+      "第1章.md", "第2章.md", "第3章.md", "第4章.md", "第5章.md", "第6章.md", "第7章.md",
+    ]);
+    expect(result.groups.at(-1)?.occurrences).toHaveLength(2);
+    expect(result.totalMatches).toBe(75);
+    expect(result.truncated).toBe(true);
+  });
+
+  it("恰好 20 条片段不标记截断，第 21 条起截断并停止返回后续章节", () => {
+    const exactly = Array.from({ length: 20 }, (_, index) => ch(`第${index + 1}章.md`, (index + 1) * 10, "灯光"));
+    const exact = searchManuscript(exactly, "灯光");
+    expect(exact.groups).toHaveLength(20);
+    expect(exact.truncated).toBe(false);
+
+    const overflow = [...exactly, ch("第21章.md", 210, "灯光")];
+    const truncated = searchManuscript(overflow, "灯光");
+    expect(truncated.groups).toHaveLength(20);
+    expect(truncated.groups.reduce((sum, group) => sum + group.occurrences.length, 0)).toBe(20);
+    expect(truncated.totalMatches).toBe(21);
+    expect(truncated.truncated).toBe(true);
+
+    const dense = searchManuscript([ch("01.md", 10, "灯光".repeat(21))], "灯光", { occurrencesPerChapter: 30 });
+    expect(dense.groups[0].occurrences).toHaveLength(20);
+    expect(dense.groups[0].count).toBe(21);
+    expect(dense.totalMatches).toBe(21);
+    expect(dense.truncated).toBe(true);
+  });
+
   it("order 不完整时退回文件名自然排序，仍然稳定", () => {
     const chapters = [
       ch("第10章.md", undefined, "灯光"),

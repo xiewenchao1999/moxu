@@ -110,9 +110,9 @@ export interface ChapterSearchResult {
 export interface SearchResult {
   query: string;
   scope: "book" | "chapter";
-  /** 全书命中总数。 */
+  /** 全书命中总数（片段行总数，不受展示上限影响）。 */
   totalMatches: number;
-  /** 有命中的章节；最多 limit 个。 */
+  /** 有命中片段的章节；章节数与片段总数都受上限约束。 */
   groups: ChapterSearchResult[];
   /** 是否还有未返回的章节或片段。 */
   truncated: boolean;
@@ -124,10 +124,16 @@ export interface SearchOptions {
   scope?: "book" | "chapter";
   /** scope=chapter 时的当前章路径。 */
   chapterPath?: string;
-  /** 返回的章节上限，默认 20（正文组上限 20）。 */
+  /** 返回的章节上限，默认 20。 */
   limit?: number;
   /** 单章保留的片段上限，默认 20。 */
   occurrencesPerChapter?: number;
+  /**
+   * 正文组片段行总上限，默认 20（需求裁定 R-03/C14）。
+   * 按章节顺序累计，计满后仍继续扫描以统计 totalMatches，
+   * 但不再返回新的片段行；20 是总上限，不是“20 章 × 单章 20 条”。
+   */
+  snippetLimit?: number;
 }
 
 /** 与仓库其他只读视图一致：order 完整时按 order，否则退回文件名自然排序。 */
@@ -203,8 +209,12 @@ export function searchManuscript(
   const perChapter = Number.isFinite(options.occurrencesPerChapter) && (options.occurrencesPerChapter as number) > 0
     ? Math.floor(options.occurrencesPerChapter as number)
     : 20;
+  const snippetLimit = Number.isFinite(options.snippetLimit) && (options.snippetLimit as number) > 0
+    ? Math.floor(options.snippetLimit as number)
+    : 20;
 
   let totalMatches = 0;
+  let emittedSnippets = 0;
   const allGroups: ChapterSearchResult[] = [];
   for (const chapter of scopeChapters) {
     const { body, yamlLines } = splitLeadingYaml(chapter.body);
@@ -212,8 +222,11 @@ export function searchManuscript(
     const offsets = findOffsets(masked, trimmed);
     if (!offsets.length) continue;
     totalMatches += offsets.length;
+    // 片段行总数是组级硬上限：计满后仍继续统计 totalMatches，供组标题显示真实总数。
+    const remaining = Math.max(0, snippetLimit - emittedSnippets);
+    if (remaining === 0) continue;
     const starts = lineStarts(body);
-    const occurrences = offsets.slice(0, perChapter).map((offset) => {
+    const occurrences = offsets.slice(0, Math.min(perChapter, remaining)).map((offset) => {
       const snippet = snippetAt(body, starts, offset, trimmed.length, { lead: 12, trail: 12, max: 48 });
       return {
         line: snippet.line + yamlLines,
@@ -223,6 +236,7 @@ export function searchManuscript(
         match: body.slice(offset, offset + trimmed.length),
       };
     });
+    emittedSnippets += occurrences.length;
     allGroups.push({
       path: chapter.path,
       title: chapter.title,
@@ -233,6 +247,7 @@ export function searchManuscript(
 
   const groups = allGroups.slice(0, limit);
   const truncated = groups.length < allGroups.length
-    || groups.some((group) => group.count > group.occurrences.length);
+    || groups.some((group) => group.count > group.occurrences.length)
+    || emittedSnippets < totalMatches;
   return { ...base, totalMatches, groups, truncated };
 }
