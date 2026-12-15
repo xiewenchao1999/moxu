@@ -300,6 +300,8 @@ class ReviewConfirmModal extends Modal {
       this.submit.disabled = true;
       this.submit.textContent = "请先重新读取";
     }
+    // 提交按钮随即禁用并移除焦点；把焦点留在弹窗内唯一的恢复入口。
+    reread.focus();
   }
 
   private async submitReview() {
@@ -335,6 +337,8 @@ class ReviewConfirmModal extends Modal {
       }
       this.submit.disabled = false;
       this.submit.textContent = "重试保存";
+      // 禁用提交按钮会让焦点落到 BODY；恢复重试后显式把焦点送回该按钮。
+      this.submit.focus();
     } finally {
       this.saving = false;
     }
