@@ -5692,9 +5692,11 @@ body,
 }
 
 .moxu-view .moxu-cast-table td.moxu-cast-cell {
+  display: table-cell;
   padding: 0;
   font-size: var(--moxu-fs-xs);
   line-height: 1;
+  vertical-align: middle;
   cursor: pointer;
 }
 
