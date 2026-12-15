@@ -1,3 +1,4 @@
+import { renderScalarValue } from "./frontmatter";
 import type { ChapterRecord, ContinuityIssue, RelationOrigin } from "./types";
 
 export type ChangeStatus = "planned" | "actual";
@@ -71,11 +72,12 @@ function sameReference(reference: string | undefined, pathOrName: string): boole
 }
 
 export function changeNoteTemplate(title: string, chapterLink?: string, characterLink?: string): string {
-  const chapter = chapterLink ? JSON.stringify(chapterLink) : "null";
-  const characters = characterLink ? `\n  - ${JSON.stringify(characterLink)}` : " []";
+  // 复用 frontmatter 的 PLAIN 发射器：普通标题不加多余引号，wikilink 仍保留必要引号。
+  const chapter = chapterLink ? renderScalarValue(chapterLink) : "null";
+  const characters = characterLink ? `\n  - ${renderScalarValue(characterLink)}` : " []";
   return `---
 type: change
-title: ${JSON.stringify(title)}
+title: ${renderScalarValue(title)}
 status: planned
 chapter: ${chapter}
 evidence: null

@@ -127,6 +127,26 @@ describe("writing context for changes", () => {
     expect(parseFrontmatter(changeNoteTemplate("待定"))?.characters).toEqual([]);
   });
 
+  it("只去掉多余引号：普通标题无引号，wikilink 保留必要引号并读回字符串（R-18）", () => {
+    const raw = changeNoteTemplate("雨夜归港", "[[第1章 雨夜归港]]", "[[林澈]]");
+    expect(raw).toContain("title: 雨夜归港");
+    expect(raw).not.toContain('title: "雨夜归港"');
+    expect(raw).toContain('chapter: "[[第1章 雨夜归港]]"');
+    expect(raw).toContain('  - "[[林澈]]"');
+    const fm = parseFrontmatter(raw);
+    expect(fm?.title).toBe("雨夜归港");
+    expect(fm?.chapter).toBe("[[第1章 雨夜归港]]");
+    expect(fm?.characters).toEqual(["[[林澈]]"]);
+
+    // 特殊字符按 YAML 规则自动加必要引号，round-trip 仍为原字符串。
+    expect(changeNoteTemplate("a: b")).toContain('title: "a: b"');
+    expect(changeNoteTemplate("#tag")).toContain('title: "#tag"');
+    expect(changeNoteTemplate("1")).toContain('title: "1"');
+    for (const title of ["a: b", "#tag", "1"]) {
+      expect(parseFrontmatter(changeNoteTemplate(title))?.title).toBe(title);
+    }
+  });
+
   it("does not infer antecedents from chapter order for non-linear stories", () => {
     const earlierManuscript = change("书/变化/上一章.md", {
       chapter: chapters[0].path,
