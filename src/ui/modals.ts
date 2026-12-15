@@ -501,6 +501,10 @@ export class BatchConfirmModal extends Modal {
         ok.disabled = false;
       }
     });
+    // I5 / R-13：无输入项，焦点落在弹窗内的主操作“确认写入”。
+    setTimeout(() => {
+      if (ok.isConnected) ok.focus();
+    }, 30);
   }
 }
 

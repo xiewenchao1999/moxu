@@ -25,6 +25,11 @@ class FakeElement {
   addClass(name: string): void { this.classes.add(name); }
   scrollIntoView(): void {}
   focus(): void {}
+  /** 与 HTMLElement.prepend 对齐：确认条要插到滚动内容区顶部（D-20）。 */
+  prepend(child: FakeElement): void {
+    child.parentElement = this;
+    this.children.unshift(child);
+  }
   contains(other: FakeElement | null): boolean {
     for (let current: FakeElement | undefined = other ?? undefined; current; current = current.parentElement) {
       if (current === this) return true;
@@ -96,7 +101,7 @@ describe("guardDraftClose header button", () => {
     expect(event.defaultPrevented).toBe(true);
     expect(event.stopped).toBe(true);
     expect(modal.closed).toBe(0);
-    expect(modal.modalEl.children.some((child) => child.classList.contains("moxu-close-confirm"))).toBe(true);
+    expect(modal.contentEl.children[0]?.classList.contains("moxu-close-confirm")).toBe(true);
     expect(discard).not.toHaveBeenCalled();
   });
 

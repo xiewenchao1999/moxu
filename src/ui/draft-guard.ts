@@ -22,7 +22,11 @@ export function guardDraftClose(
     }
     if (confirming) return;
     confirming = true;
-    const bar = modal.modalEl.createDiv({ cls: "moxu-close-confirm", attr: { role: "alert" } });
+    // I3 / D-20：确认条放进内容区顶部（内容区才是滚动容器），保证窄屏也看得见。
+    const host = modal.contentEl;
+    const bar = host.createDiv({ cls: "moxu-close-confirm", attr: { role: "alert" } });
+    host.prepend(bar);
+    bar.scrollIntoView({ block: "nearest" });
     bar.createEl("strong", { text: "放弃尚未保存的修改？" });
     bar.createEl("p", { text: "当前输入还没有写入笔记。继续编辑会保留草稿；放弃后关闭表单，不改动文件。" });
     const buttons = bar.createDiv({ cls: "moxu-inline-actions" });

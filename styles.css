@@ -5394,3 +5394,455 @@ body,
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* ---------------------------------------------------------------------------
+   v0.3.1 界面修复：只收敛本轮裁定范围内的尺寸、断点与文案承载。
+   仍只使用主题变量与 --moxu-* 令牌；不写 theme-dark，不新增裸 # 色值。
+   --------------------------------------------------------------------------- */
+
+/* D-01：写作页 Hero 三行总高 ≤96（1440 下按 6 + 24 + 24 + 34 = 88 计算）。 */
+.moxu-view .moxu-write-hero {
+  padding: 6px 10px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-top {
+  min-height: 24px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-icon-button,
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-status {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-status {
+  width: auto;
+  padding: 0 6px;
+}
+
+.moxu-view .moxu-write-hero .moxu-chapter-select {
+  height: 24px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-heading {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 2px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-heading h2 {
+  margin: 0;
+  font-size: var(--moxu-fs-xl);
+  line-height: 1.25;
+}
+
+/* D-01：Hero 第二行压成单行——本次/目标的进度条收成 3px，行高固定 16。 */
+.moxu-view .moxu-write-hero .moxu-write-meta {
+  align-items: center;
+  gap: 2px 8px;
+  font-size: var(--moxu-fs-xs);
+  line-height: 16px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-session,
+.moxu-view .moxu-write-hero .moxu-write-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  min-height: 16px;
+  line-height: 16px;
+}
+
+.moxu-view .moxu-write-hero .moxu-progress.moxu-session-micro,
+.moxu-view .moxu-write-hero .moxu-progress.moxu-write-goal-bar {
+  height: 3px;
+  min-height: 3px;
+  margin: 0;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-actions {
+  margin-top: 4px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-actions .moxu-primary,
+.moxu-view .moxu-write-hero .moxu-write-actions .moxu-button {
+  min-height: 28px;
+  padding: 2px 10px;
+}
+
+/* D-06：侧栏本章 Hero ≤76（2 + 24 + 18 + 2 + 26 + 3 + 1 = 76）。 */
+.moxu-view.moxu-view-sidebar .moxu-write-hero {
+  padding: 2px 2px 3px;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-top {
+  min-height: 24px;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-heading {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-heading h2 {
+  flex: 0 1 auto;
+  max-width: 45%;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-interface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-meta {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  font-size: var(--moxu-fs-xs);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions {
+  margin-top: 2px;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions .moxu-primary,
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions .moxu-button {
+  min-height: 26px;
+  padding: 2px 8px;
+}
+
+/* D-10：状态与摘要文字不用 opacity 弱化，改用语义文字色。 */
+.moxu-view .status-archived,
+.moxu-view .status-abandoned {
+  opacity: 1;
+  color: var(--text-muted);
+}
+
+.moxu-view .moxu-chapter-summary.moxu-chapter-outline {
+  opacity: 1;
+  color: var(--text-normal);
+}
+
+.moxu-view .moxu-thread-card.thread-abandoned {
+  opacity: 1;
+  border-left-color: var(--text-faint);
+}
+
+.moxu-view .moxu-proof-issue.is-ignored {
+  opacity: 1;
+  color: var(--text-muted);
+}
+
+/* D-13：侧栏分段外框严格 28px；标签 12px，计数隐藏。 */
+.moxu-view .moxu-companion-segmented {
+  box-sizing: border-box;
+  height: var(--moxu-seg-h);
+  align-items: center;
+}
+
+.moxu-view .moxu-companion-segmented .moxu-segment {
+  height: calc(var(--moxu-seg-h) - 6px);
+  min-height: 0;
+  font-size: var(--moxu-fs-sm);
+}
+
+.moxu-view .moxu-companion-segmented .moxu-count {
+  display: none;
+}
+
+/* D-14：标准密度行高 44（紧凑 32 / 舒适 56 由 --moxu-row-height 决定）。 */
+.moxu-view .moxu-plan-item[data-density="standard"],
+.moxu-view .moxu-plan-item[data-density="comfy"] {
+  box-sizing: border-box;
+  height: var(--moxu-row-height);
+  min-height: 0;
+}
+
+.moxu-view .moxu-plan-item-more {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+/* D-19：手柄视觉 16×24，命中区 24×24（伪元素扩展，不放大图标）。 */
+.moxu-view .moxu-plan-item .moxu-drag-handle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 24px;
+  min-width: 16px;
+  border-radius: var(--moxu-radius-control);
+}
+
+.moxu-view .moxu-plan-item .moxu-drag-handle::before {
+  content: "";
+  position: absolute;
+  inset: -2px -4px;
+  border-radius: var(--moxu-radius-control);
+}
+
+.moxu-view .moxu-plan-item .moxu-drag-handle:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* D-11：≥1301 列表型页内容列 ≤1180（写作页仍按 1440 页面宽）。 */
+@container moxu (min-width: 1301px) {
+  .moxu-view .moxu-page.is-list-page {
+    max-width: var(--moxu-list-max);
+    margin-inline: auto;
+  }
+}
+
+/* D-04：卷名行 + 章号行作为整体 sticky 表头（总计 32px），不进入 tbody。 */
+.moxu-view .moxu-cast-table thead .moxu-cast-arc-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 16px;
+  max-height: 16px;
+  padding: 0 6px;
+  border: 0;
+  border-left: 1px solid var(--moxu-line-quiet);
+  background: var(--moxu-surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  font-weight: 600;
+  line-height: 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-head-cell {
+  position: sticky;
+  top: 16px;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 16px;
+  max-height: 16px;
+  padding: 0 4px;
+  border: 0;
+  background: var(--moxu-surface-sunken);
+  font-size: var(--moxu-fs-xs);
+  line-height: 16px;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-name-col {
+  z-index: 5;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 6px;
+}
+
+.moxu-view .moxu-cast-table .moxu-cast-tail {
+  width: 88px;
+  min-width: 88px;
+  max-width: 88px;
+}
+
+.moxu-view .moxu-cast-table .moxu-cast-tail.sticky-right {
+  position: sticky;
+  z-index: 2;
+  background: var(--moxu-surface);
+  box-shadow: inset 1px 0 0 var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-cast-table tr > .moxu-cast-tail:nth-last-child(1) {
+  right: 0;
+}
+
+.moxu-view .moxu-cast-table tr > .moxu-cast-tail:nth-last-child(2) {
+  right: 88px;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-tail {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 6px;
+  border-bottom: 0;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-tail.sticky-right {
+  z-index: 4;
+  background: var(--moxu-surface-sunken);
+}
+
+.moxu-view .moxu-cast-table td.moxu-cast-cell {
+  padding: 0;
+  font-size: var(--moxu-fs-xs);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.moxu-view .moxu-cast-table td.moxu-cast-cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--moxu-hit-line);
+}
+
+.moxu-view .moxu-cast-table td.moxu-cast-cell.is-present {
+  color: var(--text-accent);
+}
+
+.moxu-view .moxu-cast-table td.moxu-cast-cell.is-absent {
+  color: var(--text-faint);
+}
+
+/* D-05：热力图单网格 + 7/30 切换；数字行常显。 */
+.moxu-view .moxu-heatmap-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 4px 0 8px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-heatmap-range {
+  margin-bottom: 6px;
+}
+
+.moxu-view .moxu-heatmap-range .moxu-segment {
+  min-height: calc(var(--moxu-seg-h) - 6px);
+}
+
+.moxu-view .moxu-heatmap.is-month .moxu-heatmap-grid {
+  grid-template-columns: repeat(var(--moxu-heat-columns, 6), 12px);
+}
+
+/* D-09 / J1：检索分组容器与截断提示。 */
+.moxu-view .moxu-search-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.moxu-view .moxu-search-truncated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  font-size: var(--moxu-fs-xs);
+}
+
+/* D-08：资料范围切换 28px。 */
+.moxu-view .moxu-lookup-scope {
+  flex: 0 0 auto;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+/* D-27：高频词与重复短语的独立开关行。 */
+.moxu-view .moxu-rule-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 6px 0;
+}
+
+/* D-24 / R-10：≤430 今日与本次合并为一行 11px；逾期说明同源同值。 */
+.moxu-view .moxu-compact-today {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -2px 0 8px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-overdue-note {
+  margin: 2px 0 8px;
+  color: var(--moxu-color-warning);
+  font-size: var(--moxu-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* D-25：页签标签以 §8.2 六档为准，按 moxu 容器宽判定。 */
+@container moxu (min-width: 431px) {
+  .moxu-view .moxu-tabs .moxu-tab .moxu-tab-label {
+    display: inline;
+  }
+}
+
+@container moxu (max-width: 560px) {
+  .moxu-view .moxu-tabs:not(.is-companion-tabs) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .moxu-view .moxu-tabs .moxu-count {
+    display: none;
+  }
+}
+
+@container moxu (min-width: 361px) and (max-width: 430px) {
+  .moxu-view .moxu-tabs .moxu-tab .moxu-tab-label {
+    display: inline;
+    font-size: var(--moxu-fs-xs);
+  }
+}
+
+@container moxu (max-width: 360px) {
+  .moxu-view .moxu-tabs:not(.is-companion-tabs) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .moxu-view .moxu-tabs .moxu-tab .moxu-icon {
+    display: none;
+  }
+
+  .moxu-view .moxu-tabs .moxu-tab .moxu-tab-label {
+    display: inline;
+    font-size: 11px;
+  }
+}
+
+/* D-05 窄屏：≤700 时 30 天压成 10×3（格 10×10）。 */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-heatmap.is-month .moxu-heatmap-grid {
+    grid-template-columns: repeat(10, 10px);
+    gap: 2px;
+  }
+
+  .moxu-view .moxu-heatmap.is-month .moxu-heatmap-cell {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* D-23：属性弹窗内容区留出 sticky 操作条高度，末行不被遮挡。 */
+.modal.moxu-property-modal .modal-content {
+  padding-bottom: 8px;
+  scroll-padding-bottom: 64px;
+}
+
+.modal .moxu-property-actions {
+  margin-top: 12px;
+}

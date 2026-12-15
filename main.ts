@@ -13,12 +13,16 @@ import { changeNoteTemplate, type ChangeRecord } from "./src/domain/changes";
 import { SessionWordTracker } from "./src/domain/word-tracker";
 import {
   addDailyWords,
+  averageRecordedDays,
   averageWords,
   dailyWords,
   dateKey,
   normalizeWritingHistory,
   recentDays,
+  sessionSpeed,
   trimHistory,
+  writingStreak,
+  type SessionSpeed,
   type WritingHistory,
 } from "./src/domain/writing-history";
 import {
@@ -296,6 +300,21 @@ export default class MoxuPlugin extends Plugin {
     return averageWords(this.recentWriting(projectPath, days));
   }
 
+  /** 近 N 天日均：分母为“有记录的天数”，没有记录时为 0（R-01）。 */
+  averageRecordedWriting(projectPath: string, days: number): { average: number; recordedDays: number } {
+    return averageRecordedDays(this.recentWriting(projectPath, days));
+  }
+
+  /** 连续写作天数：今日未写不算断签，从昨日向前数（R-01）。 */
+  writingStreakDays(projectPath: string): number {
+    return writingStreak(this.writingHistory, projectPath, dateKey(new Date())).days;
+  }
+
+  /** 本次运行速度：字数 ÷ 运行分钟；仅本次有效，不写入任何文件。 */
+  sessionWritingSpeed(projectPath: string): SessionSpeed {
+    return sessionSpeed(0, this.sessionWriting(projectPath), Date.now() - this.sessionStartedAt);
+  }
+
   /** 本次运行起累计（不持久化）；用于 Header 的“本次”口径。 */
   sessionWriting(projectPath: string): number {
     return this.sessionWords.get(projectPath) ?? 0;
@@ -482,12 +501,15 @@ export default class MoxuPlugin extends Plugin {
     const active = this.app.workspace.getActiveFile();
     const ordered = sortChapters(this.snapshot?.chapters ?? []);
     const target = ordered.find((chapter) => chapter.path === active?.path) ?? ordered[0];
-    if (target) {
-      const existing = this.app.workspace.getLeavesOfType("markdown")
-        .find((candidate) => !this.isLeafInSidebar(candidate) && this.leafFile(candidate)?.path === target.path);
-      if (existing) await this.revealChapterLeaf(existing);
-      else await this.openChapter(target.path);
-    }
+    if (!target) return;
+    // D-02：写作模式只收起墨序自己的界面，退出条就在墨序页顶部。
+    // 若把正文切到同一标签组，墨序页会退到后台，退出条 rect 为 0；
+    // 因此只在“正文已在别的标签组可见”时把焦点交给正文，否则保持墨序页在前。
+    const existing = this.app.workspace.getLeavesOfType("markdown")
+      .find((candidate) => !this.isLeafInSidebar(candidate)
+        && this.leafFile(candidate)?.path === target.path
+        && candidate.parent !== leaf.parent);
+    if (existing) await this.revealChapterLeaf(existing);
   }
 
   exitWritingMode(): void {
