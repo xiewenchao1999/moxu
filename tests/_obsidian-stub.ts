@@ -17,14 +17,30 @@ export class Plugin {
 
 export class Modal {
   app: unknown;
-  containerEl = {};
-  modalEl = {};
-  contentEl = {};
-  titleEl = {};
+  containerEl: HTMLElement;
+  modalEl: HTMLElement;
+  contentEl: HTMLElement;
+  titleEl: HTMLElement;
   scope = {};
-  constructor(app?: unknown) { this.app = app; }
-  open() {}
-  close() {}
+  constructor(app?: unknown) {
+    this.app = app;
+    if (typeof document === "undefined") {
+      this.containerEl = {} as HTMLElement;
+      this.modalEl = {} as HTMLElement;
+      this.contentEl = {} as HTMLElement;
+      this.titleEl = {} as HTMLElement;
+      return;
+    }
+    this.containerEl = document.createElement("div");
+    this.modalEl = document.createElement("div");
+    this.contentEl = document.createElement("div");
+    this.titleEl = document.createElement("div");
+    this.modalEl.append(this.titleEl, this.contentEl);
+    this.containerEl.append(this.modalEl);
+    document.body.append(this.containerEl);
+  }
+  open() { this.onOpen(); }
+  close() { this.containerEl?.remove?.(); }
   onOpen() {}
   onClose() {}
 }
@@ -70,6 +86,10 @@ export class ItemView {
 export class Menu {}
 
 export function setTooltip(_element: unknown, _text: string) {}
+
+export function setIcon(element: HTMLElement, icon: string) {
+  element.setAttribute("data-icon", icon);
+}
 
 export class TFile {
   path = "";

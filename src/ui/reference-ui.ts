@@ -13,7 +13,7 @@ import {
   type ReferenceEntry,
   type ReferenceReason,
 } from "../domain/reference-index";
-import { sortChapters } from "../domain/manuscript";
+import { naturalCompare } from "../domain/manuscript";
 import { renderReviewStatus, type ReviewHost, type ReviewTarget } from "./review-ui";
 
 const PAGE_SIZE = 50;
@@ -99,10 +99,36 @@ export function entityReferenceCount(snapshot: VaultSnapshot, project: ProjectRe
   return referenceIndex(snapshot, project, allMarkdownPaths).entriesFor(entity.path).length;
 }
 
+/** 缺失、非有限与重复 order 都不能用于排序或显示章号。 */
+function knownChapterOrder(order: unknown, duplicateOrders: ReadonlySet<number>): number | undefined {
+  if (typeof order !== "number" || !Number.isFinite(order) || duplicateOrders.has(order)) return undefined;
+  return order;
+}
+
 function chapterOrderLabel(chapter: ChapterRecord | undefined, entry: ReferenceEntry, duplicateOrders: ReadonlySet<number>): string {
-  const order = chapter?.order ?? entry.chapterOrder;
-  if (typeof order !== "number" || !Number.isFinite(order) || duplicateOrders.has(order)) return "顺序未知";
-  return `第 ${String(order).padStart(2, "0")} 章`;
+  const order = knownChapterOrder(chapter?.order ?? entry.chapterOrder, duplicateOrders);
+  return order === undefined ? "顺序未知" : `第 ${String(order).padStart(2, "0")} 章`;
+}
+
+function compareReferenceChapters(a: ChapterRecord, b: ChapterRecord, duplicateOrders: ReadonlySet<number>): number {
+  const aOrder = knownChapterOrder(a.order, duplicateOrders);
+  const bOrder = knownChapterOrder(b.order, duplicateOrders);
+  if ((aOrder === undefined) !== (bOrder === undefined)) return aOrder === undefined ? 1 : -1;
+  if (aOrder !== undefined && bOrder !== undefined && aOrder !== bOrder) return aOrder - bOrder;
+  return naturalCompare(a.title, b.title) || naturalCompare(a.path, b.path);
+}
+
+function chapterOrderContext(chapters: readonly ChapterRecord[]) {
+  const orderCounts = new Map<number, number>();
+  for (const chapter of chapters) {
+    if (typeof chapter.order === "number" && Number.isFinite(chapter.order)) {
+      orderCounts.set(chapter.order, (orderCounts.get(chapter.order) ?? 0) + 1);
+    }
+  }
+  const duplicateOrders = new Set([...orderCounts].filter(([, count]) => count > 1).map(([order]) => order));
+  const sorted = [...chapters].sort((a, b) => compareReferenceChapters(a, b, duplicateOrders));
+  const positions = new Map(sorted.map((chapter, position) => [chapter.path, position]));
+  return { duplicateOrders, sorted, positions };
 }
 
 function rawLineContext(raw: string | undefined, line: number | undefined, entity: EntityRecord): string {
@@ -125,7 +151,64 @@ export function defaultReferenceState(open = false): ReferencePanelState {
   return { open, type: "all", reason: "all", shown: PAGE_SIZE, coverageOpen: false };
 }
 
+type ReferenceFocusIntent =
+  | { kind: "summary" }
+  | { kind: "type"; value: string }
+  | { kind: "reason" }
+  | { kind: "clear" };
+
+function captureReferenceFocus(container: HTMLElement): ReferenceFocusIntent | undefined {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || !container.contains(active)) return undefined;
+  if (active.matches(".moxu-reference-section > summary")) return { kind: "summary" };
+  const type = active.getAttribute("data-reference-type");
+  if (type) return { kind: "type", value: type };
+  if (active.matches(".moxu-reference-reason")) return { kind: "reason" };
+  if (active.matches(".moxu-reference-clear")) return { kind: "clear" };
+  return undefined;
+}
+
+function focusReferenceStatus(container: HTMLElement): void {
+  const status = container.querySelector<HTMLElement>(".moxu-reference-result-title, .moxu-reference-coverage")
+    ?? container.querySelector<HTMLElement>(".moxu-reference-section > summary");
+  if (!status) return;
+  if (!status.hasAttribute("tabindex")) status.setAttribute("tabindex", "-1");
+  status.focus();
+}
+
+function restoreReferenceFocus(container: HTMLElement, intent: ReferenceFocusIntent | undefined): void {
+  if (!intent) return;
+  let target: HTMLElement | null = null;
+  if (intent.kind === "summary") target = container.querySelector<HTMLElement>(".moxu-reference-section > summary");
+  else if (intent.kind === "type") target = container.querySelector<HTMLElement>(`[data-reference-type="${intent.value}"]`);
+  else if (intent.kind === "reason") target = container.querySelector<HTMLElement>(".moxu-reference-reason");
+  if (target?.isConnected) {
+    target.focus();
+    return;
+  }
+  // 清除筛选后原按钮已不存在；类型/原因控件若因结构变化消失，也落到结果状态。
+  focusReferenceStatus(container);
+}
+
 export function renderReferencePanel(
+  container: HTMLElement,
+  context: ReferenceContext,
+  state: ReferencePanelState,
+): void {
+  rerenderReferencePanel(container, context, state, captureReferenceFocus(container));
+}
+
+function rerenderReferencePanel(
+  container: HTMLElement,
+  context: ReferenceContext,
+  state: ReferencePanelState,
+  focusIntent?: ReferenceFocusIntent,
+): void {
+  renderReferencePanelContents(container, context, state);
+  restoreReferenceFocus(container, focusIntent);
+}
+
+function renderReferencePanelContents(
   container: HTMLElement,
   context: ReferenceContext,
   state: ReferencePanelState,
@@ -133,30 +216,27 @@ export function renderReferencePanel(
   container.empty();
   const { snapshot, project, entity, actions } = context;
   const index = referenceIndex(snapshot, project, context.allMarkdownPaths);
-  const chapterOrder = new Map(sortChapters(snapshot.chapters).map((chapter, position) => [chapter.path, position]));
-  const orderCounts = new Map<number, number>();
-  for (const chapter of snapshot.chapters) {
-    if (typeof chapter.order === "number" && Number.isFinite(chapter.order)) {
-      orderCounts.set(chapter.order, (orderCounts.get(chapter.order) ?? 0) + 1);
-    }
-  }
-  const duplicateOrders = new Set([...orderCounts].filter(([, count]) => count > 1).map(([order]) => order));
+  const chaptersByPath = new Map(snapshot.chapters.map((chapter) => [chapter.path, chapter]));
+  const { duplicateOrders, positions: sourcePositions } = chapterOrderContext(snapshot.chapters);
+  const sourceForEntry = (entry: ReferenceEntry) =>
+    entry.chapterPath ? chaptersByPath.get(entry.chapterPath) : undefined;
+  const orderForEntry = (entry: ReferenceEntry) => {
+    const chapter = sourceForEntry(entry);
+    return knownChapterOrder(chapter?.order ?? entry.chapterOrder, duplicateOrders);
+  };
   const all = index.entriesFor(entity.path).sort((a, b) => {
     if (a.recordType !== b.recordType) return a.recordType === "chapter" ? -1 : 1;
-    if (a.recordType === "chapter") {
-      const aOrder = a.chapterOrder;
-      const bOrder = b.chapterOrder;
-      const aUnknown = aOrder === undefined || !Number.isFinite(aOrder);
-      const bUnknown = bOrder === undefined || !Number.isFinite(bOrder);
-      if (aUnknown !== bUnknown) return aUnknown ? 1 : -1;
-      if (!aUnknown && !bUnknown && aOrder !== bOrder) return aOrder - bOrder;
-    } else {
-      const ai = a.chapterPath ? chapterOrder.get(a.chapterPath) : undefined;
-      const bi = b.chapterPath ? chapterOrder.get(b.chapterPath) : undefined;
+    const aOrder = orderForEntry(a);
+    const bOrder = orderForEntry(b);
+    if ((aOrder === undefined) !== (bOrder === undefined)) return aOrder === undefined ? 1 : -1;
+    if (aOrder !== undefined && bOrder !== undefined && aOrder !== bOrder) return aOrder - bOrder;
+    if (a.recordType === "change") {
+      const ai = a.chapterPath ? sourcePositions.get(a.chapterPath) : undefined;
+      const bi = b.chapterPath ? sourcePositions.get(b.chapterPath) : undefined;
       if ((ai === undefined) !== (bi === undefined)) return ai === undefined ? 1 : -1;
       if (ai !== undefined && bi !== undefined && ai !== bi) return ai - bi;
     }
-    return a.title.localeCompare(b.title, "zh-CN", { numeric: true }) || a.path.localeCompare(b.path);
+    return naturalCompare(a.title, b.title) || naturalCompare(a.path, b.path);
   });
   const availableReasons = new Set(all.flatMap((entry) => entry.reasons));
   const filtered = all.filter((entry) => state.type === "all" || entry.recordType === state.type)
@@ -176,9 +256,9 @@ export function renderReferencePanel(
   details.addEventListener("toggle", () => {
     state.open = details.open;
     if (!details.open) return;
-    // 默认关闭时没有 body；首次展开立即重绘完整内容。已有 body 时只保留焦点位置。
+    // 默认关闭时没有 body；首次展开立即重绘完整内容。已有 body 时不重建，
+    // 也不把焦点从 summary 或外部页签抢到筛选按钮。
     if (!details.querySelector(".moxu-reference-body")) renderReferencePanel(container, context, state);
-    container.querySelector<HTMLElement>(".moxu-reference-type button")?.focus();
   });
   if (!state.open) return;
 
@@ -199,12 +279,16 @@ export function renderReferencePanel(
     const button = typeGroup.createEl("button", {
       cls: `moxu-segment moxu-reference-filter ${state.type === item.value ? "is-active" : ""}`,
       text: `${item.label} ${item.count}`,
-      attr: { "aria-pressed": state.type === item.value ? "true" : "false" },
+      attr: { "aria-pressed": state.type === item.value ? "true" : "false", "data-reference-type": item.value },
     });
-    button.addEventListener("click", () => { state.type = item.value; state.shown = PAGE_SIZE; renderReferencePanel(container, context, state); });
+    button.addEventListener("click", () => {
+      state.type = item.value;
+      state.shown = PAGE_SIZE;
+      rerenderReferencePanel(container, context, state, { kind: "type", value: item.value });
+    });
   }
   filters.createSpan({ cls: "moxu-muted", text: "字段" });
-  const reasonSelect = filters.createEl("select", { cls: "moxu-select", attr: { "aria-label": "按引用原因筛选" } });
+  const reasonSelect = filters.createEl("select", { cls: "moxu-select moxu-reference-reason", attr: { "aria-label": "按引用原因筛选" } });
   reasonSelect.createEl("option", { value: "all", text: "全部关系" });
   for (const reason of ["pov", "characters", "location", "body-link", "change-character"] as const) {
     const count = all.filter((entry) => entry.reasons.includes(reason)).length;
@@ -218,7 +302,7 @@ export function renderReferencePanel(
   reasonSelect.addEventListener("change", () => {
     state.reason = reasonSelect.value as ReferencePanelState["reason"];
     state.shown = PAGE_SIZE;
-    renderReferencePanel(container, context, state);
+    rerenderReferencePanel(container, context, state, { kind: "reason" });
   });
 
   const outgoing = body.createDiv({ cls: "moxu-reference-outgoing" });
@@ -277,10 +361,16 @@ export function renderReferencePanel(
   }
   if (!filtered.length) {
     const empty = body.createDiv({ cls: "moxu-reference-empty" });
-    empty.createEl("p", { text: "当前筛选没有显式引用" });
-    empty.createEl("button", {
-      cls: "moxu-button", text: "清除筛选",
-    }).addEventListener("click", () => { state.type = "all"; state.reason = "all"; state.shown = PAGE_SIZE; renderReferencePanel(container, context, state); });
+    empty.createEl("p", { cls: "moxu-reference-result-title", text: "当前筛选没有显式引用" });
+    const clear = empty.createEl("button", {
+      cls: "moxu-button moxu-reference-clear", text: "清除筛选",
+    });
+    clear.addEventListener("click", () => {
+      state.type = "all";
+      state.reason = "all";
+      state.shown = PAGE_SIZE;
+      rerenderReferencePanel(container, context, state, { kind: "clear" });
+    });
     return;
   }
 
@@ -395,7 +485,7 @@ function renderChangeReference(
   actions.createEl("button", { cls: "moxu-link", text: "原笔记" }).addEventListener("click", () => context.actions.openNote(entry.path));
 }
 
-/** 供变化来源排序复用；未知来源置后，不依赖 order 必填。 */
+/** 供变化来源排序复用；缺失、非法、重复 order 统一置后，再按自然标题与路径决胜。 */
 export function sortedReferenceChapters(snapshot: VaultSnapshot): ChapterRecord[] {
-  return sortChapters(snapshot.chapters);
+  return chapterOrderContext(snapshot.chapters).sorted;
 }

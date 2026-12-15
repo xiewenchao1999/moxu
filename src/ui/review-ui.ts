@@ -303,7 +303,7 @@ class ReviewConfirmModal extends Modal {
   }
 
   private async submitReview() {
-    if (this.saving || !this.submit) return;
+    if (this.saving || !this.submit || this.submit.disabled) return;
     this.saving = true;
     this.submit.disabled = true;
     this.submit.textContent = "保存中…";
@@ -323,14 +323,15 @@ class ReviewConfirmModal extends Modal {
       new Notice("已记录当前复核版本；不会修改 Markdown 或 YAML。", 5000);
     } catch (error) {
       if (error instanceof ReviewContentConflictError) {
+        // 旧表单已不具备签发资格；只有重新读取并重建目标后才能再次提交。
         this.showConflict(error);
-      } else {
-        new Notice(error instanceof Error ? error.message : String(error), 9000);
-        if (this.alert) {
-          this.alert.style.display = "";
-          this.alert.empty();
-          this.alert.createEl("p", { text: "复核标记没有保存，旧回执与笔记均未改变。可重试保存。" });
-        }
+        return;
+      }
+      new Notice(error instanceof Error ? error.message : String(error), 9000);
+      if (this.alert) {
+        this.alert.style.display = "";
+        this.alert.empty();
+        this.alert.createEl("p", { text: "复核标记没有保存，旧回执与笔记均未改变。可重试保存。" });
       }
       this.submit.disabled = false;
       this.submit.textContent = "重试保存";
