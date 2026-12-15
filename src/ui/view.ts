@@ -671,7 +671,7 @@ export class MoxuView extends ItemView {
     const dailyGoal = Math.max(1, project.dailyGoal);
     const showSession = this.plugin.settings.viewPrefs.showSessionGoal;
     const targetValue = book.wordTarget
-      ? `${book.actual.toLocaleString()} / ${book.wordTarget.toLocaleString()}`
+      ? `${book.actual.toLocaleString()} / ${book.wordTarget.toLocaleString()} 字`
       : `${book.actual.toLocaleString()} 字`;
 
     const shell = root.createDiv({ cls: "moxu-shell" });

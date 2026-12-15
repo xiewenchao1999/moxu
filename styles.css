@@ -3717,6 +3717,14 @@ body,
   min-width: 0;
   color: var(--text-muted);
   font-size: var(--moxu-fs-xs);
+  /* VA37-01：全书卡是「全书 80,120 / 300,000 字 · 24 章 ▁」一行，
+     子项必须 nowrap，否则窄列的弹性布局会把「全书」「269 /」「4/章」竖排断行。 */
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-book-stat > span {
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .moxu-view .moxu-book-stat .moxu-stat-value {
