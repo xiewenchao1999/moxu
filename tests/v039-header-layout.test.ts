@@ -64,7 +64,7 @@ describe("D-02 / D-04：看板列宽与规划工具条", () => {
   it("规划工具条：搜索框上限 280、标题不拉伸、间距 8", () => {
     expect(N).toContain(".moxu-view .moxu-plan-tools { gap: 8px; }");
     expect(N).toContain(
-      ".moxu-view .moxu-plan-tools > .moxu-search { flex: 0 1 280px; width: 280px; max-width: 280px; min-width: 130px; }",
+      ".moxu-view .moxu-plan-tools > .moxu-search { flex: 0 1 280px; width: 280px; max-width: 280px; min-width: 128px; }",
     );
     expect(N).toContain(".moxu-view .moxu-plan-tools > .moxu-toolbar-title { flex: 0 0 auto;");
     expect(NV).toContain("moxu-toolbar moxu-plan-tools");
