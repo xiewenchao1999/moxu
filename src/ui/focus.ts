@@ -6,7 +6,8 @@
  * 再退到当前页签，最后退到视图容器本身——任何路径都不允许把焦点留在 BODY。
  */
 export function resolveWritingModeFocus(container: HTMLElement, trigger?: HTMLElement | null): HTMLElement | null {
-  if (trigger && trigger.isConnected && !trigger.closest(".prompt")) return trigger;
+  const tag = trigger?.tagName?.toUpperCase?.() ?? "";
+  if (trigger && trigger.isConnected && tag !== "BODY" && tag !== "HTML" && !trigger.closest(".prompt")) return trigger;
   return container.querySelector<HTMLElement>(".moxu-write-hero .moxu-write-actions .moxu-primary")
     ?? container.querySelector<HTMLElement>(".moxu-write-hero button")
     ?? container.querySelector<HTMLElement>(".moxu-tab.is-active")

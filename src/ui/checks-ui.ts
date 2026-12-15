@@ -141,6 +141,24 @@ export class ChecksController {
     this.textShown = this.mentionShown = this.sensitiveShown = RENDER_BATCH;
   }
 
+  /** 视图静默刷新后同步快照；仅在新鲜度标记变化时重绘当前核对面板。 */
+  updateSnapshot(snapshot: VaultSnapshot): void {
+    if (!this.context) return;
+    const previousStale = [...this.stalePaths].sort();
+    const previousStructureStale = this.structureStale;
+    this.context.snapshot = snapshot;
+    if (this.context.currentChapter) {
+      const currentPath = this.context.currentChapter.path;
+      this.context.currentChapter = snapshot.chapters.find((chapter) => chapter.path === currentPath);
+    }
+    this.refreshFreshness();
+    const nextStale = [...this.stalePaths].sort();
+    const freshnessChanged = previousStructureStale !== this.structureStale
+      || previousStale.length !== nextStale.length
+      || previousStale.some((path, index) => path !== nextStale[index]);
+    if (freshnessChanged) this.paint();
+  }
+
   enableSensitive(): void {
     this.sensitiveEnabled = true;
     this.session = undefined;
@@ -630,6 +648,11 @@ export class ChecksController {
 
   private async restoreIgnored(item: RecoveredIgnore): Promise<void> {
     try {
+      if (item.group === "sensitive") {
+        await this.plugin.restoreSensitiveHit(item.key);
+        this.paint();
+        return;
+      }
       const legacyKey = item.legacy ? undefined : [...this.plugin.proofreadIgnores].find((key) => {
         if (key === item.key) return false;
         const other = recoverIgnoreKeys([key], "proofread")[0];
@@ -741,6 +764,10 @@ export class ChecksController {
       if (!activeContext) return;
       this.plugin.snapshot = fresh.snapshot;
       activeContext.snapshot = fresh.snapshot;
+      if (activeContext.currentChapter) {
+        const currentPath = activeContext.currentChapter.path;
+        activeContext.currentChapter = fresh.snapshot.chapters.find((chapter) => chapter.path === currentPath);
+      }
       activeContext.issues = activeContext.reloadIssues();
 
       const previous = mode === "full" ? undefined : this.session;

@@ -385,8 +385,8 @@ export class MoxuView extends ItemView {
     this.registerEvent(this.app.vault.on("modify", (file) => {
       if (!(file instanceof TFile) || !this.isRelevant(file.path)) return;
       this.noteExcerpts.delete(file.path);
-      // Never rebuild the sidebar on every keystroke in the chapter being written.
-      if (file.path === this.app.workspace.getActiveFile()?.path || file.path === this.inlineEditingPath) return;
+      // 活动章/行内编辑也更新快照；refresh(false) 不重建写作 DOM，
+      // 核对控制器只在新鲜度变化时局部重绘并禁用旧结果忽略。
       this.scheduleRefresh();
     }));
     this.registerEvent(this.app.vault.on("rename", () => { this.noteExcerpts.clear(); this.scheduleRefresh(); }));
@@ -485,8 +485,9 @@ export class MoxuView extends ItemView {
     try {
       do {
         this.refreshAgain = false;
-        await this.plugin.reloadSnapshot();
+        const snapshot = await this.plugin.reloadSnapshot();
         this.project = this.plugin.currentProject;
+        if (snapshot) this.checks?.updateSnapshot(snapshot);
         if (render) this.render();
       } while (this.refreshAgain);
     } catch (error) {
@@ -2154,7 +2155,9 @@ export class MoxuView extends ItemView {
         const body = more.createDiv({ cls: "moxu-entity-card-detail-body" });
         more.addEventListener("toggle", () => {
           if (!more.open || body.childElementCount) return;
-          this.renderEntityDetail(body, entity, { references: true });
+          this.renderEntityDetail(body, entity);
+          const referenceHost = body.createDiv({ cls: "moxu-reference-mount" });
+          this.mountReferencePanel(referenceHost, entity);
         });
       }
     }
@@ -2242,7 +2245,8 @@ export class MoxuView extends ItemView {
       this.changeCharacter = entity.path;
       void this.openMainAt("threads", (view) => { view.threadSubview = "changes"; });
     });
-    this.mountReferencePanel(detail, entity);
+    const referenceHost = detail.createDiv({ cls: "moxu-reference-mount" });
+    this.mountReferencePanel(referenceHost, entity);
 
     // 正文摘录：默认收起，按需读取，不进入扫描热路径。
     const excerpt = detail.createDiv({ cls: "moxu-entity-excerpt" });
@@ -3695,7 +3699,10 @@ export class MoxuView extends ItemView {
     actions.createEl("button", { cls: "moxu-link", text: "打开笔记" }).addEventListener("click", () => void this.plugin.openNote(entity.path));
     actions.createEl("button", { cls: "moxu-link", text: "辅助窗格" }).addEventListener("click", () => void this.plugin.openNote(entity.path, true));
     actions.createEl("button", { cls: "moxu-link", text: "编辑要点" }).addEventListener("click", () => void this.plugin.editEntity(entity));
-    if (options.references) this.mountReferencePanel(detail, entity);
+    if (options.references) {
+      const referenceHost = detail.createDiv({ cls: "moxu-reference-mount" });
+      this.mountReferencePanel(referenceHost, entity);
+    }
   }
 
   private mountReferencePanel(container: HTMLElement, entity: EntityRecord): void {
