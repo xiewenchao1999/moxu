@@ -489,10 +489,13 @@ export default class MoxuPlugin extends Plugin {
     const leaf = await this.activateView();
     const view = leaf.view;
     if (!(view instanceof MoxuView)) return;
+    // D-03：写作模式固定以写作页为宿主；无活动章时只提示，不进入、不切页、不隐藏界面。
+    if (!view.canEnterWritingMode()) {
+      new Notice("先选择一章再进入写作模式。", 6000);
+      return;
+    }
     const exit = () => {
-      const el = view.contentEl;
-      el.removeClass("is-writing-mode");
-      el.querySelector(".moxu-exit-bar")?.remove();
+      view.leaveWritingMode();
       this.writingMode = undefined;
       document.removeEventListener("keydown", onKey, true);
       // R-15：焦点回进入前的触发控件；控件失效或命令面板入口时回落 Hero 主按钮。
@@ -508,7 +511,12 @@ export default class MoxuPlugin extends Plugin {
     // 先登记写作模式，再渲染，退出条才会随第一次渲染出现。
     this.writingMode = { exit };
     document.addEventListener("keydown", onKey, true);
-    view.enterWritingMode();
+    if (!view.enterWritingMode()) {
+      // 章纲草稿未保存等情况下不进入，回滚登记，界面保持原样。
+      this.writingMode = undefined;
+      document.removeEventListener("keydown", onKey, true);
+      return;
+    }
     const active = this.app.workspace.getActiveFile();
     const ordered = sortChapters(this.snapshot?.chapters ?? []);
     const target = ordered.find((chapter) => chapter.path === active?.path) ?? ordered[0];

@@ -2498,9 +2498,49 @@ export class MoxuView extends ItemView {
     this.render();
   }
 
-  public enterWritingMode() {
+  /** D-03：写作模式的固定宿主是写作页；进入前的页签与滚动在退出时恢复。 */
+  private writingModeReturnTab: ToolTab | null = null;
+  private writingModeReturnScroll = 0;
+
+  /** D-03：没有活动章（空作品/未打开作品）时不进入写作模式，由调用方只给提示。 */
+  public canEnterWritingMode(): boolean {
+    const snapshot = this.plugin.snapshot;
+    if (!this.plugin.currentProject || !snapshot) return false;
+    return !!this.currentChapter(sortChapters(snapshot.chapters));
+  }
+
+  /**
+   * D-03：先切写作页再应用写作模式，切页与隐藏在同一次渲染里完成，
+   * 不出现「规划页 + 页签可见」的中间态；不自动切章、不自动打开正文叶子。
+   */
+  public enterWritingMode(): boolean {
+    if (!this.canEnterWritingMode()) return false;
+    // 章纲草稿未保存时保持现状（canLeaveCurrentChapter 自带提示），不切页也不隐藏。
+    if (!this.canLeaveCurrentChapter()) return false;
+    const scroller = this.contentEl.querySelector<HTMLElement>(".moxu-main");
+    this.writingModeReturnTab = this.tab;
+    this.writingModeReturnScroll = scroller?.scrollTop ?? 0;
+    this.tab = "write";
+    this.tabTouched = true;
     this.contentEl.addClass("is-writing-mode");
     this.render();
+    // 写作页从顶部开始，不沿用进入前页面的滚动位置。
+    this.contentEl.querySelector<HTMLElement>(".moxu-main")?.scrollTo?.({ top: 0 });
+    return true;
+  }
+
+  /** D-03：退出写作模式，回到进入前的页签并恢复该页滚动位置。 */
+  public leaveWritingMode(): void {
+    this.contentEl.removeClass("is-writing-mode");
+    this.contentEl.querySelector(".moxu-exit-bar")?.remove();
+    const tab = this.writingModeReturnTab;
+    const scroll = this.writingModeReturnScroll;
+    this.writingModeReturnTab = null;
+    if (!tab || this.closed) return;
+    this.tab = tab;
+    this.tabTouched = true;
+    this.render();
+    this.contentEl.querySelector<HTMLElement>(".moxu-main")?.scrollTo?.({ top: scroll });
   }
 
   /** R-15：正文不在他组可见时，进入写作模式后把焦点停在退出条按钮上。 */
