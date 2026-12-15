@@ -93,15 +93,23 @@ export interface SensitiveHit {
 }
 
 export interface SensitiveScanOptions {
-  /** 返回命中上限，默认 1000；total 仍统计全部。 */
+  /** 单批返回上限，默认 1000；total 仍统计全部。 */
   maxHits?: number;
+  /** 从全部稳定命中的第 offset 条之后返回，供领域继续计算。 */
+  offset?: number;
+  /** 从该稳定键之后继续；与 offset 同时提供时以 afterKey 为准。 */
+  afterKey?: string;
 }
 
 export interface SensitiveScanResult {
   hits: SensitiveHit[];
-  /** 全部命中数（不受 maxHits 影响）。 */
+  /** 全部命中数（不受 maxHits/offset 影响）。 */
   total: number;
+  /** 本批之后是否还有未返回命中。 */
   truncated: boolean;
+  offset: number;
+  nextOffset?: number;
+  hasMore: boolean;
 }
 
 interface RawMatch {
@@ -124,10 +132,17 @@ export function scanSensitiveWords(
   const maxHits = Number.isFinite(options.maxHits) && (options.maxHits as number) > 0
     ? Math.floor(options.maxHits as number)
     : DEFAULT_MAX_HITS;
-  if (!vocabulary.length) return { hits: [], total: 0, truncated: false };
+  const requestedOffset = Number.isFinite(options.offset) && (options.offset as number) >= 0
+    ? Math.floor(options.offset as number)
+    : 0;
+  if (!vocabulary.length) {
+    return { hits: [], total: 0, truncated: false, offset: requestedOffset, hasMore: false };
+  }
 
   const hits: SensitiveHit[] = [];
   let total = 0;
+  let foundCursor = !options.afterKey;
+  let candidates = 0;
   for (const chapter of chapters) {
     const { body, yamlLines } = splitLeadingYaml(chapter.body);
     const masked = maskComments(body);
@@ -156,16 +171,24 @@ export function scanSensitiveWords(
 
     const occurrence = new Map<string, number>();
     for (const match of accepted) {
+      const position = total;
       total += 1;
-      if (hits.length >= maxHits) continue;
       const snippet = snippetAt(body, starts, match.start, match.word.length, { lead: 10, trail: 10, max: 32 });
       const lineContent = lineTextAt(body, starts, snippet.line - 1).trim();
       const fingerprint = lineFingerprint(lineContent);
       const anchor = `${match.word}\u0000${fingerprint}\u0000${snippet.column}`;
       const nth = occurrence.get(anchor) ?? 0;
       occurrence.set(anchor, nth + 1);
+      const key = `${chapter.path}\u0000${match.word}\u0000${fingerprint}\u0000${snippet.column}\u0000${nth}`;
+      if (!foundCursor) {
+        if (key === options.afterKey) foundCursor = true;
+        continue;
+      }
+      if (!options.afterKey && position < requestedOffset) continue;
+      candidates += 1;
+      if (hits.length >= maxHits) continue;
       hits.push({
-        key: `${chapter.path}\u0000${match.word}\u0000${fingerprint}\u0000${snippet.column}\u0000${nth}`,
+        key,
         path: chapter.path,
         chapterTitle: chapter.title,
         word: match.word,
@@ -176,7 +199,22 @@ export function scanSensitiveWords(
       });
     }
   }
-  return { hits, total, truncated: total > hits.length };
+  if (options.afterKey && !foundCursor) {
+    throw new Error("敏感词扫描游标已失效或来自不同正文，请重新扫描后再继续。");
+  }
+  const remainingCandidates = Math.max(0, candidates - hits.length);
+  const hasMore = remainingCandidates > 0;
+  const nextOffset = options.afterKey
+    ? requestedOffset + hits.length
+    : hits.length ? requestedOffset + hits.length : undefined;
+  return {
+    hits,
+    total,
+    truncated: hasMore,
+    offset: requestedOffset,
+    nextOffset: hasMore ? nextOffset : undefined,
+    hasMore,
+  };
 }
 
 /** 忽略键只接受非空字符串；去重并限量，避免 data.json 无限增长。 */

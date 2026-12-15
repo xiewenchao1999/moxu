@@ -38,6 +38,21 @@ export interface MentionGroup {
 export interface MentionOptions {
   /** 名称最短码点数，默认 2。 */
   minLength?: number;
+  /** 可选诊断收集器：歧义/过短/空名称不会进入任何实体计数。 */
+  diagnostics?: MentionDiagnostics;
+}
+
+export interface AmbiguousMentionName {
+  name: string;
+  /** 可能对应的实体；调用方不得把该名称分配给其中任一实体。 */
+  candidatePaths: string[];
+  candidateTitles: string[];
+}
+
+export interface MentionDiagnostics {
+  ambiguous: AmbiguousMentionName[];
+  /** 因短于阈值而整体未扫描的唯一名称。 */
+  skippedShortNames: string[];
 }
 
 /** 单条摘录最多展示的码点数。 */
@@ -178,12 +193,32 @@ export function findUnlinkedMentions(
 
   // 歧义名称整体跳过；不同实体独有的名称仍正常统计。
   const usableNames = new Map<string, string[]>();
+  const ambiguousDiagnostics = new Map<string, AmbiguousMentionName>();
+  const skippedShortNames = new Set<string>();
+  const entityByPath = new Map(uniqueEntities.map((entity) => [entity.path, entity]));
   for (const entity of uniqueEntities) {
     const names = (namesByEntity.get(entity.path) ?? []).filter((name) => {
       const key = normalizeName(name);
-      return (owners.get(key)?.size ?? 0) === 1 && [...name].length >= minLength;
+      if ((owners.get(key)?.size ?? 0) > 1) {
+        const candidatePaths = [...(owners.get(key) ?? [])].sort();
+        ambiguousDiagnostics.set(key, {
+          name,
+          candidatePaths,
+          candidateTitles: candidatePaths.map((path) => entityByPath.get(path)?.title ?? path),
+        });
+        return false;
+      }
+      if ([...name].length < minLength) {
+        skippedShortNames.add(name);
+        return false;
+      }
+      return true;
     });
     usableNames.set(entity.path, names);
+  }
+  if (options.diagnostics) {
+    options.diagnostics.ambiguous = [...ambiguousDiagnostics.values()].sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+    options.diagnostics.skippedShortNames = [...skippedShortNames].sort((a, b) => a.localeCompare(b, "zh-CN"));
   }
 
   const chaptersByEntity = new Map<string, MentionChapterCount[]>();

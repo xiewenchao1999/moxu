@@ -150,17 +150,13 @@ function repeatedPhraseMatches(text: string): Found[] {
   return found;
 }
 
-/** 对单章做高频词/重复短语分析；返回按行号排序的问题列表。 */
-export function analyzeFrequency(source: FrequencySource, options: FrequencyOptions = {}): FrequencyIssue[] {
+function collectFrequencyIssues(source: FrequencySource, options: FrequencyOptions = {}): FrequencyIssue[] {
   const { body, yamlLines } = splitLeadingYaml(source.body);
   if (!body) return [];
   const masked = maskForFrequency(body);
   const minCount = Number.isFinite(options.minCount) && (options.minCount as number) > 1
     ? Math.floor(options.minCount as number)
     : 8;
-  const maxIssues = Number.isFinite(options.maxIssues) && (options.maxIssues as number) > 0
-    ? Math.floor(options.maxIssues as number)
-    : 20;
   const found = [...highFrequencyMatches(masked, minCount), ...repeatedPhraseMatches(masked)];
   if (!found.length) return [];
 
@@ -190,7 +186,52 @@ export function analyzeFrequency(source: FrequencySource, options: FrequencyOpti
     a.line - b.line
     || a.column - b.column
     || (RULE_ORDER.get(a.rule) ?? 0) - (RULE_ORDER.get(b.rule) ?? 0));
-  return issues.slice(0, maxIssues);
+  return issues;
+}
+
+/** 对单章做高频词/重复短语分析；默认仍只返回旧契约的前 20 条。 */
+export function analyzeFrequency(source: FrequencySource, options: FrequencyOptions = {}): FrequencyIssue[] {
+  const maxIssues = Number.isFinite(options.maxIssues) && (options.maxIssues as number) > 0
+    ? Math.floor(options.maxIssues as number)
+    : 20;
+  return collectFrequencyIssues(source, options).slice(0, maxIssues);
+}
+
+export interface FrequencyPage extends SensitiveLikePage<FrequencyIssue> {}
+
+interface SensitiveLikePage<T> {
+  issues: T[];
+  total: number;
+  offset: number;
+  nextOffset?: number;
+  hasMore: boolean;
+}
+
+/**
+ * 单章继续计算。高频统计本身需要全章词频，因此重扫一次精确原文后按稳定排序
+ * 取 offset 后的一批；这不是对旧的 20 条截断数组做界面分页。
+ */
+export function scanFrequencyPage(
+  source: FrequencySource,
+  options: FrequencyOptions & { offset?: number } = {},
+): FrequencyPage {
+  const all = collectFrequencyIssues(source, options);
+  const requestedOffset = Number.isFinite(options.offset) && (options.offset as number) > 0
+    ? Math.floor(options.offset as number)
+    : 0;
+  const limit = Number.isFinite(options.maxIssues) && (options.maxIssues as number) > 0
+    ? Math.floor(options.maxIssues as number)
+    : 200;
+  const issues = all.slice(requestedOffset, requestedOffset + limit);
+  const nextOffset = requestedOffset + issues.length;
+  const hasMore = nextOffset < all.length;
+  return {
+    issues,
+    total: all.length,
+    offset: requestedOffset,
+    nextOffset: hasMore ? nextOffset : undefined,
+    hasMore,
+  };
 }
 
 /** 多章分析；保持输入章节顺序，与 proofreadChapters 一致。 */
