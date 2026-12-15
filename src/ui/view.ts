@@ -58,6 +58,13 @@ let heatmapViewSeq = 0;
 
 type Tab = ToolTab;
 
+/** UI34-02：出场表跨 700 换档前记录的焦点身份，渲染后按它找回同一个位置。 */
+type CastFocusSnapshot =
+  | { kind: "cell"; path: string; row: string; col: string }
+  | { kind: "chip"; label: string }
+  | { kind: "character"; name: string }
+  | { kind: "container" };
+
 const TAB_META: Record<Tab, { label: string; icon: string }> = {
   write: { label: "写作", icon: "pen" },
   plan: { label: "规划", icon: "chapters" },
@@ -402,7 +409,10 @@ export class MoxuView extends ItemView {
     // F.4：出场表只渲染当前宽度需要的一套 DOM；跨 700 时重渲染换档（两向都即时生效）。
     if (this.tab === "bible" && this.bibleSubview === "cast" && this.castRenderedNarrow !== undefined
       && this.castRenderedNarrow !== this.castNarrowWidth()) {
+      // UI34-02：重渲染会丢掉原焦点，先记下身份，渲染后按同一身份找回（否则落 BODY）。
+      const focus = this.castFocusSnapshot();
       this.render();
+      this.restoreCastFocus(focus);
       return;
     }
     if (next === this.compact) return;
@@ -2147,7 +2157,7 @@ export class MoxuView extends ItemView {
     void all;
   }
 
-  /** FR-13 出场表：宽屏矩阵双固定；≤700 降级为人物行 + 卷分布 chips。 */
+  /** FR-13 出场表：宽屏矩阵双固定；≤700 降级为人物行 + 章节 chips。 */
   private renderCastMatrix(parent: HTMLElement, entities: EntityRecord[]) {
     // F.4 / D-33：唯一切换点是 @container moxu (max-width: 700px)；档位先记下，
     // 空状态也要记，否则 syncWidth() 会反复判定「档位不符」。
@@ -2358,6 +2368,77 @@ export class MoxuView extends ItemView {
     // 尚未布局（宽度 0）时先建窄档：节点少，宽度确定后由 syncWidth() 重渲染。
     if (width <= 0) return true;
     return width <= 700;
+  }
+
+  /** UI34-02：跨 700 换档前记录焦点身份（格 / chip / 人物 / 容器），换档后按身份找回。 */
+  private castFocusSnapshot(): CastFocusSnapshot | undefined {
+    const active = document.activeElement as HTMLElement | null;
+    if (!active || !this.contentEl.contains(active)) return undefined;
+    const cell = active.closest<HTMLElement>("td.moxu-cast-cell");
+    if (cell) {
+      return { kind: "cell", path: cell.dataset.path ?? "", row: cell.dataset.row ?? "0", col: cell.dataset.col ?? "0" };
+    }
+    const chip = active.closest<HTMLElement>(".moxu-cast-chip");
+    if (chip) return { kind: "chip", label: chip.getAttribute("title") ?? chip.textContent ?? "" };
+    const link = active.closest<HTMLElement>(".moxu-cast-card .moxu-link, th.moxu-cast-name-col .moxu-link");
+    if (link) return { kind: "character", name: link.textContent ?? "" };
+    if (active.closest<HTMLElement>(".moxu-cast-table-wrap, .moxu-cast-cards")) return { kind: "container" };
+    return undefined;
+  }
+
+  /**
+   * UI34-02：换档后的焦点补偿。
+   *
+   * 先按身份找回同一格 / 同一 chip / 同一人物；找不到（或原本焦点就在容器上）时落到
+   * 当前档位的容器（矩阵 wrap 或人物卡列表），保证 `activeElement` 不落 BODY。
+   * 取舍：换档会重建页面，卡片里「展开全部 N 章」这类临时展开态随之重置（滚动位置由
+   * tabScroll 恢复），这是换取窄窗少建约 4 万节点的代价。
+   */
+  private restoreCastFocus(snapshot: CastFocusSnapshot | undefined): void {
+    if (!snapshot) return;
+    const cards = [...this.contentEl.querySelectorAll<HTMLElement>(".moxu-cast-card")];
+    const cardLink = (index: number): HTMLElement | undefined =>
+      cards[index]?.querySelector<HTMLElement>(".moxu-link") ?? undefined;
+    let target: HTMLElement | undefined;
+    switch (snapshot.kind) {
+      case "cell": {
+        target = [...this.contentEl.querySelectorAll<HTMLElement>("td.moxu-cast-cell")]
+          .find((el) => el.dataset.path === snapshot.path && el.dataset.row === snapshot.row && el.dataset.col === snapshot.col);
+        // 宽→窄：矩阵格没有对应 chip，落在同一行人物卡的名字上。
+        if (!target) target = cardLink(Number(snapshot.row));
+        break;
+      }
+      case "chip": {
+        target = [...this.contentEl.querySelectorAll<HTMLElement>(".moxu-cast-chip")]
+          .find((el) => (el.getAttribute("title") ?? el.textContent ?? "") === snapshot.label);
+        // 窄→宽：chip 的 title 与矩阵章号表头的 aria-label 同源，据此定位该列首格。
+        if (!target) {
+          const headers = [...this.contentEl.querySelectorAll<HTMLElement>(".moxu-cast-head-index-row th")];
+          const column = headers.findIndex((th) => th.getAttribute("aria-label") === snapshot.label);
+          if (column >= 0) {
+            target = [...this.contentEl.querySelectorAll<HTMLElement>("td.moxu-cast-cell")]
+              .find((el) => el.dataset.col === String(column) && el.dataset.row === "0");
+          }
+        }
+        break;
+      }
+      case "character": {
+        target = [...this.contentEl.querySelectorAll<HTMLElement>(
+          ".moxu-cast-card .moxu-link, th.moxu-cast-name-col .moxu-link",
+        )].find((el) => (el.textContent ?? "") === snapshot.name);
+        break;
+      }
+      default:
+        break;
+    }
+    if (!target) {
+      const container = this.contentEl.querySelector<HTMLElement>(
+        this.castRenderedNarrow ? ".moxu-cast-cards" : ".moxu-cast-table-wrap",
+      );
+      if (container && !container.hasAttribute("tabindex")) container.setAttribute("tabindex", "-1");
+      target = container ?? undefined;
+    }
+    target?.focus();
   }
 
   private contentWidth(): number {

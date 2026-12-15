@@ -3463,13 +3463,20 @@ body,
 /* F.3 / H8：hover 只在可见格上加 1px 外描边，不扩命中、不盖掉数据色。 */
 .moxu-heatmap-cell:hover { box-shadow: 0 0 0 1px var(--text-muted); }
 
-/* 容器是唯一 Tab 停靠点，焦点由活动格承担（F.2）。 */
+/* 容器是唯一 Tab 停靠点，焦点环只画在活动格上（F.2）。 */
 .moxu-heatmap-grid:focus-visible { outline: none; }
 
-/* F.2：活动格焦点环贴住 12px 格（outline-offset 1px）。 */
+/* UI34-01：未聚焦时「今天」用 1px 内描边标识，不画外环——否则 Tab 进入没有视觉变化。 */
 .moxu-heatmap-cell.is-active {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--text-muted);
+}
+
+/* F.2 / UI34-01：只有容器真正获得焦点（Tab 进入 / 方向键移动）时，活动格才画 2px 焦点环。 */
+.moxu-heatmap-grid:focus-visible .moxu-heatmap-cell.is-active {
   outline: 2px solid var(--moxu-ring-color);
   outline-offset: 1px;
+  box-shadow: none;
 }
 .moxu-heatmap-cell.level-0 { --moxu-heat-color: color-mix(in srgb, var(--background-modifier-border) 55%, transparent); }
 .moxu-heatmap-cell.level-1 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 28%, transparent); }
