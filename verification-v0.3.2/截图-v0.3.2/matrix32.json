@@ -1,0 +1,3410 @@
+[
+  {
+    "theme": "dark",
+    "width": 1440,
+    "page": "write",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": 94,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "page": "plan",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 4,
+    "firstRowH": 44,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "page": "bible",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "page": "threads",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 2,
+    "firstRowH": 69,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "page": "project",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": null,
+    "heat": {
+      "count": 30,
+      "cellW": 12,
+      "cellH": 12,
+      "radius": "2px",
+      "gap": "2px"
+    },
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "page": "write",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": 94,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "page": "plan",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 4,
+    "firstRowH": 44,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "page": "bible",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "page": "threads",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 2,
+    "firstRowH": 69,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "page": "project",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": null,
+    "heat": {
+      "count": 30,
+      "cellW": 12,
+      "cellH": 12,
+      "radius": "2px",
+      "gap": "2px"
+    },
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 720,
+    "page": "write",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": 94,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 720,
+    "page": "plan",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 4,
+    "firstRowH": 44,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 720,
+    "page": "bible",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 720,
+    "page": "threads",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 2,
+    "firstRowH": 69,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 720,
+    "page": "project",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": null,
+    "heat": {
+      "count": 30,
+      "cellW": 10,
+      "cellH": 10,
+      "radius": "2px",
+      "gap": "2px"
+    },
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "dark",
+    "width": 380,
+    "page": "write",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": 130,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "dark",
+    "width": 380,
+    "page": "plan",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 4,
+    "firstRowH": 44,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "dark",
+    "width": 380,
+    "page": "bible",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "dark",
+    "width": 380,
+    "page": "threads",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 2,
+    "firstRowH": 69,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "dark",
+    "width": 380,
+    "page": "project",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": null,
+    "heat": {
+      "count": 30,
+      "cellW": 10,
+      "cellH": 10,
+      "radius": "2px",
+      "gap": "2px"
+    },
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "page": "write",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": 94,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "page": "plan",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 4,
+    "firstRowH": 44,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "page": "bible",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "page": "threads",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 2,
+    "firstRowH": 69,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "page": "project",
+    "winW": 1484,
+    "pane": 1440,
+    "contentBox": 1416,
+    "scroll": {
+      "sw": 1440,
+      "cw": 1440,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1416,
+    "heroH": null,
+    "heat": {
+      "count": 30,
+      "cellW": 12,
+      "cellH": 12,
+      "radius": "2px",
+      "gap": "2px"
+    },
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "page": "write",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": 94,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "page": "plan",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 4,
+    "firstRowH": 44,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "page": "bible",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "page": "threads",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 2,
+    "firstRowH": 69,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "page": "project",
+    "winW": 1068,
+    "pane": 1024,
+    "contentBox": 1000,
+    "scroll": {
+      "sw": 1024,
+      "cw": 1024,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 1000,
+    "heroH": null,
+    "heat": {
+      "count": 30,
+      "cellW": 12,
+      "cellH": 12,
+      "radius": "2px",
+      "gap": "2px"
+    },
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 720,
+    "page": "write",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": 94,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 720,
+    "page": "plan",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 4,
+    "firstRowH": 44,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 720,
+    "page": "bible",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 720,
+    "page": "threads",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 81,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 2,
+    "firstRowH": 69,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 720,
+    "page": "project",
+    "winW": 764,
+    "pane": 720,
+    "contentBox": 696,
+    "scroll": {
+      "sw": 720,
+      "cw": 720,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 30,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "写作",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      },
+      {
+        "tab": "plan",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "规划",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "bible",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "设定",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "threads",
+        "w": 51,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": false,
+        "labelText": "线索",
+        "iconVisible": true,
+        "countVisible": true,
+        "font": "12px"
+      },
+      {
+        "tab": "project",
+        "w": 60,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": true,
+        "countVisible": false,
+        "font": "12px"
+      }
+    ],
+    "tabRowH": 34,
+    "contentCol": 696,
+    "heroH": null,
+    "heat": {
+      "count": 30,
+      "cellW": 10,
+      "cellH": 10,
+      "radius": "2px",
+      "gap": "2px"
+    },
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": true
+  },
+  {
+    "theme": "light",
+    "width": 380,
+    "page": "write",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": 130,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "light",
+    "width": 380,
+    "page": "plan",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 4,
+    "firstRowH": 44,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "light",
+    "width": 380,
+    "page": "bible",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "light",
+    "width": 380,
+    "page": "threads",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": null,
+    "heat": null,
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 2,
+    "firstRowH": 69,
+    "writingBtnVisible": false
+  },
+  {
+    "theme": "light",
+    "width": 380,
+    "page": "project",
+    "winW": 424,
+    "pane": 380,
+    "contentBox": 356,
+    "scroll": {
+      "sw": 380,
+      "cw": 380,
+      "overflow": false
+    },
+    "tabCount": 5,
+    "tabs": [
+      {
+        "tab": "write",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "写作",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "plan",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "规划",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "bible",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "设定",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "threads",
+        "w": 66,
+        "h": 30,
+        "selected": "false",
+        "labelVisible": true,
+        "labelText": "线索",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      },
+      {
+        "tab": "project",
+        "w": 66,
+        "h": 30,
+        "selected": "true",
+        "labelVisible": true,
+        "labelText": "作品",
+        "iconVisible": false,
+        "countVisible": false,
+        "font": "11px"
+      }
+    ],
+    "tabRowH": 41,
+    "contentCol": 356,
+    "heroH": null,
+    "heat": {
+      "count": 30,
+      "cellW": 10,
+      "cellH": 10,
+      "radius": "2px",
+      "gap": "2px"
+    },
+    "segH": null,
+    "segInnerH": null,
+    "compactStats": {
+      "display": "none",
+      "h": 0
+    },
+    "denseRows": 0,
+    "firstRowH": null,
+    "writingBtnVisible": false
+  }
+]
