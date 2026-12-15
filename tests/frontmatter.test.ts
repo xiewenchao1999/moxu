@@ -129,6 +129,18 @@ describe("updateOrderProperty", () => {
     expect(numeric).toContain('status: "1"');
   });
 
+  it("D-22 写回复验：普通标量无引号，wikilink 保留必要引号且读回字符串", () => {
+    const raw = `---\ntitle: 第一章\npov: "[[旧人物]]"\n---\n正文\n`;
+    const plain = updateScalarProperty(raw, "summary", "雨夜归港");
+    expect(plain).toContain("summary: 雨夜归港");
+    expect(parseFrontmatter(plain)?.summary).toBe("雨夜归港");
+
+    const linked = updateScalarProperty(raw, "pov", "[[林澈]]");
+    expect(linked).toContain('pov: "[[林澈]]"');
+    expect(parseFrontmatter(linked)?.pov).toBe("[[林澈]]");
+    expect(linked.endsWith("---\n正文\n")).toBe(true);
+  });
+
   it("sets link properties as quoted wikilinks and arrays as native YAML lists", () => {
     const raw = `---\ntitle: 第一章\n---\n正文\n`;
     const linked = updateScalarProperty(raw, "pov", "[[林澈]]");

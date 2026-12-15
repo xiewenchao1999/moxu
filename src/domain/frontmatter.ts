@@ -327,6 +327,17 @@ function stringifyValue(value: unknown): string {
   }).trimEnd();
 }
 
+/**
+ * 按原生 YAML 风格渲染单个标量（R-18）。
+ *
+ * 新建笔记模板等自行拼 YAML 的路径复用此函数，避免出现“同一规则两套实现”：
+ * 普通中文与可安全直出的字符串不加引号；`[[...]]`、数字样字符串、含特殊标点等
+ * 必须引号才能保持字符串语义的值，由 YAML 发射器自动加必要引号。
+ */
+export function renderScalarValue(value: unknown): string {
+  return stringifyValue(value);
+}
+
 /** Replace/add only the top-level order property; preserve prose. */
 export function updateOrderProperty(raw: string, order: number): string {
   if (!Number.isFinite(order)) throw new Error("order 必须是有限数字。");
