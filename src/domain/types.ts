@@ -59,6 +59,11 @@ export interface ChapterRecord {
   wordCount: number;
   body: string;
   readError?: string;
+  /** 原文 YAML 解析失败；供 FR-26/28 覆盖清单使用，不代表 metadata cache 成功。 */
+  parseError?: string;
+  /** 精确原文正文区的运行时哈希；不写入 YAML。 */
+  bodySha256?: string;
+  fileCreatedTime?: number;
   unsupportedProperties?: string[];
   frontmatter?: Record<string, unknown>;
   formValues?: Record<string, unknown>;
@@ -85,6 +90,9 @@ export interface ForeshadowRecord {
   mtime?: number;
   contentSha256?: string;
   metadataSha256?: string;
+  readError?: string;
+  parseError?: string;
+  fileCreatedTime?: number;
 }
 
 export interface EntityRecord {
@@ -111,6 +119,9 @@ export interface EntityRecord {
   links: string[];
   contentSha256?: string;
   metadataSha256?: string;
+  readError?: string;
+  parseError?: string;
+  fileCreatedTime?: number;
 }
 
 export interface ArcRecord {
@@ -129,6 +140,9 @@ export interface ArcRecord {
   links: string[];
   contentSha256?: string;
   metadataSha256?: string;
+  readError?: string;
+  parseError?: string;
+  fileCreatedTime?: number;
 }
 
 export interface VaultIssue {

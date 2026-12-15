@@ -10,6 +10,7 @@ import type { ChangeRecord } from "../domain/changes";
 import { sha256Hex } from "../knowledge/sha256";
 import { RawContentCache } from "../domain/raw-content-cache";
 import { signatureJson } from "../domain/signature";
+import { reviewBodyFromRaw } from "../domain/review-fingerprint";
 
 /** Raw body/frontmatter and the general form copy are represented by their
  * hashes. Resolved relation origins and every outward scalar/list field stay
@@ -22,6 +23,28 @@ function snapshotSignatureRecord(record: Record<string, unknown>): Record<string
 function projectSignatureRecord(project: ProjectRecord): Record<string, unknown> {
   const { contentSha256: _content, metadataSha256: _metadata, ...rest } = project;
   return rest;
+}
+
+const DECLARED_RECORD_TYPES = new Set([
+  "project", "chapter", "foreshadow", "arc", "change", "character", "location",
+  "background", "entity", "faction", "item", "rule",
+]);
+
+/**
+ * 解析失败时仅抢救顶层单行已知 type，让该记录进入对应未完成清单。
+ * 不解析其他字段、不猜测无 type 旧笔记，也不把缓存回退当作解析成功。
+ */
+function declaredTypeFromUnsafeRaw(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const opening = /^---[ \t]*(?:\r?\n|$)/.exec(raw);
+  if (!opening) return undefined;
+  const rest = raw.slice(opening[0].length);
+  const closing = /^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/m.exec(rest);
+  if (!closing || closing.index === undefined) return undefined;
+  const frontmatter = rest.slice(0, closing.index);
+  const match = /^type:[ \t]*(?:"([^"\n]+)"|'([^'\n]+)'|([A-Za-z][A-Za-z_-]*))[ \t]*(?:#.*)?$/m.exec(frontmatter);
+  const type = match?.[1] ?? match?.[2] ?? match?.[3];
+  return type && DECLARED_RECORD_TYPES.has(type) ? type : undefined;
 }
 
 export interface VaultSnapshot {
@@ -140,6 +163,31 @@ export class NovelRepository {
 
   async read(file: TFile): Promise<string> {
     return this.vault.read(file);
+  }
+
+  /**
+   * FR-27 签发前/FR-28 重扫的最新原文读取。
+   * 不经过 metadata cache 或正文快照；调用方需自行比较读取期间的版本。
+   */
+  async readLatestNote(path: string): Promise<{ raw: string; fileCreatedTime?: number; mtime: number } | undefined> {
+    const file = this.vault.getFileByPath(path);
+    if (!file) return undefined;
+    const mtimeBefore = file.stat.mtime;
+    const raw = await this.vault.read(file);
+    if (file.stat.mtime !== mtimeBefore) {
+      throw new Error(`《${file.basename}》在读取期间发生变化，请重试。`);
+    }
+    return {
+      raw,
+      ...(Number.isFinite(file.stat.ctime) ? { fileCreatedTime: file.stat.ctime } : {}),
+      mtime: file.stat.mtime,
+    };
+  }
+
+  /** 只给只读覆盖清单判断路径是否仍存在，不猜测移动后的继承关系。 */
+  fileCreatedTime(path: string): number | undefined {
+    const file = this.vault.getFileByPath(path);
+    return file && Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined;
   }
 
   private assertUniqueLinkNames(names: ReadonlyArray<unknown>, sourcePath: string): void {
@@ -367,7 +415,8 @@ export class NovelRepository {
         try { metadataSha256 = sha256Hex(metadataPrefix(consistentRaw)); }
         catch { metadataSha256 = contentSha256; }
       }
-      const recordType = scalarString(fm.type);
+      const declaredType = parseError ? declaredTypeFromUnsafeRaw(raw) : undefined;
+      const recordType = scalarString(fm.type) ?? declaredType;
       const chapterLike = isChapterNote(recordType, file.path, project.chapterFolder);
       const extractedBodyLinks = consistentRaw !== undefined && chapterLike
         ? cachedHashes?.bodyLinks ?? this.extractBodyLinkTargets(consistentRaw)
@@ -379,7 +428,7 @@ export class NovelRepository {
           bodyLinks: extractedBodyLinks ?? { targets: [], links: [] },
         });
       }
-      const type = scalarString(fm.type);
+      const type = recordType;
       const resolveProperty = (value: unknown): string | undefined => {
         const resolved = this.resolveLink(value, file.path);
         if (resolved || !linkTarget(value)) return resolved;
@@ -428,6 +477,11 @@ export class NovelRepository {
           wordCount: raw ? (cachedHashes?.wordCount ?? countWords(raw)) : 0,
           body: raw ?? "",
           readError,
+          parseError: isChapter && parseError ? parseError : undefined,
+          bodySha256: consistentRaw && !parseError
+            ? (() => { const body = reviewBodyFromRaw(consistentRaw); return body.ok ? `sha256:${sha256Hex(body.body)}` : undefined; })()
+            : undefined,
+          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
           frontmatter: fm,
           ...relationForm,
           mtime: versionBefore,
@@ -451,6 +505,9 @@ export class NovelRepository {
           mtime: versionBefore,
           contentSha256,
           metadataSha256,
+          readError,
+          parseError,
+          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
         });
       } else if (type === "character" || type === "location" || type === "background" || type === "entity" || type === "faction" || type === "item" || type === "rule") {
         entities.push({
@@ -475,6 +532,9 @@ export class NovelRepository {
           links: extractWikilinks(raw ?? ""),
           contentSha256,
           metadataSha256,
+          readError,
+          parseError,
+          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
         });
       } else if (type === "arc") {
         arcs.push({
@@ -491,6 +551,9 @@ export class NovelRepository {
           links: extractWikilinks(raw ?? ""),
           contentSha256,
           metadataSha256,
+          readError,
+          parseError,
+          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
         });
       } else if (type === "change") {
         const relationForm = this.relationForm(file, fm, ["chapter", "characters", "prior"]);
@@ -521,6 +584,9 @@ export class NovelRepository {
           links: extractWikilinks(raw ?? ""),
           contentSha256,
           metadataSha256,
+          readError,
+          parseError,
+          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
         });
       }
     }));

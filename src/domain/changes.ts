@@ -54,6 +54,9 @@ export interface ChangeRecord {
   mtime: number;
   contentSha256?: string;
   metadataSha256?: string;
+  readError?: string;
+  parseError?: string;
+  fileCreatedTime?: number;
 }
 
 function sameReference(reference: string | undefined, pathOrName: string): boolean {

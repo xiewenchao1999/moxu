@@ -55,6 +55,9 @@ import { resolveWritingModeFocus, shouldRestoreWritingFocus } from "./src/ui/foc
 import { sha256Hex } from "./src/knowledge/sha256";
 import { chapterBoundaryMessage, findChangedChapters, revealAndActivateLeaf, selectionDraft, type ChapterVersionSnapshot } from "./src/ui/interaction-model";
 import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings, type ReaderPrefs, type ViewPrefs } from "./src/domain/settings";
+import { PluginDataStore } from "./src/vault/plugin-data-store";
+import { ReviewReceiptStore } from "./src/vault/review-receipt-store";
+import { normalizeReviewReceipts, type ReviewReceipts } from "./src/domain/review-fingerprint";
 
 /** 校对忽略项只接受非空字符串，并限制总量，避免 data.json 被异常数据撑大。 */
 function normalizeIgnoreKeys(value: unknown): string[] {
@@ -108,6 +111,10 @@ export default class MoxuPlugin extends Plugin {
   private wordQueues = new Map<string, Promise<void>>();
   private snapshotGate = new SnapshotGate();
   private settingsWarning?: string;
+  /** FR-27：所有 data.json 更新共用安全读取、损坏禁写与串行合并队列。 */
+  readonly pluginData = new PluginDataStore(this);
+  readonly reviewReceipts = new ReviewReceiptStore(this.pluginData);
+  reviewReceiptData: ReviewReceipts = {};
   /** 写作历史是派生数据，存放在插件 data.json，可删除重建。 */
   writingHistory: WritingHistory = {};
   /** 校对忽略项同样是派生数据，键由“路径+规则+片段”组成。 */
@@ -266,29 +273,30 @@ export default class MoxuPlugin extends Plugin {
   }
 
   async loadSettings() {
-    let saved: unknown = null;
+    let data: Record<string, unknown> = {};
     try {
-      saved = await this.loadData();
+      data = await this.pluginData.read();
+      this.settingsWarning = undefined;
     } catch (error) {
       this.settingsWarning = `墨序设置读取失败，已临时使用默认值；原 data.json 未被覆盖。请检查文件权限或修复后重载：${error instanceof Error ? error.message : String(error)}`;
       console.error("Moxu: settings load failed; using defaults", error);
     }
-    this.settings = normalizeSettings(saved);
-    const data = saved && typeof saved === "object" && !Array.isArray(saved)
-      ? saved as Record<string, unknown>
-      : {};
+    this.settings = normalizeSettings(data);
     // 历史与忽略项都是派生数据：结构损坏时归零，不让读取失败影响插件启动。
     this.writingHistory = normalizeWritingHistory(data.writingHistory);
     this.proofreadIgnores = new Set(normalizeIgnoreKeys(data.proofreadIgnores));
     this.sensitiveIgnored = new Set(normalizeSensitiveIgnored(data.sensitiveIgnored));
+    this.reviewReceiptData = normalizeReviewReceipts(data.reviewReceipts);
   }
 
   async saveSettings() {
-    await this.saveData({
-      ...this.settings,
-      writingHistory: this.writingHistory,
-      proofreadIgnores: [...this.proofreadIgnores],
-      sensitiveIgnored: [...this.sensitiveIgnored],
+    await this.pluginData.update((draft) => {
+      // 保留最新原始对象中的未知字段与外部写入；只覆盖本插件负责的既有键。
+      Object.assign(draft, this.settings, {
+        writingHistory: this.writingHistory,
+        proofreadIgnores: [...this.proofreadIgnores],
+        sensitiveIgnored: [...this.sensitiveIgnored],
+      });
     });
   }
 

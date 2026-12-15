@@ -22,6 +22,7 @@ function scanRepo(paths: Record<string, string>, options: {
   }]));
   const vault = {
     getMarkdownFiles: () => [...files.values()],
+    getFileByPath: (path: string) => files.get(path),
     read: async (file: ScanFile) => {
       await options.delayRead?.(file.path);
       return paths[file.path];
@@ -184,6 +185,38 @@ prior: ["[[书/变化/前因#原因|旧称]]"]
     expect(snapshot.chapters[0].readError).toMatch(/读取期间/);
     expect(snapshot.chapters[0].mtime).toBe(1);
     expect(files.get(chapterPath)!.stat.mtime).toBe(11);
+  });
+
+  it("FR-26: keeps parse/read diagnostics for entities, changes, threads and arcs without changing chapter invalid issues", async () => {
+    const { repo } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      "书/正文/章.md": "---\ntype: chapter\n---\n正文\n",
+      "书/人物/坏.md": "---\ntype: character\nstate: [broken\n---\n",
+      "书/变化/坏.md": "---\ntype: change\nchoice: [broken\n---\n",
+      "书/伏笔/坏.md": "---\ntype: foreshadow\nstatus: [broken\n---\n",
+      "书/卷弧/坏.md": "---\ntype: arc\ngoal: [broken\n---\n",
+    });
+    const snapshot = await repo.loadSnapshot({ ...project, chapterFolder: "书/正文" }, true, true);
+    expect(snapshot.invalid).toHaveLength(0);
+    expect(snapshot.entities[0].parseError).toContain("YAML");
+    expect(snapshot.changes[0].parseError).toContain("YAML");
+    expect(snapshot.threads[0].parseError).toContain("YAML");
+    expect(snapshot.arcs[0].parseError).toContain("YAML");
+    expect(snapshot.chapters[0].bodySha256).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(snapshot.chapters[0].fileCreatedTime).toBeUndefined();
+  });
+
+  it("FR-27/28: readLatestNote uses vault.read and returns current raw text plus finite ctime", async () => {
+    const chapterPath = "书/正文/章.md";
+    const { repo, files } = scanRepo({
+      [project.path]: "---\ntype: project\n---\n",
+      [chapterPath]: "---\ntype: chapter\n---\n最新正文\n",
+    });
+    files.get(chapterPath)!.stat = { mtime: 1, size: 1, ctime: 42 } as never;
+    const latest = await repo.readLatestNote(chapterPath);
+    expect(latest?.raw).toContain("最新正文");
+    expect(latest?.fileCreatedTime).toBe(42);
+    await expect(repo.readLatestNote("missing.md")).resolves.toBeUndefined();
   });
 
   it("does not mistake a project changed during read for a deleted project", async () => {
