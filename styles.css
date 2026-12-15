@@ -6066,6 +6066,23 @@ body,
     padding: 0 0 4px;
     line-height: 16px;
   }
+
+  /* D-06：宿主 button/select 默认 30px 高会把第一行撑到 30，
+     这里按 §7.2 把子控件压到 28 以内（写作模式 28 / 图标 26 / 下拉 26），保持 8+28+20=56。 */
+  .moxu-view .moxu-title-row .moxu-button {
+    height: 28px;
+    min-height: 28px;
+  }
+
+  .moxu-view .moxu-title-row .moxu-icon-button {
+    height: 26px;
+    min-height: 26px;
+  }
+
+  .moxu-view .moxu-title-row .moxu-project-select {
+    height: 26px;
+    min-height: 26px;
+  }
 }
 
 .moxu-view .moxu-footer {
