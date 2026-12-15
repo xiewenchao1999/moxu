@@ -1,0 +1,290 @@
+[
+  {
+    "file": "dark-1440-write.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 1440,
+    "page": "write",
+    "pane": 1440,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-1440-plan.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 1440,
+    "page": "plan",
+    "pane": 1440,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-1440-bible.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 1440,
+    "page": "bible",
+    "pane": 1440,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-1440-project.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 1440,
+    "page": "project",
+    "pane": 1440,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-1024-write.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 1024,
+    "page": "write",
+    "pane": 1024,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-1024-plan.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 1024,
+    "page": "plan",
+    "pane": 1024,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-1024-bible.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 1024,
+    "page": "bible",
+    "pane": 1024,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-1024-project.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 1024,
+    "page": "project",
+    "pane": 1024,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-720-write.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 720,
+    "page": "write",
+    "pane": 720,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-720-plan.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 720,
+    "page": "plan",
+    "pane": 720,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-720-bible.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 720,
+    "page": "bible",
+    "pane": 720,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-720-project.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 720,
+    "page": "project",
+    "pane": 720,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-380-write.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 380,
+    "page": "write",
+    "pane": 380,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-380-plan.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 380,
+    "page": "plan",
+    "pane": 380,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-380-bible.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 380,
+    "page": "bible",
+    "pane": 380,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "dark-380-project.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark",
+    "width": 380,
+    "page": "project",
+    "pane": 380,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-1440-write.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 1440,
+    "page": "write",
+    "pane": 1440,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-1440-plan.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 1440,
+    "page": "plan",
+    "pane": 1440,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-1440-bible.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 1440,
+    "page": "bible",
+    "pane": 1440,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-1440-project.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 1440,
+    "page": "project",
+    "pane": 1440,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-1024-write.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 1024,
+    "page": "write",
+    "pane": 1024,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-1024-plan.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 1024,
+    "page": "plan",
+    "pane": 1024,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-1024-bible.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 1024,
+    "page": "bible",
+    "pane": 1024,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-1024-project.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 1024,
+    "page": "project",
+    "pane": 1024,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-720-write.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 720,
+    "page": "write",
+    "pane": 720,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-720-plan.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 720,
+    "page": "plan",
+    "pane": 720,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-720-bible.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 720,
+    "page": "bible",
+    "pane": 720,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-720-project.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 720,
+    "page": "project",
+    "pane": 720,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-380-write.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 380,
+    "page": "write",
+    "pane": 380,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-380-plan.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 380,
+    "page": "plan",
+    "pane": 380,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-380-bible.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 380,
+    "page": "bible",
+    "pane": 380,
+    "tabs": 5,
+    "overflow": 0
+  },
+  {
+    "file": "light-380-project.png",
+    "theme": "mod-linux is-frameless is-hidden-frameless is-focused obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light",
+    "width": 380,
+    "page": "project",
+    "pane": 380,
+    "tabs": 5,
+    "overflow": 0
+  }
+]
