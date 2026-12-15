@@ -6152,12 +6152,25 @@ body,
   flex: 0 1 280px;
   width: 280px;
   max-width: 280px;
-  min-width: 130px;
+  /* F-01：561 临界按复核建议留 2px 余量，避免不同字体度量下 0–1px 溢出。 */
+  min-width: 128px;
 }
 
 /* 密度分段不再用 auto 外边距把后续动作推到页右端（D-04）。 */
 .moxu-view .moxu-plan-tools > .moxu-density {
   margin-left: 0;
+}
+
+/* F-01：561–711 面板保持单行，让搜索框先收缩（≥128）而不是换行；≤560 仍按原规则折行。 */
+@container moxu (min-width: 561px) {
+  .moxu-view .moxu-plan-tools {
+    flex-wrap: nowrap;
+  }
+
+  /* nowrap 后只有搜索框参与收缩，动作按钮/分段/下拉不压缩，避免文字折行把 36 撑高。 */
+  .moxu-view .moxu-plan-tools > :not(.moxu-search) {
+    flex-shrink: 0;
+  }
 }
 
 /* R-01：≥701 把数字行移到「网格 + 图例」右侧，占满剩余宽度、可折行、垂直居中。 */
