@@ -3532,15 +3532,17 @@ body,
 
 .moxu-thread-board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(200px, 1fr));
-  gap: var(--moxu-space-3);
+  /* D-02：701–900 按可用宽三等分；≥901 与 ≤700 由本文件末尾的容器查询收敛。 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
   align-items: start;
   overflow-x: auto;
+  overscroll-behavior: contain;
   padding-bottom: var(--moxu-space-2);
 }
 
 .moxu-thread-column {
-  min-width: 200px;
+  min-width: 0;
   padding: var(--moxu-space-2);
   border: 1px dashed transparent;
   border-radius: var(--moxu-radius-panel);
@@ -3578,7 +3580,6 @@ body,
 .moxu-welcome-format { display: inline-block; margin-left: var(--moxu-space-2); }
 
 @media (max-width: 700px) {
-  .moxu-thread-board { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
   .moxu-writing-history-body { font-size: var(--moxu-fs-xs); }
 }
 
@@ -5190,8 +5191,11 @@ body,
   max-height: 86vh;
 }
 
+/* R-02 / K10：新建与接管作品 640；视口 <672 时按 100vw−32 收缩。 */
 .modal.moxu-project-modal {
+  width: min(640px, calc(100vw - 32px));
   max-width: min(640px, calc(100vw - 32px));
+  max-height: min(86vh, calc(100vh - 48px));
 }
 
 .modal.moxu-layout-modal {
@@ -6038,5 +6042,176 @@ body,
 .moxu-view.moxu-view,
 .workspace-leaf-content .view-content.moxu-view {
   padding: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   v0.3.9：D-02 / D-04 / D-05 与 R-01 / R-03 的样式收敛。
+   D-01 已删除 Header 的「章节 / 今日」统计卡（DOM 在 src/ui/view.ts），
+   R-02 的宽度规则在弹窗段原地补齐；这里只放盒模型、看板、工具条与热力图。
+   --------------------------------------------------------------------------- */
+
+/* D-05 / K4：≥701 Header 56 = 上内边距 8 + 第一行 28 + 第二行 20，无边框；
+   Tabs 34 已含 1px 下边框；Footer 26 含 1px 上边框；全部 border-box。 */
+@container moxu (min-width: 701px) {
+  .moxu-view .moxu-header,
+  .moxu-view:not(.moxu-view-sidebar) .moxu-header {
+    padding: 8px 12px 0;
+  }
+
+  .moxu-view .moxu-title-row {
+    min-height: 28px;
+  }
+
+  .moxu-view .moxu-goal-row {
+    padding: 0 0 4px;
+    line-height: 16px;
+  }
+}
+
+.moxu-view .moxu-footer {
+  box-sizing: border-box;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 12px;
+  border-top: 1px solid var(--moxu-line);
+  line-height: 16px;
+}
+
+.moxu-view .moxu-footer > span {
+  line-height: 16px;
+}
+
+/* H4：Footer 文本按钮视觉 24，命中区 24，不撑高 26 的固定区。 */
+.moxu-view .moxu-footer .moxu-link {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  line-height: 16px;
+}
+
+/* 无目标时第二行的「未设目标」文本按钮：不撑高 20 的行，命中仍 24。 */
+.moxu-view .moxu-goal-row .moxu-link {
+  position: relative;
+  display: inline-block;
+  height: 16px;
+  line-height: 16px;
+  padding: 0;
+}
+
+.moxu-view .moxu-goal-row .moxu-link::before {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+
+/* D-02 / K12：≥901 三列等宽 240–360、间距 16、左对齐，超出留白在最右。 */
+@container moxu (min-width: 901px) {
+  .moxu-view .moxu-thread-board {
+    grid-template-columns: repeat(3, minmax(240px, 360px));
+    justify-content: start;
+  }
+}
+
+/* D-02：≤700 固定 240 + 横向滚动（替代原按视口的 @media 规则）。 */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-thread-board {
+    grid-template-columns: repeat(3, 240px);
+  }
+}
+
+/* D-04 / K8：搜索框上限 280、标题不拉伸、间距 8、动作组不贴页右。 */
+.moxu-view .moxu-plan-tools {
+  gap: 8px;
+}
+
+.moxu-view .moxu-plan-tools > .moxu-toolbar-title {
+  flex: 0 0 auto;
+  margin: 2px 0 4px;
+}
+
+.moxu-view .moxu-plan-tools > .moxu-search {
+  flex: 0 1 280px;
+  width: 280px;
+  max-width: 280px;
+  min-width: 130px;
+}
+
+/* 密度分段不再用 auto 外边距把后续动作推到页右端（D-04）。 */
+.moxu-view .moxu-plan-tools > .moxu-density {
+  margin-left: 0;
+}
+
+/* R-01：≥701 把数字行移到「网格 + 图例」右侧，占满剩余宽度、可折行、垂直居中。 */
+@container moxu (min-width: 701px) {
+  .moxu-view .moxu-writing-history-body {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 8px;
+    align-items: start;
+  }
+
+  /* 说明段落整行。 */
+  .moxu-view .moxu-writing-history-body > p {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  /* 7 天 / 30 天切换：网格上方，左对齐。 */
+  .moxu-view .moxu-heatmap-range {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0;
+  }
+
+  /* 网格 + 图例：切换下方，左对齐；在 68px 行内垂直居中。 */
+  .moxu-view .moxu-heatmap {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: center;
+    margin: 0;
+  }
+
+  /* 数字行：网格右侧，占满剩余宽度，可折行，垂直居中。 */
+  .moxu-view .moxu-heatmap-numbers {
+    grid-column: 2;
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    gap: 4px 16px;
+    min-height: 68px;
+    align-self: stretch;
+    max-width: none;
+    margin: 0;
+    line-height: 16px;
+  }
+
+  .moxu-view .moxu-heatmap-numbers .moxu-heatmap-stat {
+    white-space: nowrap;
+  }
+}
+
+/* R-01：图例与网格最后一行底对齐；11px 辅助文字用 --text-muted。 */
+.moxu-view .moxu-heatmap {
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.moxu-view .moxu-heatmap-legend {
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* R-03 / K11：出场表横向滚动的边界，列宽与 sticky 层级不变。 */
+.moxu-view .moxu-cast-table-wrap {
+  overscroll-behavior: contain;
 }
 

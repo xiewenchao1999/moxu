@@ -1058,7 +1058,7 @@ export class MoxuView extends ItemView {
     const snapshot = this.plugin.snapshot!;
     const project = this.plugin.currentProject!;
     const arcs = snapshot.arcs;
-    const toolbar = parent.createDiv({ cls: "moxu-toolbar" });
+    const toolbar = parent.createDiv({ cls: "moxu-toolbar moxu-plan-tools" });
     toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "规划" });
     const search = toolbar.createEl("input", {
       cls: "moxu-input moxu-search",

@@ -166,6 +166,8 @@ export class ProjectModal extends Modal {
 
   override onOpen() {
     const { contentEl, titleEl } = this;
+    // R-02 / K10：新建与接管作品共用 640 宽（styles.css 的 .moxu-project-modal）。
+    this.modalEl.addClass("moxu-project-modal");
     this.autoPickChapterFolder();
     this.initialDraft = this.draftSignature();
     guardDraftClose(this, () => this.draftSignature() !== this.initialDraft, () => this.saving);
