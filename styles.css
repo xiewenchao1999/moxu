@@ -6161,13 +6161,14 @@ body,
   margin-left: 0;
 }
 
-/* F-01：561–711 面板保持单行，让搜索框先收缩（≥128）而不是换行；≤560 仍按原规则折行。 */
-@container moxu (min-width: 561px) {
+/* F-01 / D-08：自 701 起才强制单行，让搜索框先收缩（≥128）；
+   561–700 与 ≤560 保持折行，避免窄档把「新建章节 / ⋯」挤出页右。 */
+@container moxu (min-width: 701px) {
   .moxu-view .moxu-plan-tools {
     flex-wrap: nowrap;
   }
 
-  /* nowrap 后只有搜索框参与收缩，动作按钮/分段/下拉不压缩，避免文字折行把 36 撑高。 */
+  /* nowrap 后只有搜索框参与收缩，动作按钮/分段/下拉不压缩，避免文字折行把单行撑高。 */
   .moxu-view .moxu-plan-tools > :not(.moxu-search) {
     flex-shrink: 0;
   }
