@@ -28,7 +28,7 @@ describe("D-07：退出写作模式后退出条不重建", () => {
     expect(start).toBeGreaterThan(-1);
     const body = NV.slice(start, NV.indexOf("public focusExitBar", start));
     expect(body.indexOf("this.render();")).toBeGreaterThan(-1);
-    expect(body.lastIndexOf('.moxu-exit-bar")?.remove();')).toBeGreaterThan(body.indexOf("this.render();"));
+    expect(body.lastIndexOf("this.removeWritingModeBars();")).toBeGreaterThan(body.indexOf("this.render();"));
   });
 });
 
@@ -45,10 +45,11 @@ describe("D-06：≥701 第一行子控件压到 28 以内", () => {
   });
 });
 
-describe("F-01：561–711 规划工具条单行", () => {
-  it("≥561 nowrap，搜索先收缩；≤560 保持折行", () => {
-    expect(N).toContain("@container moxu (min-width: 561px) { .moxu-view .moxu-plan-tools { flex-wrap: nowrap; }");
+describe("F-01：规划工具条单行（v0.3.11 起阈值 701）", () => {
+  it("≥701 nowrap，搜索先收缩；≤700 保持折行", () => {
+    expect(N).toContain("@container moxu (min-width: 701px) { .moxu-view .moxu-plan-tools { flex-wrap: nowrap; }");
     expect(N).toContain(".moxu-view .moxu-plan-tools > :not(.moxu-search) { flex-shrink: 0; }");
+    expect(N).not.toContain("@container moxu (min-width: 561px) { .moxu-view .moxu-plan-tools { flex-wrap: nowrap; }");
     expect(N).not.toContain(".moxu-view .moxu-plan-tools { flex-wrap: wrap; }");
     expect(N).toContain(".moxu-view .moxu-plan-tools > .moxu-search { flex: 0 1 280px; width: 280px; max-width: 280px; min-width: 128px; }");
   });
