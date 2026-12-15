@@ -13,30 +13,17 @@
    --------------------------------------------------------------------------- */
 body,
 .moxu-view {
+  --moxu-fs-xs: clamp(11px, calc(var(--moxu-fs-base) * 11 / 13), 14.85px);
+  --moxu-fs-sm: clamp(12px, calc(var(--moxu-fs-base) * 12 / 13), 16.2px);
   --moxu-fs-base: var(--font-ui-small, 13px);
-  --moxu-fs-9: clamp(9px, calc(var(--moxu-fs-base) * 9 / 13), 12.15px);
-  --moxu-fs-10: clamp(10px, calc(var(--moxu-fs-base) * 10 / 13), 13.5px);
-  --moxu-fs-11: clamp(11px, calc(var(--moxu-fs-base) * 11 / 13), 14.85px);
-  --moxu-fs-12: clamp(12px, calc(var(--moxu-fs-base) * 12 / 13), 16.2px);
-  --moxu-fs-13: clamp(13px, calc(var(--moxu-fs-base) * 13 / 13), 17.55px);
-  --moxu-fs-14: clamp(14px, calc(var(--moxu-fs-base) * 14 / 13), 18.9px);
-  --moxu-fs-15: clamp(15px, calc(var(--moxu-fs-base) * 15 / 13), 20.25px);
-  --moxu-fs-16: clamp(16px, calc(var(--moxu-fs-base) * 16 / 13), 21.6px);
-  --moxu-fs-17: clamp(17px, calc(var(--moxu-fs-base) * 17 / 13), 22.95px);
-  --moxu-fs-18: clamp(18px, calc(var(--moxu-fs-base) * 18 / 13), 24.3px);
-  --moxu-fs-20: clamp(20px, calc(var(--moxu-fs-base) * 20 / 13), 27px);
-  --moxu-fs-21: clamp(21px, calc(var(--moxu-fs-base) * 21 / 13), 28.35px);
-  --moxu-fs-22: clamp(22px, calc(var(--moxu-fs-base) * 22 / 13), 29.7px);
-  --moxu-fs-25: clamp(25px, calc(var(--moxu-fs-base) * 25 / 13), 33.75px);
-  --moxu-fs-28: clamp(28px, calc(var(--moxu-fs-base) * 28 / 13), 37.8px);
+  --moxu-fs-md: clamp(14px, calc(var(--moxu-fs-base) * 14 / 13), 18.9px);
+  --moxu-fs-lg: clamp(16px, calc(var(--moxu-fs-base) * 16 / 13), 21.6px);
+  --moxu-fs-xl: clamp(18px, calc(var(--moxu-fs-base) * 18 / 13), 24.3px);
+  --moxu-fs-2xl: clamp(22px, calc(var(--moxu-fs-base) * 22 / 13), 29.7px);
 
-  --moxu-radius-badge: max(4px, var(--radius-s, 4px));
-  --moxu-radius-option: max(5px, var(--radius-s, 5px));
-  --moxu-radius-row: max(7px, var(--radius-s, 7px));
-  --moxu-radius-sm: max(8px, var(--radius-m, 8px));
-  --moxu-radius-md: max(9px, var(--radius-m, 9px));
-  --moxu-radius: max(12px, var(--radius-l, 12px));
-  --moxu-radius-lg: max(14px, var(--radius-l, 14px));
+  --moxu-radius-control: max(7px, var(--radius-s, 7px));
+  --moxu-radius-panel: max(9px, var(--radius-m, 9px));
+  --moxu-radius-hero: max(14px, var(--radius-l, 14px));
 }
 
 .moxu-view {
@@ -48,7 +35,7 @@ body,
   color: var(--text-normal);
   background: var(--background-secondary);
   font-family: var(--font-interface);
-  font-size: var(--moxu-fs-13);
+  font-size: var(--moxu-fs-base);
   line-height: 1.55;
 }
 
@@ -92,11 +79,11 @@ body,
   border: 0;
   background: transparent;
   color: var(--text-normal);
-  font-size: var(--moxu-fs-15);
+  font-size: var(--moxu-fs-md);
   font-weight: 650;
   letter-spacing: -0.01em;
   padding: 3px 22px 3px 4px;
-  border-radius: var(--moxu-radius-row);
+  border-radius: var(--moxu-radius-control);
 }
 
 :is(.moxu-view, .modal) .moxu-project-select:hover,
@@ -115,7 +102,7 @@ body,
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: var(--moxu-radius-row);
+  border-radius: var(--moxu-radius-control);
   color: var(--text-muted);
   background: transparent;
   box-shadow: none;
@@ -131,32 +118,6 @@ body,
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-}
-
-:is(.moxu-view, .modal) .moxu-stats {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 12px 0 11px;
-}
-
-:is(.moxu-view, .modal) .moxu-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 48px;
-}
-
-:is(.moxu-view, .modal) .moxu-stat > span {
-  color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
-  letter-spacing: 0.08em;
-}
-
-:is(.moxu-view, .modal) .moxu-stat strong {
-  font-size: var(--moxu-fs-13);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 :is(.moxu-view, .modal) .moxu-goal {
@@ -201,7 +162,7 @@ body,
   padding: 6px 10px;
   border: 0;
   border-bottom: 2px solid transparent;
-  border-radius: var(--moxu-radius-sm) var(--moxu-radius-sm) 0 0;
+  border-radius: var(--moxu-radius-panel) var(--moxu-radius-panel) 0 0;
   color: var(--text-muted);
   background: transparent;
   box-shadow: none;
@@ -235,7 +196,7 @@ body,
   border-radius: 99px;
   background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -276,10 +237,10 @@ body,
   height: 32px;
   padding: 4px 10px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
   color: var(--text-normal);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
 }
 
 :is(.moxu-view, .modal) .moxu-button {
@@ -290,11 +251,11 @@ body,
   min-height: 32px;
   padding: 4px 10px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
   color: var(--text-normal);
   box-shadow: none;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   white-space: nowrap;
 }
 
@@ -305,7 +266,7 @@ body,
 :is(.moxu-view, .modal) .moxu-toolbar-title {
   flex: 1;
   margin: 4px 0 8px;
-  font-size: var(--moxu-fs-14);
+  font-size: var(--moxu-fs-md);
   line-height: 1.5;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -325,7 +286,7 @@ body,
   gap: 8px;
   padding: 13px 13px 12px 8px;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
   background: var(--background-primary);
   cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
@@ -358,7 +319,7 @@ body,
 :is(.moxu-view, .modal) .moxu-chapter-index {
   color: var(--text-faint);
   font-family: var(--font-monospace);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -379,7 +340,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-chapter h3 {
   margin: 0;
-  font-size: var(--moxu-fs-14);
+  font-size: var(--moxu-fs-md);
   line-height: 1.5;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -388,7 +349,7 @@ body,
 :is(.moxu-view, .modal) .moxu-chapter-outline-button {
   flex: 0 0 auto;
   padding: 0 2px;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   white-space: nowrap;
 }
 
@@ -401,7 +362,7 @@ body,
   background: transparent;
   color: var(--text-muted);
   box-shadow: none;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.4;
 }
 
@@ -431,7 +392,7 @@ body,
   gap: 4px 10px;
   margin-top: 6px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.5;
 }
 
@@ -440,7 +401,7 @@ body,
   margin: 8px 0 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   line-height: 1.7;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -459,7 +420,7 @@ body,
   padding-left: 9px;
   border-left: 2px solid var(--background-modifier-border);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.6;
 }
 
@@ -481,7 +442,7 @@ body,
   border-top: 1px solid var(--background-modifier-border);
   color: var(--text-muted);
   background: var(--background-primary);
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.4;
 }
 
@@ -506,7 +467,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-footer .moxu-link {
   flex: 0 0 auto;
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-welcome {
@@ -527,16 +488,16 @@ body,
   height: 52px;
   margin-bottom: 16px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius-lg);
+  border-radius: var(--moxu-radius-hero);
   color: var(--text-normal);
   background: var(--background-primary);
   font-family: var(--font-serif, serif);
-  font-size: var(--moxu-fs-25);
+  font-size: var(--moxu-fs-2xl);
 }
 
 :is(.moxu-view, .modal) .moxu-welcome h1 {
   margin: 0 0 10px;
-  font-size: var(--moxu-fs-20);
+  font-size: var(--moxu-fs-2xl);
   font-weight: 650;
   letter-spacing: -0.02em;
 }
@@ -567,7 +528,7 @@ body,
   gap: 5px;
   margin-top: 24px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-empty {
@@ -580,13 +541,13 @@ body,
 :is(.moxu-view, .modal) .moxu-empty h3 {
   margin: 10px 0 6px;
   color: var(--text-normal);
-  font-size: var(--moxu-fs-14);
+  font-size: var(--moxu-fs-md);
 }
 
 :is(.moxu-view, .modal) .moxu-empty p {
   max-width: 340px;
   margin: 0 auto;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.8;
 }
 
@@ -616,21 +577,21 @@ body,
 :is(.moxu-view, .modal) .moxu-section-heading h2 {
   flex: 1;
   margin: 4px 0;
-  font-size: var(--moxu-fs-13);
+  font-size: var(--moxu-fs-base);
 }
 
 :is(.moxu-view, .modal) .moxu-card {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
   background: var(--background-primary);
 }
 
 :is(.moxu-view, .modal) .moxu-card h3 {
   margin: 0 0 8px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -655,7 +616,7 @@ body,
   white-space: normal;
   padding: 7px 3px;
   border: 0;
-  border-radius: var(--moxu-radius-row);
+  border-radius: var(--moxu-radius-control);
   background: transparent;
   box-shadow: none;
   text-align: left;
@@ -687,12 +648,12 @@ body,
 }
 
 :is(.moxu-view, .modal) .moxu-entity-body strong {
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
 }
 
 :is(.moxu-view, .modal) .moxu-entity-body > span {
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.6;
 }
 
@@ -720,12 +681,12 @@ body,
 
 :is(.moxu-view, .modal) .moxu-craft-row > span {
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-craft-row p {
   margin: 0;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-premise {
@@ -736,13 +697,13 @@ body,
   padding: 10px 12px;
   border-left: 2px solid var(--text-accent);
   background: var(--background-primary);
-  border-radius: 0 var(--moxu-radius-sm) var(--moxu-radius-sm) 0;
+  border-radius: 0 var(--moxu-radius-panel) var(--moxu-radius-panel) 0;
 }
 
 :is(.moxu-view, .modal) .moxu-premise > span,
 :is(.moxu-view, .modal) .moxu-bible-group > h3 {
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -769,20 +730,20 @@ body,
 
 :is(.moxu-view, .modal) .moxu-arc-head .moxu-link:first-child {
   color: var(--text-normal);
-  font-size: var(--moxu-fs-13);
+  font-size: var(--moxu-fs-base);
   font-weight: 650;
 }
 
 :is(.moxu-view, .modal) .moxu-arc-head .moxu-link:last-child {
   margin-left: auto;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-arc-goal {
   margin: 0 0 7px;
   padding: 0 4px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.65;
 }
 
@@ -799,7 +760,7 @@ body,
   gap: 6px;
   padding: 9px 10px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius-md);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
 }
 
@@ -823,7 +784,7 @@ body,
 :is(.moxu-view, .modal) .moxu-outline-title h3 {
   min-width: 0;
   margin: 0;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -835,7 +796,7 @@ body,
   justify-content: flex-end;
   gap: 6px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-outline-badges .is-ready {
@@ -847,7 +808,7 @@ body,
   margin: 5px 0 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.6;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -856,7 +817,7 @@ body,
 :is(.moxu-view, .modal) .moxu-outline-actions .moxu-button {
   min-height: 26px;
   padding: 3px 8px;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-bible-group {
@@ -871,7 +832,7 @@ body,
   padding: 10px 11px;
   margin-bottom: 7px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius-md);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
 }
 
@@ -884,19 +845,19 @@ body,
 
 :is(.moxu-view, .modal) .moxu-entity-title {
   color: var(--text-normal);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   font-weight: 650;
 }
 
 :is(.moxu-view, .modal) .moxu-entity-card-head .moxu-link:last-child {
   flex: 0 0 auto;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-entity-card > p {
   margin: 6px 0 0;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.65;
 }
 
@@ -908,7 +869,7 @@ body,
   padding-left: 8px;
   border-left: 2px solid var(--background-modifier-border);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.55;
 }
 
@@ -923,7 +884,7 @@ body,
   gap: 7px;
   margin-bottom: 10px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-change-filters select {
@@ -941,7 +902,7 @@ body,
   padding: 11px;
   border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--text-muted);
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
   background: var(--background-primary);
 }
 
@@ -960,7 +921,7 @@ body,
   flex: 1;
   min-width: 0;
   color: var(--text-normal);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   font-weight: 650;
   text-align: left;
 }
@@ -971,7 +932,7 @@ body,
   border-radius: 99px;
   background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-change-kind.is-actual {
@@ -989,7 +950,7 @@ body,
   min-width: 0;
   margin-top: 6px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-change-source > span,
@@ -1004,7 +965,7 @@ body,
   border-radius: 99px;
   background: var(--background-secondary);
   box-shadow: none;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   white-space: normal;
 }
 
@@ -1013,13 +974,13 @@ body,
   grid-template-columns: 62px minmax(0, 1fr);
   gap: 7px;
   margin-top: 7px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.65;
 }
 
 :is(.moxu-view, .modal) .moxu-change-detail > span {
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-change-detail p {
@@ -1030,7 +991,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-change-prior button,
 :is(.moxu-view, .modal) .moxu-change-actions button {
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-change-actions {
@@ -1046,13 +1007,13 @@ body,
 :is(.moxu-view, .modal) .moxu-change-context-group h4 {
   margin: 0 0 4px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   font-weight: 600;
 }
 
 :is(.moxu-view, .modal) .moxu-change-context-group > p {
   margin: 3px 0;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.6;
 }
 
@@ -1065,7 +1026,7 @@ body,
   padding: 11px;
   border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--text-warning);
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
   background: var(--background-primary);
 }
 
@@ -1085,7 +1046,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-thread-summary {
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.65;
 }
 
@@ -1104,11 +1065,11 @@ body,
 
 :is(.moxu-view, .modal) .moxu-thread-node > span {
   color: var(--text-muted);
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-thread-node button {
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-issue {
@@ -1117,7 +1078,7 @@ body,
   gap: 9px;
   padding: 11px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
   background: var(--background-primary);
 }
 
@@ -1135,7 +1096,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-issue-body p {
   margin: 0 0 7px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.7;
 }
 
@@ -1144,7 +1105,7 @@ body,
   flex-wrap: wrap;
   gap: 10px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-modal-note,
@@ -1183,7 +1144,7 @@ body,
   padding-bottom: 5px;
   border-bottom: 1px solid var(--background-modifier-border);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   letter-spacing: 0.04em;
 }
 
@@ -1217,15 +1178,15 @@ body,
   content: "旧";
   margin-left: 6px;
   padding: 0 5px;
-  border-radius: var(--moxu-radius-badge);
+  border-radius: var(--moxu-radius-control);
   background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-advanced-toggle {
   margin: 14px 0 4px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-value-editor {
@@ -1250,7 +1211,7 @@ body,
   border: 1px solid var(--background-modifier-border);
   border-radius: 99px;
   background: var(--background-primary);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-value-chip > span {
@@ -1289,7 +1250,7 @@ body,
   max-height: 132px;
   overflow-y: auto;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius-row);
+  border-radius: var(--moxu-radius-control);
   padding: 3px;
 }
 
@@ -1298,8 +1259,8 @@ body,
   align-items: center;
   gap: 7px;
   padding: 4px 6px;
-  border-radius: var(--moxu-radius-option);
-  font-size: var(--moxu-fs-11);
+  border-radius: var(--moxu-radius-control);
+  font-size: var(--moxu-fs-xs);
   cursor: pointer;
 }
 
@@ -1317,7 +1278,7 @@ body,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-value-add {
@@ -1361,7 +1322,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-thread-props {
   flex: 0 0 auto;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-reorder-list {
@@ -1369,7 +1330,7 @@ body,
   overflow-y: auto;
   margin: 12px 0;
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
 }
 
 :is(.moxu-view, .modal) .moxu-reorder-row {
@@ -1388,7 +1349,7 @@ body,
 :is(.moxu-view, .modal) .moxu-reorder-index {
   color: var(--text-muted);
   font-family: var(--font-monospace);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-reorder-actions {
@@ -1398,7 +1359,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-reorder-actions button {
   padding: 3px 7px;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   box-shadow: none;
 }
 
@@ -1414,7 +1375,7 @@ body,
   max-width: 118px;
   height: 26px;
   padding: 2px 4px;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-inline-outline {
@@ -1423,13 +1384,13 @@ body,
 
 :is(.moxu-view, .modal) .moxu-inline-outline .moxu-textarea {
   min-height: 56px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.6;
 }
 
 :is(.moxu-view, .modal) .moxu-inline-outline p {
   margin: 4px 0 0;
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-folder-candidates {
@@ -1438,7 +1399,7 @@ body,
   align-items: center;
   gap: 8px;
   margin: 2px 0 12px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) /* ---------------------------------------------------------------------------
@@ -1462,7 +1423,7 @@ body,
   gap: 3px 10px;
   padding: 5px 0 11px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1492,7 +1453,7 @@ body,
   gap: 8px;
   padding: 6px 11px;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
   background: var(--background-primary);
   color: var(--text-muted);
   box-shadow: 0 8px 18px -16px var(--background-modifier-box-shadow);
@@ -1507,7 +1468,7 @@ body,
   background: transparent;
   box-shadow: none;
   color: var(--text-normal);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
 }
 
 .moxu-lookup-input:focus {
@@ -1518,7 +1479,7 @@ body,
 :is(.moxu-view, .modal) .moxu-write-hero {
   padding: 15px 15px 14px;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius-lg);
+  border-radius: var(--moxu-radius-hero);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--text-accent) 4%, transparent), transparent 58%),
     var(--background-primary);
@@ -1562,7 +1523,7 @@ body,
   background: transparent;
   box-shadow: none;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-chapter-select:hover {
@@ -1573,7 +1534,7 @@ body,
   margin: 8px 0 6px;
   color: var(--text-normal);
   font-family: var(--font-text);
-  font-size: var(--moxu-fs-21);
+  font-size: var(--moxu-fs-2xl);
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.35;
@@ -1586,7 +1547,7 @@ body,
   flex-wrap: wrap;
   gap: 4px 10px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.6;
 }
 
@@ -1604,7 +1565,7 @@ body,
   gap: 6px;
   min-height: 34px;
   padding: 5px 12px;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
 }
 
 :is(.moxu-view, .modal) .moxu-write-grid {
@@ -1627,7 +1588,7 @@ body,
   min-width: 0;
   padding: 13px 14px;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
   background: var(--background-primary);
 }
 
@@ -1642,7 +1603,7 @@ body,
 :is(.moxu-view, .modal) .moxu-panel-head h3 {
   margin: 0;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   font-weight: 650;
   letter-spacing: 0.05em;
 }
@@ -1655,7 +1616,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-panel-actions .moxu-link,
 :is(.moxu-view, .modal) .moxu-panel-foot-link {
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-panel-foot-link {
@@ -1667,9 +1628,9 @@ body,
   margin: 0 0 10px;
   padding: 8px 10px;
   border-left: 2px solid color-mix(in srgb, var(--text-accent) 45%, transparent);
-  border-radius: 0 var(--moxu-radius-sm) var(--moxu-radius-sm) 0;
+  border-radius: 0 var(--moxu-radius-panel) var(--moxu-radius-panel) 0;
   background: var(--background-secondary);
-  font-size: var(--moxu-fs-13);
+  font-size: var(--moxu-fs-base);
   line-height: 1.75;
   cursor: text;
   overflow-wrap: anywhere;
@@ -1704,12 +1665,12 @@ body,
 
 :is(.moxu-view, .modal) .moxu-plan-row > span {
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-plan-row p {
   margin: 0;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -1720,7 +1681,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-previous-link {
   color: var(--text-normal);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   font-weight: 600;
 }
 
@@ -1730,7 +1691,7 @@ body,
   margin: 7px 0 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   line-height: 1.75;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
@@ -1739,14 +1700,14 @@ body,
 :is(.moxu-view, .modal) .moxu-subhead {
   margin: 9px 2px 3px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
 
 :is(.moxu-view, .modal) .moxu-ref {
   min-width: 0;
-  border-radius: var(--moxu-radius-md);
+  border-radius: var(--moxu-radius-panel);
 }
 
 :is(.moxu-view, .modal) .moxu-ref + .moxu-ref {
@@ -1764,7 +1725,7 @@ body,
   min-height: 0;
   padding: 7px 6px;
   border: 0;
-  border-radius: var(--moxu-radius-md);
+  border-radius: var(--moxu-radius-panel);
   background: transparent;
   box-shadow: none;
   line-height: 1.45;
@@ -1801,7 +1762,7 @@ body,
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -1811,7 +1772,7 @@ body,
   border-radius: 99px;
   background: color-mix(in srgb, var(--text-accent) 12%, transparent);
   color: var(--text-accent);
-  font-size: var(--moxu-fs-9);
+  font-size: var(--moxu-fs-xs);
   font-weight: 500;
 }
 
@@ -1819,7 +1780,7 @@ body,
   display: -webkit-box;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.55;
   overflow-wrap: anywhere;
   -webkit-line-clamp: 2;
@@ -1834,7 +1795,7 @@ body,
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
   gap: 4px 9px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-kv-label {
@@ -1843,7 +1804,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-kv-value {
   margin: 0;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -1853,10 +1814,10 @@ body,
   margin: 9px 0 0;
   padding: 8px 9px;
   overflow: auto;
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-secondary);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.75;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1867,13 +1828,13 @@ body,
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 8px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-thread-row {
   padding: 8px 9px;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   cursor: pointer;
 }
 
@@ -1895,7 +1856,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-thread-row-title {
   min-width: 0;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -1903,7 +1864,7 @@ body,
 :is(.moxu-view, .modal) .moxu-thread-row-text {
   margin: 5px 0 0;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.65;
 }
 
@@ -1911,7 +1872,7 @@ body,
   display: inline-block;
   margin-top: 5px;
   color: var(--text-accent);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-change-row {
@@ -1919,7 +1880,7 @@ body,
   align-items: center;
   gap: 8px;
   padding: 6px 7px;
-  border-radius: var(--moxu-radius-row);
+  border-radius: var(--moxu-radius-control);
   cursor: pointer;
 }
 
@@ -1929,7 +1890,7 @@ body,
 
 :is(.moxu-view, .modal) .moxu-change-row-title {
   min-width: 0;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   overflow-wrap: anywhere;
 }
 
@@ -1943,7 +1904,7 @@ body,
 :is(.moxu-view, .modal) .moxu-lookup-group h3 {
   margin: 0 0 5px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   font-weight: 650;
   letter-spacing: 0.06em;
 }
@@ -1951,7 +1912,7 @@ body,
 :is(.moxu-view, .modal) .moxu-result {
   padding: 9px 10px;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
 }
 
@@ -1968,20 +1929,20 @@ body,
 
 :is(.moxu-view, .modal) .moxu-result-head strong {
   min-width: 0;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   overflow-wrap: anywhere;
 }
 
 :is(.moxu-view, .modal) .moxu-result-kind {
   flex: 0 0 auto;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-result-text {
   margin: 5px 0 0;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.65;
 }
 
@@ -1989,7 +1950,7 @@ body,
   display: flex;
   gap: 12px;
   margin-top: 6px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 :is(.moxu-view, .modal) .moxu-bible-search-row {
@@ -1999,7 +1960,7 @@ body,
   margin: 0 0 12px;
   padding: 0 10px;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
   color: var(--text-muted);
 }
@@ -2024,7 +1985,7 @@ body,
   align-items: center;
   padding: 7px 2px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   font-weight: 650;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -2075,13 +2036,13 @@ body,
 
 :is(.moxu-view, .modal) .moxu-welcome h1 {
   font-family: var(--font-text);
-  font-size: var(--moxu-fs-22);
+  font-size: var(--moxu-fs-2xl);
 }
 
 :is(.moxu-view, .modal) .moxu-welcome-mark {
   width: 58px;
   height: 58px;
-  font-size: var(--moxu-fs-28);
+  font-size: var(--moxu-fs-2xl);
 }
 
 /* ---------------------------------------------------------------------------
@@ -2163,7 +2124,6 @@ body,
 
 @container moxu (max-width: 360px) {
   :is(.moxu-view, .modal) .moxu-header { padding: 13px 12px 8px; }
-  :is(.moxu-view, .modal) .moxu-stats { gap: 12px; }
   :is(.moxu-view, .modal) .moxu-goal { display: none; }
   :is(.moxu-view, .modal) .moxu-main { padding: 9px; }
   :is(.moxu-view, .modal) .moxu-footer > span { display: none; }
@@ -2190,7 +2150,7 @@ body,
   margin: 0 0 14px;
   padding: 11px 12px;
   border: 1px solid var(--text-warning);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--text-normal) 12%, transparent);
 }
@@ -2201,7 +2161,7 @@ body,
   margin: 0 0 14px;
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--text-accent) 45%, var(--moxu-line));
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: color-mix(in srgb, var(--text-accent) 7%, var(--background-primary));
 }
 :is(.moxu-view, .modal) .moxu-draft-recovery p { margin: 4px 0 8px; color: var(--text-muted); }
@@ -2210,18 +2170,18 @@ body,
   margin: 10px 0 16px;
   padding: 12px;
   border: 1px solid var(--text-warning);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: color-mix(in srgb, var(--text-warning) 8%, var(--background-primary));
 }
 
 :is(.moxu-view, .modal) .moxu-save-conflict > strong { color: var(--text-warning); }
 :is(.moxu-view, .modal) .moxu-save-conflict p { margin: 6px 0 9px; color: var(--text-muted); }
-:is(.moxu-view, .modal) .moxu-conflict-draft { font-family: var(--font-monospace); font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-conflict-draft { font-family: var(--font-monospace); font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-inline-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 7px; }
-:is(.moxu-view, .modal) .moxu-inline-save-status { min-height: 1.4em; margin: 5px 0 0; color: var(--text-muted); font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-inline-save-status { min-height: 1.4em; margin: 5px 0 0; color: var(--text-muted); font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-inline-save-status.is-error { color: var(--text-error); }
-:is(.moxu-view, .modal) .moxu-context-note { margin-left: auto; color: var(--text-faint); font-size: var(--moxu-fs-10); font-weight: 400; }
-:is(.moxu-view, .modal) .moxu-lookup-hint { margin: 10px 2px; font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-context-note { margin-left: auto; color: var(--text-faint); font-size: var(--moxu-fs-xs); font-weight: 400; }
+:is(.moxu-view, .modal) .moxu-lookup-hint { margin: 10px 2px; font-size: var(--moxu-fs-xs); }
 
 :is(.moxu-view, .modal) .moxu-companion-tabs {
   display: grid;
@@ -2231,9 +2191,9 @@ body,
 
 :is(.moxu-view, .modal) .moxu-companion-tabs .moxu-tab { min-width: 0; padding-inline: 4px; }
 :is(.moxu-view, .modal) .moxu-companion-back { display: flex; padding: 0 0 8px; }
-:is(.moxu-view, .modal) .moxu-companion-back .moxu-link { font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-companion-back .moxu-link { font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-companion-more { display: flex; flex-direction: column; gap: 12px; }
-:is(.moxu-view, .modal) .moxu-companion-more > p { margin: 0; font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-companion-more > p { margin: 0; font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-companion-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 :is(.moxu-view, .modal) .moxu-companion-tool {
   display: flex;
@@ -2243,7 +2203,7 @@ body,
   padding: 8px 9px;
   text-align: left;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
   box-shadow: none;
 }
@@ -2266,20 +2226,20 @@ body,
   min-width: 0;
   padding: 10px;
   border: 1px solid var(--moxu-line);
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
   background: var(--background-primary);
 }
 
 :is(.moxu-view, .modal) .moxu-outline-filters { display: grid; gap: 7px; }
 :is(.moxu-view, .modal) .moxu-outline-filters .moxu-search { width: 100%; }
 :is(.moxu-view, .modal) .moxu-outline-filter-arc { width: 100%; min-width: 0; }
-:is(.moxu-view, .modal) .moxu-outline-count { margin: 8px 2px 3px; font-size: var(--moxu-fs-10); }
+:is(.moxu-view, .modal) .moxu-outline-count { margin: 8px 2px 3px; font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-outline-list-scroll { min-height: 120px; }
 :is(.moxu-view, .modal) .moxu-outline-group { margin: 8px 0 0; padding: 0; border: 0; background: transparent; }
 :is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head { gap: 5px; padding: 5px 2px; flex-wrap: wrap; }
 :is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head h3,
-:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link:first-child { font-size: var(--moxu-fs-11); font-weight: 650; }
-:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link { font-size: var(--moxu-fs-10); }
+:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link:first-child { font-size: var(--moxu-fs-xs); font-weight: 650; }
+:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link { font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-outline-row {
   display: block;
   width: 100%;
@@ -2287,7 +2247,7 @@ body,
   padding: 7px 8px;
   text-align: left;
   border: 1px solid transparent;
-  border-radius: var(--moxu-radius-row);
+  border-radius: var(--moxu-radius-control);
   background: transparent;
   box-shadow: none;
 }
@@ -2295,20 +2255,20 @@ body,
 :is(.moxu-view, .modal) .moxu-outline-row.is-active { box-shadow: inset 2px 0 var(--text-accent); }
 :is(.moxu-view, .modal) .moxu-outline-row.is-selected { border-color: color-mix(in srgb, var(--text-accent) 45%, var(--moxu-line)); background: color-mix(in srgb, var(--text-accent) 9%, var(--background-primary)); }
 :is(.moxu-view, .modal) .moxu-outline-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
-:is(.moxu-view, .modal) .moxu-outline-title h3 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--moxu-fs-12); }
+:is(.moxu-view, .modal) .moxu-outline-title h3 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--moxu-fs-sm); }
 :is(.moxu-view, .modal) .moxu-outline-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--background-modifier-border); }
 :is(.moxu-view, .modal) .moxu-outline-dot.is-ready { background: var(--text-accent); }
-:is(.moxu-view, .modal) .moxu-outline-row-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; color: var(--text-muted); font-size: var(--moxu-fs-10); }
-:is(.moxu-view, .modal) .moxu-empty-inline { padding: 10px 4px; color: var(--text-muted); font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-outline-row-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; color: var(--text-muted); font-size: var(--moxu-fs-xs); }
+:is(.moxu-view, .modal) .moxu-empty-inline { padding: 10px 4px; color: var(--text-muted); font-size: var(--moxu-fs-xs); }
 
 :is(.moxu-view, .modal) .moxu-outline-detail { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-:is(.moxu-view, .modal) .moxu-outline-detail-head { padding: 13px 14px; border: 1px solid var(--moxu-line); border-radius: var(--moxu-radius); background: var(--background-primary); }
+:is(.moxu-view, .modal) .moxu-outline-detail-head { padding: 13px 14px; border: 1px solid var(--moxu-line); border-radius: var(--moxu-radius-hero); background: var(--background-primary); }
 :is(.moxu-view, .modal) .moxu-outline-detail-title { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-:is(.moxu-view, .modal) .moxu-outline-detail-title h2 { margin: 0; font-size: var(--moxu-fs-18); line-height: 1.35; }
+:is(.moxu-view, .modal) .moxu-outline-detail-title h2 { margin: 0; font-size: var(--moxu-fs-xl); line-height: 1.35; }
 :is(.moxu-view, .modal) .moxu-outline-detail-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
 :is(.moxu-view, .modal) .moxu-outline-detail-actions .moxu-button,
 :is(.moxu-view, .modal) .moxu-outline-detail-actions .mod-cta { margin: 0; }
-:is(.moxu-view, .modal) .moxu-outline-arc-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; color: var(--text-muted); font-size: var(--moxu-fs-11); }
+:is(.moxu-view, .modal) .moxu-outline-arc-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; color: var(--text-muted); font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-outline-arc-row select { max-width: 230px; }
 :is(.moxu-view, .modal) .moxu-outline-editor-card { border-left: 3px solid var(--text-accent); }
 :is(.moxu-view, .modal) .moxu-outline-editor-card .moxu-plan-outline { cursor: text; }
@@ -2348,7 +2308,8 @@ body,
   --moxu-space-5: 20px;
   --moxu-elev-1: 0 1px 2px color-mix(in srgb, var(--text-normal) 7%, transparent);
   --moxu-elev-2: 0 10px 26px -14px color-mix(in srgb, var(--text-normal) 20%, transparent);
-  --moxu-ring: 2px solid color-mix(in srgb, var(--text-accent) 60%, transparent);
+  /* F.5：焦点环令牌只在共享令牌块（:is(.moxu-view, .modal)）定义一次：
+     --moxu-ring 是完整阴影值（box-shadow 用），--moxu-ring-color 是颜色（outline 用）。 */
   --moxu-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -2368,7 +2329,7 @@ body,
   min-height: 34px;
   padding: 5px 10px;
   border-bottom: 0;
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
 }
 
 :is(.moxu-view, .modal) .moxu-tab.is-active {
@@ -2402,7 +2363,8 @@ body,
 }
 
 .moxu-view :focus-visible {
-  outline: var(--moxu-ring);
+  /* UI32-03：--moxu-ring 是阴影值，outline 必须用颜色令牌，否则整条声明被丢弃。 */
+  outline: 2px solid var(--moxu-ring-color, var(--background-modifier-border-focus));
   outline-offset: 1px;
 }
 
@@ -2445,10 +2407,6 @@ body,
     padding-inline: 9px;
   }
 
-  :is(.moxu-view, .modal) .moxu-stats {
-    gap: 14px;
-  }
-
   :is(.moxu-view, .modal) .moxu-write-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2461,10 +2419,6 @@ body,
 @container moxu (min-width: 701px) and (max-width: 900px) {
   :is(.moxu-view, .modal) .moxu-page {
     max-width: 900px;
-  }
-
-  :is(.moxu-view, .modal) .moxu-stats {
-    gap: 18px;
   }
 }
 
@@ -2524,11 +2478,7 @@ body,
 
 /* Narrow pane: the compact companion rules, now keyed to the view width. */
 @container moxu (max-width: 560px) {
-  :is(.moxu-view, .modal) .moxu-writing-button,
-  :is(.moxu-view, .modal) .moxu-stats {
-    display: none;
-  }
-
+  /* D-42：§3.1 规定「写作模式」只在 ≤430 收进 ⋯，431–560 仍保留可直接点击的入口。 */
   :is(.moxu-view, .modal) .moxu-open-main-button {
     display: inline-grid;
   }
@@ -2544,7 +2494,7 @@ body,
 }
   :is(.moxu-view, .modal) .moxu-project-select {
   max-width: 132px;
-  font-size: var(--moxu-fs-14);
+  font-size: var(--moxu-fs-md);
   padding-right: 15px;
 }
   :is(.moxu-view, .modal) .moxu-header-actions {
@@ -2553,9 +2503,6 @@ body,
   :is(.moxu-view, .modal) .moxu-icon-button {
   width: 26px;
   height: 26px;
-}
-  :is(.moxu-view, .modal) .moxu-stats {
-  display: none;
 }
   :is(.moxu-view, .modal) .moxu-tabs:not(.is-companion-tabs) {
   display: grid;
@@ -2570,8 +2517,8 @@ body,
   min-height: 32px;
   padding: 4px 2px;
   border: 0;
-  border-radius: var(--moxu-radius-row);
-  font-size: var(--moxu-fs-11);
+  border-radius: var(--moxu-radius-control);
+  font-size: var(--moxu-fs-xs);
 }
   :is(.moxu-view, .modal) .moxu-tab.is-active {
   background: color-mix(in srgb, var(--text-accent) 12%, transparent);
@@ -2596,21 +2543,21 @@ body,
   :is(.moxu-view, .modal) .moxu-toolbar-title {
   flex-basis: 100%;
   margin: 0 0 6px;
-  font-size: var(--moxu-fs-13);
+  font-size: var(--moxu-fs-base);
 }
   :is(.moxu-view, .modal) .moxu-chapter {
   grid-template-columns: 22px minmax(0, 1fr);
   padding: 10px 9px 9px 6px;
 }
   :is(.moxu-view, .modal) .moxu-chapter h3 {
-  font-size: var(--moxu-fs-13);
+  font-size: var(--moxu-fs-base);
 }
   :is(.moxu-view, .modal) .moxu-chapter-meta {
   gap: 3px 8px;
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
   :is(.moxu-view, .modal) .moxu-chapter-summary {
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.65;
 }
   :is(.moxu-view, .modal) .moxu-beats {
@@ -2632,11 +2579,11 @@ body,
 }
   :is(.moxu-view, .modal) .moxu-write-hero {
   padding: 11px 11px 10px;
-  border-radius: var(--moxu-radius);
+  border-radius: var(--moxu-radius-hero);
 }
   :is(.moxu-view, .modal) .moxu-write-heading h2 {
   margin-top: 6px;
-  font-size: var(--moxu-fs-17);
+  font-size: var(--moxu-fs-lg);
 }
   :is(.moxu-view, .modal) .moxu-write-actions {
   gap: 6px;
@@ -2645,7 +2592,7 @@ body,
   :is(.moxu-view, .modal) .moxu-write-actions .moxu-primary, :is(.moxu-view, .modal) .moxu-write-actions .moxu-button {
   min-height: 30px;
   padding: 3px 8px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
   :is(.moxu-view, .modal) .moxu-write-grid {
   grid-template-columns: minmax(0, 1fr);
@@ -2658,7 +2605,7 @@ body,
   padding: 11px;
 }
   :is(.moxu-view, .modal) .moxu-plan-outline {
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
 }
   :is(.moxu-view, .modal) .moxu-ref-detail {
   padding-left: 9px;
@@ -2676,7 +2623,7 @@ body,
   :is(.moxu-view, .modal) .moxu-outline-pane { position: static; }
   :is(.moxu-view, .modal) .moxu-outline-list-scroll { max-height: 260px; overflow-y: auto; }
   :is(.moxu-view, .modal) .moxu-outline-detail-grid { grid-template-columns: minmax(0, 1fr); }
-  :is(.moxu-view, .modal) .moxu-outline-detail-title h2 { font-size: var(--moxu-fs-16); }
+  :is(.moxu-view, .modal) .moxu-outline-detail-title h2 { font-size: var(--moxu-fs-lg); }
   :is(.moxu-view, .modal) .moxu-outline-detail-actions .moxu-button, :is(.moxu-view, .modal) .moxu-outline-detail-actions .mod-cta { min-height: 32px; padding: 4px 9px; }
 }
 
@@ -2706,14 +2653,14 @@ body,
   background: var(--background-secondary);
 }
 :is(.moxu-view, .modal) .moxu-knowledge-metric strong {
-  font-size: var(--moxu-fs-18, 18px);
+  font-size: var(--moxu-fs-xl);
   line-height: 1.25;
   color: var(--text-normal);
 }
 :is(.moxu-view, .modal) .moxu-knowledge-metric span {
   margin-top: 3px;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11, 11px);
+  font-size: var(--moxu-fs-xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2731,7 +2678,7 @@ body,
   border-radius: var(--radius-s, 4px);
   color: var(--text-normal);
   background: color-mix(in srgb, var(--text-warning, var(--text-muted)) 8%, var(--background-primary));
-  font-size: var(--moxu-fs-12, 12px);
+  font-size: var(--moxu-fs-sm);
 }
 :is(.moxu-view, .modal) .moxu-knowledge-warning p { margin: 0; white-space: pre-wrap; }
 :is(.moxu-view, .modal) .moxu-knowledge-list { display: flex; flex-direction: column; gap: 9px; }
@@ -2765,7 +2712,7 @@ body,
   border-radius: 999px;
   background: var(--background-secondary-alt);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11, 11px);
+  font-size: var(--moxu-fs-xs);
 }
 :is(.moxu-view, .modal) .moxu-knowledge-state.is-overdue {
   color: var(--text-warning, var(--text-muted));
@@ -2774,7 +2721,7 @@ body,
 :is(.moxu-view, .modal) .moxu-knowledge-summary {
   margin: 7px 0;
   color: var(--text-normal);
-  font-size: var(--moxu-fs-12, 12px);
+  font-size: var(--moxu-fs-sm);
   line-height: 1.65;
 }
 :is(.moxu-view, .modal) .moxu-knowledge-meta {
@@ -2783,7 +2730,7 @@ body,
   gap: 3px;
   min-width: 0;
   color: var(--text-muted);
-  font-size: var(--moxu-fs-11, 11px);
+  font-size: var(--moxu-fs-xs);
 }
 :is(.moxu-view, .modal) .moxu-knowledge-meta code {
   display: block;
@@ -2810,7 +2757,7 @@ body,
 :is(.moxu-view, .modal) .moxu-knowledge-issues p {
   margin: 2px 0;
   color: var(--text-normal);
-  font-size: var(--moxu-fs-11, 11px);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.55;
 }
 :is(.modal) .moxu-rule-diff {
@@ -2826,7 +2773,7 @@ body,
   gap: 4px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--background-modifier-border);
-  font-size: var(--moxu-fs-12, 12px);
+  font-size: var(--moxu-fs-sm);
 }
 :is(.modal) .moxu-rule-diff-row:last-child { border-bottom: 0; }
 :is(.modal) .moxu-rule-diff-row code {
@@ -2880,7 +2827,7 @@ body,
 :is(.moxu-view, .modal) .moxu-project-select {
   min-height: 26px;
   padding: 2px 22px 2px 3px;
-  font-size: var(--moxu-fs-14);
+  font-size: var(--moxu-fs-md);
   font-weight: 500;
   letter-spacing: 0;
   border: 0;
@@ -2893,10 +2840,6 @@ body,
 :is(.moxu-view, .modal) .moxu-icon-button { width: 26px; height: 26px; border-radius: var(--radius-s, 4px); }
 :is(.moxu-view, .modal) .moxu-icon-button .moxu-icon { width: 16px; height: 16px; }
 
-:is(.moxu-view, .modal) .moxu-stats { gap: 18px; padding: 5px 2px 8px; }
-:is(.moxu-view, .modal) .moxu-stat { min-width: 0; gap: 0; }
-:is(.moxu-view, .modal) .moxu-stat > span { font-size: var(--moxu-fs-10); letter-spacing: 0; line-height: 1.45; }
-:is(.moxu-view, .modal) .moxu-stat strong { font-size: var(--moxu-fs-12); font-weight: 500; line-height: 1.45; }
 :is(.moxu-view, .modal) .moxu-goal { max-width: 72px; height: 2px; align-self: center; margin-top: 8px; }
 :is(.moxu-view, .modal) .moxu-goal-fill { background: var(--text-muted); }
 
@@ -2914,7 +2857,7 @@ body,
   border: 0;
   border-radius: var(--radius-s, 4px);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
   font-weight: 400;
 }
 
@@ -2937,7 +2880,7 @@ body,
   padding: 0 4px;
   background: transparent;
   color: var(--text-faint);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   line-height: 16px;
 }
 
@@ -2958,7 +2901,7 @@ body,
 :is(.moxu-view, .modal) .moxu-toolbar-title,
 :is(.moxu-view, .modal) .moxu-section-heading h2 {
   margin: 2px 0 4px;
-  font-size: var(--moxu-fs-13);
+  font-size: var(--moxu-fs-base);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -2969,7 +2912,7 @@ body,
   border-color: var(--moxu-native-quiet-border);
   border-radius: var(--radius-s, 4px);
   background: var(--moxu-native-pane);
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
 }
 
 :is(.moxu-view, .modal) .moxu-button,
@@ -2980,7 +2923,7 @@ body,
   border-radius: var(--radius-s, 4px);
   background: var(--moxu-native-pane);
   color: var(--text-normal);
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   font-weight: 400;
 }
 
@@ -3002,10 +2945,10 @@ body,
   border-top-color: var(--moxu-native-quiet-border);
   background: var(--moxu-native-surface);
   color: var(--text-faint);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
 }
 
-:is(.moxu-view, .modal) .moxu-footer .moxu-link { color: var(--text-muted); font-size: var(--moxu-fs-10); }
+:is(.moxu-view, .modal) .moxu-footer .moxu-link { color: var(--text-muted); font-size: var(--moxu-fs-xs); }
 
 /* Row-based collections: grouping lines, not floating cards. */
 :is(.moxu-view, .modal) .moxu-chapter-list,
@@ -3047,13 +2990,13 @@ body,
   background: var(--background-modifier-hover);
 }
 
-:is(.moxu-view, .modal) .moxu-chapter h3 { font-size: var(--moxu-fs-13); font-weight: 500; line-height: 1.45; }
-:is(.moxu-view, .modal) .moxu-chapter-index { font-size: var(--moxu-fs-10); color: var(--text-faint); }
+:is(.moxu-view, .modal) .moxu-chapter h3 { font-size: var(--moxu-fs-base); font-weight: 500; line-height: 1.45; }
+:is(.moxu-view, .modal) .moxu-chapter-index { font-size: var(--moxu-fs-xs); color: var(--text-faint); }
 
 :is(.moxu-view, .modal) .moxu-chapter-meta,
 :is(.moxu-view, .modal) .moxu-chapter-summary {
   margin-top: 3px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
   line-height: 1.55;
 }
 
@@ -3068,7 +3011,7 @@ body,
   border-radius: var(--radius-s, 4px);
   background: var(--background-modifier-hover);
   color: var(--text-muted);
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   line-height: 18px;
 }
 
@@ -3077,7 +3020,7 @@ body,
 :is(.moxu-view, .modal) .moxu-change-kind.is-actual { color: var(--text-muted); }
 :is(.moxu-view, .modal) .status-revising { color: var(--text-normal); }
 :is(.moxu-view, .modal) .moxu-change-card.change-actual { border-left: 0; }
-:is(.moxu-view, .modal) .moxu-change-title { font-size: var(--moxu-fs-12); font-weight: 500; }
+:is(.moxu-view, .modal) .moxu-change-title { font-size: var(--moxu-fs-sm); font-weight: 500; }
 
 :is(.moxu-view, .modal) .moxu-panel,
 :is(.moxu-view, .modal) .moxu-entity-card,
@@ -3089,7 +3032,7 @@ body,
 }
 
 :is(.moxu-view, .modal) .moxu-panel { padding: 10px 12px; background: var(--moxu-native-pane); }
-:is(.moxu-view, .modal) .moxu-panel-head h3 { color: var(--text-muted); font-size: var(--moxu-fs-11); font-weight: 600; letter-spacing: 0; }
+:is(.moxu-view, .modal) .moxu-panel-head h3 { color: var(--text-muted); font-size: var(--moxu-fs-xs); font-weight: 600; letter-spacing: 0; }
 :is(.moxu-view, .modal) .moxu-write-main,
 :is(.moxu-view, .modal) .moxu-write-rail { gap: 8px; }
 
@@ -3097,7 +3040,7 @@ body,
   padding: 6px 8px;
   border-left-width: 2px;
   border-radius: 0 var(--radius-s, 4px) var(--radius-s, 4px) 0;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
 }
 
 /* Knowledge metrics become a compact table-like strip. */
@@ -3119,9 +3062,9 @@ body,
   background: transparent;
 }
 
-:is(.moxu-view, .modal) .moxu-knowledge-metric strong { font-size: var(--moxu-fs-14); font-weight: 500; }
+:is(.moxu-view, .modal) .moxu-knowledge-metric strong { font-size: var(--moxu-fs-md); font-weight: 500; }
 :is(.moxu-view, .modal) .moxu-knowledge-metric span {
-  font-size: var(--moxu-fs-10);
+  font-size: var(--moxu-fs-xs);
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
@@ -3148,8 +3091,8 @@ body,
 
 :is(.moxu-view, .modal) .moxu-knowledge-note:last-child { border-bottom: 0; }
 :is(.moxu-view, .modal) .moxu-knowledge-note.state-needs-review { border-left: 2px solid var(--text-warning); padding-left: 9px; }
-:is(.moxu-view, .modal) .moxu-knowledge-title { font-size: var(--moxu-fs-12); font-weight: 500; }
-:is(.moxu-view, .modal) .moxu-knowledge-state { border-radius: var(--radius-s, 4px); background: var(--background-modifier-hover); font-size: var(--moxu-fs-10); }
+:is(.moxu-view, .modal) .moxu-knowledge-title { font-size: var(--moxu-fs-sm); font-weight: 500; }
+:is(.moxu-view, .modal) .moxu-knowledge-state { border-radius: var(--radius-s, 4px); background: var(--background-modifier-hover); font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-knowledge-note-actions { gap: 5px; margin-top: 7px; }
 :is(.moxu-view, .modal) .moxu-knowledge-note-actions .moxu-button { min-height: 26px; }
 
@@ -3162,7 +3105,7 @@ body,
   border-radius: var(--radius-s, 4px);
   background: transparent;
   box-shadow: none;
-  font-size: var(--moxu-fs-12);
+  font-size: var(--moxu-fs-sm);
 }
 
 :is(.moxu-view, .modal) .moxu-companion-tool:hover { background: var(--background-modifier-hover); box-shadow: none; }
@@ -3172,22 +3115,16 @@ body,
   height: 40px;
   margin-bottom: 12px;
   border-radius: var(--radius-m, 8px);
-  font-size: var(--moxu-fs-21);
+  font-size: var(--moxu-fs-2xl);
   box-shadow: none;
 }
 
-:is(.moxu-view, .modal) .moxu-welcome h1 { font-size: var(--moxu-fs-18); font-weight: 600; letter-spacing: 0; }
+:is(.moxu-view, .modal) .moxu-welcome h1 { font-size: var(--moxu-fs-xl); font-weight: 600; letter-spacing: 0; }
 
-/* Compact project header: stats share the title row on wide panes. */
+/* Compact project header: title and actions sit at the two ends on wide panes. */
 @container moxu (min-width: 701px) {
   .moxu-view:not(.moxu-view-sidebar) .moxu-header { padding-bottom: 2px; }
   .moxu-view:not(.moxu-view-sidebar) .moxu-title-row { gap: 16px; }
-  .moxu-view:not(.moxu-view-sidebar) .moxu-stats {
-    flex: 1 1 auto;
-    justify-content: flex-start;
-    gap: 14px;
-    padding: 0;
-  }
   .moxu-view:not(.moxu-view-sidebar) .moxu-header-actions { margin-left: auto; }
   .moxu-view:not(.moxu-view-sidebar) .moxu-goal { display: none; }
 }
@@ -3204,11 +3141,6 @@ body,
 
 @container moxu (max-width: 700px) {
   .moxu-view:not(.moxu-view-sidebar) .moxu-title-row { flex-wrap: wrap; }
-  .moxu-view:not(.moxu-view-sidebar) .moxu-stats {
-    order: 3;
-    flex-basis: 100%;
-    padding-bottom: 5px;
-  }
 }
 
 /* The writing companion is an Obsidian sidebar, not a stack of web cards. */
@@ -3232,7 +3164,7 @@ body,
 .moxu-view.moxu-view-sidebar .moxu-write-heading h2 {
   margin: 5px 0 3px;
   font-family: var(--font-interface);
-  font-size: var(--moxu-fs-16);
+  font-size: var(--moxu-fs-lg);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -3243,7 +3175,7 @@ body,
 .moxu-view.moxu-view-sidebar .moxu-write-actions .moxu-button {
   min-height: 28px;
   padding: 3px 8px;
-  font-size: var(--moxu-fs-11);
+  font-size: var(--moxu-fs-xs);
 }
 
 .moxu-view.moxu-view-sidebar .moxu-write-main,
@@ -3259,7 +3191,7 @@ body,
 
 .moxu-view.moxu-view-sidebar .moxu-panel:last-child { border-bottom: 0; }
 .moxu-view.moxu-view-sidebar .moxu-panel-head { margin-bottom: 5px; }
-.moxu-view.moxu-view-sidebar .moxu-panel-head h3 { font-size: var(--moxu-fs-11); }
+.moxu-view.moxu-view-sidebar .moxu-panel-head h3 { font-size: var(--moxu-fs-xs); }
 .moxu-view.moxu-view-sidebar .moxu-lookup {
   top: -8px;
   margin-bottom: 8px;
@@ -3298,15 +3230,15 @@ body,
   --moxu-space-8: 32px;
   --moxu-control-h: 32px;
   --moxu-control-h-sm: 26px;
-  --moxu-radius-sm: 4px;
-  --moxu-radius-md: 8px;
-  --moxu-radius-lg: 12px;
   --moxu-line-quiet: var(--background-modifier-border);
   --moxu-color-success: var(--color-green, #3aa675);
   --moxu-color-warning: var(--color-orange, #d98b2b);
   --moxu-color-danger: var(--color-red, #d6544e);
   --moxu-color-info: var(--color-blue, #4f8fd6);
+  /* F.5：焦点环统一走 --moxu-ring（完整阴影值）/ --moxu-ring-color（outline 颜色），
+     --moxu-hit-line 只用于检索命中。 */
   --moxu-ring: 0 0 0 2px var(--background-modifier-border-focus);
+  --moxu-ring-color: var(--background-modifier-border-focus);
   --moxu-ease: 120ms ease;
   --moxu-shadow-1: 0 1px 3px rgb(0 0 0 / 0.12);
 }
@@ -3378,7 +3310,7 @@ body,
   justify-content: center;
   width: 22px;
   height: 28px;
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   color: var(--text-faint);
   cursor: grab;
   opacity: 0;
@@ -3406,7 +3338,7 @@ body,
   margin: var(--moxu-space-2) 0;
   padding: var(--moxu-space-2) var(--moxu-space-3);
   border: 1px solid var(--interactive-accent);
-  border-radius: var(--moxu-radius-md);
+  border-radius: var(--moxu-radius-panel);
   background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
   font-size: var(--moxu-fs-sm);
   /* D2：滚动时预览条自己吸顶（层级高于工具条），说明与确认/取消始终完整可见。 */
@@ -3428,7 +3360,7 @@ body,
   margin: 0 0 var(--moxu-space-3);
   padding: var(--moxu-space-2) var(--moxu-space-3);
   border: 1px solid var(--moxu-line-quiet);
-  border-radius: var(--moxu-radius-md);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-secondary);
 }
 
@@ -3458,28 +3390,48 @@ body,
 .moxu-heatmap-grid {
   display: grid;
   grid-template-columns: repeat(var(--moxu-heat-columns, 7), 12px);
-  gap: 3px;
+  gap: 2px;
 }
 
+/* F.1：方案 A——格就是可见色块（12×12、间距 2、圆角 2），命中即格本身，
+   不再用 ::before 画色块、::after 或负 inset 扩边。可达性由容器 roving 承担。 */
 .moxu-heatmap-cell {
+  display: block;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
-  background: var(--background-modifier-border);
+  border-radius: 2px;
+  background: var(--moxu-heat-color, var(--background-modifier-border));
 }
 
-.moxu-heatmap-cell:focus-visible { outline: none; box-shadow: var(--moxu-ring); }
-.moxu-heatmap-cell.level-0 { background: color-mix(in srgb, var(--background-modifier-border) 55%, transparent); }
-.moxu-heatmap-cell.level-1 { background: color-mix(in srgb, var(--interactive-accent) 28%, transparent); }
-.moxu-heatmap-cell.level-2 { background: color-mix(in srgb, var(--interactive-accent) 55%, transparent); }
-.moxu-heatmap-cell.level-3 { background: color-mix(in srgb, var(--interactive-accent) 85%, transparent); }
+/* F.3 / H8：hover 只在可见格上加 1px 外描边，不扩命中、不盖掉数据色。 */
+.moxu-heatmap-cell:hover { box-shadow: 0 0 0 1px var(--text-muted); }
+
+/* 容器是唯一 Tab 停靠点，焦点环只画在活动格上（F.2）。 */
+.moxu-heatmap-grid:focus-visible { outline: none; }
+
+/* UI34-01：未聚焦时「今天」用 1px 内描边标识，不画外环——否则 Tab 进入没有视觉变化。 */
+.moxu-heatmap-cell.is-active {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--text-muted);
+}
+
+/* F.2 / UI34-01：只有容器真正获得焦点（Tab 进入 / 方向键移动）时，活动格才画 2px 焦点环。 */
+.moxu-heatmap-grid:focus-visible .moxu-heatmap-cell.is-active {
+  outline: 2px solid var(--moxu-ring-color);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.moxu-heatmap-cell.level-0 { --moxu-heat-color: color-mix(in srgb, var(--background-modifier-border) 55%, transparent); }
+.moxu-heatmap-cell.level-1 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 28%, transparent); }
+.moxu-heatmap-cell.level-2 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 55%, transparent); }
+.moxu-heatmap-cell.level-3 { --moxu-heat-color: color-mix(in srgb, var(--interactive-accent) 85%, transparent); }
 .moxu-heatmap-legend { color: var(--text-faint); font-size: var(--moxu-fs-xs); letter-spacing: 1px; }
 
 /* 核对页分区 */
 .moxu-checks-section {
   margin-bottom: var(--moxu-space-3);
   border: 1px solid var(--moxu-line-quiet);
-  border-radius: var(--moxu-radius-md);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
 }
 
@@ -3513,7 +3465,7 @@ body,
 .moxu-proof-issue {
   padding: var(--moxu-space-2);
   border: 1px solid var(--moxu-line-quiet);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-secondary);
 }
 
@@ -3538,7 +3490,7 @@ body,
 
 .moxu-mention-group {
   border: 1px solid var(--moxu-line-quiet);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-secondary);
 }
 
@@ -3560,7 +3512,7 @@ body,
   display: inline-flex;
   overflow: hidden;
   border: 1px solid var(--moxu-line-quiet);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
 }
 
 .moxu-segment {
@@ -3580,18 +3532,20 @@ body,
 
 .moxu-thread-board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(200px, 1fr));
-  gap: var(--moxu-space-3);
+  /* D-02：701–900 按可用宽三等分；≥901 与 ≤700 由本文件末尾的容器查询收敛。 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
   align-items: start;
   overflow-x: auto;
+  overscroll-behavior: contain;
   padding-bottom: var(--moxu-space-2);
 }
 
 .moxu-thread-column {
-  min-width: 200px;
+  min-width: 0;
   padding: var(--moxu-space-2);
   border: 1px dashed transparent;
-  border-radius: var(--moxu-radius-md);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-secondary);
 }
 
@@ -3606,7 +3560,7 @@ body,
   padding: var(--moxu-space-2);
   border: 1px solid var(--moxu-line-quiet);
   border-left: 3px solid var(--moxu-color-info);
-  border-radius: var(--moxu-radius-sm);
+  border-radius: var(--moxu-radius-panel);
   background: var(--background-primary);
   cursor: grab;
   transition: border-color var(--moxu-ease), transform var(--moxu-ease);
@@ -3624,13 +3578,8 @@ body,
 /* 欢迎页 */
 .moxu-welcome-lead { max-width: 46em; margin: 0 0 var(--moxu-space-3); color: var(--text-muted); line-height: 1.7; }
 .moxu-welcome-format { display: inline-block; margin-left: var(--moxu-space-2); }
-.moxu-welcome-advanced { max-width: 46em; margin-top: var(--moxu-space-5); padding-top: var(--moxu-space-3); border-top: 1px solid var(--moxu-line-quiet); }
-.moxu-welcome-advanced > summary { color: var(--text-muted); font-size: var(--moxu-fs-sm); cursor: pointer; }
-.moxu-welcome-advanced-actions { display: flex; flex-wrap: wrap; gap: var(--moxu-space-2); margin-top: var(--moxu-space-2); }
-.moxu-welcome-advanced > p { margin: var(--moxu-space-2) 0 0; font-size: var(--moxu-fs-xs); }
 
 @media (max-width: 700px) {
-  .moxu-thread-board { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
   .moxu-writing-history-body { font-size: var(--moxu-fs-xs); }
 }
 
@@ -3641,4 +3590,2848 @@ body,
   color: var(--text-muted);
   font-size: var(--moxu-fs-sm);
   line-height: 1.8;
+}
+
+/* ---------------------------------------------------------------------------
+   v0.3：五页 IA、目标双轨、批量、出场表、检索与阅读排版。
+   只使用主题变量与 --moxu-* 令牌；不写 theme-dark 规则，不硬编码颜色。
+   --------------------------------------------------------------------------- */
+body,
+.moxu-view,
+.modal {
+  --moxu-surface: var(--background-primary);
+  --moxu-surface-sunken: var(--background-secondary);
+  --moxu-icon-btn: 26px;
+  --moxu-tab-h: 30px;
+  --moxu-row-h: 44px;
+  --moxu-height-dense: 32px;
+  --moxu-height-comfy: 56px;
+  --moxu-page-max: 1440px;
+  --moxu-list-max: 1180px;
+  --moxu-aside-w: clamp(300px, 24vw, 360px);
+  --moxu-seg-h: 28px;
+  --moxu-goal-bar-w: 96px;
+  --moxu-matrix-first: 168px;
+  --moxu-matrix-col: 44px;
+  --moxu-matrix-row-h: 32px;
+  --moxu-reader-line-height: 1.75;
+  --moxu-reader-para-gap: 0.6em;
+  --moxu-reader-indent: 2em;
+  --moxu-reader-size: var(--font-text-size, 16px);
+  --moxu-hit-bg: color-mix(in srgb, var(--text-accent) 18%, transparent);
+  --moxu-hit-line: color-mix(in srgb, var(--text-accent) 55%, transparent);
+  --moxu-exitbar-h: 24px;
+}
+
+/* 页面宽度与页签 */
+.moxu-view .moxu-main .moxu-page {
+  max-width: var(--moxu-page-max);
+  padding-top: 12px;
+}
+
+.moxu-view .moxu-tabs .moxu-tab {
+  min-height: var(--moxu-tab-h);
+}
+
+.moxu-view .moxu-tab .moxu-count {
+  font-size: var(--moxu-fs-xs);
+}
+
+/* 头部：三行目标与全书进度 */
+.moxu-view .moxu-header {
+  padding: 10px 12px 0;
+}
+
+.moxu-view .moxu-title-row {
+  min-height: 30px;
+  gap: 12px;
+}
+
+.moxu-view .moxu-book-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  /* VA37-01：全书卡是「全书 80,120 / 300,000 字 · 24 章 ▁」一行，
+     子项必须 nowrap，否则窄列的弹性布局会把「全书」「269 /」「4/章」竖排断行。 */
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-book-stat > span {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.moxu-view .moxu-book-stat .moxu-stat-value {
+  color: var(--text-normal);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-book-progress {
+  width: var(--moxu-goal-bar-w);
+  height: 3px;
+}
+
+.moxu-view .moxu-goal-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 2px 0 6px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-goal-item {
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-goal-warning {
+  color: var(--moxu-color-warning);
+}
+
+.moxu-view .moxu-selection-count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 分段控件：桌面页签、侧栏三分段、页内子视图共用 */
+.moxu-view .moxu-segmented {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface-sunken);
+}
+
+.moxu-view .moxu-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: calc(var(--moxu-seg-h) - 6px);
+  padding: 2px 10px;
+  border: 0;
+  border-radius: var(--moxu-radius-control);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-segment:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-segment.is-active {
+  background: var(--moxu-surface);
+  color: var(--text-normal);
+  box-shadow: 0 0 0 1px var(--moxu-line-quiet);
+  font-weight: 600;
+}
+
+.moxu-view .moxu-segmented-small .moxu-segment {
+  min-height: 20px;
+  padding: 1px 8px;
+}
+
+.moxu-view .moxu-density {
+  margin-left: auto;
+}
+
+.moxu-view .moxu-companion-segmented {
+  display: flex;
+  width: 100%;
+  margin: 2px 0 6px;
+}
+
+.moxu-view .moxu-companion-segmented .moxu-segment {
+  flex: 1 1 0;
+}
+
+.moxu-view .moxu-tabs.is-companion-tabs {
+  padding: 0;
+  border-bottom: 0;
+  overflow: visible;
+}
+
+/* 类型 chips */
+.moxu-view .moxu-chip-row {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.moxu-view .moxu-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.moxu-view .moxu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid var(--moxu-line);
+  border-radius: 999px;
+  background: var(--moxu-surface);
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-chip.is-active {
+  border-color: color-mix(in srgb, var(--text-accent) 34%, var(--moxu-line));
+  background: color-mix(in srgb, var(--text-accent) 10%, transparent);
+  color: var(--text-normal);
+}
+
+.moxu-view .moxu-chip.is-static {
+  cursor: default;
+  background: var(--moxu-surface-sunken);
+}
+
+/* 教学化空状态 */
+.moxu-view .moxu-empty-guided {
+  max-width: 560px;
+  margin: 16px auto;
+  padding: 22px 20px;
+  border: 1px dashed var(--moxu-line);
+  border-radius: var(--moxu-radius-hero);
+  background: color-mix(in srgb, var(--moxu-surface) 55%, transparent);
+  text-align: left;
+}
+
+.moxu-view .moxu-empty-guided h3 {
+  margin: 0 0 6px;
+  font-size: var(--moxu-fs-lg);
+}
+
+.moxu-view .moxu-empty-guided p {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  line-height: 1.65;
+}
+
+.moxu-view .moxu-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.moxu-view .moxu-empty-hint {
+  padding-top: 8px;
+  border-top: 1px solid var(--moxu-line-quiet);
+  font-size: var(--moxu-fs-xs);
+}
+
+/* 规划：列表 + 详情 + 批量 */
+.moxu-view .moxu-plan-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, var(--moxu-aside-w));
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.moxu-view .moxu-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.moxu-view .moxu-plan-group {
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+  overflow: hidden;
+}
+
+.moxu-view .moxu-plan-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--moxu-surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-plan-group-title {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+.moxu-view .moxu-plan-group-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-plan-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--moxu-row-height, var(--moxu-row-h));
+  padding: 0 10px;
+  border-top: 1px solid var(--moxu-line-quiet);
+  cursor: pointer;
+  outline: none;
+}
+
+.moxu-view .moxu-plan-item:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-plan-item.is-selected {
+  background: color-mix(in srgb, var(--text-accent) 8%, transparent);
+}
+
+.moxu-view .moxu-plan-item.is-current {
+  box-shadow: inset 3px 0 0 var(--text-accent);
+}
+
+.moxu-view .moxu-plan-item:focus-visible {
+  box-shadow: inset var(--moxu-ring);
+}
+
+.moxu-view .moxu-plan-item-order {
+  flex: 0 0 auto;
+  width: 2.4em;
+  color: var(--text-faint);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.moxu-view .moxu-plan-item-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 1px;
+}
+
+.moxu-view .moxu-plan-item-title {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-base);
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* UI32-07：文本截断改由内部 span 承担，按钮保留可外扩的命中区。 */
+.moxu-view .moxu-plan-item-title-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-plan-item-title:hover {
+  color: var(--text-accent);
+}
+
+.moxu-view .moxu-plan-item-meta {
+  display: flex;
+  gap: 2px 10px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-plan-item-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-drag-handle {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  cursor: grab;
+}
+
+.moxu-view .moxu-plan-item.is-dragging {
+  opacity: 0.5;
+}
+
+.moxu-view .moxu-plan-item.is-drop-target {
+  box-shadow: inset 0 2px 0 var(--text-accent);
+}
+
+.moxu-view .moxu-status-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--text-faint);
+}
+
+.moxu-view .moxu-status-dot.status-outlined { background: var(--moxu-color-warning); }
+.moxu-view .moxu-status-dot.status-draft { background: var(--text-muted); }
+.moxu-view .moxu-status-dot.status-revising { background: var(--text-accent); }
+.moxu-view .moxu-status-dot.status-final { background: var(--moxu-color-success); }
+.moxu-view .moxu-status-dot.status-archived { background: var(--text-faint); }
+
+.moxu-view .moxu-plan-detail {
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 230px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-hero);
+  background: var(--moxu-surface);
+}
+
+.moxu-view .moxu-plan-detail.is-inline {
+  position: static;
+  max-height: none;
+  margin-top: 8px;
+}
+
+.moxu-view .moxu-plan-detail.is-placeholder {
+  color: var(--text-muted);
+}
+
+.moxu-view .moxu-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.moxu-view .moxu-detail-head h3 {
+  margin: 0;
+  font-size: var(--moxu-fs-lg);
+  line-height: 1.35;
+}
+
+.moxu-view .moxu-detail-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 6px 0 10px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-detail-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-detail-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.moxu-view .moxu-detail-field h4 {
+  margin: 0 0 2px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-weight: 600;
+}
+
+.moxu-view .moxu-detail-field p {
+  margin: 0;
+  font-size: var(--moxu-fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.moxu-view .moxu-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-batch-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+  box-shadow: 0 -2px 12px var(--background-modifier-box-shadow);
+}
+
+.moxu-view .moxu-batch-summary {
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-sm);
+  font-weight: 600;
+}
+
+.moxu-view .moxu-batch-table-wrap {
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+}
+
+.moxu-view .moxu-batch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--moxu-fs-sm);
+}
+
+.moxu-view .moxu-batch-table th,
+.moxu-view .moxu-batch-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--moxu-line-quiet);
+  text-align: left;
+  vertical-align: top;
+}
+
+.moxu-view .moxu-batch-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--moxu-surface-sunken);
+}
+
+/* 本章：三行头部、前情提要、小节、时点状态 */
+.moxu-view .moxu-write-hero {
+  padding: 10px 12px;
+}
+
+.moxu-view .moxu-write-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+
+.moxu-view .moxu-write-heading h2 {
+  margin: 0;
+  font-size: var(--moxu-fs-xl);
+}
+
+.moxu-view .moxu-write-actions {
+  margin-top: 8px;
+}
+
+.moxu-view .moxu-write-top .moxu-chapter-position {
+  display: inline;
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-lookup .moxu-select {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 84px;
+}
+
+.moxu-view .moxu-recap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moxu-view .moxu-recap-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-recap-words {
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-recap-summary,
+.moxu-view .moxu-recap-row p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  line-height: 1.6;
+}
+
+.moxu-view .moxu-recap-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-section-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.moxu-view .moxu-section-link {
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--moxu-radius-control);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  text-align: left;
+}
+
+.moxu-view .moxu-section-link:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-section-link.level-3 {
+  padding-left: 16px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-asof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 4px 0 2px;
+  padding: 4px 8px;
+  border-left: 2px solid var(--moxu-line);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-asof-label {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+/* 设定：主从与卡片 */
+.moxu-view .moxu-bible-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.moxu-view .moxu-search-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+}
+
+.moxu-view .moxu-search-box .moxu-search {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.moxu-view .moxu-bible-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.moxu-view .moxu-bible-workspace.is-narrow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.moxu-view .moxu-bible-list {
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+  overflow: hidden;
+}
+
+.moxu-view .moxu-bible-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--moxu-row-h);
+  padding: 4px 10px;
+  border-top: 1px solid var(--moxu-line-quiet);
+  cursor: pointer;
+}
+
+.moxu-view .moxu-bible-row:first-child {
+  border-top: 0;
+}
+
+.moxu-view .moxu-bible-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-bible-row.is-selected {
+  background: color-mix(in srgb, var(--text-accent) 8%, transparent);
+  box-shadow: inset 3px 0 0 var(--text-accent);
+}
+
+.moxu-view .moxu-bible-name {
+  flex: 0 1 auto;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-base);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-bible-row-meta {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-bible-detail {
+  padding: 12px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-hero);
+  background: var(--moxu-surface);
+}
+
+.moxu-view .moxu-entity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.moxu-view .moxu-entity-excerpt {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-excerpt {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.moxu-view .moxu-cast-arcs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* 出场表：首列与表头双固定 */
+.moxu-view .moxu-cast-table-wrap {
+  max-height: calc(100vh - 250px);
+  overflow: auto;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+}
+
+.moxu-view .moxu-cast-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-cast-table th,
+.moxu-view .moxu-cast-table td {
+  height: var(--moxu-matrix-row-h);
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--moxu-line-quiet);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-cast-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--moxu-surface-sunken);
+}
+
+.moxu-view .moxu-cast-table .moxu-cast-name-col {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  width: var(--moxu-matrix-first);
+  min-width: var(--moxu-matrix-first);
+  max-width: var(--moxu-matrix-first);
+  background: var(--moxu-surface);
+  text-align: left;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-name-col {
+  background: var(--moxu-surface-sunken);
+}
+
+.moxu-view .moxu-cast-table .moxu-cast-name-col .moxu-count {
+  margin-left: 6px;
+}
+
+.moxu-view .moxu-cast-table tbody th {
+  font-weight: 500;
+}
+
+.moxu-view .moxu-cast-table thead th:not(.moxu-cast-name-col) {
+  width: var(--moxu-matrix-col);
+  min-width: var(--moxu-matrix-col);
+}
+
+.moxu-view .moxu-cast-cell {
+  display: inline-block;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: var(--moxu-fs-xs);
+  line-height: 1;
+}
+
+.moxu-view .moxu-cast-cell.is-present {
+  color: var(--text-accent);
+}
+
+.moxu-view .moxu-cast-cell.is-absent {
+  color: var(--text-faint);
+}
+
+.moxu-view .moxu-cast-legend {
+  margin: 0 0 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+/* 作品页：进度、统计、模板 */
+.moxu-view .moxu-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  align-items: start;
+  gap: 12px;
+}
+
+.moxu-view .moxu-project-main,
+.moxu-view .moxu-project-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.moxu-view .moxu-project-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.moxu-view .moxu-project-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--moxu-line-quiet);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface-sunken);
+}
+
+.moxu-view .moxu-project-metric strong {
+  font-size: var(--moxu-fs-md);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-project-metric span {
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-project-progress {
+  height: 4px;
+}
+
+.moxu-view .moxu-project-section {
+  padding: 10px 12px;
+}
+
+.moxu-view .moxu-project-section > summary {
+  margin: -10px -12px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.moxu-view .moxu-project-section > summary::marker {
+  color: var(--text-faint);
+}
+
+.moxu-view .moxu-project-arc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.moxu-view .moxu-project-arc-row,
+.moxu-view .moxu-project-cast-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--moxu-line-quiet);
+  font-size: var(--moxu-fs-sm);
+}
+
+.moxu-view .moxu-stats-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.moxu-view .moxu-stats-table-wrap {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+}
+
+.moxu-view .moxu-stats-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-stats-table th,
+.moxu-view .moxu-stats-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--moxu-line-quiet);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-stats-table th:first-child,
+.moxu-view .moxu-stats-table td:first-child {
+  text-align: left;
+}
+
+.moxu-view .moxu-stats-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--moxu-surface-sunken);
+}
+
+.moxu-view .moxu-project-cast {
+  display: flex;
+  flex-direction: column;
+}
+
+.moxu-view .moxu-template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.moxu-view .moxu-template-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-template-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.moxu-view .moxu-template-kind {
+  font-weight: 600;
+}
+
+.moxu-view .moxu-template-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.moxu-view .moxu-project-notes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  line-height: 1.7;
+}
+
+/* 核对：筛选、分区、敏感词开关 */
+.moxu-view .moxu-checks-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 6px;
+}
+
+.moxu-view .moxu-checks-summary {
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-checks-section {
+  margin-bottom: 8px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+}
+
+.moxu-view .moxu-checks-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.moxu-view .moxu-checks-section-body {
+  padding: 0 10px 10px;
+}
+
+.moxu-view .moxu-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0 8px;
+}
+
+.moxu-view .moxu-switch-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+
+.moxu-view .moxu-switch-title {
+  font-weight: 600;
+}
+
+.moxu-view .moxu-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.moxu-view .moxu-sensitive-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+/* 命中文档：校对 / 检索 / 敏感词共用 */
+.moxu-view mark.moxu-proof-hit,
+.moxu-view .moxu-search-results mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--moxu-hit-bg);
+  box-shadow: inset 0 -1px 0 var(--moxu-hit-line);
+  color: inherit;
+}
+
+.moxu-view .moxu-proof-note {
+  margin-top: 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-issue-body p {
+  margin: 0;
+  font-size: var(--moxu-fs-sm);
+}
+
+.moxu-view .moxu-issue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-mention-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0 6px 12px;
+}
+
+.moxu-view .moxu-mention-row {
+  font-size: var(--moxu-fs-sm);
+}
+
+/* 检索结果 */
+.moxu-view .moxu-lookup-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.moxu-view .moxu-lookup-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.moxu-view .moxu-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.moxu-view .moxu-search-group {
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+  padding: 8px 10px;
+}
+
+.moxu-view .moxu-search-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.moxu-view .moxu-search-group-head h3 {
+  margin: 0;
+  font-size: var(--moxu-fs-sm);
+}
+
+.moxu-view .moxu-result-row,
+.moxu-view .moxu-result-snippet {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: var(--moxu-radius-control);
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+.moxu-view .moxu-result-row:hover,
+.moxu-view .moxu-result-snippet:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-result-kind {
+  flex: 0 0 auto;
+  min-width: 2.6em;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-result-title {
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-result-text {
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-result-snippet .moxu-result-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.moxu-view .moxu-result-line {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-result-group-head {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-search-empty {
+  margin: 2px 0;
+  font-size: var(--moxu-fs-xs);
+}
+
+/* 侧栏“更多” */
+.moxu-view .moxu-companion-more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.moxu-view .moxu-companion-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.moxu-view .moxu-companion-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+  box-shadow: none;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-companion-tool:hover {
+  border-color: color-mix(in srgb, var(--text-accent) 30%, var(--moxu-line));
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-companion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.moxu-view .moxu-companion-advanced > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+/* 弹窗：批量表、排版、模板预览 */
+.modal .moxu-template-preview {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+.modal .moxu-template-preview p {
+  margin: 0 0 2px;
+}
+
+.modal .moxu-modal-note {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  line-height: 1.6;
+}
+
+.modal .moxu-layout-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.modal .moxu-layout-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal .moxu-layout-row label {
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+}
+
+.modal .moxu-layout-range {
+  width: 100%;
+}
+
+.modal .moxu-layout-value {
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.modal .moxu-layout-follow {
+  margin-bottom: 10px;
+  font-size: var(--moxu-fs-sm);
+}
+
+.modal .moxu-layout-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.modal.moxu-property-modal {
+  max-width: min(880px, 94vw);
+}
+
+/* 写作模式：只收起墨序自己的界面 */
+.moxu-view.is-writing-mode .moxu-header,
+.moxu-view.is-writing-mode .moxu-tabs,
+.moxu-view.is-writing-mode .moxu-footer,
+.moxu-view.is-writing-mode .moxu-aside,
+.moxu-view.is-writing-mode .moxu-lookup {
+  display: none;
+}
+
+.moxu-view.is-writing-mode .moxu-main {
+  padding: 8px 12px 12px;
+}
+
+.moxu-view .moxu-exit-bar {
+  display: flex;
+  align-items: center;
+  height: var(--moxu-exitbar-h);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--moxu-line-quiet);
+  background: var(--moxu-surface);
+}
+
+/* 正文排版：只作用于 moxu 打开的正文叶子 */
+.is-moxu-reader .markdown-preview-view,
+.is-moxu-reader .markdown-source-view.mod-cm6 .cm-scroller {
+  line-height: var(--moxu-reader-line-height);
+}
+
+.is-moxu-reader .markdown-source-view.mod-cm6 .cm-content,
+.is-moxu-reader .markdown-preview-view {
+  font-size: var(--moxu-reader-size);
+}
+
+.is-moxu-reader .cm-line,
+.is-moxu-reader .markdown-preview-view p {
+  text-indent: var(--moxu-reader-indent);
+}
+
+.is-moxu-reader .markdown-preview-view p {
+  margin-block: var(--moxu-reader-para-gap);
+}
+
+.is-moxu-reader .markdown-preview-view h1,
+.is-moxu-reader .markdown-preview-view h2,
+.is-moxu-reader .markdown-preview-view h3,
+.is-moxu-reader .HyperMD-header {
+  text-indent: 0;
+}
+
+/* 响应式：900/700/560/430 */
+@container moxu (max-width: 900px) {
+  .moxu-view .moxu-plan-workspace,
+  .moxu-view .moxu-write-grid,
+  .moxu-view .moxu-project {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .moxu-view .moxu-plan-detail {
+    position: static;
+    max-height: none;
+  }
+
+  .moxu-view .moxu-bible-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-goal-row {
+    display: none;
+  }
+
+  /* D-43：窄版按 §3.1 只保留一行「全书 · 章数 · 今日 ▁」，
+     标题行里的全书卡（同一组数字 + 进度条）不再重复展示。 */
+  .moxu-view .moxu-book-stat {
+    display: none;
+  }
+
+  .moxu-view .moxu-compact-stats {
+    display: flex;
+  }
+
+  .moxu-view .moxu-write-hero {
+    padding: 8px 10px;
+  }
+
+  .moxu-view .moxu-write-actions .moxu-button,
+  .moxu-view .moxu-write-actions .moxu-primary {
+    min-height: 30px;
+  }
+}
+
+@container moxu (max-width: 560px) {
+  .moxu-view .moxu-project-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .moxu-view .moxu-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .moxu-view .moxu-batch-bar {
+    align-items: stretch;
+  }
+}
+
+@container moxu (max-width: 430px) {
+  .moxu-view .moxu-tab {
+    min-width: 36px;
+    padding: 6px;
+  }
+
+  .moxu-view .moxu-tab .moxu-tab-label {
+    display: none;
+  }
+
+  .moxu-view .moxu-companion-segmented .moxu-count {
+    display: none;
+  }
+
+  .moxu-view .moxu-header-actions .moxu-writing-button {
+    display: none;
+  }
+
+  .moxu-view .moxu-density {
+    display: none;
+  }
+
+  .moxu-view .moxu-cast-legend {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moxu-view .moxu-plan-item,
+  .moxu-view .moxu-segment,
+  .moxu-view .moxu-chip {
+    transition: none;
+  }
+}
+
+/* 阅读变量在正文叶子上也有默认值，移除自定义时不会出现无效声明。 */
+.is-moxu-reader {
+  --moxu-reader-line-height: 1.75;
+  --moxu-reader-para-gap: 0.6em;
+  --moxu-reader-indent: 2em;
+  --moxu-reader-size: var(--font-text-size, 16px);
+}
+
+/* N-01/R-05：窄屏弹窗改为标签在上、控件在下；属性弹窗不超出视口。 */
+.modal.moxu-property-modal {
+  width: 100%;
+  max-width: min(880px, 94vw);
+}
+
+@media (max-width: 380px) {
+  .modal.moxu-property-modal,
+  .modal.moxu-project-modal {
+    max-width: 96vw;
+  }
+
+  .modal.moxu-property-modal .setting-item,
+  .modal.moxu-project-modal .setting-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 0;
+  }
+
+  .modal.moxu-property-modal .setting-item-info,
+  .modal.moxu-project-modal .setting-item-info {
+    width: 100%;
+    margin: 0;
+  }
+
+  .modal.moxu-property-modal .setting-item-control,
+  .modal.moxu-project-modal .setting-item-control {
+    justify-content: flex-start;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .modal.moxu-property-modal .setting-item-control input[type="text"],
+  .modal.moxu-project-modal .setting-item-control input[type="text"] {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* D-39：紧凑统计的默认隐藏已由基础规则（.moxu-compact-stats{display:none}）承担；
+   这里不能再写同特异性的 display:none——它会盖掉 ≤700 的 display:flex，
+   导致 700/560/431/430 的「全书 + 今日」整层消失。 */
+.moxu-view.is-writing-mode .moxu-write-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 资料只读预览卡（U8/FR-05）：不在 .moxu-view 内，规则直接挂全局类。 */
+.moxu-lookup-preview {
+  position: fixed;
+  z-index: var(--layer-popover, 1000);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 280px;
+  padding: 10px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  background: var(--background-primary);
+  box-shadow: 0 6px 20px var(--background-modifier-box-shadow);
+  font-size: var(--font-ui-small, 13px);
+}
+
+.moxu-lookup-preview p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.moxu-lookup-preview .moxu-button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* 作品页 ≤700 把口径说明收进 tooltip，不占版面。 */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-project-aside {
+    display: none;
+  }
+}
+
+/* 弹窗宽度按设计规范：属性 760、作品 640、排版 480。 */
+.modal.moxu-property-modal {
+  max-width: min(760px, calc(100vw - 32px));
+  max-height: 86vh;
+}
+
+/* R-02 / K10：新建与接管作品 640；视口 <672 时按 100vw−32 收缩。 */
+.modal.moxu-project-modal {
+  width: min(640px, calc(100vw - 32px));
+  max-width: min(640px, calc(100vw - 32px));
+  max-height: min(86vh, calc(100vh - 48px));
+}
+
+.modal.moxu-layout-modal {
+  max-width: min(480px, calc(100vw - 32px));
+}
+
+/* 规划页补充：故事前提、卷折叠、状态胶囊与章纲点 */
+.moxu-view .moxu-premise {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 4px 0 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--moxu-line-quiet);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  cursor: pointer;
+}
+
+.moxu-view .moxu-premise:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-premise:focus-visible {
+  box-shadow: var(--moxu-ring);
+}
+
+.moxu-view .moxu-premise-label {
+  flex: 0 0 auto;
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+.moxu-view .moxu-plan-group > summary {
+  list-style: none;
+}
+
+.moxu-view .moxu-plan-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.moxu-view .moxu-plan-group[open] > summary {
+  border-bottom: 1px solid var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-plan-item .moxu-status {
+  flex: 0 0 auto;
+  min-height: 20px;
+  padding: 0 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-outline-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--text-faint);
+  border-radius: 999px;
+}
+
+.moxu-view .moxu-outline-dot.is-filled {
+  border-color: transparent;
+  background: var(--text-muted);
+}
+
+.moxu-view .moxu-drag-handle.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.moxu-view .moxu-write-goal-bar {
+  height: 3px;
+  width: 96px;
+}
+
+.moxu-view .moxu-session-micro {
+  display: inline-block;
+  width: 80px;
+  height: 3px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.moxu-view .moxu-write-session {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+/* 规划行目标条与状态分布横条 */
+.moxu-view .moxu-plan-item-bar {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 3px;
+  margin: 0;
+}
+
+.moxu-view .moxu-plan-item-bar .moxu-goal-fill {
+  background: var(--text-muted);
+}
+
+.moxu-view .moxu-status-dist {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 4px 0 10px;
+}
+
+.moxu-view .moxu-status-dist-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-view .moxu-status-dist-label {
+  color: var(--text-muted);
+}
+
+.moxu-view .moxu-status-dist-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+}
+
+.moxu-view .moxu-status-dist-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-accent) 62%, var(--background-modifier-border));
+}
+
+.moxu-view .moxu-status-dist-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------------------
+   v0.3.1 界面修复：只收敛本轮裁定范围内的尺寸、断点与文案承载。
+   仍只使用主题变量与 --moxu-* 令牌；不写 theme-dark，不新增裸 # 色值。
+   --------------------------------------------------------------------------- */
+
+/* D-01：写作页 Hero 三行总高 ≤96（宿主主题 button 固定 30，这里显式写 height）。 */
+.moxu-view .moxu-write-hero {
+  padding: 5px 10px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-top {
+  min-height: 24px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-icon-button,
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-status {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-status {
+  width: auto;
+  padding: 0 6px;
+}
+
+.moxu-view .moxu-write-hero .moxu-chapter-select {
+  height: 24px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-heading {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 2px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-heading h2 {
+  margin: 0;
+  font-size: var(--moxu-fs-xl);
+  line-height: 1.2;
+}
+
+/* D-01：Hero 第二行压成单行——本次/目标的进度条收成 3px，行高固定 16。 */
+.moxu-view .moxu-write-hero .moxu-write-meta {
+  align-items: center;
+  gap: 2px 8px;
+  font-size: var(--moxu-fs-xs);
+  line-height: 16px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-session,
+.moxu-view .moxu-write-hero .moxu-write-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  min-height: 16px;
+  margin: 0;
+  line-height: 16px;
+}
+
+.moxu-view .moxu-write-hero .moxu-progress.moxu-session-micro,
+.moxu-view .moxu-write-hero .moxu-progress.moxu-write-goal-bar {
+  height: 3px;
+  min-height: 3px;
+  margin: 0;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-actions {
+  margin-top: 4px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-actions .moxu-primary,
+.moxu-view .moxu-write-hero .moxu-write-actions .moxu-button {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+}
+
+/* D-06：侧栏本章 Hero ≤76（2 + 24 + 18 + 0 + 26 + 1 + 1 = 72）。 */
+.moxu-view.moxu-view-sidebar .moxu-write-hero {
+  padding: 2px 2px 1px;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-top {
+  min-height: 24px;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-heading {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 0;
+}
+
+/* D-06：首行的章节下拉已经显示标题，这里只把重复的 h2 视觉隐藏（仍可被读屏读取），
+   把 320 宽整行让给“当前/目标 + 进度条 + 本次”。 */
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-heading h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-meta {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 0 8px;
+  overflow: hidden;
+  font-size: var(--moxu-fs-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-goal {
+  flex: 0 0 auto;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-goal .moxu-progress.moxu-write-goal-bar {
+  flex: 0 0 56px;
+  width: 56px;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-session {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions {
+  margin-top: 0;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions .moxu-primary,
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions .moxu-button,
+.moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions .moxu-icon-button {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px;
+}
+
+/* D-10：状态与摘要文字不用 opacity 弱化，改用语义文字色。 */
+.moxu-view .status-archived,
+.moxu-view .status-abandoned {
+  opacity: 1;
+  color: var(--text-muted);
+}
+
+.moxu-view .moxu-chapter-summary.moxu-chapter-outline {
+  opacity: 1;
+  color: var(--text-normal);
+}
+
+.moxu-view .moxu-thread-card.thread-abandoned {
+  opacity: 1;
+  border-left-color: var(--text-faint);
+}
+
+.moxu-view .moxu-proof-issue.is-ignored {
+  opacity: 1;
+  color: var(--text-muted);
+}
+
+/* D-13：侧栏分段外框严格 28px；标签 12px，计数隐藏。 */
+.moxu-view .moxu-companion-segmented {
+  box-sizing: border-box;
+  height: var(--moxu-seg-h);
+  align-items: center;
+}
+
+.moxu-view .moxu-companion-segmented .moxu-segment {
+  height: calc(var(--moxu-seg-h) - 6px);
+  min-height: 0;
+  font-size: var(--moxu-fs-sm);
+}
+
+.moxu-view .moxu-companion-segmented .moxu-count {
+  display: none;
+}
+
+/* D-14：标准密度行高 44（紧凑 32 / 舒适 56 由 --moxu-row-height 决定）。 */
+.moxu-view .moxu-plan-item[data-density="standard"],
+.moxu-view .moxu-plan-item[data-density="comfy"] {
+  box-sizing: border-box;
+  height: var(--moxu-row-height);
+  min-height: 0;
+}
+
+.moxu-view .moxu-plan-item-more {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+/* D-19：手柄视觉 16×24，命中区 24×24（伪元素扩展，不放大图标）。 */
+.moxu-view .moxu-plan-item .moxu-drag-handle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 24px;
+  min-width: 16px;
+  border-radius: var(--moxu-radius-control);
+}
+
+.moxu-view .moxu-plan-item .moxu-drag-handle::before {
+  content: "";
+  position: absolute;
+  inset: -2px -4px;
+  border-radius: var(--moxu-radius-control);
+}
+
+.moxu-view .moxu-plan-item .moxu-drag-handle:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* D-11：≥1301 列表型页内容列 ≤1180（写作页仍按 1440 页面宽）。 */
+@container moxu (min-width: 1301px) {
+  .moxu-view .moxu-page.is-list-page {
+    max-width: var(--moxu-list-max);
+    margin-inline: auto;
+  }
+}
+
+/* D-04：卷名行 + 章号行作为整体 sticky 表头（总计 32px），不进入 tbody。 */
+.moxu-view .moxu-cast-table thead .moxu-cast-arc-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 16px;
+  max-height: 16px;
+  padding: 0 6px;
+  border: 0;
+  border-left: 1px solid var(--moxu-line-quiet);
+  background: var(--moxu-surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+  font-weight: 600;
+  line-height: 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-head-cell {
+  position: sticky;
+  top: 16px;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 16px;
+  max-height: 16px;
+  padding: 0 4px;
+  border: 0;
+  background: var(--moxu-surface-sunken);
+  font-size: var(--moxu-fs-xs);
+  line-height: 16px;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-name-col {
+  z-index: 5;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 6px;
+}
+
+.moxu-view .moxu-cast-table .moxu-cast-tail {
+  width: 88px;
+  min-width: 88px;
+  max-width: 88px;
+}
+
+.moxu-view .moxu-cast-table .moxu-cast-tail.sticky-right {
+  position: sticky;
+  z-index: 2;
+  background: var(--moxu-surface);
+  box-shadow: inset 1px 0 0 var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-cast-table tr > .moxu-cast-tail:nth-last-child(1) {
+  right: 0;
+}
+
+.moxu-view .moxu-cast-table tr > .moxu-cast-tail:nth-last-child(2) {
+  right: 88px;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-tail {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 6px;
+  border-bottom: 0;
+}
+
+.moxu-view .moxu-cast-table thead .moxu-cast-tail.sticky-right {
+  z-index: 4;
+  background: var(--moxu-surface-sunken);
+}
+
+.moxu-view .moxu-cast-table td.moxu-cast-cell {
+  display: table-cell;
+  padding: 0;
+  font-size: var(--moxu-fs-xs);
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.moxu-view .moxu-cast-table td.moxu-cast-cell:focus-visible {
+  outline: none;
+  /* H5 / UI32-04：--moxu-ring 是完整阴影值，直接展开；不复用检索命中线。 */
+  box-shadow: inset var(--moxu-ring);
+}
+
+.moxu-view .moxu-cast-table td.moxu-cast-cell.is-present {
+  color: var(--text-accent);
+}
+
+.moxu-view .moxu-cast-table td.moxu-cast-cell.is-absent {
+  color: var(--text-faint);
+}
+
+/* D-05：热力图单网格 + 7/30 切换；数字行常显。 */
+.moxu-view .moxu-heatmap-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 4px 0 8px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-heatmap-range {
+  margin-bottom: 6px;
+}
+
+.moxu-view .moxu-heatmap-range .moxu-segment {
+  min-height: calc(var(--moxu-seg-h) - 6px);
+}
+
+.moxu-view .moxu-heatmap.is-month .moxu-heatmap-grid {
+  grid-template-columns: repeat(var(--moxu-heat-columns, 6), 12px);
+}
+
+/* D-09 / J1：检索分组容器与截断提示。 */
+.moxu-view .moxu-search-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.moxu-view .moxu-search-truncated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  font-size: var(--moxu-fs-xs);
+}
+
+/* D-08：资料范围切换 28px。 */
+.moxu-view .moxu-lookup-scope {
+  flex: 0 0 auto;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: var(--moxu-fs-xs);
+}
+
+/* D-27：高频词与重复短语的独立开关行。 */
+.moxu-view .moxu-rule-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 6px 0;
+}
+
+/* D-24 / R-10：≤430 今日与本次合并为一行 11px；逾期说明同源同值。 */
+.moxu-view .moxu-compact-today {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -2px 0 8px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-overdue-note {
+  margin: 2px 0 8px;
+  color: var(--moxu-color-warning);
+  font-size: var(--moxu-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* D-25：页签标签以 §8.2 六档为准，按 moxu 容器宽判定。
+   561–700 的“非活动隐藏标签”由基线规则负责，这里只在 431–560 保持图标 + 标签。 */
+@container moxu (max-width: 560px) {
+  .moxu-view .moxu-tabs:not(.is-companion-tabs) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .moxu-view .moxu-tabs .moxu-count {
+    display: none;
+  }
+}
+
+@container moxu (min-width: 361px) and (max-width: 430px) {
+  .moxu-view .moxu-tabs .moxu-tab .moxu-tab-label {
+    display: inline;
+    font-size: var(--moxu-fs-xs);
+  }
+
+  /* D-25：361–430 档明确保留图标（§8.2「图标 + 2 字」）。 */
+  .moxu-view .moxu-tabs .moxu-tab .moxu-icon {
+    display: inline-flex;
+  }
+}
+
+@container moxu (max-width: 360px) {
+  .moxu-view .moxu-tabs:not(.is-companion-tabs) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .moxu-view .moxu-tabs .moxu-tab .moxu-icon {
+    display: none;
+  }
+
+  .moxu-view .moxu-tabs .moxu-tab .moxu-tab-label {
+    display: inline;
+    font-size: 11px;
+  }
+}
+
+/* F.1：≤700 时 30 天压成 10×3（10×10、间距 2），7 天档不压缩。 */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-heatmap.is-month .moxu-heatmap-grid {
+    grid-template-columns: repeat(10, 10px);
+    gap: 2px;
+  }
+
+  .moxu-view .moxu-heatmap.is-month .moxu-heatmap-cell {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* D-23：属性弹窗内容区留出 sticky 操作条高度，末行不被遮挡。 */
+.modal.moxu-property-modal .modal-content {
+  padding-bottom: 8px;
+  scroll-padding-bottom: 64px;
+}
+
+.modal .moxu-property-actions {
+  margin-top: 12px;
+}
+
+/* ---------------------------------------------------------------------------
+   v0.3.2 界面修复：宿主主题下 Hero 定高、热力图命中区与圆角、紧凑行高、
+   ≤430 统计的容器查询联动、焦点环与死类清理后的补充。
+   --------------------------------------------------------------------------- */
+
+/* F.1：撞击区就是格本身（gap 2，互不重叠），不再需要 24 占位覆盖。
+   这里只保留间距常量，几何由基础规则统一给出。 */
+.moxu-view .moxu-heatmap-grid {
+  gap: 2px;
+}
+
+.moxu-view .moxu-heatmap-cell:hover {
+  /* F.3 / H8：只描边，不改底色、不扩包围盒。 */
+  box-shadow: 0 0 0 1px var(--text-muted);
+}
+
+/* D-44 / UI36-02：「今天」格带着 .is-active 的内描边，普通 hover 规则会被它顶掉，
+   表现为鼠标移上去没有任何变化。这里补齐活动格的 hover：保留内描边，再叠 1px
+   外描边；仅在不处于焦点态时生效，焦点三态（无焦/有环/失焦复位）保持原样。 */
+.moxu-heatmap-grid:not(:focus-visible) .moxu-heatmap-cell.is-active:hover {
+  box-shadow: inset 0 0 0 1px var(--text-muted), 0 0 0 1px var(--text-muted);
+}
+
+/* P3-6 / UI31-05：7/30 分段与侧栏分段同一口径，外框 28、内段 22（宿主主题 button 固定 30）。 */
+.moxu-view .moxu-heatmap-range.moxu-segmented {
+  box-sizing: border-box;
+  height: var(--moxu-seg-h);
+}
+
+.moxu-view .moxu-heatmap-range .moxu-segment {
+  box-sizing: border-box;
+  height: calc(var(--moxu-seg-h) - 6px);
+  min-height: 0;
+  padding: 0 10px;
+}
+
+/* C8 / UI31-07：紧凑密度 32，两行压到 29（标题 16 + 元信息 13）。 */
+.moxu-view .moxu-plan-item[data-density="dense"] {
+  box-sizing: border-box;
+  height: var(--moxu-row-height);
+  min-height: 0;
+}
+
+.moxu-view .moxu-plan-item[data-density="dense"] .moxu-plan-item-main {
+  gap: 0;
+}
+
+/* 宿主主题给 button 固定 30px；只有紧凑行（32px）需要标题按钮随内容高度。 */
+.moxu-view .moxu-plan-item[data-density="dense"] .moxu-plan-item-title {
+  position: relative;
+  height: auto;
+  min-height: 0;
+  line-height: 16px;
+}
+
+/* H4 / UI32-07：紧凑行标题视觉 16px，用伪元素把命中区补到 24，不改变行高。 */
+.moxu-view .moxu-plan-item[data-density="dense"] .moxu-plan-item-title::before {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+
+.moxu-view .moxu-plan-item[data-density="dense"] .moxu-plan-item-meta {
+  line-height: 13px;
+}
+
+/* §4.3 / UI31-13：未出场用次要文字色承载数据，不用 --text-faint。 */
+.moxu-view .moxu-cast-table td.moxu-cast-cell.is-absent {
+  color: var(--text-muted);
+}
+
+/* R-09 / UI31-09：≤430 与 ≥431 两套形态都渲染，由容器宽即时切换。 */
+.moxu-view .moxu-compact-today {
+  display: none;
+}
+
+@container moxu (max-width: 430px) {
+  .moxu-view .moxu-project-metric.moxu-metric-session {
+    display: none;
+  }
+
+  .moxu-view .moxu-compact-today {
+    display: flex;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   v0.3.2 收尾：R-15 写作模式焦点链路（退出条 24px）、R-16 ≤700 章节 chips。
+   --------------------------------------------------------------------------- */
+
+/* B10 / R-15：退出条 24px（border-box），宿主 button{height:30px} 不得撑高。
+   分隔线改用 inset 阴影，内容盒保持整 24 容纳 24px 按钮。 */
+.moxu-view .moxu-exit-bar {
+  box-sizing: border-box;
+  height: var(--moxu-exitbar-h, 24px);
+  /* UI32-06：§7.2 规定右对齐文本按钮，底色用 --background-secondary。 */
+  justify-content: flex-end;
+  background: var(--background-secondary);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--moxu-line-quiet);
+}
+
+.moxu-view .moxu-exit-bar button {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  font-size: var(--moxu-fs-xs, 11px);
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.moxu-view .moxu-exit-bar button:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-exit-bar button:focus-visible {
+  outline: none;
+  box-shadow: inset var(--moxu-ring);
+}
+
+/* R-16：窄版默认不占位（宽版仍用矩阵，宽窄同源）。 */
+.moxu-view .moxu-cast-cards {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.moxu-view .moxu-cast-card {
+  padding: 6px 8px;
+  border: 1px solid var(--moxu-line-quiet);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--moxu-surface);
+}
+
+.moxu-view .moxu-cast-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+/* UI32-05：≤560 会全局隐藏 .moxu-count，但「N 章」是 R-16 要求保留的字段。 */
+.moxu-view .moxu-cast-card-head .moxu-count {
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.moxu-view .moxu-cast-card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--moxu-fs-xs, 11px);
+}
+
+.moxu-view .moxu-cast-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* E10/H4：chip 视觉 20×20，命中区 ≥24×24（padding 扩展）。 */
+.moxu-view .moxu-cast-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--moxu-line-quiet);
+  border-radius: var(--radius-s);
+  background: var(--moxu-surface-sunken);
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-xs, 11px);
+  font-variant-numeric: tabular-nums;
+}
+
+.moxu-view .moxu-cast-chip:hover {
+  background: var(--background-modifier-hover);
+}
+
+.moxu-view .moxu-cast-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--moxu-ring);
+}
+
+.moxu-view .moxu-cast-chip-more {
+  height: 24px;
+  padding: 0 4px;
+  font-size: var(--moxu-fs-xs, 11px);
+}
+
+/* D4 / H6：≤700 用人物卡 + 章节 chips，矩阵隐藏，无横向溢出。 */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-cast-table-wrap {
+    display: none;
+  }
+
+  .moxu-view .moxu-cast-cards {
+    display: flex;
+  }
+}
+
+/* UI32-08：≤360 让出首行位置文本的宽度给章节标题下拉。 */
+@container moxu (max-width: 360px) {
+  .moxu-view.moxu-view-sidebar .moxu-write-top .moxu-chapter-position {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   v0.3.4：D-33 容器测量口径修正。
+   宿主 `.workspace-leaf-content .view-content` 自带 12px 内边距（0-2-0），
+   会压过插件的 `.moxu-view { padding: 0 }`（0-1-0）；容器查询按内容盒判定，
+   于是断点整体右移 24px（720 被当成 696 → 走 ≤700 档）。
+   这里用同元素双类（0-2-0，且插件样式在宿主之后加载）与宿主路径（0-3-0）
+   两道声明清零内边距，使容器宽 = 面板宽，380 / 431 / 700 / 701 按规范生效。
+   --------------------------------------------------------------------------- */
+.moxu-view.moxu-view,
+.workspace-leaf-content .view-content.moxu-view {
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   v0.3.9：D-02 / D-04 / D-05 与 R-01 / R-03 的样式收敛。
+   D-01 已删除 Header 的「章节 / 今日」统计卡（DOM 在 src/ui/view.ts），
+   R-02 的宽度规则在弹窗段原地补齐；这里只放盒模型、看板、工具条与热力图。
+   --------------------------------------------------------------------------- */
+
+/* D-05 / K4：≥701 Header 56 = 上内边距 8 + 第一行 28 + 第二行 20，无边框；
+   Tabs 34 已含 1px 下边框；Footer 26 含 1px 上边框；全部 border-box。 */
+@container moxu (min-width: 701px) {
+  .moxu-view .moxu-header,
+  .moxu-view:not(.moxu-view-sidebar) .moxu-header {
+    padding: 8px 12px 0;
+  }
+
+  .moxu-view .moxu-title-row {
+    min-height: 28px;
+  }
+
+  .moxu-view .moxu-goal-row {
+    padding: 0 0 4px;
+    line-height: 16px;
+  }
+
+  /* D-06：宿主 button/select 默认 30px 高会把第一行撑到 30，
+     这里按 §7.2 把子控件压到 28 以内（写作模式 28 / 图标 26 / 下拉 26），保持 8+28+20=56。 */
+  .moxu-view .moxu-title-row .moxu-button {
+    height: 28px;
+    min-height: 28px;
+  }
+
+  .moxu-view .moxu-title-row .moxu-icon-button {
+    height: 26px;
+    min-height: 26px;
+  }
+
+  .moxu-view .moxu-title-row .moxu-project-select {
+    height: 26px;
+    min-height: 26px;
+  }
+}
+
+.moxu-view .moxu-footer {
+  box-sizing: border-box;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 12px;
+  border-top: 1px solid var(--moxu-line);
+  line-height: 16px;
+}
+
+.moxu-view .moxu-footer > span {
+  line-height: 16px;
+}
+
+/* H4：Footer 文本按钮视觉 24，命中区 24，不撑高 26 的固定区。 */
+.moxu-view .moxu-footer .moxu-link {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  line-height: 16px;
+}
+
+/* 无目标时第二行的「未设目标」文本按钮：不撑高 20 的行，命中仍 24。 */
+.moxu-view .moxu-goal-row .moxu-link {
+  position: relative;
+  display: inline-block;
+  height: 16px;
+  line-height: 16px;
+  padding: 0;
+}
+
+.moxu-view .moxu-goal-row .moxu-link::before {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+
+/* D-02 / K12：≥901 三列等宽 240–360、间距 16、左对齐，超出留白在最右。 */
+@container moxu (min-width: 901px) {
+  .moxu-view .moxu-thread-board {
+    grid-template-columns: repeat(3, minmax(240px, 360px));
+    justify-content: start;
+  }
+}
+
+/* D-02：≤700 固定 240 + 横向滚动（替代原按视口的 @media 规则）。 */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-thread-board {
+    grid-template-columns: repeat(3, 240px);
+  }
+}
+
+/* D-04 / K8：搜索框上限 280、标题不拉伸、间距 8、动作组不贴页右。 */
+.moxu-view .moxu-plan-tools {
+  gap: 8px;
+}
+
+.moxu-view .moxu-plan-tools > .moxu-toolbar-title {
+  flex: 0 0 auto;
+  margin: 2px 0 4px;
+}
+
+.moxu-view .moxu-plan-tools > .moxu-search {
+  flex: 0 1 280px;
+  width: 280px;
+  max-width: 280px;
+  /* F-01：561 临界按复核建议留 2px 余量，避免不同字体度量下 0–1px 溢出。 */
+  min-width: 128px;
+}
+
+/* 密度分段不再用 auto 外边距把后续动作推到页右端（D-04）。 */
+.moxu-view .moxu-plan-tools > .moxu-density {
+  margin-left: 0;
+}
+
+/* F-01 / D-08：自 701 起才强制单行，让搜索框先收缩（≥128）；
+   561–700 与 ≤560 保持折行，避免窄档把「新建章节 / ⋯」挤出页右。 */
+@container moxu (min-width: 701px) {
+  .moxu-view .moxu-plan-tools {
+    flex-wrap: nowrap;
+  }
+
+  /* nowrap 后只有搜索框参与收缩，动作按钮/分段/下拉不压缩，避免文字折行把单行撑高。 */
+  .moxu-view .moxu-plan-tools > :not(.moxu-search) {
+    flex-shrink: 0;
+  }
+}
+
+/* R-01：≥701 把数字行移到「网格 + 图例」右侧，占满剩余宽度、可折行、垂直居中。 */
+@container moxu (min-width: 701px) {
+  .moxu-view .moxu-writing-history-body {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 8px;
+    align-items: start;
+  }
+
+  /* 说明段落整行。 */
+  .moxu-view .moxu-writing-history-body > p {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  /* 7 天 / 30 天切换：网格上方，左对齐。 */
+  .moxu-view .moxu-heatmap-range {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0;
+  }
+
+  /* 网格 + 图例：切换下方，左对齐；在 68px 行内垂直居中。 */
+  .moxu-view .moxu-heatmap {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: center;
+    margin: 0;
+  }
+
+  /* 数字行：网格右侧，占满剩余宽度，可折行，垂直居中。 */
+  .moxu-view .moxu-heatmap-numbers {
+    grid-column: 2;
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    gap: 4px 16px;
+    min-height: 68px;
+    align-self: stretch;
+    max-width: none;
+    margin: 0;
+    line-height: 16px;
+  }
+
+  .moxu-view .moxu-heatmap-numbers .moxu-heatmap-stat {
+    white-space: nowrap;
+  }
+}
+
+/* R-01：图例与网格最后一行底对齐；11px 辅助文字用 --text-muted。 */
+.moxu-view .moxu-heatmap {
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.moxu-view .moxu-heatmap-legend {
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* R-03 / K11：出场表横向滚动的边界，列宽与 sticky 层级不变。 */
+.moxu-view .moxu-cast-table-wrap {
+  overscroll-behavior: contain;
+}
+
+/* moxu v0.4.0：FR-26～28 的组合布局。只复用 v3.4 令牌，不新增主题或颜色。 */
+
+/* FR-27：复核状态行 */
+.moxu-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--moxu-space-2);
+  min-height: 30px;
+  margin-top: var(--moxu-space-2);
+  padding-top: var(--moxu-space-2);
+  border-top: 1px solid var(--moxu-border-quiet);
+  font-size: var(--moxu-fs-xs);
+}
+
+.moxu-review-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  line-height: 1.55;
+}
+
+.moxu-review-main { overflow-wrap: anywhere; }
+.moxu-review-status.is-current .moxu-review-main { color: var(--moxu-color-success, var(--text-success)); }
+.moxu-review-status.is-warning .moxu-review-main { color: var(--moxu-color-warning, var(--text-warning)); }
+.moxu-review-time { font-size: var(--moxu-fs-xs); }
+.moxu-review-actions { display: flex; flex: 0 0 auto; align-items: center; gap: var(--moxu-space-2); }
+.moxu-review-actions .moxu-link,
+.moxu-reference-entry-actions .moxu-link,
+.moxu-reference-outgoing .moxu-link,
+.moxu-reference-coverage-body .moxu-link,
+.moxu-checks-v4 .moxu-proof-actions .moxu-link,
+.moxu-checks-v4 .moxu-mention-row .moxu-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 2px;
+}
+
+.moxu-review-compact {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  white-space: nowrap;
+}
+.moxu-review-compact.is-warning { color: var(--moxu-color-warning, var(--text-warning)); }
+.moxu-review-compact.is-current { color: var(--moxu-color-success, var(--text-success)); }
+.moxu-kv-review { min-width: 0; }
+.moxu-kv-review .moxu-review-row { margin: 0 0 6px; padding-top: 0; border-top: 0; }
+.moxu-entity-fields-v4 { row-gap: 2px; }
+
+.moxu-review-modal { width: 480px; max-width: calc(100vw - 32px); }
+.moxu-review-modal .moxu-modal-note { margin-bottom: var(--moxu-space-3); }
+.moxu-review-fields { line-height: 1.7; }
+.moxu-review-mode { display: flex; flex-direction: column; gap: var(--moxu-space-2); margin: var(--moxu-space-3) 0; }
+.moxu-review-option { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border: 1px solid var(--moxu-border-quiet); border-radius: var(--moxu-radius-control); cursor: pointer; }
+.moxu-review-option input { margin-top: 3px; }
+.moxu-review-option-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.moxu-review-option-title { font-weight: 600; }
+.moxu-review-option-body .moxu-muted { font-size: var(--moxu-fs-xs); line-height: 1.55; }
+.moxu-review-modal-actions { position: sticky; bottom: 0; padding-top: var(--moxu-space-3); background: var(--background-primary); }
+
+/* FR-26：实体显式引用 */
+.moxu-reference-section {
+  margin-top: var(--moxu-space-3);
+  border-top: 1px solid var(--moxu-border-quiet);
+}
+.moxu-reference-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.moxu-reference-title { flex: 0 0 auto; }
+.moxu-reference-summary-note { font-weight: 400; }
+.moxu-reference-body { padding: 0 0 var(--moxu-space-3); }
+.moxu-reference-scope { margin: 4px 0 8px; line-height: 1.6; }
+.moxu-reference-filters,
+.moxu-reference-outgoing,
+.moxu-reference-entry-actions,
+.moxu-reference-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.moxu-reference-filters { margin-bottom: 8px; }
+.moxu-reference-outgoing { margin: 4px 0 8px; }
+.moxu-reference-coverage { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--moxu-border-quiet); font-size: var(--moxu-fs-xs); line-height: 1.55; }
+.moxu-reference-coverage.has-warning { color: var(--moxu-color-warning, var(--text-warning)); }
+.moxu-reference-coverage-details { margin: 4px 0 8px; font-size: var(--moxu-fs-xs); }
+.moxu-reference-coverage-body { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; color: var(--text-muted); line-height: 1.6; }
+.moxu-reference-issue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; overflow-wrap: anywhere; }
+.moxu-reference-mention-entry { margin: 6px 0 10px; }
+.moxu-reference-group { margin-top: 10px; }
+.moxu-reference-group > h4 { margin: 0 0 6px; font-size: var(--moxu-fs-sm); }
+.moxu-reference-entry { padding: 9px 0; border-top: 1px solid var(--moxu-border-quiet); }
+.moxu-reference-entry-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+.moxu-reference-entry-title { font-weight: 600; text-align: left; }
+.moxu-reference-order,
+.moxu-change-kind { font-size: var(--moxu-fs-xs); font-variant-numeric: tabular-nums; }
+.moxu-reference-reasons { margin: 6px 0; }
+.moxu-reference-reasons .moxu-chip { min-height: 22px; }
+.moxu-reference-context { display: -webkit-box; margin: 4px 0; overflow: hidden; color: var(--text-muted); font-size: var(--moxu-fs-xs); line-height: 1.6; overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.moxu-reference-entry-actions { margin-top: 6px; }
+.moxu-reference-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: var(--moxu-fs-xs); }
+.moxu-reference-pager-status:focus,
+.moxu-checks-all-shown:focus { outline: 2px solid var(--moxu-color-accent, var(--interactive-accent)); outline-offset: 2px; }
+.moxu-writing-reference-jump { margin: 6px 0; }
+.moxu-entity-card-detail { margin-top: 8px; }
+.moxu-entity-card-detail > summary { min-height: 24px; color: var(--text-muted); cursor: pointer; font-size: var(--moxu-fs-xs); }
+
+/* FR-26：变化检索沿用原工具区与卡片 */
+.moxu-change-search-tools { align-items: center; }
+.moxu-change-query { flex: 1 1 240px; min-width: 160px; max-width: 360px; }
+.moxu-change-query input { width: 100%; }
+.moxu-change-search-help { flex: 1 0 100%; line-height: 1.55; }
+.moxu-change-search-matches { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.moxu-change-search-match { padding-left: 8px; border-left: 2px solid var(--moxu-border-quiet); }
+.moxu-change-search-match p { margin: 2px 0 0; font-size: var(--moxu-fs-xs); line-height: 1.6; overflow-wrap: anywhere; }
+.moxu-change-search-match details { margin-top: 4px; }
+.moxu-change-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; font-size: var(--moxu-fs-xs); }
+
+/* FR-28：共享覆盖条、进度与真实计数 */
+.moxu-scan-coverage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px 16px;
+  align-items: start;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--moxu-border-quiet);
+  border-radius: var(--moxu-radius-panel);
+}
+.moxu-scan-coverage-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: var(--moxu-fs-xs); line-height: 1.55; overflow-wrap: anywhere; }
+.moxu-checks-kicker { color: var(--text-muted); font-size: var(--moxu-fs-xs); }
+.moxu-coverage-status { font-weight: 600; }
+.moxu-coverage-status.is-complete { color: var(--moxu-color-success, var(--text-success)); }
+.moxu-coverage-status.is-partial,
+.moxu-coverage-status.is-failed { color: var(--moxu-color-warning, var(--text-warning)); }
+.moxu-scan-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.moxu-scan-actions .moxu-button { min-height: 26px; }
+.moxu-scan-progress { height: 4px; margin: 4px 0 6px; overflow: hidden; border-radius: 2px; background: var(--background-secondary); }
+.moxu-incomplete-scope { margin: 0 0 10px; font-size: var(--moxu-fs-xs); }
+.moxu-incomplete-body { display: flex; flex-direction: column; gap: 5px; padding: 8px 0; line-height: 1.55; }
+.moxu-incomplete-body p { margin: 0; overflow-wrap: anywhere; }
+.moxu-checks-v4-filters { row-gap: 8px; }
+.moxu-checks-count-text { color: var(--text-normal); font-size: var(--moxu-fs-xs); font-variant-numeric: tabular-nums; }
+.moxu-checks-section-switch { margin: 6px 0; }
+.moxu-checks-count-line { margin: 6px 0; color: var(--text-muted); font-size: var(--moxu-fs-xs); font-variant-numeric: tabular-nums; }
+.moxu-checks-more { margin: 4px 0 8px; }
+.moxu-checks-all-shown { margin: 6px 0; }
+.moxu-proof-issue.is-stale { border-left: 2px solid var(--moxu-color-warning, var(--text-warning)); padding-left: 8px; }
+.moxu-ambiguous-mentions { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; padding: 8px; border: 1px solid var(--moxu-border-quiet); border-radius: var(--moxu-radius-panel); }
+.moxu-ambiguous-mentions h4 { margin: 0; font-size: var(--moxu-fs-sm); }
+.moxu-checks-scope-help { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--moxu-border-quiet); font-size: var(--moxu-fs-xs); line-height: 1.65; }
+.moxu-checks-scope-help p { margin: 6px 0; }
+.moxu-ignore-undo { position: sticky; bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 12px; width: max-content; max-width: 100%; min-height: 32px; margin: 8px auto 0; padding: 4px 12px; border: 1px solid var(--moxu-border-quiet); border-radius: var(--moxu-radius-control); background: var(--background-primary); font-size: var(--moxu-fs-xs); }
+.moxu-data-blocked-alert { margin-bottom: 10px; }
+.moxu-data-blocked-alert p { margin: 0 0 6px; }
+
+@container moxu (max-width: 900px) {
+  .moxu-scan-coverage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .moxu-scan-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+@container moxu (max-width: 700px) {
+  .moxu-scan-coverage { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 10px; }
+  .moxu-scan-actions { grid-column: auto; }
+  .moxu-change-query { flex-basis: 100%; max-width: none; }
+  .moxu-review-row { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .moxu-review-actions { width: 100%; justify-content: flex-end; }
+  .moxu-review-compact { margin-left: 0; white-space: normal; }
+  .moxu-reference-entry-head { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .moxu-reference-entry-actions { gap: 4px 12px; }
+  .moxu-reference-summary-note { flex-basis: 100%; }
+  .moxu-checks-v4 .moxu-mention-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .moxu-checks-count-line { line-height: 1.6; }
+}
+
+@container moxu (max-width: 430px) {
+  .moxu-reference-filters > .moxu-segmented { width: 100%; }
+  .moxu-reference-filters .moxu-select { max-width: 100%; }
+  .moxu-scan-actions .moxu-button { flex: 1 1 auto; }
 }
