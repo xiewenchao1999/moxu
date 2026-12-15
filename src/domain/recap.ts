@@ -156,7 +156,7 @@ export function formatRecapPlainText(result: RecapResult): string {
   return result.entries.map((entry) => {
     const words = entry.plannedWordCount !== undefined
       ? `${entry.wordCount}/${entry.plannedWordCount} 字`
-      : `${entry.wordCount} 字，未设计划`;
+      : `${entry.wordCount} 字，未设目标`;
     return `第 ${entry.index} 章 ${entry.title}（${words}）\n${entry.hasSummary ? entry.summary : "无摘要"}`;
   }).join("\n\n");
 }

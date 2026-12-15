@@ -2102,7 +2102,7 @@ export class MoxuView extends ItemView {
     const narrow = this.contentWidth() <= 700;
     const legend = parent.createEl("p", {
       cls: "moxu-muted moxu-cast-legend",
-      text: "● 出场（characters / pov / 正文链接任一） · ○ 未出场 · 最后出场与缺席只在 order 完整且不重复时给出",
+      text: "● 出场（characters / pov / 正文链接任一） · · 未出场 · 最后出场与缺席只在 order 完整且不重复时给出",
     });
     legend.setAttribute("aria-hidden", "false");
 
@@ -2404,23 +2404,32 @@ export class MoxuView extends ItemView {
       unset.addEventListener("click", () => void this.plugin.editChapterProperties(chapter));
     }
     if (chapter.order === undefined) meta.createSpan({ cls: "moxu-soft-warning", text: "按文件名排序" });
-    if (chapter.arc) {
-      const arc = this.plugin.snapshot!.arcs.find((item) => item.path === chapter.arc);
-      if (arc) meta.createSpan({ text: arc.title });
+    const sidebarHero = this.isSidebarView();
+    const arcTitle = chapter.arc ? this.plugin.snapshot!.arcs.find((item) => item.path === chapter.arc)?.title : undefined;
+    const povTitle = chapter.pov ? this.plugin.repo.displayTitle(chapter.pov) : undefined;
+    if (sidebarHero) {
+      // D-06：侧栏 320 宽放不下卷/视角，移入标题 tooltip，把行宽留给“当前/目标 + 进度条”。
+      heading.querySelector("h2")?.setAttribute(
+        "title",
+        [chapter.title, arcTitle, povTitle ? `视角 ${povTitle}` : ""].filter(Boolean).join(" · "),
+      );
+    } else {
+      if (arcTitle) meta.createSpan({ text: arcTitle });
+      if (povTitle) meta.createSpan({ text: `视角 ${povTitle}` });
     }
-    if (chapter.pov) meta.createSpan({ text: `视角 ${this.plugin.repo.displayTitle(chapter.pov)}` });
     const sessionWords = this.plugin.sessionWriting(this.plugin.currentProject?.path ?? "");
     const sessionTarget = Math.max(1, this.plugin.currentProject?.dailyGoal ?? 1);
+    let sessionLine: HTMLElement | undefined;
     if (sessionWords > 0) {
-      const sessionLine = meta.createSpan({ cls: "moxu-write-session" });
+      sessionLine = meta.createSpan({ cls: "moxu-write-session" });
       sessionLine.createSpan({ text: `本次 ${sessionWords.toLocaleString()}` });
       const micro = sessionLine.createDiv({ cls: "moxu-progress moxu-session-micro", attr: { role: "progressbar", "aria-label": "本次写作", "aria-valuemin": "0", "aria-valuemax": String(sessionTarget), "aria-valuenow": String(Math.min(sessionWords, sessionTarget)) } });
       micro.createSpan({ cls: "moxu-progress-fill" }).style.width = `${Math.min(100, sessionWords / sessionTarget * 100)}%`;
       sessionLine.setAttribute("title", "本次运行起累计；进度按作品每日目标折算，仅本次有效。");
-      meta.insertBefore(sessionLine, meta.firstChild);
     }
+    let goalLine: HTMLElement | undefined;
     if (goal.hasTarget) {
-      const goalLine = meta.createDiv({ cls: "moxu-write-goal" });
+      goalLine = meta.createDiv({ cls: "moxu-write-goal" });
       goalLine.createSpan({ text: `${goal.actual.toLocaleString()} / ${goal.planned.toLocaleString()} 字` });
       const bar = goalLine.createDiv({
         cls: "moxu-progress moxu-write-goal-bar",
@@ -2436,6 +2445,14 @@ export class MoxuView extends ItemView {
       bar.createSpan({ cls: "moxu-progress-fill" }).style.width = `${goal.percent}%`;
       goalLine.createSpan({ text: `${goal.percent}%` });
       if (goal.exceeded > 0) goalLine.createSpan({ cls: "moxu-muted", text: `已超 ${goal.exceeded.toLocaleString()} 字` });
+    }
+    if (sidebarHero) {
+      // 目标在前、本次在后；两行都是 16px，装不下时只让“本次”收缩。
+      if (goalLine) meta.append(goalLine);
+      if (sessionLine) meta.append(sessionLine);
+    } else {
+      if (sessionLine) meta.insertBefore(sessionLine, meta.firstChild);
+      if (goalLine) meta.append(goalLine);
     }
 
     const actions = hero.createDiv({ cls: "moxu-write-actions" });
@@ -2828,7 +2845,10 @@ export class MoxuView extends ItemView {
         this.render();
         return;
       }
-      if (!this.currentChapter(chapters)) {
+      // G4 / D-08：只认“活动文件确实是本作品的一章”，不用上次选中章兜底。
+      const activePath = this.app.workspace.getActiveFile()?.path;
+      const hasActiveChapter = !!activePath && chapters.some((chapter) => chapter.path === activePath);
+      if (!hasActiveChapter) {
         new Notice("先打开一章正文，再使用“仅本章”。");
         return;
       }
@@ -3128,7 +3148,7 @@ export class MoxuView extends ItemView {
     if (!expanded && group.total > limit) {
       section.createEl("button", {
         cls: "moxu-link",
-        text: options.maxLimit ? `展开正文结果（上限 ${options.maxLimit} 条）` : `展开全部 ${group.total} 条`,
+        text: options.maxLimit ? `展开全部 ${group.total} 条（上限 ${options.maxLimit}）` : `展开全部 ${group.total} 条`,
       }).addEventListener("click", () => {
         this.lookupExpanded.add(label);
         this.render();
@@ -3445,8 +3465,8 @@ export class MoxuView extends ItemView {
     head.createEl("h3", { text: "进度" });
     head.createSpan({ cls: "moxu-context-note", text: "只读：全部来自作品索引与章节属性" });
     const metrics = progress.createDiv({ cls: "moxu-project-metrics" });
-    const metric = (label: string, value: string, hint?: string) => {
-      const card = metrics.createDiv({ cls: "moxu-project-metric" });
+    const metric = (label: string, value: string, hint?: string, cls = "") => {
+      const card = metrics.createDiv({ cls: `moxu-project-metric ${cls}`.trim() });
       card.createEl("strong", { text: value });
       card.createSpan({ text: label });
       if (hint) card.setAttribute("title", hint);
@@ -3454,20 +3474,16 @@ export class MoxuView extends ItemView {
     metric("全书实际", `${book.actual.toLocaleString()} 字`);
     metric("全书目标", book.wordTarget ? `${book.wordTarget.toLocaleString()} 字` : "未设", "作品索引的 wordTarget；只读展示，不写入章节。");
     metric("计划合计", `${book.planned.toLocaleString()} 字`);
-    // R-09：容器 ≤430 时今日/本次合并为一行 11px，只留数字，目标与口径进 tooltip。
-    const compactToday = this.contentWidth() <= 430;
-    if (!compactToday) {
-      metric("今日", `${todayWords.toLocaleString()} / ${dailyGoal.toLocaleString()}`, "每日目标来自作品索引；历史只存在本机 data.json。");
-      metric("本次", this.plugin.settings.viewPrefs.showSessionGoal ? `${sessionWords.toLocaleString()} 字` : "已隐藏", "本次运行起累计，关闭 Obsidian 即归零。");
-    } else {
-      const merged = progress.createDiv({ cls: "moxu-compact-today" });
-      merged.createSpan({ text: todayWords.toLocaleString() });
-      merged.createSpan({ cls: "moxu-compact-sep", text: "·", attr: { "aria-hidden": "true" } });
-      merged.createSpan({ text: sessionWords.toLocaleString() });
-      const note = `今日 ${todayWords.toLocaleString()} 字，目标 ${dailyGoal.toLocaleString()} 字；本次 ${sessionWords.toLocaleString()} 字。本设备统计，本次运行结束即归零。`;
-      merged.setAttribute("title", note);
-      merged.setAttribute("aria-label", note);
-    }
+    // R-09：两套形态都渲染，用容器查询在 ≤430 切换，缩放时即时联动（P3 UI31-09）。
+    metric("今日", `${todayWords.toLocaleString()} / ${dailyGoal.toLocaleString()}`, "每日目标来自作品索引；历史只存在本机 data.json。", "moxu-metric-session");
+    metric("本次", this.plugin.settings.viewPrefs.showSessionGoal ? `${sessionWords.toLocaleString()} 字` : "已隐藏", "本次运行起累计，关闭 Obsidian 即归零。", "moxu-metric-session");
+    const merged = progress.createDiv({ cls: "moxu-compact-today" });
+    merged.createSpan({ text: todayWords.toLocaleString() });
+    merged.createSpan({ text: "·", attr: { "aria-hidden": "true" } });
+    merged.createSpan({ text: sessionWords.toLocaleString() });
+    const note = `今日 ${todayWords.toLocaleString()} 字，目标 ${dailyGoal.toLocaleString()} 字；本次 ${sessionWords.toLocaleString()} 字。本设备统计，本次运行结束即归零。`;
+    merged.setAttribute("title", note);
+    merged.setAttribute("aria-label", note);
     if (book.dailyQuota) metric("今日需写", `${book.dailyQuota.toLocaleString()} 字`, "剩余目标 ÷ 剩余天数，向上取整到百位。");
     if (book.deadline) metric(book.overdueDays ? `已逾期 ${book.overdueDays} 天` : `剩余 ${book.daysLeft ?? 0} 天`, book.deadline);
     // F1 / R-10：逾期时作品页给出与 Header 同源的“已逾期 N 天 · 还需 X 字”。

@@ -93,10 +93,13 @@ describe("FR-23 顺序可靠性与摘要口径", () => {
     expect(formatRecapPlainText(result)).toBe("第 1 章 第1章（1200/3000 字）\n无摘要");
   });
 
-  it("复制文本与屏幕字段一致，未设计划时明确标注", () => {
+  it("复制文本与屏幕字段一致，未设目标时明确标注且不沿用旧术语", () => {
     const chapters = [ch("第1章.md", 10, { title: "出发", summary: "她离开码头。", wordCount: 900 })];
     const result = buildRecap(chapters, { scope: "book" });
-    expect(formatRecapPlainText(result)).toBe("第 1 章 出发（900 字，未设计划）\n她离开码头。");
+    const text = formatRecapPlainText(result);
+    expect(text).toBe("第 1 章 出发（900 字，未设目标）\n她离开码头。");
+    // B4 / C11：复制文本与屏幕一致，不得再出现“未设计划”。
+    expect(text).not.toContain("未设计划");
   });
 
   it("空作品返回空状态，不视为顺序错误", () => {
