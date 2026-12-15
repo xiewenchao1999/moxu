@@ -745,15 +745,6 @@ export class MoxuView extends ItemView {
     const compactProgress = compactStats.createDiv({ cls: "moxu-goal moxu-goal-compact moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(dailyGoal), "aria-valuenow": String(Math.min(todayWords, dailyGoal)) } });
     compactProgress.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, todayWords / dailyGoal * 100)}%`;
 
-    const stats = header.createDiv({ cls: "moxu-stats" });
-    this.stat(stats, "章节", `${chapters.length}`);
-    const todayStat = this.stat(stats, "今日", `${todayWords} / ${dailyGoal}`);
-    todayStat.addClass("moxu-today-stat");
-    this.applyTodayStatsNote(todayStat);
-    const todayBar = stats.createDiv({ cls: "moxu-goal moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(dailyGoal), "aria-valuenow": String(Math.min(todayWords, dailyGoal)) } });
-    todayBar.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, todayWords / dailyGoal * 100)}%`;
-    titleRow.insertBefore(stats, actions);
-
     // 第二行：本次 / 今日需写 / 还需；任何一层都不显示 0/0。
     const goalRow = header.createDiv({ cls: "moxu-goal-row" });
     if (showSession) {
@@ -761,7 +752,12 @@ export class MoxuView extends ItemView {
       sessionItem.createSpan({ text: `本次 ${sessionWords.toLocaleString()} 字` });
       sessionItem.setAttribute("title", "本次运行起累计，关闭 Obsidian 即归零；不写入任何文件。");
     }
-    goalRow.createSpan({ cls: "moxu-goal-item", text: `今日 ${todayWords.toLocaleString()} / ${dailyGoal.toLocaleString()}` });
+    // D-01 / K9：章数只由第一行「全书 … N 章」承担，今日只在这一行出现一次。
+    const todayItem = goalRow.createSpan({
+      cls: "moxu-goal-item moxu-goal-today",
+      text: `今日 ${todayWords.toLocaleString()} / ${dailyGoal.toLocaleString()}`,
+    });
+    this.applyTodayStatsNote(todayItem);
     if (book.overdueDays) {
       goalRow.createSpan({ cls: "moxu-goal-item moxu-goal-warning", text: `已逾期 ${book.overdueDays} 天 · 还需 ${(book.targetRemaining ?? 0).toLocaleString()} 字` });
     } else if (book.dailyQuota) {
@@ -885,7 +881,8 @@ export class MoxuView extends ItemView {
 
   /** 今日字数口径：悬停出 tooltip；键盘聚焦后按 Enter/空格给等价说明（Q3，非阻断项）。 */
   private applyTodayStatsNote(el: HTMLElement): void {
-    setTooltip(el, TODAY_STATS_NOTE);
+    // D-01：与「本次」一致，用同一个原生 title 承载提示，避免 title 与 aria-label 两套提示叠加。
+    el.setAttribute("title", TODAY_STATS_NOTE);
     el.setAttribute("tabindex", "0");
     el.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
@@ -894,19 +891,15 @@ export class MoxuView extends ItemView {
     });
   }
 
-  private stat(parent: HTMLElement, label: string, value: string) {
-    const item = parent.createDiv({ cls: "moxu-stat" });
-    item.createSpan({ text: label });
-    item.createEl("strong", { text: value });
-    return item;
-  }
-
   private updateTodayWords(projectPath: string, words: number): void {
     const project = this.plugin.currentProject;
     if (!project || project.path !== projectPath || this.closed) return;
     const goal = Math.max(1, project.dailyGoal);
     this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-text").forEach((node) => { node.textContent = `今日 ${words}/${goal}`; });
-    this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-stat strong").forEach((node) => { node.textContent = `${words} / ${goal}`; });
+    // D-01：删除统计卡后，宽版第二行的今日数字仍要随打字实时更新，不重渲染整页。
+    this.contentEl.querySelectorAll<HTMLElement>(".moxu-goal-today").forEach((node) => {
+      node.textContent = `今日 ${words.toLocaleString()} / ${goal.toLocaleString()}`;
+    });
     this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-progress").forEach((node) => {
       node.setAttribute("aria-valuenow", String(Math.min(words, goal)));
       node.querySelector<HTMLElement>(".moxu-goal-fill")?.style.setProperty("width", `${Math.min(100, words / goal * 100)}%`);

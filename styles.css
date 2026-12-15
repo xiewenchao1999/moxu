@@ -120,32 +120,6 @@ body,
   flex: 0 0 auto;
 }
 
-:is(.moxu-view, .modal) .moxu-stats {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 12px 0 11px;
-}
-
-:is(.moxu-view, .modal) .moxu-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 48px;
-}
-
-:is(.moxu-view, .modal) .moxu-stat > span {
-  color: var(--text-muted);
-  font-size: var(--moxu-fs-xs);
-  letter-spacing: 0.08em;
-}
-
-:is(.moxu-view, .modal) .moxu-stat strong {
-  font-size: var(--moxu-fs-base);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 :is(.moxu-view, .modal) .moxu-goal {
   flex: 1;
   max-width: 100px;
@@ -2150,7 +2124,6 @@ body,
 
 @container moxu (max-width: 360px) {
   :is(.moxu-view, .modal) .moxu-header { padding: 13px 12px 8px; }
-  :is(.moxu-view, .modal) .moxu-stats { gap: 12px; }
   :is(.moxu-view, .modal) .moxu-goal { display: none; }
   :is(.moxu-view, .modal) .moxu-main { padding: 9px; }
   :is(.moxu-view, .modal) .moxu-footer > span { display: none; }
@@ -2434,10 +2407,6 @@ body,
     padding-inline: 9px;
   }
 
-  :is(.moxu-view, .modal) .moxu-stats {
-    gap: 14px;
-  }
-
   :is(.moxu-view, .modal) .moxu-write-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2450,10 +2419,6 @@ body,
 @container moxu (min-width: 701px) and (max-width: 900px) {
   :is(.moxu-view, .modal) .moxu-page {
     max-width: 900px;
-  }
-
-  :is(.moxu-view, .modal) .moxu-stats {
-    gap: 18px;
   }
 }
 
@@ -2514,10 +2479,6 @@ body,
 /* Narrow pane: the compact companion rules, now keyed to the view width. */
 @container moxu (max-width: 560px) {
   /* D-42：§3.1 规定「写作模式」只在 ≤430 收进 ⋯，431–560 仍保留可直接点击的入口。 */
-  :is(.moxu-view, .modal) .moxu-stats {
-    display: none;
-  }
-
   :is(.moxu-view, .modal) .moxu-open-main-button {
     display: inline-grid;
   }
@@ -2542,9 +2503,6 @@ body,
   :is(.moxu-view, .modal) .moxu-icon-button {
   width: 26px;
   height: 26px;
-}
-  :is(.moxu-view, .modal) .moxu-stats {
-  display: none;
 }
   :is(.moxu-view, .modal) .moxu-tabs:not(.is-companion-tabs) {
   display: grid;
@@ -2882,10 +2840,6 @@ body,
 :is(.moxu-view, .modal) .moxu-icon-button { width: 26px; height: 26px; border-radius: var(--radius-s, 4px); }
 :is(.moxu-view, .modal) .moxu-icon-button .moxu-icon { width: 16px; height: 16px; }
 
-:is(.moxu-view, .modal) .moxu-stats { gap: 18px; padding: 5px 2px 8px; }
-:is(.moxu-view, .modal) .moxu-stat { min-width: 0; gap: 0; }
-:is(.moxu-view, .modal) .moxu-stat > span { font-size: var(--moxu-fs-xs); letter-spacing: 0; line-height: 1.45; }
-:is(.moxu-view, .modal) .moxu-stat strong { font-size: var(--moxu-fs-sm); font-weight: 500; line-height: 1.45; }
 :is(.moxu-view, .modal) .moxu-goal { max-width: 72px; height: 2px; align-self: center; margin-top: 8px; }
 :is(.moxu-view, .modal) .moxu-goal-fill { background: var(--text-muted); }
 
@@ -3167,16 +3121,10 @@ body,
 
 :is(.moxu-view, .modal) .moxu-welcome h1 { font-size: var(--moxu-fs-xl); font-weight: 600; letter-spacing: 0; }
 
-/* Compact project header: stats share the title row on wide panes. */
+/* Compact project header: title and actions sit at the two ends on wide panes. */
 @container moxu (min-width: 701px) {
   .moxu-view:not(.moxu-view-sidebar) .moxu-header { padding-bottom: 2px; }
   .moxu-view:not(.moxu-view-sidebar) .moxu-title-row { gap: 16px; }
-  .moxu-view:not(.moxu-view-sidebar) .moxu-stats {
-    flex: 1 1 auto;
-    justify-content: flex-start;
-    gap: 14px;
-    padding: 0;
-  }
   .moxu-view:not(.moxu-view-sidebar) .moxu-header-actions { margin-left: auto; }
   .moxu-view:not(.moxu-view-sidebar) .moxu-goal { display: none; }
 }
@@ -3193,11 +3141,6 @@ body,
 
 @container moxu (max-width: 700px) {
   .moxu-view:not(.moxu-view-sidebar) .moxu-title-row { flex-wrap: wrap; }
-  .moxu-view:not(.moxu-view-sidebar) .moxu-stats {
-    order: 3;
-    flex-basis: 100%;
-    padding-bottom: 5px;
-  }
 }
 
 /* The writing companion is an Obsidian sidebar, not a stack of web cards. */
@@ -3701,13 +3644,6 @@ body,
 .moxu-view .moxu-title-row {
   min-height: 30px;
   gap: 12px;
-}
-
-.moxu-view .moxu-title-row .moxu-stats {
-  flex: 1 1 auto;
-  padding: 0;
-  gap: 16px;
-  min-width: 0;
 }
 
 .moxu-view .moxu-book-stat {
@@ -5085,7 +5021,6 @@ body,
 }
 
 @container moxu (max-width: 700px) {
-  .moxu-view .moxu-stats,
   .moxu-view .moxu-goal-row {
     display: none;
   }
