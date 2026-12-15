@@ -1,0 +1,276 @@
+diff --git a/src/domain/frontmatter.ts b/src/domain/frontmatter.ts
+index 3304235..4b61f79 100644
+--- a/src/domain/frontmatter.ts
++++ b/src/domain/frontmatter.ts
+@@ -318,8 +318,10 @@ function replacePair(raw: string, key: string, value: unknown, orderMode = false
+ }
+ 
+ function stringifyValue(value: unknown): string {
++  // 保持原生 YAML 风格：普通标量不加多余引号（如 status: revising）；
++  // 需要引号的形态（数字样字符串、布尔、wikilink、含特殊标点等）由 yaml 自行判定。
+   return stringify(value, {
+-    defaultStringType: "QUOTE_DOUBLE",
++    defaultStringType: "PLAIN",
+     defaultKeyType: "PLAIN",
+     lineWidth: 0,
+   }).trimEnd();
+diff --git a/src/domain/manuscript.ts b/src/domain/manuscript.ts
+index 8e4952c..792f377 100644
+--- a/src/domain/manuscript.ts
++++ b/src/domain/manuscript.ts
+@@ -1,9 +1,48 @@
+ import { parseFrontmatter, splitDocument } from "./frontmatter";
+ import type { ChapterRecord } from "./types";
+ 
++const CHINESE_DIGITS: Record<string, number> = {
++  〇: 0, 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4,
++  五: 5, 六: 6, 七: 7, 八: 8, 九: 9,
++};
++const CHINESE_UNITS: Record<string, number> = { 十: 10, 百: 100, 千: 1000 };
++const CHAPTER_NUMERAL = new RegExp(`第([〇零一二三四五六七八九十百千两]+)(?=[章回节卷部篇])`, "g");
++
++/** 解析「一」「十一」「二十」「一百零一」等章节序号写法；非法组合返回 undefined。 */
++function chineseNumber(token: string): number | undefined {
++  let total = 0;
++  let current = 0;
++  let matched = false;
++  for (const char of token) {
++    if (Object.hasOwn(CHINESE_DIGITS, char)) {
++      current = CHINESE_DIGITS[char];
++      matched = true;
++    } else if (Object.hasOwn(CHINESE_UNITS, char)) {
++      total += (current || 1) * CHINESE_UNITS[char];
++      current = 0;
++      matched = true;
++    } else {
++      return undefined;
++    }
++  }
++  return matched ? total + current : undefined;
++}
++
++/**
++ * 排序键：把「第一章」「第二十章」归一为「第1章」「第20章」，
++ * 使无 YAML 章节与有 order 章节共用同一套自然序，
++ * 避免纯拼音序把「第二章」排到「第一章」之前（需求裁定 D-26）。
++ */
++function naturalKey(text: string): string {
++  return text.replace(CHAPTER_NUMERAL, (whole, token: string) => {
++    const value = chineseNumber(token);
++    return value === undefined ? whole : `第${value}`;
++  });
++}
++
+ export function naturalCompare(a: string, b: string): number {
+-  const ax = a.split(/(\d+(?:\.\d+)?)/g).filter(Boolean);
+-  const bx = b.split(/(\d+(?:\.\d+)?)/g).filter(Boolean);
++  const ax = naturalKey(a).split(/(\d+(?:\.\d+)?)/g).filter(Boolean);
++  const bx = naturalKey(b).split(/(\d+(?:\.\d+)?)/g).filter(Boolean);
+   for (let i = 0; i < Math.max(ax.length, bx.length); i++) {
+     if (ax[i] === undefined) return -1;
+     if (bx[i] === undefined) return 1;
+diff --git a/src/domain/search.ts b/src/domain/search.ts
+index 8d7faa3..5df4f6a 100644
+--- a/src/domain/search.ts
++++ b/src/domain/search.ts
+@@ -110,9 +110,9 @@ export interface ChapterSearchResult {
+ export interface SearchResult {
+   query: string;
+   scope: "book" | "chapter";
+-  /** 全书命中总数。 */
++  /** 全书命中总数（片段行总数，不受展示上限影响）。 */
+   totalMatches: number;
+-  /** 有命中的章节；最多 limit 个。 */
++  /** 有命中片段的章节；章节数与片段总数都受上限约束。 */
+   groups: ChapterSearchResult[];
+   /** 是否还有未返回的章节或片段。 */
+   truncated: boolean;
+@@ -124,10 +124,16 @@ export interface SearchOptions {
+   scope?: "book" | "chapter";
+   /** scope=chapter 时的当前章路径。 */
+   chapterPath?: string;
+-  /** 返回的章节上限，默认 20（正文组上限 20）。 */
++  /** 返回的章节上限，默认 20。 */
+   limit?: number;
+   /** 单章保留的片段上限，默认 20。 */
+   occurrencesPerChapter?: number;
++  /**
++   * 正文组片段行总上限，默认 20（需求裁定 R-03/C14）。
++   * 按章节顺序累计，计满后仍继续扫描以统计 totalMatches，
++   * 但不再返回新的片段行；20 是总上限，不是“20 章 × 单章 20 条”。
++   */
++  snippetLimit?: number;
+ }
+ 
+ /** 与仓库其他只读视图一致：order 完整时按 order，否则退回文件名自然排序。 */
+@@ -203,8 +209,12 @@ export function searchManuscript(
+   const perChapter = Number.isFinite(options.occurrencesPerChapter) && (options.occurrencesPerChapter as number) > 0
+     ? Math.floor(options.occurrencesPerChapter as number)
+     : 20;
++  const snippetLimit = Number.isFinite(options.snippetLimit) && (options.snippetLimit as number) > 0
++    ? Math.floor(options.snippetLimit as number)
++    : 20;
+ 
+   let totalMatches = 0;
++  let emittedSnippets = 0;
+   const allGroups: ChapterSearchResult[] = [];
+   for (const chapter of scopeChapters) {
+     const { body, yamlLines } = splitLeadingYaml(chapter.body);
+@@ -212,8 +222,11 @@ export function searchManuscript(
+     const offsets = findOffsets(masked, trimmed);
+     if (!offsets.length) continue;
+     totalMatches += offsets.length;
++    // 片段行总数是组级硬上限：计满后仍继续统计 totalMatches，供组标题显示真实总数。
++    const remaining = Math.max(0, snippetLimit - emittedSnippets);
++    if (remaining === 0) continue;
+     const starts = lineStarts(body);
+-    const occurrences = offsets.slice(0, perChapter).map((offset) => {
++    const occurrences = offsets.slice(0, Math.min(perChapter, remaining)).map((offset) => {
+       const snippet = snippetAt(body, starts, offset, trimmed.length, { lead: 12, trail: 12, max: 48 });
+       return {
+         line: snippet.line + yamlLines,
+@@ -223,6 +236,7 @@ export function searchManuscript(
+         match: body.slice(offset, offset + trimmed.length),
+       };
+     });
++    emittedSnippets += occurrences.length;
+     allGroups.push({
+       path: chapter.path,
+       title: chapter.title,
+@@ -233,6 +247,7 @@ export function searchManuscript(
+ 
+   const groups = allGroups.slice(0, limit);
+   const truncated = groups.length < allGroups.length
+-    || groups.some((group) => group.count > group.occurrences.length);
++    || groups.some((group) => group.count > group.occurrences.length)
++    || emittedSnippets < totalMatches;
+   return { ...base, totalMatches, groups, truncated };
+ }
+diff --git a/tests/frontmatter.test.ts b/tests/frontmatter.test.ts
+index 41a2f89..782739f 100644
+--- a/tests/frontmatter.test.ts
++++ b/tests/frontmatter.test.ts
+@@ -118,6 +118,17 @@ describe("updateOrderProperty", () => {
+     expect(() => updateScalarProperty(raw, "__proto__", "x")).toThrow(/属性名/);
+   });
+ 
++  it("writes plain scalars without adding quotes, keeping native YAML style", () => {
++    const raw = `---\ntitle: 第一章\nstatus: draft\n---\n正文\n`;
++    const next = updateScalarProperty(raw, "status", "revising");
++    expect(next).toBe(`---\ntitle: 第一章\nstatus: revising\n---\n正文\n`);
++    expect(updateScalarProperty(raw, "summary", "新摘要")).toContain("summary: 新摘要");
++    // 需要引号才能保持字符串语义的值仍由 YAML 自行加引号。
++    const numeric = updateScalarProperty(raw, "status", "1");
++    expect(parseDocument(numeric).toJS().status).toBe("1");
++    expect(numeric).toContain('status: "1"');
++  });
++
+   it("sets link properties as quoted wikilinks and arrays as native YAML lists", () => {
+     const raw = `---\ntitle: 第一章\n---\n正文\n`;
+     const linked = updateScalarProperty(raw, "pov", "[[林澈]]");
+diff --git a/tests/manuscript.test.ts b/tests/manuscript.test.ts
+index 6103a0e..da6cc83 100644
+--- a/tests/manuscript.test.ts
++++ b/tests/manuscript.test.ts
+@@ -45,6 +45,25 @@ describe("chapter ordering", () => {
+     const duplicate = [chapter("a", 10), chapter("b", 10), chapter("c")];
+     expect(sortChapters(duplicate).map((c) => c.path)).toEqual(["a", "b", "c"]);
+   });
++
++  it("sorts chapters without YAML by natural title order, including Chinese numerals", () => {
++    const paths = [
++      "零属性旧稿/第二章-续.md",
++      "零属性旧稿/第一章 没有YAML.md",
++      "零属性旧稿/第十章.md",
++      "零属性旧稿/第十一章.md",
++    ].map((p) => chapter(p));
++    expect(sortChapters(paths).map((c) => c.path)).toEqual([
++      "零属性旧稿/第一章 没有YAML.md",
++      "零属性旧稿/第二章-续.md",
++      "零属性旧稿/第十章.md",
++      "零属性旧稿/第十一章.md",
++    ]);
++    // 有 order 时仍以 order 为准，自然序只做同 order 的稳定回退。
++    expect(naturalCompare("第一章 没有YAML.md", "第二章-续.md")).toBeLessThan(0);
++    expect(naturalCompare("第二章.md", "第10章.md")).toBeLessThan(0);
++    expect(naturalCompare("第1章.md", "第一章.md")).toBe(0);
++  });
+ });
+ 
+ describe("extractBody", () => {
+diff --git a/tests/repository-write-safety.test.ts b/tests/repository-write-safety.test.ts
+index 2af3b99..66d463f 100644
+--- a/tests/repository-write-safety.test.ts
++++ b/tests/repository-write-safety.test.ts
+@@ -54,7 +54,7 @@ describe("repository property write safety", () => {
+     const file = chapter(`---\ntitle: 第一章\ncharacters:\n  - "[[林澈]]"\nsummary: 旧摘要\n---\n正文不要动。\n`);
+     const { repo } = repositoryWith([file]);
+     await repo.updateProperties(file.path, { summary: "新摘要", goal: "找到信" }, 10);
+-    expect(file.raw).toContain('summary: "新摘要"');
++    expect(file.raw).toContain("summary: 新摘要");
+     expect(file.raw).toMatch(/goal: ["']?找到信["']?/);
+     expect(file.raw).toContain("[[林澈]]");
+     expect(file.raw.endsWith("正文不要动。\n")).toBe(true);
+@@ -91,7 +91,7 @@ reviewer: 保留我
+       choice: "她交出信",
+       consequence: "阿照开口",
+     }, 10);
+-    expect(file.raw).toContain('status: "actual"');
++    expect(file.raw).toContain("status: actual");
+     expect(file.raw).toContain("她交出信");
+     expect(file.raw).toContain("阿照开口");
+     expect(file.raw).toContain("[[旧变化]]");
+@@ -211,7 +211,7 @@ choice: null
+     file.stat.mtime = 11;
+     await repo.updateProperties(file.path, { summary: "新摘要" }, expected);
+     expect(file.raw).toContain("自动保存后的新正文，不能丢");
+-    expect(file.raw).toContain('summary: "新摘要"');
++    expect(file.raw).toContain("summary: 新摘要");
+     expect(file.raw).toContain("title: 第一章");
+   });
+ 
+diff --git a/tests/search.test.ts b/tests/search.test.ts
+index 5406426..aa70350 100644
+--- a/tests/search.test.ts
++++ b/tests/search.test.ts
+@@ -156,6 +156,40 @@ describe("FR-12 正文检索", () => {
+     expect(dense.truncated).toBe(true);
+   });
+ 
++  it("正文组片段行总数按 20 封顶，跨章累计且保留真实总数", () => {
++    // 25 章 × 3 处 = 75 处，片段行最多 20 条（需求裁定 R-03：不是 20 章 × 单章 3 条）。
++    const many = Array.from({ length: 25 }, (_, index) => ch(`第${index + 1}章.md`, (index + 1) * 10, "灯光灯光灯光"));
++    const result = searchManuscript(many, "灯光", { occurrencesPerChapter: 3 });
++    const rows = result.groups.reduce((sum, group) => sum + group.occurrences.length, 0);
++    expect(rows).toBe(20);
++    expect(result.groups.map((group) => group.path)).toEqual([
++      "第1章.md", "第2章.md", "第3章.md", "第4章.md", "第5章.md", "第6章.md", "第7章.md",
++    ]);
++    expect(result.groups.at(-1)?.occurrences).toHaveLength(2);
++    expect(result.totalMatches).toBe(75);
++    expect(result.truncated).toBe(true);
++  });
++
++  it("恰好 20 条片段不标记截断，第 21 条起截断并停止返回后续章节", () => {
++    const exactly = Array.from({ length: 20 }, (_, index) => ch(`第${index + 1}章.md`, (index + 1) * 10, "灯光"));
++    const exact = searchManuscript(exactly, "灯光");
++    expect(exact.groups).toHaveLength(20);
++    expect(exact.truncated).toBe(false);
++
++    const overflow = [...exactly, ch("第21章.md", 210, "灯光")];
++    const truncated = searchManuscript(overflow, "灯光");
++    expect(truncated.groups).toHaveLength(20);
++    expect(truncated.groups.reduce((sum, group) => sum + group.occurrences.length, 0)).toBe(20);
++    expect(truncated.totalMatches).toBe(21);
++    expect(truncated.truncated).toBe(true);
++
++    const dense = searchManuscript([ch("01.md", 10, "灯光".repeat(21))], "灯光", { occurrencesPerChapter: 30 });
++    expect(dense.groups[0].occurrences).toHaveLength(20);
++    expect(dense.groups[0].count).toBe(21);
++    expect(dense.totalMatches).toBe(21);
++    expect(dense.truncated).toBe(true);
++  });
++
+   it("order 不完整时退回文件名自然排序，仍然稳定", () => {
+     const chapters = [
+       ch("第10章.md", undefined, "灯光"),
