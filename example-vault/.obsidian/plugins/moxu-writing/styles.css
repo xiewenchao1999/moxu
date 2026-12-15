@@ -453,14 +453,14 @@ body,
   border: 0;
   background: transparent;
   box-shadow: none;
-  color: var(--text-accent);
+  color: color-mix(in srgb, var(--text-accent) 80%, var(--text-normal));
   text-align: left;
   font-size: inherit;
   overflow-wrap: anywhere;
 }
 
 :is(.moxu-view, .modal) .moxu-link:hover {
-  color: var(--text-accent-hover);
+  color: color-mix(in srgb, var(--text-accent) 70%, var(--text-normal));
   background: transparent;
   text-decoration: underline;
 }
@@ -2448,7 +2448,7 @@ body,
   }
 
   :is(.moxu-view, .modal) .moxu-write-grid {
-    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 360px);
+    grid-template-columns: minmax(0, 1.4fr) 320px;
     gap: 16px;
   }
 }
@@ -2472,7 +2472,8 @@ body,
   }
 
   :is(.moxu-view, .modal) .moxu-write-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 400px);
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 16px;
   }
 }
 
@@ -2949,7 +2950,8 @@ body,
   padding: 4px 12px;
   border-top-color: var(--moxu-native-quiet-border);
   background: var(--moxu-native-surface);
-  color: var(--text-faint);
+  /* 90/10 是 Minimal/Baseline 抽检不足 4.5 后的最小统一加深档。 */
+  color: color-mix(in srgb, var(--text-muted) 90%, var(--text-normal));
   font-size: var(--moxu-fs-xs);
 }
 
@@ -3696,7 +3698,7 @@ body,
 }
 
 .moxu-view .moxu-goal-warning {
-  color: var(--moxu-color-warning);
+  color: color-mix(in srgb, var(--text-warning, var(--moxu-color-warning)) 45%, var(--text-normal));
 }
 
 .moxu-view .moxu-selection-count {
@@ -4326,9 +4328,14 @@ body,
 }
 
 .moxu-view .moxu-bible-name {
+  display: inline-flex;
   flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
   overflow: hidden;
-  padding: 0;
+  padding: 0 2px;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -6328,6 +6335,7 @@ body,
   cursor: pointer;
   font-weight: 600;
 }
+.moxu-reference-section > summary .moxu-count { color: var(--text-muted); }
 .moxu-reference-title { flex: 0 0 auto; }
 .moxu-reference-summary-note { font-weight: 400; }
 .moxu-reference-body { padding: 0 0 var(--moxu-space-3); }
