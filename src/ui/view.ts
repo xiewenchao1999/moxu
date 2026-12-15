@@ -2540,6 +2540,8 @@ export class MoxuView extends ItemView {
     this.tab = tab;
     this.tabTouched = true;
     this.render();
+    // D-07：兜底移除，退出路径上退出条不得因重渲染再次出现。
+    this.contentEl.querySelector(".moxu-exit-bar")?.remove();
     this.contentEl.querySelector<HTMLElement>(".moxu-main")?.scrollTo?.({ top: scroll });
   }
 

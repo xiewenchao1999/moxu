@@ -495,9 +495,11 @@ export default class MoxuPlugin extends Plugin {
       return;
     }
     const exit = () => {
-      view.leaveWritingMode();
+      // D-07：先清插件侧状态再触发视图重渲染；否则 render 仍会按 isWritingMode() 重建退出条，
+      // 而之后再置空已没有第二次渲染，于是 24px 退出条残留。
       this.writingMode = undefined;
       document.removeEventListener("keydown", onKey, true);
+      view.leaveWritingMode();
       // R-15：焦点回进入前的触发控件；控件失效或命令面板入口时回落 Hero 主按钮。
       this.restoreFocusAfterWritingMode(view, trigger);
     };
