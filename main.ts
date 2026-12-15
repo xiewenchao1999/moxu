@@ -582,6 +582,8 @@ export default class MoxuPlugin extends Plugin {
   exitWritingMode(): void {
     this.writingMode?.exit();
     this.writingMode = undefined;
+    // D-09：退出与卸载都在全文档兜底清理，侧栏等非发起视图不会留下 24px 退出条。
+    document.querySelectorAll(".moxu-exit-bar").forEach((node) => node.remove());
   }
 
   /** 正文排版只作用于 moxu 打开的正文叶子，移除时清空类与变量。 */

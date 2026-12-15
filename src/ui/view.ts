@@ -676,7 +676,9 @@ export class MoxuView extends ItemView {
 
     const shell = root.createDiv({ cls: "moxu-shell" });
 
-    if (this.plugin.isWritingMode()) {
+    // D-09：退出条只属于持有 .is-writing-mode 的视图（写作模式宿主）；
+    // 侧栏等其它 moxu 视图即使全局写作模式开启也不得渲染，否则退出后无人清理。
+    if (this.contentEl.classList.contains("is-writing-mode")) {
       const exit = shell.createDiv({ cls: "moxu-exit-bar" });
       const button = exit.createEl("button", {
         cls: "moxu-link",
@@ -2529,10 +2531,15 @@ export class MoxuView extends ItemView {
     return true;
   }
 
+  /** D-09：退出条可能出现在任一 moxu 视图（含侧栏、多叶子），清理必须覆盖全文档。 */
+  private removeWritingModeBars(): void {
+    document.querySelectorAll(".moxu-exit-bar").forEach((node) => node.remove());
+  }
+
   /** D-03：退出写作模式，回到进入前的页签并恢复该页滚动位置。 */
   public leaveWritingMode(): void {
     this.contentEl.removeClass("is-writing-mode");
-    this.contentEl.querySelector(".moxu-exit-bar")?.remove();
+    this.removeWritingModeBars();
     const tab = this.writingModeReturnTab;
     const scroll = this.writingModeReturnScroll;
     this.writingModeReturnTab = null;
@@ -2540,8 +2547,8 @@ export class MoxuView extends ItemView {
     this.tab = tab;
     this.tabTouched = true;
     this.render();
-    // D-07：兜底移除，退出路径上退出条不得因重渲染再次出现。
-    this.contentEl.querySelector(".moxu-exit-bar")?.remove();
+    // D-07 / D-09：兜底移除，退出路径上任何视图的退出条都不得因重渲染再次出现。
+    this.removeWritingModeBars();
     this.contentEl.querySelector<HTMLElement>(".moxu-main")?.scrollTo?.({ top: scroll });
   }
 
