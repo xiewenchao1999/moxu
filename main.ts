@@ -51,7 +51,7 @@ import {
 import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from "./src/ui/property-modal";
 import { isChapterNote, kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
 import { metadataPrefix, parseFrontmatter, renderScalarValue } from "./src/domain/frontmatter";
-import { resolveWritingModeFocus } from "./src/ui/focus";
+import { resolveWritingModeFocus, shouldRestoreWritingFocus } from "./src/ui/focus";
 import { sha256Hex } from "./src/knowledge/sha256";
 import { chapterBoundaryMessage, findChangedChapters, revealAndActivateLeaf, selectionDraft, type ChapterVersionSnapshot } from "./src/ui/interaction-model";
 import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings, type ReaderPrefs, type ViewPrefs } from "./src/domain/settings";
@@ -81,6 +81,17 @@ const TEMPLATE_KIND_LABELS: Record<TemplateKind, string> = {
   rule: "规则",
   foreshadow: "伏笔",
 };
+
+/**
+ * UI32-09 / D-35：宿主弹窗、菜单、联想弹层是否正挡在前面。
+ * 只认真正有布局盒的节点——宿主若把 `.menu`/`.menu-container` 隐藏而不移除，
+ * 写作模式下的 Esc 不应被永久拦住。
+ */
+function hasBlockingOverlay(): boolean {
+  const selector = ".modal-container .modal, .menu-container, .menu, .suggestion-container";
+  return Array.from(document.querySelectorAll<HTMLElement>(selector))
+    .some((el) => el.isConnected && el.getClientRects().length > 0);
+}
 
 export default class MoxuPlugin extends Plugin {
   override settings: MoxuSettings = { ...DEFAULT_SETTINGS };
@@ -490,7 +501,7 @@ export default class MoxuPlugin extends Plugin {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       // 弹窗/菜单/联想弹层打开时 Esc 先关上层，不退出写作模式（UI32-09）。
-      if (document.querySelector(".modal-container .modal, .menu-container, .menu, .suggestion-container")) return;
+      if (hasBlockingOverlay()) return;
       event.preventDefault();
       exit();
     };
@@ -511,7 +522,28 @@ export default class MoxuPlugin extends Plugin {
         && candidate.parent !== leaf.parent);
     if (existing) await this.revealChapterLeaf(existing);
     // R-15：正文不在他组可见时，不切标签组，焦点落到退出条按钮（不得落 BODY）。
-    else view.focusExitBar();
+    else {
+      view.focusExitBar();
+      // D-32：activateView() 里的 revealLeaf 是异步的，宿主可能在其后再把焦点
+      // 交给叶子/正文，使 activeElement 变成 BODY；reveal 落地后复核并补焦。
+      this.reassertWritingFocus(() => (this.writingMode
+        ? view.contentEl.querySelector<HTMLElement>(".moxu-exit-bar button")
+        : null), view.contentEl);
+    }
+  }
+
+  /**
+   * D-32：异步 reveal / 宿主重排之后焦点可能被收回到 BODY。
+   * 在 reveal 落地后的几个时间点复核：只有焦点掉到 BODY（或已离开墨序视图）才补焦，
+   * 用户已主动点到别的控件时不动，避免抢焦点。
+   */
+  private reassertWritingFocus(resolve: () => HTMLElement | null, scope: HTMLElement): void {
+    const apply = (): void => {
+      const target = resolve();
+      if (!shouldRestoreWritingFocus({ target, active: document.activeElement, scope })) return;
+      target?.focus();
+    };
+    for (const delay of [0, 30, 120]) window.setTimeout(apply, delay);
   }
 
   /**
@@ -520,21 +552,21 @@ export default class MoxuPlugin extends Plugin {
    * 任何路径结束后 document.activeElement 都不得是 BODY。
    */
   private restoreFocusAfterWritingMode(view: MoxuView, trigger?: HTMLElement): void {
-    const fallback = (): void => {
-      const target = resolveWritingModeFocus(view.contentEl, null) ?? view.contentEl;
+    const focusTarget = (): void => {
+      const target = resolveWritingModeFocus(view.contentEl, trigger);
+      if (!target) return;
       if (!target.hasAttribute("tabindex") && !(target instanceof HTMLButtonElement)) target.setAttribute("tabindex", "-1");
       target.focus();
     };
-    const target = resolveWritingModeFocus(view.contentEl, trigger);
-    if (target) {
-      if (!target.hasAttribute("tabindex") && !(target instanceof HTMLButtonElement)) target.setAttribute("tabindex", "-1");
-      target.focus();
+    focusTarget();
+    // D-32：宿主关闭面板/菜单或异步 reveal 落地后可能再把焦点丢回 BODY，
+    // 30ms 左右复核一次；仍为 BODY 时补焦，不抢用户已主动聚焦的控件。
+    for (const delay of [0, 30, 120]) {
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        if (!active || active === document.body || active === document.documentElement) focusTarget();
+      }, delay);
     }
-    if (document.activeElement === document.body || !document.activeElement) fallback();
-    // 宿主关闭面板/菜单时可能再改一次焦点，异步再兜一次。
-    window.setTimeout(() => {
-      if (document.activeElement === document.body) fallback();
-    }, 0);
   }
 
   exitWritingMode(): void {

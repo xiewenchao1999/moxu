@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveWritingModeFocus } from "../src/ui/focus";
+import { resolveWritingModeFocus, shouldRestoreWritingFocus } from "../src/ui/focus";
 
 /**
  * 最小 DOM 替身：只实现焦点回落判断用到的 isConnected / closest / querySelector。
@@ -10,6 +10,8 @@ class FakeEl {
   parent: FakeEl | null = null;
   classNames: string[];
   children = new Map<string, FakeEl>();
+  tagName = "DIV";
+  contained: FakeEl[] = [];
 
   constructor(name: string, classNames: string[] = [], parent: FakeEl | null = null) {
     this.name = name;
@@ -18,6 +20,10 @@ class FakeEl {
   }
 
   name: string;
+
+  contains(el: FakeEl | null): boolean {
+    return !!el && this.contained.includes(el);
+  }
 
   closest(selector: string): FakeEl | null {
     if (selector !== ".prompt") return null;
@@ -79,5 +85,37 @@ describe("写作模式退出焦点（R-15）", () => {
     const detachedTrigger = new FakeEl("gone");
     detachedTrigger.isConnected = false;
     expect(resolveWritingModeFocus(as(container), as(detachedTrigger))).toBe(as(container));
+  });
+});
+
+describe("D-32 异步 reveal 后的补焦判断", () => {
+  const scope = new FakeEl("view");
+  const target = new FakeEl("exit-button");
+
+  it("焦点掉到 BODY 时补焦（真实鼠标进入写作模式的 30ms 现象）", () => {
+    const body = new FakeEl("body");
+    body.tagName = "BODY";
+    expect(shouldRestoreWritingFocus({ target: as(target), active: as(body), scope: as(scope) })).toBe(true);
+    expect(shouldRestoreWritingFocus({ target: as(target), active: null, scope: as(scope) })).toBe(true);
+  });
+
+  it("焦点已被宿主移到墨序视图之外时补焦", () => {
+    const editor = new FakeEl("cm-editor");
+    expect(shouldRestoreWritingFocus({ target: as(target), active: as(editor), scope: as(scope) })).toBe(true);
+  });
+
+  it("焦点已在目标上或仍在视图内时不抢焦点", () => {
+    expect(shouldRestoreWritingFocus({ target: as(target), active: as(target), scope: as(scope) })).toBe(false);
+    const inside = new FakeEl("tab");
+    scope.contained = [inside];
+    expect(shouldRestoreWritingFocus({ target: as(target), active: as(inside), scope: as(scope) })).toBe(false);
+  });
+
+  it("目标已被重渲染销毁时不补焦", () => {
+    const gone = new FakeEl("gone");
+    gone.isConnected = false;
+    const body = new FakeEl("body");
+    body.tagName = "BODY";
+    expect(shouldRestoreWritingFocus({ target: as(gone), active: as(body), scope: as(scope) })).toBe(false);
   });
 });

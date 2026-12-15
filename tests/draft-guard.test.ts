@@ -111,3 +111,45 @@ describe("guardDraftClose header button", () => {
     expect(modal.closed).toBe(1);
   });
 });
+
+type KeyEvent = FakeEvent & { key: string; isComposing?: boolean };
+
+function escapeEvent(): KeyEvent {
+  const event = new FakeEvent(new FakeElement("div")) as KeyEvent;
+  event.key = "Escape";
+  return event;
+}
+
+describe("guardDraftClose Escape (D-35)", () => {
+  it("有脏数据时 Esc 先出确认条，不直接关闭表单", () => {
+    const modal = new FakeModal();
+    const discard = vi.fn();
+    guardDraftClose(modal as unknown as Modal, () => true, () => false, discard);
+    const event = escapeEvent();
+    modal.containerEl.dispatch("keydown", event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(event.stopped).toBe(true);
+    expect(modal.closed).toBe(0);
+    expect(modal.contentEl.children[0]?.classList.contains("moxu-close-confirm")).toBe(true);
+    expect(discard).not.toHaveBeenCalled();
+  });
+
+  it("无脏数据时 Esc 与 X 同路径，直接关闭", () => {
+    const modal = new FakeModal();
+    guardDraftClose(modal as unknown as Modal, () => false, () => false);
+    const event = escapeEvent();
+    modal.containerEl.dispatch("keydown", event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(modal.closed).toBe(1);
+  });
+
+  it("输入法组字中的 Esc 不当作关闭", () => {
+    const modal = new FakeModal();
+    guardDraftClose(modal as unknown as Modal, () => false, () => false);
+    const event = escapeEvent();
+    event.isComposing = true;
+    modal.containerEl.dispatch("keydown", event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(modal.closed).toBe(0);
+  });
+});

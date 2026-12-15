@@ -49,6 +49,15 @@ export function guardDraftClose(
   // method. Replacing close() instead broke Modal.open()'s own cleanup.
   modal.onHistoryBack = requestClose;
 
+  // D-35 / §7.2：Esc 必须与 X、遮罩、取消走同一条 requestClose，
+  // 有脏数据时先出确认条，不能静默关闭丢掉草稿。
+  modal.containerEl.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.isComposing) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    requestClose();
+  }, true);
+
   modal.contentEl.addEventListener("compositionstart", () => { composing = true; }, true);
   modal.contentEl.addEventListener("compositionend", () => { composing = false; }, true);
 

@@ -12,3 +12,23 @@ export function resolveWritingModeFocus(container: HTMLElement, trigger?: HTMLEl
     ?? container.querySelector<HTMLElement>(".moxu-tab.is-active")
     ?? container;
 }
+
+/**
+ * D-32：进入写作模式时 `activateView()` 的异步 reveal 常把焦点收回 BODY 或正文叶子。
+ * reveal 落地后是否要补一次焦点：只有目标仍连着、焦点不在目标上、且已经掉到 BODY
+ * 或离开了墨序视图时才补；用户已主动点到别的控件时不动，避免抢焦点。
+ */
+export function shouldRestoreWritingFocus(input: {
+  target: HTMLElement | null;
+  active: Element | null;
+  scope: HTMLElement;
+}): boolean {
+  const { target, active, scope } = input;
+  if (!target || !target.isConnected) return false;
+  if (!active) return true;
+  if (active === target) return false;
+  if (!active.isConnected) return true;
+  const tag = active.tagName?.toUpperCase?.() ?? "";
+  if (tag === "BODY" || tag === "HTML") return true;
+  return !scope.contains(active);
+}
