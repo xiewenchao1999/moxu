@@ -1,0 +1,101 @@
+diff --git a/src/domain/changes.ts b/src/domain/changes.ts
+index 491c0d3..b518e13 100644
+--- a/src/domain/changes.ts
++++ b/src/domain/changes.ts
+@@ -1,3 +1,4 @@
++import { renderScalarValue } from "./frontmatter";
+ import type { ChapterRecord, ContinuityIssue, RelationOrigin } from "./types";
+ 
+ export type ChangeStatus = "planned" | "actual";
+@@ -71,11 +72,12 @@ function sameReference(reference: string | undefined, pathOrName: string): boole
+ }
+ 
+ export function changeNoteTemplate(title: string, chapterLink?: string, characterLink?: string): string {
+-  const chapter = chapterLink ? JSON.stringify(chapterLink) : "null";
+-  const characters = characterLink ? `\n  - ${JSON.stringify(characterLink)}` : " []";
++  // 复用 frontmatter 的 PLAIN 发射器：普通标题不加多余引号，wikilink 仍保留必要引号。
++  const chapter = chapterLink ? renderScalarValue(chapterLink) : "null";
++  const characters = characterLink ? `\n  - ${renderScalarValue(characterLink)}` : " []";
+   return `---
+ type: change
+-title: ${JSON.stringify(title)}
++title: ${renderScalarValue(title)}
+ status: planned
+ chapter: ${chapter}
+ evidence: null
+diff --git a/src/domain/frontmatter.ts b/src/domain/frontmatter.ts
+index 4b61f79..aa8579e 100644
+--- a/src/domain/frontmatter.ts
++++ b/src/domain/frontmatter.ts
+@@ -327,6 +327,17 @@ function stringifyValue(value: unknown): string {
+   }).trimEnd();
+ }
+ 
++/**
++ * 按原生 YAML 风格渲染单个标量（R-18）。
++ *
++ * 新建笔记模板等自行拼 YAML 的路径复用此函数，避免出现“同一规则两套实现”：
++ * 普通中文与可安全直出的字符串不加引号；`[[...]]`、数字样字符串、含特殊标点等
++ * 必须引号才能保持字符串语义的值，由 YAML 发射器自动加必要引号。
++ */
++export function renderScalarValue(value: unknown): string {
++  return stringifyValue(value);
++}
++
+ /** Replace/add only the top-level order property; preserve prose. */
+ export function updateOrderProperty(raw: string, order: number): string {
+   if (!Number.isFinite(order)) throw new Error("order 必须是有限数字。");
+diff --git a/tests/changes.test.ts b/tests/changes.test.ts
+index 5b6a9f2..a868df3 100644
+--- a/tests/changes.test.ts
++++ b/tests/changes.test.ts
+@@ -127,6 +127,26 @@ describe("writing context for changes", () => {
+     expect(parseFrontmatter(changeNoteTemplate("待定"))?.characters).toEqual([]);
+   });
+ 
++  it("只去掉多余引号：普通标题无引号，wikilink 保留必要引号并读回字符串（R-18）", () => {
++    const raw = changeNoteTemplate("雨夜归港", "[[第1章 雨夜归港]]", "[[林澈]]");
++    expect(raw).toContain("title: 雨夜归港");
++    expect(raw).not.toContain('title: "雨夜归港"');
++    expect(raw).toContain('chapter: "[[第1章 雨夜归港]]"');
++    expect(raw).toContain('  - "[[林澈]]"');
++    const fm = parseFrontmatter(raw);
++    expect(fm?.title).toBe("雨夜归港");
++    expect(fm?.chapter).toBe("[[第1章 雨夜归港]]");
++    expect(fm?.characters).toEqual(["[[林澈]]"]);
++
++    // 特殊字符按 YAML 规则自动加必要引号，round-trip 仍为原字符串。
++    expect(changeNoteTemplate("a: b")).toContain('title: "a: b"');
++    expect(changeNoteTemplate("#tag")).toContain('title: "#tag"');
++    expect(changeNoteTemplate("1")).toContain('title: "1"');
++    for (const title of ["a: b", "#tag", "1"]) {
++      expect(parseFrontmatter(changeNoteTemplate(title))?.title).toBe(title);
++    }
++  });
++
+   it("does not infer antecedents from chapter order for non-linear stories", () => {
+     const earlierManuscript = change("书/变化/上一章.md", {
+       chapter: chapters[0].path,
+diff --git a/tests/frontmatter.test.ts b/tests/frontmatter.test.ts
+index 782739f..2fc71f4 100644
+--- a/tests/frontmatter.test.ts
++++ b/tests/frontmatter.test.ts
+@@ -129,6 +129,18 @@ describe("updateOrderProperty", () => {
+     expect(numeric).toContain('status: "1"');
+   });
+ 
++  it("D-22 写回复验：普通标量无引号，wikilink 保留必要引号且读回字符串", () => {
++    const raw = `---\ntitle: 第一章\npov: "[[旧人物]]"\n---\n正文\n`;
++    const plain = updateScalarProperty(raw, "summary", "雨夜归港");
++    expect(plain).toContain("summary: 雨夜归港");
++    expect(parseFrontmatter(plain)?.summary).toBe("雨夜归港");
++
++    const linked = updateScalarProperty(raw, "pov", "[[林澈]]");
++    expect(linked).toContain('pov: "[[林澈]]"');
++    expect(parseFrontmatter(linked)?.pov).toBe("[[林澈]]");
++    expect(linked.endsWith("---\n正文\n")).toBe(true);
++  });
++
+   it("sets link properties as quoted wikilinks and arrays as native YAML lists", () => {
+     const raw = `---\ntitle: 第一章\n---\n正文\n`;
+     const linked = updateScalarProperty(raw, "pov", "[[林澈]]");
