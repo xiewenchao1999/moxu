@@ -431,7 +431,7 @@ describe("V042-D01/DR-v042-01/D02/D03：真实 Chromium 计算样式与网格", 
         expect(result.bible!.height, label).toBeGreaterThanOrEqual(24);
         expect(result.bible!.longWidth, label).toBeGreaterThanOrEqual(24);
         expect(result.bible!.longClientWidth, label).toBeLessThan(result.bible!.longScrollWidth);
-        expect(["flex", "inline-flex"], label).toContain(result.bible!.display);
+        expect(result.bible!.display, label).toBe("block");
         expect(result.bible!.overflow).toBe("hidden");
         expect(result.bible!.textOverflow).toBe("ellipsis");
         expect(result.bible!.whiteSpace).toBe("nowrap");
