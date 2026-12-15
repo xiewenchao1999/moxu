@@ -374,6 +374,16 @@ export class ChecksController {
     return rows;
   }
 
+  /** 所有声明章节的该规则均耗尽，才允许显示全量 T/V 与“已显示全部”。 */
+  private knownRuleTotal(rule: Rule): boolean {
+    const session = this.session;
+    if (!session) return false;
+    const paths = session.scope === "current-chapter"
+      ? [session.currentChapterPath].filter((path): path is string => !!path)
+      : [...session.fresh.snapshot.chapters.map((chapter) => chapter.path)];
+    return paths.length > 0 && paths.every((path) => session.chapters.get(path)?.settled.has(rule));
+  }
+
   private renderText(): void {
     const all = this.chapterRows<ProofreadIssue | FrequencyIssue>("proofread");
     const frequency = this.chapterRows<FrequencyIssue>("frequency");
@@ -404,7 +414,7 @@ export class ChecksController {
       return;
     }
     if (!this.session) { body.createEl("p", { cls: "moxu-muted", text: "扫描后显示真实总数与可继续到达的每一条结果。" }); return; }
-    this.renderCountAndMore(body, filtered.length, rows.length, this.textShown, "text", () => { this.textShown += RENDER_BATCH; this.paint('[data-action="more-text"]'); });
+    this.renderCountAndMore(body, filtered.length, rows.length, this.textShown, "text", () => { this.textShown += RENDER_BATCH; this.paint('[data-action="more-text"]'); }, this.knownRuleTotal("proofread") && (!this.frequencyRules.size || this.knownRuleTotal("frequency")));
     if (!filtered.length) {
       body.createEl("p", { cls: "moxu-muted", text: ignored > 0 && this.onlyUnignored ? "当前筛选无未忽略项；已忽略记录可在底部恢复。" : "当前范围与已开启文本规则下未命中；不代表没有文学或逻辑问题。" });
       return;
@@ -457,7 +467,7 @@ export class ChecksController {
       }
     }
     if (!this.session) { body.createEl("p", { cls: "moxu-muted", text: "逐处显示行号、上下文与打开动作；名称线索不等于出场或显式引用。" }); return; }
-    this.renderCountAndMore(body, rows.length, rows.length, this.mentionShown, "mention", () => { this.mentionShown += RENDER_BATCH; this.paint('[data-action="more-mention"]'); });
+    this.renderCountAndMore(body, rows.length, rows.length, this.mentionShown, "mention", () => { this.mentionShown += RENDER_BATCH; this.paint('[data-action="more-mention"]'); }, this.knownRuleTotal("mentions"));
     if (!rows.length) { body.createEl("p", { cls: "moxu-muted", text: this.entityFilter ? "该实体在当前范围没有可归属的未链接名称。" : "当前范围与名称规则下未发现可归属的未链接名称；歧义与被排除语法不计入任一实体。" }); return; }
     const groups = new Map<string, FlatMention[]>();
     for (const row of rows) {
@@ -533,7 +543,7 @@ export class ChecksController {
       body.createEl("button", { cls: "moxu-button", text: "重新选择词表" }).addEventListener("click", () => this.plugin.chooseSensitiveList(() => { this.session = undefined; this.paint(); }));
     }
     if (!this.session) { body.createEl("p", { cls: "moxu-muted", text: "扫描时读取词表；词表不可读或为空会标为未完成配置，不计为 0 违规。" }); return; }
-    this.renderCountAndMore(body, filtered.length, rows.length, this.sensitiveShown, "sensitive", () => { this.sensitiveShown += RENDER_BATCH; this.paint('[data-action="more-sensitive"]'); });
+    this.renderCountAndMore(body, filtered.length, rows.length, this.sensitiveShown, "sensitive", () => { this.sensitiveShown += RENDER_BATCH; this.paint('[data-action="more-sensitive"]'); }, this.knownRuleTotal("sensitive"));
     if (!filtered.length) { body.createEl("p", { cls: "moxu-muted", text: ignored > 0 && this.onlyUnignored ? "当前筛选无未忽略项；可在底部恢复。" : "当前范围未命中作者词表；这不代表没有合规风险。" }); return; }
     const list = body.createDiv({ cls: "moxu-proof-list" });
     for (const hit of filtered.slice(0, this.sensitiveShown)) {
@@ -775,7 +785,8 @@ export class ChecksController {
       for (const failure of fresh.coverage.failures) addFailure(failure);
       if (previous) {
         for (const failure of previous.failures) {
-          if (!failure.path || !targets.has(failure.path)) addFailure(failure);
+          // “重试失败项”会重新读取词表等全局配置；已解决的旧全局故障不得残留。
+          if (failure.path ? !targets.has(failure.path) : mode !== "retry") addFailure(failure);
         }
       }
 
