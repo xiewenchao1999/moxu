@@ -1175,6 +1175,13 @@ body,
   min-width: 0;
 }
 
+/* V047-D04：只读目标字段没有可聚焦输入时，焦点落在整行并保留可见焦点环。 */
+:is(.moxu-view, .modal) .moxu-property-field.moxu-property-field-focus {
+  outline: 2px solid var(--moxu-ring-color, var(--background-modifier-border-focus));
+  outline-offset: 2px;
+  border-radius: var(--moxu-radius-control);
+}
+
 :is(.moxu-view, .modal) .moxu-property-old .setting-item-name::after {
   content: "旧";
   margin-left: 6px;
