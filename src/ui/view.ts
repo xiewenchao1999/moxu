@@ -122,6 +122,24 @@ interface FocusSnapshot {
   end: number;
 }
 
+/** V047-D01：进入检索/筛选前的变化列表现场，仅保存在当前视图内存。 */
+interface ChangeSearchReturnState {
+  query: string;
+  field: "" | ChangeSearchField;
+  status: "all" | "planned" | "actual";
+  character?: string;
+  shown: number;
+  scrollTop: number;
+  anchorPath?: string;
+  anchorOffset?: number;
+  /** 清空前的完整结果顺序；数据变化后不把旧滚动位置套到另一批记录。 */
+  paths: string[];
+}
+
+function sameOrderedPaths(before: readonly string[], after: readonly string[]): boolean {
+  return before.length === after.length && before.every((path, index) => path === after[index]);
+}
+
 export class MoxuView extends ItemView {
   private tab: Tab = "plan";
   private companionTab: CompanionTab = resolveCompanionTab(null);
@@ -163,6 +181,10 @@ export class MoxuView extends ItemView {
   private changeStatus: "all" | "planned" | "actual" = "all";
   private changeField: "" | ChangeSearchField = "";
   private changeShown = 50;
+  private changeSearchReturn?: ChangeSearchReturnState;
+  private changeSearchSession = false;
+  /** 清除后等待本次 DOM 挂载再恢复滚动；只应用一次，避免覆盖用户后续滚动。 */
+  private pendingChangeScroll?: { top: number; anchorPath?: string; anchorOffset?: number };
   private invalidChangesExpanded = false;
   private changeQueryTimer?: ReturnType<typeof setTimeout>;
   private referenceStates = new Map<string, ReferencePanelState>();
@@ -355,6 +377,9 @@ export class MoxuView extends ItemView {
         this.changeStatus = "all";
         this.changeField = "";
         this.changeShown = 50;
+        this.changeSearchReturn = undefined;
+        this.changeSearchSession = false;
+        this.pendingChangeScroll = undefined;
         this.invalidChangesExpanded = false;
         this.navigationGeneration++;
         this.projectGeneration++;
@@ -1792,6 +1817,132 @@ export class MoxuView extends ItemView {
     return STATUS_LABELS[status] ?? status;
   }
 
+  /** 变化检索、人物/状态筛选与清空恢复共用同一套领域检索和排序。 */
+  private collectChangeResults(chapters: ChapterRecord[]) {
+    const snapshot = this.plugin.snapshot!;
+    const hasSearch = !!this.changeQuery.trim() || !!this.changeField;
+    const searched = searchChanges(snapshot.changes, chapters, snapshot.entities, {
+      query: this.changeQuery,
+      characterPath: this.changeCharacter,
+      status: this.changeStatus,
+      ...(this.changeField ? { field: this.changeField } : {}),
+    });
+    const order = new Map(sortChapters(chapters).map((chapter, index) => [chapter.path, index]));
+    if (!hasSearch) {
+      searched.sort((a, b) => {
+        const ai = a.change.chapter && !a.change.chapter.startsWith("missing:") ? order.get(a.change.chapter) : undefined;
+        const bi = b.change.chapter && !b.change.chapter.startsWith("missing:") ? order.get(b.change.chapter) : undefined;
+        return (ai ?? Number.MAX_SAFE_INTEGER) - (bi ?? Number.MAX_SAFE_INTEGER) || a.change.title.localeCompare(b.change.title, "zh-CN");
+      });
+    }
+    return { hasSearch, searched, changes: searched.map((item) => item.change) };
+  }
+
+  private changeScroller(): HTMLElement | undefined {
+    return this.contentEl?.querySelector<HTMLElement>(".moxu-main") ?? undefined;
+  }
+
+  /** 在第一次检索/筛选改变状态前记录现场；同一轮检索内不覆盖最初快照。 */
+  private rememberChangeSearchReturn(): void {
+    if (this.changeSearchSession) return;
+    this.changeSearchSession = true;
+    // 跨页动作可能直接带入查询词；没有经过原列表时，不能把它误当成待恢复现场。
+    if (this.changeQuery.trim() || this.changeField) return;
+    const { changes } = this.collectChangeResults(this.latestChapters());
+    const scroller = this.changeScroller();
+    const scrollTop = scroller?.scrollTop ?? this.tabScroll?.get(this.scrollKey()) ?? 0;
+    const anchor = this.changeScrollAnchor(scroller);
+    this.changeSearchReturn = {
+      query: this.changeQuery,
+      field: this.changeField,
+      status: this.changeStatus,
+      character: this.changeCharacter,
+      shown: this.changeShown,
+      scrollTop,
+      ...anchor,
+      paths: changes.map((change) => change.path),
+    };
+  }
+
+  private changeScrollAnchor(scroller: HTMLElement | undefined): { anchorPath?: string; anchorOffset?: number } {
+    if (!scroller) return {};
+    const scrollerTop = scroller.getBoundingClientRect().top;
+    const cards = [...scroller.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")];
+    const card = cards.find((item) => item.getBoundingClientRect().bottom > scrollerTop + 1)
+      ?? cards[cards.length - 1];
+    const path = card?.dataset.changePath;
+    if (!card || !path) return {};
+    return { anchorPath: path, anchorOffset: card.getBoundingClientRect().top - scrollerTop };
+  }
+
+  /** 不借助“清除”按钮手动回到无查询状态后，下一轮筛选重新记录现场。 */
+  private endManualChangeSearch(): void {
+    this.changeSearchSession = false;
+    this.changeSearchReturn = undefined;
+  }
+
+  private clearChangeSearch(): void {
+    clearTimeout(this.changeQueryTimer);
+    const restore = this.changeSearchReturn;
+    this.changeSearchReturn = undefined;
+    this.changeSearchSession = false;
+    this.pendingChangeScroll = undefined;
+    this.changeQuery = restore?.query ?? "";
+    this.changeField = restore?.field ?? "";
+    this.changeStatus = restore?.status ?? "all";
+    this.changeCharacter = restore?.character;
+    this.changeShown = restore?.shown ?? this.changeShown;
+
+    if (restore) {
+      // 只有原结果顺序仍完整一致时才恢复旧批次和滚动；否则安全回到列表顶部。
+      const { changes } = this.collectChangeResults(this.latestChapters());
+      const valid = sameOrderedPaths(restore.paths, changes.map((change) => change.path));
+      if (valid) {
+        this.pendingChangeScroll = {
+          top: restore.scrollTop,
+          anchorPath: restore.anchorPath,
+          anchorOffset: restore.anchorOffset,
+        };
+      } else {
+        this.changeShown = 50;
+        const scroller = this.changeScroller();
+        if (scroller) scroller.scrollTop = 0;
+        this.tabScroll?.set(this.scrollKey(), 0);
+      }
+    } else if (!this.pendingChangeScroll) {
+      const scroller = this.changeScroller();
+      if (scroller) scroller.scrollTop = 0;
+      this.tabScroll?.set(this.scrollKey(), 0);
+    }
+    this.render();
+  }
+
+  private scheduleChangeScroll(parent: HTMLElement): void {
+    const pending = this.pendingChangeScroll;
+    if (!pending) return;
+    const apply = () => {
+      if (this.pendingChangeScroll !== pending || !parent.isConnected) return;
+      this.pendingChangeScroll = undefined;
+      const scroller = parent.closest<HTMLElement>(".moxu-main") ?? this.changeScroller();
+      if (!scroller) return;
+      scroller.scrollTop = pending.top;
+      if (pending.anchorPath) {
+        const anchor = [...scroller.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")]
+          .find((card) => card.dataset.changePath === pending.anchorPath);
+        if (anchor && pending.anchorOffset !== undefined) {
+          // 先按原位置恢复，再用同一卡片相对滚动区的位移修正高度/排版变化。
+          const delta = anchor.getBoundingClientRect().top
+            - scroller.getBoundingClientRect().top - pending.anchorOffset;
+          scroller.scrollTop = Math.max(0, pending.top + delta);
+        }
+      }
+      this.tabScroll?.set(this.scrollKey(), scroller.scrollTop);
+    };
+    // 等本批卡片完成布局后再设置，避免被随后的 scrollHeight 变化钳制为 0。
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(apply);
+    else setTimeout(apply, 0);
+  }
+
   private renderChangesBody(parent: HTMLElement, chapters: ChapterRecord[]) {
     const snapshot = this.plugin.snapshot!;
     const characters = snapshot.entities.filter((entity) => entity.kind === "character");
@@ -1809,7 +1960,12 @@ export class MoxuView extends ItemView {
     if (this.changeCharacter && !characters.some((entity) => entity.path === this.changeCharacter)) {
       select.createEl("option", { text: this.plugin.repo.displayTitle(this.changeCharacter), value: this.changeCharacter, attr: { selected: "" } });
     }
-    select.addEventListener("change", () => { this.changeCharacter = select.value || undefined; this.changeShown = 50; this.render(); });
+    select.addEventListener("change", () => {
+      this.rememberChangeSearchReturn();
+      this.changeCharacter = select.value || undefined;
+      this.changeShown = 50;
+      this.render();
+    });
 
     const search = filters.createDiv({ cls: "moxu-search-box moxu-change-query" });
     search.append(icon("search", 14));
@@ -1819,12 +1975,19 @@ export class MoxuView extends ItemView {
     });
     query.value = this.changeQuery;
     query.addEventListener("input", (event) => {
+      this.rememberChangeSearchReturn();
       this.changeQuery = query.value;
+      if (!this.changeQuery.trim() && !this.changeField) this.endManualChangeSearch();
       if ((event as InputEvent).isComposing) return;
       clearTimeout(this.changeQueryTimer);
       this.changeQueryTimer = setTimeout(() => { this.changeShown = 50; this.render(); }, 250);
     });
-    query.addEventListener("compositionend", () => { clearTimeout(this.changeQueryTimer); this.changeShown = 50; this.render(); });
+    query.addEventListener("compositionend", () => {
+      clearTimeout(this.changeQueryTimer);
+      if (!this.changeQuery.trim() && !this.changeField) this.endManualChangeSearch();
+      this.changeShown = 50;
+      this.render();
+    });
     const field = filters.createEl("select", { cls: "moxu-select", attr: { "aria-label": "变化检索字段" } });
     const fieldLabels: Record<ChangeSearchField, string> = {
       title: "标题", pressure: "压力", options: "可选做法", plan: "计划", choice: "实际选择",
@@ -1835,30 +1998,26 @@ export class MoxuView extends ItemView {
     for (const value of CHANGE_SEARCH_TEXT_FIELDS) {
       field.createEl("option", { value, text: fieldLabels[value], attr: this.changeField === value ? { selected: "" } : {} });
     }
-    field.addEventListener("change", () => { this.changeField = (field.value || "") as "" | ChangeSearchField; this.changeShown = 50; this.render(); });
+    field.addEventListener("change", () => {
+      this.rememberChangeSearchReturn();
+      this.changeField = (field.value || "") as "" | ChangeSearchField;
+      if (!this.changeQuery.trim() && !this.changeField) this.endManualChangeSearch();
+      this.changeShown = 50;
+      this.render();
+    });
     const status = filters.createEl("select", { cls: "moxu-select", attr: { "aria-label": "变化状态筛选" } });
     for (const [value, label] of [["all", "全部状态"], ["planned", "计划"], ["actual", "事实"]] as const) {
       status.createEl("option", { value, text: label, attr: this.changeStatus === value ? { selected: "" } : {} });
     }
-    status.addEventListener("change", () => { this.changeStatus = status.value as typeof this.changeStatus; this.changeShown = 50; this.render(); });
+    status.addEventListener("change", () => {
+      this.rememberChangeSearchReturn();
+      this.changeStatus = status.value as typeof this.changeStatus;
+      this.changeShown = 50;
+      this.render();
+    });
     filters.createSpan({ cls: "moxu-muted moxu-change-search-help", text: "空格分隔的多个词按 AND，可分别命中不同字段；选定字段后各词须同在该字段。不搜变化正文与未知 YAML。" });
 
-    const hasSearch = !!this.changeQuery.trim() || !!this.changeField;
-    const searched = searchChanges(snapshot.changes, chapters, snapshot.entities, {
-      query: this.changeQuery,
-      characterPath: this.changeCharacter,
-      status: this.changeStatus,
-      ...(this.changeField ? { field: this.changeField } : {}),
-    });
-    const order = new Map(sortChapters(chapters).map((chapter, index) => [chapter.path, index]));
-    if (!hasSearch) {
-      searched.sort((a, b) => {
-        const ai = a.change.chapter && !a.change.chapter.startsWith("missing:") ? order.get(a.change.chapter) : undefined;
-        const bi = b.change.chapter && !b.change.chapter.startsWith("missing:") ? order.get(b.change.chapter) : undefined;
-        return (ai ?? Number.MAX_SAFE_INTEGER) - (bi ?? Number.MAX_SAFE_INTEGER) || a.change.title.localeCompare(b.change.title, "zh-CN");
-      });
-    }
-    const changes = searched.map((item) => item.change);
+    const { hasSearch, searched, changes } = this.collectChangeResults(chapters);
     const invalidChanges = snapshot.changes.filter((change) => change.readError || change.parseError);
     if (invalidChanges.length) {
       const warning = parent.createDiv({ cls: "moxu-banner is-warning", attr: { role: "alert" } });
@@ -1897,10 +2056,9 @@ export class MoxuView extends ItemView {
         const actions = parent.createDiv({ cls: "moxu-empty-actions" });
         actions.createEl("button", {
           cls: "moxu-button", text: "清除查询与筛选",
-        }).addEventListener("click", () => {
-          this.changeQuery = ""; this.changeField = ""; this.changeStatus = "all"; this.changeCharacter = undefined; this.render();
-        });
+        }).addEventListener("click", () => this.clearChangeSearch());
       }
+      this.scheduleChangeScroll(parent);
       return;
     }
 
@@ -1908,7 +2066,10 @@ export class MoxuView extends ItemView {
     const visibleChanges = changes.slice(0, this.changeShown);
     const matchesByPath = new Map(searched.map((item) => [item.change.path, item.matches]));
     for (const change of visibleChanges) {
-      const card = list.createEl("article", { cls: `moxu-change-card change-${change.status}` });
+      const card = list.createEl("article", {
+        cls: `moxu-change-card change-${change.status}`,
+        attr: { "data-change-path": change.path },
+      });
       const head = card.createDiv({ cls: "moxu-change-head" });
       const title = head.createEl("button", { cls: "moxu-link moxu-change-title", text: change.title });
       title.addEventListener("click", () => this.plugin.editChange(change));
@@ -2005,6 +2166,7 @@ export class MoxuView extends ItemView {
     } else if (changes.length > 50) {
       parent.createEl("p", { cls: "moxu-muted", text: "已显示当前筛选的全部变化记录", attr: { tabindex: "-1" } });
     }
+    this.scheduleChangeScroll(parent);
   }
 
   private renderBible(parent: HTMLElement) {
@@ -3740,9 +3902,9 @@ export class MoxuView extends ItemView {
       allMarkdownPaths: this.app.vault.getMarkdownFiles().map((file) => file.path),
       actions: {
         openChapter: (path) => this.navigateToChapter(path),
-        openChapterProperty: (path, field) => {
+        openChapterProperty: (path, field, trigger) => {
           const chapter = this.plugin.snapshot?.chapters.find((item) => item.path === path);
-          if (chapter) void this.plugin.editChapterProperties(chapter, field);
+          if (chapter) void this.plugin.editChapterProperties(chapter, field, false, trigger);
         },
         openChapterLine: (path, line) => void this.plugin.openChapterAtLine(path, line),
         editChange: (change) => this.plugin.editChange(change),

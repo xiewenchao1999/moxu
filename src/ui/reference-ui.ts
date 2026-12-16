@@ -49,11 +49,20 @@ export interface ReferencePanelState {
   reason: "all" | ReferenceReason;
   shown: number;
   coverageOpen: boolean;
+  /** V047-D01：清除筛选前的批次与滚动现场，不持久化。 */
+  filterReturn?: {
+    type: ReferencePanelState["type"];
+    reason: ReferencePanelState["reason"];
+    shown: number;
+    scrollTop: number;
+    paths: string[];
+  };
+  pendingScrollTop?: number;
 }
 
 export interface ReferenceActions {
   openChapter(path: string): void;
-  openChapterProperty(path: string, field: "pov" | "characters" | "location"): void;
+  openChapterProperty(path: string, field: "pov" | "characters" | "location", trigger?: HTMLElement): void;
   openChapterLine(path: string, line: number): void;
   editChange(change: ChangeRecord): void;
   openNote(path: string): void;
@@ -198,6 +207,23 @@ export function renderReferencePanel(
   rerenderReferencePanel(container, context, state, captureReferenceFocus(container));
 }
 
+function mainScroller(container: HTMLElement): HTMLElement | null {
+  return container.closest<HTMLElement>(".moxu-main") ?? container.ownerDocument.querySelector(".moxu-main");
+}
+
+/** 首次类型/字段筛选保存原批次与滚动；同一轮筛选不覆盖最初现场。 */
+function rememberReferenceFilterReturn(container: HTMLElement, state: ReferencePanelState, all: readonly ReferenceEntry[]): void {
+  if (state.filterReturn) return;
+  const scroller = mainScroller(container);
+  state.filterReturn = {
+    type: state.type,
+    reason: state.reason,
+    shown: state.shown,
+    scrollTop: scroller?.scrollTop ?? 0,
+    paths: all.map((entry) => `${entry.recordType}:${entry.path}`),
+  };
+}
+
 function rerenderReferencePanel(
   container: HTMLElement,
   context: ReferenceContext,
@@ -205,6 +231,15 @@ function rerenderReferencePanel(
   focusIntent?: ReferenceFocusIntent,
 ): void {
   renderReferencePanelContents(container, context, state);
+  const pendingTop = state.pendingScrollTop;
+  if (pendingTop !== undefined) {
+    state.pendingScrollTop = undefined;
+    requestAnimationFrame(() => {
+      if (!container.isConnected) return;
+      const scroller = mainScroller(container);
+      if (scroller) scroller.scrollTop = pendingTop;
+    });
+  }
   restoreReferenceFocus(container, focusIntent);
 }
 
@@ -282,6 +317,7 @@ function renderReferencePanelContents(
       attr: { "aria-pressed": state.type === item.value ? "true" : "false", "data-reference-type": item.value },
     });
     button.addEventListener("click", () => {
+      rememberReferenceFilterReturn(container, state, all);
       state.type = item.value;
       state.shown = PAGE_SIZE;
       rerenderReferencePanel(container, context, state, { kind: "type", value: item.value });
@@ -300,6 +336,7 @@ function renderReferencePanelContents(
     if (!availableReasons.has(reason)) option.disabled = true;
   }
   reasonSelect.addEventListener("change", () => {
+    rememberReferenceFilterReturn(container, state, all);
     state.reason = reasonSelect.value as ReferencePanelState["reason"];
     state.shown = PAGE_SIZE;
     rerenderReferencePanel(container, context, state, { kind: "reason" });
@@ -366,9 +403,20 @@ function renderReferencePanelContents(
       cls: "moxu-button moxu-reference-clear", text: "清除筛选",
     });
     clear.addEventListener("click", () => {
-      state.type = "all";
-      state.reason = "all";
-      state.shown = PAGE_SIZE;
+      const restore = state.filterReturn;
+      state.filterReturn = undefined;
+      state.type = restore?.type ?? "all";
+      state.reason = restore?.reason ?? "all";
+      state.shown = restore?.shown ?? PAGE_SIZE;
+      let top = 0;
+      if (restore) {
+        const currentAll = all.map((entry) => `${entry.recordType}:${entry.path}`);
+        const valid = restore.paths.length === currentAll.length
+          && restore.paths.every((path, index) => path === currentAll[index]);
+        if (valid) top = restore.scrollTop;
+        else state.shown = PAGE_SIZE;
+      }
+      state.pendingScrollTop = top;
       rerenderReferencePanel(container, context, state, { kind: "clear" });
     });
     return;
@@ -449,8 +497,8 @@ function renderChapterReference(parent: HTMLElement, entry: ReferenceEntry, chap
           .addEventListener("click", () => context.actions.openChapterLine(entry.path, line));
       }
     } else {
-      actions.createEl("button", { cls: "moxu-link", text: `${reason} 字段` })
-        .addEventListener("click", () => context.actions.openChapterProperty(entry.path, reason));
+      const fieldButton = actions.createEl("button", { cls: "moxu-link", text: `${reason} 字段` });
+      fieldButton.addEventListener("click", () => context.actions.openChapterProperty(entry.path, reason, fieldButton));
     }
   }
   actions.createEl("button", { cls: "moxu-link", text: "打开章节" }).addEventListener("click", () => context.actions.openChapter(entry.path));
