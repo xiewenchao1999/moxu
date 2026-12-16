@@ -14,6 +14,42 @@ export function resolveWritingModeFocus(container: HTMLElement, trigger?: HTMLEl
     ?? container;
 }
 
+export interface WritingTriggerIdentity {
+  selector: string;
+  label?: string;
+  tab?: string;
+}
+
+/** 记录进入前入口的稳定语义；重绘后按钮节点本身可能已被销毁。 */
+export function writingTriggerIdentity(trigger?: HTMLElement | null): WritingTriggerIdentity | undefined {
+  if (!trigger || !trigger.isConnected || trigger.closest(".prompt")) return undefined;
+  const tab = trigger.closest<HTMLElement>("[data-tab]")?.dataset.tab;
+  const label = trigger.getAttribute("aria-label")
+    ?? trigger.textContent?.replace(/\s+/g, " ").trim().slice(0, 80)
+    ?? "";
+  if (trigger.classList.contains("moxu-writing-button")) return { selector: ".moxu-writing-button", label: "写作模式", tab };
+  if (trigger.closest(".moxu-exit-bar")) return { selector: ".moxu-exit-bar button", label, tab };
+  if (tab || trigger.classList.contains("moxu-tab")) return { selector: ".moxu-tab", tab, label };
+  return undefined;
+}
+
+/** 只替换同一语义入口，避免把焦点送到另一个同名但不同动作的按钮。 */
+export function findWritingTriggerReplacement(
+  container: HTMLElement,
+  identity: WritingTriggerIdentity,
+): HTMLElement | null {
+  if (identity.tab && identity.selector === ".moxu-tab") {
+    return container.querySelector<HTMLElement>(`.moxu-tab[data-tab="${identity.tab}"]`);
+  }
+  const candidates = [...container.querySelectorAll<HTMLElement>(identity.selector)];
+  return candidates.find((candidate) => {
+    const label = candidate.getAttribute("aria-label")
+      ?? candidate.textContent?.replace(/\s+/g, " ").trim().slice(0, 80)
+      ?? "";
+    return !identity.label || label === identity.label;
+  }) ?? null;
+}
+
 /**
  * D-32：进入写作模式时 `activateView()` 的异步 reveal 常把焦点收回 BODY 或正文叶子。
  * reveal 落地后是否要补一次焦点：只有目标仍连着、焦点不在目标上、且已经掉到 BODY

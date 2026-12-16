@@ -49,6 +49,7 @@ export function guardDraftClose(
       forceClose = true;
       modal.close();
       forceClose = false;
+      (modal as Modal & { restoreMoxuReturnFocus?: () => void }).restoreMoxuReturnFocus?.();
     });
     bar.scrollIntoView({ block: "nearest" });
     keep.focus();
@@ -64,14 +65,19 @@ export function guardDraftClose(
   // 真正的关闭始终委托给原始的 close()，Modal.open() 的清理逻辑不受影响。
   const originalClose = modal.close.bind(modal);
   let forceClose = false;
+  const closeAndRestoreFocus = (): void => {
+    originalClose();
+    // 属性表单覆盖此钩子，在宿主真正移除弹窗前把焦点还给入口；其他弹窗无副作用。
+    (modal as Modal & { restoreMoxuReturnFocus?: () => void }).restoreMoxuReturnFocus?.();
+  };
   modal.close = () => {
     if (forceClose) {
-      originalClose();
+      closeAndRestoreFocus();
       return;
     }
     if (isSaving() || composing) return;
     if (!isDirty()) {
-      originalClose();
+      closeAndRestoreFocus();
       return;
     }
     requestClose();

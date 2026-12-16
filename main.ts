@@ -52,7 +52,12 @@ import { PropertyCenterModal, type PropertyCandidate, type PropertyTarget } from
 import { SensitiveFileSuggestModal } from "./src/ui/modals";
 import { isChapterNote, kindFromType, propertyTargetPath, suggestOrder, type PropertyField } from "./src/domain/property-schema";
 import { metadataPrefix, parseFrontmatter, renderScalarValue } from "./src/domain/frontmatter";
-import { resolveWritingModeFocus, shouldRestoreWritingFocus } from "./src/ui/focus";
+import {
+  findWritingTriggerReplacement,
+  resolveWritingModeFocus,
+  shouldRestoreWritingFocus,
+  writingTriggerIdentity,
+} from "./src/ui/focus";
 import { sha256Hex } from "./src/knowledge/sha256";
 import { chapterBoundaryMessage, findChangedChapters, revealAndActivateLeaf, selectionDraft, type ChapterVersionSnapshot } from "./src/ui/interaction-model";
 import { DEFAULT_SETTINGS, normalizeSettings, type MoxuSettings, type ReaderPrefs, type ViewPrefs } from "./src/domain/settings";
@@ -580,7 +585,19 @@ export default class MoxuPlugin extends Plugin {
       .find((candidate) => !this.isLeafInSidebar(candidate)
         && this.leafFile(candidate)?.path === target.path
         && candidate.parent !== leaf.parent);
-    if (existing) await this.revealChapterLeaf(existing);
+    if (existing) {
+      await this.revealChapterLeaf(existing);
+      const editorTarget = existing.view.containerEl.querySelector<HTMLElement>(".cm-content[contenteditable='true'], .cm-content");
+      editorTarget?.focus();
+      // 他组正文同样可能受 reveal 后的宿主重排影响；目标失效时回落到墨序退出条。
+      this.reassertWritingFocus(
+        () => (this.writingMode
+          ? existing.view.containerEl.querySelector<HTMLElement>(".cm-content[contenteditable='true'], .cm-content")
+            ?? view.contentEl.querySelector<HTMLElement>(".moxu-exit-bar button")
+          : null),
+        existing.view.containerEl,
+      );
+    }
     // R-15：正文不在他组可见时，不切标签组，焦点落到退出条按钮（不得落 BODY）。
     else {
       view.focusExitBar();
@@ -603,7 +620,8 @@ export default class MoxuPlugin extends Plugin {
       if (!shouldRestoreWritingFocus({ target, active: document.activeElement, scope })) return;
       target?.focus();
     };
-    for (const delay of [0, 30, 120]) window.setTimeout(apply, delay);
+    // V047-D05：宿主 reveal/焦点接管可能晚于一帧，覆盖缺陷报告的 30/120/800ms。
+    for (const delay of [0, 30, 120, 300, 800]) window.setTimeout(apply, delay);
   }
 
   /**
@@ -612,19 +630,26 @@ export default class MoxuPlugin extends Plugin {
    * 任何路径结束后 document.activeElement 都不得是 BODY。
    */
   private restoreFocusAfterWritingMode(view: MoxuView, trigger?: HTMLElement): void {
+    const triggerIdentity = writingTriggerIdentity(trigger);
     const focusTarget = (): void => {
-      const target = resolveWritingModeFocus(view.contentEl, trigger);
+      let target = resolveWritingModeFocus(view.contentEl, trigger);
+      // 进入/退出会重建 Header，原按钮常已脱离 DOM；按同一入口/页签找回新节点。
+      if (triggerIdentity && (!target || !target.isConnected || target === view.contentEl || target !== trigger)) {
+        target = findWritingTriggerReplacement(view.contentEl, triggerIdentity) ?? target;
+      }
       if (!target) return;
       if (!target.hasAttribute("tabindex") && !(target instanceof HTMLButtonElement)) target.setAttribute("tabindex", "-1");
       target.focus();
     };
     focusTarget();
-    // D-32：宿主关闭面板/菜单或异步 reveal 落地后可能再把焦点丢回 BODY，
-    // 30ms 左右复核一次；仍为 BODY 时补焦，不抢用户已主动聚焦的控件。
-    for (const delay of [0, 30, 120]) {
+    // D-32 / V047-D05：宿主关闭面板/菜单或异步 reveal 落地后可能再把焦点丢回 BODY。
+    // 覆盖 0/30/120/300/800ms；焦点已在主视图其他有效控件或正文编辑器时不抢焦点。
+    for (const delay of [0, 30, 120, 300, 800]) {
       window.setTimeout(() => {
+        if (this.writingMode) return;
         const active = document.activeElement;
-        if (!active || active === document.body || active === document.documentElement) focusTarget();
+        const bodyFocus = !active || active === document.body || active === document.documentElement;
+        if (bodyFocus) focusTarget();
       }, delay);
     }
   }
@@ -1367,6 +1392,7 @@ export default class MoxuPlugin extends Plugin {
   private openPropertyCenter(target: PropertyTarget, options: {
     title?: string;
     focusKey?: string;
+    triggerElement?: HTMLElement;
     onWrite?: () => Promise<void>;
     saveLabel?: string;
     onAfterSave?: () => Promise<void> | void;
@@ -1379,6 +1405,7 @@ export default class MoxuPlugin extends Plugin {
       vocabulary: this.knowledgeVocabulary,
       title: options.title,
       focusKey: options.focusKey,
+      triggerElement: options.triggerElement,
       candidates: (field) => this.propertyCandidates(field),
       folders: this.folders(),
       suggestOrder: (item) => suggestOrder(sortChapters(this.snapshot?.chapters ?? []), item.path),
@@ -1450,7 +1477,7 @@ export default class MoxuPlugin extends Plugin {
     };
   }
 
-  async editChapterProperties(chapter: ChapterRecord, focusKey?: string, write = false) {
+  async editChapterProperties(chapter: ChapterRecord, focusKey?: string, write = false, triggerElement?: HTMLElement) {
     this.openPropertyCenter({
       path: chapter.path,
       title: chapter.title,
@@ -1467,6 +1494,7 @@ export default class MoxuPlugin extends Plugin {
     }, {
       title: `章节属性 · ${chapter.title}`,
       focusKey,
+      triggerElement,
       onWrite: write ? async () => { await this.openChapter(chapter.path); } : undefined,
       saveLabel: write ? "保存章纲" : "保存修改",
     });

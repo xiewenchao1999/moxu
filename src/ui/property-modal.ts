@@ -63,6 +63,8 @@ export interface PropertyModalOptions {
   onOpenNote?: (path: string) => Promise<void>;
   title?: string;
   focusKey?: string;
+  /** 字段引用入口在宿主点击后可能已失焦，显式保留触发节点用于关闭返回。 */
+  triggerElement?: HTMLElement;
   onAfterSave?: () => Promise<void> | void;
   reloadTarget?: () => Promise<PropertyTarget | undefined>;
   /** R-06：未知旧字段的删除只在这里发生，且必须另行确认。 */
@@ -102,6 +104,12 @@ export class PropertyCenterModal extends Modal {
   private conflict?: string;
   private recovered?: PropertyDraftSnapshot;
   private unknownKeys: string[] = [];
+  private returnFocus?: HTMLElement;
+  private closed = false;
+  private userFocusIntent = false;
+  private markUserFocusIntent = (event: Event): void => {
+    if ((event as MouseEvent).isTrusted) this.userFocusIntent = true;
+  };
 
   constructor(app: App, private options: PropertyModalOptions) {
     super(app);
@@ -109,11 +117,17 @@ export class PropertyCenterModal extends Modal {
   }
 
   override onOpen() {
+    const active = document.activeElement;
+    this.returnFocus = active instanceof HTMLElement && active !== document.body ? active : undefined;
+    // 字段入口可能只传递了 focusKey，而点击后宿主已先把焦点移走；由调用方补记触发元素。
+    if (this.options.triggerElement?.isConnected) this.returnFocus = this.options.triggerElement;
     guardDraftClose(this, () => this.dirty.size > 0, () => this.saving, () => {
       this.dirty.clear();
       discardPropertyDraft(this.target.path);
     });
     this.modalEl.addClass("moxu-property-modal");
+    this.contentEl.addEventListener("mousedown", this.markUserFocusIntent, true);
+    this.contentEl.addEventListener("keydown", this.markUserFocusIntent, true);
     this.recovered = draftRecovery.get(this.target.path);
     this.loadTarget();
     if (this.recovered?.dirty.length) {
@@ -126,15 +140,62 @@ export class PropertyCenterModal extends Modal {
   }
 
   override onClose() {
-    if (this.dirty.size && !this.saving) {
-      draftRecovery.set(this.target.path, {
-        values: Object.fromEntries(this.dirtyKeys().map((key) => [key, this.drafts[key]])),
-        dirty: this.dirtyKeys(),
-        target: this.target,
-        at: Date.now(),
-      });
+    this.restoreReturnFocus();
+    if (!this.closed) {
+      this.closed = true;
+      if (this.dirty.size && !this.saving) {
+        draftRecovery.set(this.target.path, {
+          values: Object.fromEntries(this.dirtyKeys().map((key) => [key, this.drafts[key]])),
+          dirty: this.dirtyKeys(),
+          target: this.target,
+          at: Date.now(),
+        });
+      }
     }
+    this.contentEl.removeEventListener("mousedown", this.markUserFocusIntent, true);
+    this.contentEl.removeEventListener("keydown", this.markUserFocusIntent, true);
     super.onClose();
+    this.restoreReturnFocus();
+    this.reassertReturnFocus();
+  }
+
+  /** 供 draft-guard 在真正关闭的同一调用栈中同步调用。 */
+  restoreMoxuReturnFocus(): void {
+    this.restoreReturnFocus();
+    this.reassertReturnFocus();
+  }
+
+  private reassertReturnFocus(): void {
+    for (const delay of [0, 30, 120, 300, 800]) {
+      window.setTimeout(() => {
+        const active = document.activeElement as HTMLElement | null;
+        if (active && active !== document.body && active !== document.documentElement
+          && !active.closest(".modal-container") && this.returnFocus === active) return;
+        // 关闭按钮本身是可信点击；若用户随后主动落到其他外部控件，不抢焦。
+        // 仅纠正 BODY 或 Obsidian 默认的作品切换器焦点。
+        if (this.userFocusIntent && active && active !== document.body
+          && !active.matches(".moxu-project-select")) return;
+        this.restoreReturnFocus();
+      }, delay);
+    }
+  }
+
+  private restoreReturnFocus(): void {
+    const trigger = this.returnFocus;
+    if (trigger?.isConnected && !trigger.closest(".modal-container")) {
+      trigger.focus();
+      return;
+    }
+    // 入口可能位于打开弹窗时被重绘的引用行；回到当前主视图，不把焦点留给 BODY。
+    const view = document.querySelector<HTMLElement>(".moxu-view");
+    const fallback = view?.querySelector<HTMLElement>(
+      ".moxu-tab.is-active, .moxu-reference-section > summary, button:not([disabled]), input:not([disabled]), select:not([disabled])",
+    );
+    if (!fallback) return;
+    if (!fallback.hasAttribute("tabindex") && !/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|A)$/.test(fallback.tagName)) {
+      fallback.setAttribute("tabindex", "-1");
+    }
+    fallback.focus();
   }
 
   private dirtyKeys(): string[] {
@@ -266,6 +327,7 @@ export class PropertyCenterModal extends Modal {
       .setName(field.label)
       .setDesc(field.help ?? "");
     setting.settingEl.addClass("moxu-property-field");
+    setting.settingEl.dataset.propertyKey = field.key;
     if (field.advanced) setting.settingEl.addClass("moxu-property-old");
     setting.controlEl.setAttribute("aria-label", field.label);
     if (field.control === "readonly") {
@@ -273,6 +335,7 @@ export class PropertyCenterModal extends Modal {
         text.setValue(this.formatReadonly(this.drafts[field.key]));
         text.inputEl.disabled = true;
         text.inputEl.setAttribute("aria-label", field.label);
+        if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl);
       });
       return;
     }
@@ -293,10 +356,12 @@ export class PropertyCenterModal extends Modal {
       });
       select!.addClass("moxu-property-select");
       if (field.allowCustom) this.addCustomToggle(setting, field);
+      if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl, select!);
       return;
     }
     if (field.control === "relation" || field.control === "relation-list" || field.control === "list") {
-      this.renderList(setting, field);
+      const input = this.renderList(setting, field);
+      if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl, input);
       return;
     }
     if (field.control === "folder") {
@@ -305,6 +370,7 @@ export class PropertyCenterModal extends Modal {
         text.setValue(String(this.drafts[field.key] ?? ""));
         text.onChange((value) => { this.drafts[field.key] = value; this.markDirty(field); });
         text.inputEl.setAttribute("aria-label", field.label);
+        if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl, text.inputEl);
       });
       if (this.options.folders?.length) {
         const datalistId = `moxu-folders-${field.key}`;
@@ -320,6 +386,7 @@ export class PropertyCenterModal extends Modal {
         text.setValue(String(this.drafts[field.key] ?? "").slice(0, 10));
         text.inputEl.setAttribute("aria-label", field.label);
         text.onChange((value) => { this.drafts[field.key] = value; this.markDirty(field); });
+        if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl, text.inputEl);
       });
       return;
     }
@@ -330,6 +397,7 @@ export class PropertyCenterModal extends Modal {
         text.setValue(String(this.drafts[field.key] ?? ""));
         text.inputEl.setAttribute("aria-label", field.label);
         text.onChange((value) => { this.drafts[field.key] = value; this.markDirty(field); });
+        if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl, text.inputEl);
       });
       if (field.key === "order" && this.options.suggestOrder) {
         const suggested = this.options.suggestOrder(this.target);
@@ -347,6 +415,7 @@ export class PropertyCenterModal extends Modal {
       setting.addToggle((toggle) => {
         toggle.setValue(this.drafts[field.key] === true);
         toggle.onChange((value) => { this.drafts[field.key] = value; this.markDirty(field); });
+        if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl, toggle.toggleEl);
       });
       return;
     }
@@ -357,7 +426,7 @@ export class PropertyCenterModal extends Modal {
         text.inputEl.setAttribute("aria-label", field.label);
         text.setValue(String(this.drafts[field.key] ?? ""));
         text.onChange((value) => { this.drafts[field.key] = value; this.markDirty(field); });
-        if (field.key === this.options.focusKey) setTimeout(() => text.inputEl.focus(), 30);
+        if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl, text.inputEl);
       });
       return;
     }
@@ -366,7 +435,36 @@ export class PropertyCenterModal extends Modal {
       text.setValue(String(this.drafts[field.key] ?? ""));
       text.inputEl.setAttribute("aria-label", field.label);
       text.onChange((value) => { this.drafts[field.key] = value; this.markDirty(field); });
+      if (field.key === this.options.focusKey) this.focusPropertyField(field, setting.settingEl, text.inputEl);
     });
+  }
+
+  /**
+   * V047-D04：字段入口聚焦实际可编辑控件；只读/复杂结构没有可用输入时，
+   * 焦点落到字段容器并显示可见焦点环。延迟到 Obsidian 自身打开聚焦之后执行。
+   */
+  private focusPropertyField(field: PropertyField, row: HTMLElement, preferred?: HTMLElement): void {
+    if (field.key !== this.options.focusKey) return;
+    const apply = () => {
+      if (this.closed || !row.isConnected) return;
+      // 用户已主动点击/按键切换焦点后，后续宿主复核不能把焦点抢回入口字段。
+      if (this.userFocusIntent) return;
+      row.scrollIntoView({ block: "center" });
+      const focusable = preferred && !("disabled" in preferred && (preferred as HTMLInputElement).disabled)
+        ? preferred
+        : row.querySelector<HTMLElement>(
+          "input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex='-1'])",
+        );
+      const target = focusable ?? row;
+      if (target === row && !row.hasAttribute("tabindex")) row.setAttribute("tabindex", "-1");
+      row.classList.toggle("moxu-property-field-focus", target === row);
+      target.focus({ preventScroll: true });
+      if (target instanceof HTMLInputElement && ["text", "search", "url"].includes(target.type)) {
+        const end = target.value.length;
+        try { target.setSelectionRange(end, end); } catch { /* 非文本输入不支持 selectionRange。 */ }
+      }
+    };
+    for (const delay of [0, 30, 120, 300, 800]) setTimeout(apply, delay);
   }
 
   private addCustomToggle(setting: Setting, field: PropertyField) {
@@ -385,7 +483,7 @@ export class PropertyCenterModal extends Modal {
 
   private removedRelations = new Map<string, EditableRelationItem[]>();
 
-  private renderList(setting: Setting, field: PropertyField) {
+  private renderList(setting: Setting, field: PropertyField): HTMLInputElement {
     const values: unknown[] = field.control === "relation-list" && Array.isArray(this.drafts[field.key])
       ? [...this.drafts[field.key] as unknown[]]
       : normalizeStringList(this.drafts[field.key]);
@@ -522,6 +620,7 @@ export class PropertyCenterModal extends Modal {
         select.value = "";
       });
     }
+    return input;
   }
 
   private formatReadonly(value: unknown): string {
