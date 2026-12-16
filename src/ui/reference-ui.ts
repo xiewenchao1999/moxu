@@ -15,6 +15,7 @@ import {
 } from "../domain/reference-index";
 import { naturalCompare } from "../domain/manuscript";
 import { renderReviewStatus, type ReviewHost, type ReviewTarget } from "./review-ui";
+import { encodeReturnFocus } from "./focus";
 
 const PAGE_SIZE = 50;
 
@@ -406,7 +407,10 @@ function renderReferencePanelContents(
   body.createEl("button", {
     cls: "moxu-link moxu-reference-mention-entry",
     text: "在核对中查看未链接名称",
-    attr: { title: "名称线索，不等于出场或显式引用；不会计入上方引用总数" },
+    attr: {
+      title: "名称线索，不等于出场或显式引用；不会计入上方引用总数",
+      "data-return-focus": encodeReturnFocus(`reference-mention-entry:${entity.path}`),
+    },
   }).addEventListener("click", () => actions.showUnlinkedMentions(entity));
 
   if (!all.length && !failed.length) {
@@ -491,7 +495,7 @@ function renderChapterReference(parent: HTMLElement, entry: ReferenceEntry, chap
   const focus = `reference-chapter:${entry.path}`;
   const title = head.createEl("button", {
     cls: "moxu-link moxu-reference-entry-title", text: entry.title,
-    attr: { "data-return-focus": focus },
+    attr: { "data-return-focus": encodeReturnFocus(focus) },
   });
   title.addEventListener("click", () => {
     context.actions.prepareNavigationReturn?.(entry.path, focus);
@@ -524,7 +528,7 @@ function renderChapterReference(parent: HTMLElement, entry: ReferenceEntry, chap
         const lineFocus = `reference-line:${entry.path}:${line}`;
         actions.createEl("button", {
           cls: "moxu-link", text: `正文第 ${line} 行`,
-          attr: { "data-return-focus": lineFocus },
+          attr: { "data-return-focus": encodeReturnFocus(lineFocus) },
         }).addEventListener("click", () => {
           context.actions.prepareNavigationReturn?.(entry.path, lineFocus);
           context.actions.openChapterLine(entry.path, line);
@@ -537,7 +541,7 @@ function renderChapterReference(parent: HTMLElement, entry: ReferenceEntry, chap
   }
   const openFocus = `reference-open:${entry.path}`;
   actions.createEl("button", {
-    cls: "moxu-link", text: "打开章节", attr: { "data-return-focus": openFocus },
+    cls: "moxu-link", text: "打开章节", attr: { "data-return-focus": encodeReturnFocus(openFocus) },
   }).addEventListener("click", () => {
     context.actions.prepareNavigationReturn?.(entry.path, openFocus);
     context.actions.openChapter(entry.path);

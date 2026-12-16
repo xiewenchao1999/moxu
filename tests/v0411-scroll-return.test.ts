@@ -2,7 +2,12 @@
 /** V0410-D01：跨页来源导航后的滚动、批次、选中、筛选与焦点返回。 */
 import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { Window } from "happy-dom";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { MoxuView } from "../src/ui/view";
+import { decodeReturnFocus, encodeReturnFocus } from "../src/ui/focus";
 import { FreshScanCoordinator } from "../src/vault/fresh-scan";
 import type { VaultSnapshot } from "../src/vault/repository";
 import type { ChapterRecord, EntityRecord } from "../src/domain/types";
@@ -34,8 +39,7 @@ beforeAll(() => {
     if (options?.text !== undefined) el.textContent = options.text;
     if (options?.value !== undefined && "value" in el) (el as HTMLInputElement).value = options.value;
     for (const [key, value] of Object.entries(options?.attr ?? {})) {
-      if (key === "type" && (tag === "input" || tag === "textarea")) el.setAttribute(key, value);
-      else el.setAttribute(key, value);
+      el.setAttribute(key, value);
     }
     this.append(el);
     if (tag === "option" && options?.attr && "selected" in options.attr) (el as HTMLOptionElement).selected = true;
@@ -68,9 +72,11 @@ function chapter(index: number, body = "他快速的走过。林澈翻开旧册�
   };
 }
 
-function entity(): EntityRecord {
+function entity(kind: EntityRecord["kind"] = "character"): EntityRecord {
+  const character = kind === "character";
   return {
-    path: "书/人物/林澈.md", title: "林澈", kind: "character", aliases: [], mtime: 1,
+    path: character ? "书/人物/林澈.md" : "书/地点/灯塔.md",
+    title: character ? "林澈" : "灯塔", kind, aliases: [], mtime: 1,
     links: [], state: "仍在追查", summary: "主角", desire: "找到旧册", fear: "失去同伴",
   };
 }
@@ -95,9 +101,11 @@ interface ViewHarness {
   activeLeaf: { getRoot: () => unknown };
   openChapter: ReturnType<typeof vi.fn>;
   openChapterAtLine: ReturnType<typeof vi.fn>;
+  openNote: ReturnType<typeof vi.fn>;
   setWidth(width: number): void;
   hideRender(): void;
-  activate(): void;
+  activate(activeLeafIdentity?: boolean): void;
+  focusViewContainer(): void;
   fileOpen(path: string): void;
   setSnapshot(next: VaultSnapshot): void;
   scroll(top: number): void;
@@ -108,6 +116,7 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
   let current = snap;
   const openChapter = vi.fn();
   const openChapterAtLine = vi.fn();
+  const openNote = vi.fn(async () => true);
   type TestLeaf = { getRoot: () => unknown };
   const active: { leaf?: TestLeaf } = {};
   const leaf: TestLeaf = { getRoot: () => ({}) };
@@ -135,7 +144,7 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
     snapshot: current,
     currentProject: PROJECT,
     projects: [PROJECT],
-    settings: { viewPrefs: { listDensity: "standard" }, overdueThreshold: 7, sensitiveWordListPath: undefined },
+    settings: { viewPrefs: { listDensity: "standard" }, overdueThreshold: 7, sensitiveWordListPath: "词表.txt" },
     pluginData: { isBlocked: false },
     reviewReceiptData: {},
     knowledgeVocabulary: {},
@@ -151,11 +160,11 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
     reloadSnapshot: vi.fn(async () => current),
     openChapter,
     openChapterAtLine,
-    openNote: vi.fn(),
+    openNote,
     editChange: vi.fn(),
     reportError: vi.fn(),
     freshScan: new FreshScanCoordinator({ loadSnapshot: async () => current }),
-    loadSensitiveList: vi.fn(async () => undefined),
+    loadSensitiveList: vi.fn(async () => ({ status: "ok", path: "词表.txt", list: { words: ["禁词"] } })),
   } as unknown as MoxuPlugin;
   const view = new MoxuView(leaf as never, plugin);
   const contentEl = document.createElement("div");
@@ -182,7 +191,7 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
   return {
     view, ready, leaf,
     get activeLeaf() { return active.leaf!; },
-    openChapter, openChapterAtLine,
+    openChapter, openChapterAtLine, openNote,
     setWidth,
     hideRender() {
       setWidth(0);
@@ -191,10 +200,16 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
       workspaceHandlers.get("active-leaf-change")?.(active.leaf);
       originalRender();
     },
-    activate() {
-      active.leaf = leaf;
-      app.workspace.activeLeaf = leaf;
-      workspaceHandlers.get("active-leaf-change")?.(leaf);
+    activate(activeLeafIdentity = true) {
+      // Obsidian 页签恢复时，可见视图与 workspace.activeLeaf 的对象身份未必同步；
+      // 宽度与 DOM 已恢复时，不应仅因这个身份差异放弃焦点。
+      active.leaf = activeLeafIdentity ? leaf : { ...leaf };
+      app.workspace.activeLeaf = active.leaf;
+      workspaceHandlers.get("active-leaf-change")?.(active.leaf);
+    },
+    focusViewContainer() {
+      contentEl.setAttribute("tabindex", "-1");
+      contentEl.focus({ preventScroll: true });
     },
     fileOpen(path: string) {
       workspaceHandlers.get("file-open")?.({ path });
@@ -234,7 +249,11 @@ function flushTimers() {
 }
 
 /** 从返回时刻起在绝对的 0/30/120/800ms 采样，避免累加等待造成口径偏移。 */
-async function assertReturnSamples(top: number) {
+async function assertReturnSamples(
+  top: number,
+  expectedFocus?: string,
+  expectedActive?: (active: HTMLElement, delay: number) => void,
+) {
   const started = Date.now();
   for (const delay of [0, 30, 120, 800]) {
     const remaining = delay - (Date.now() - started);
@@ -242,6 +261,10 @@ async function assertReturnSamples(top: number) {
     const scroller = document.querySelector<HTMLElement>(".moxu-main")!;
     expect(scroller.scrollTop, `返回后 ${delay}ms 滚动`).toBe(top);
     expect(document.activeElement?.tagName, `返回后 ${delay}ms 焦点`).not.toBe("BODY");
+    if (expectedFocus !== undefined) {
+      expect((document.activeElement as HTMLElement).dataset.returnFocus, `返回后 ${delay}ms 原触发按钮`).toBe(expectedFocus);
+    }
+    expectedActive?.(document.activeElement as HTMLElement, delay);
   }
 }
 
@@ -374,6 +397,90 @@ describe("V0410-D01 变化结果来源章返回", () => {
   });
 });
 
+describe("V0411-D02 变化原笔记返回", () => {
+  it("150 条、查询/字段/状态/人物/首卡/400px 保持，重绘后聚焦同记录原笔记按钮", async () => {
+    const person = entity();
+    const chapters = [chapter(82)];
+    const changes = Array.from({ length: 150 }, (_, index) => ({
+      ...change(index + 1, chapters[0]),
+      characters: index % 2 === 0 ? [person.path] : [],
+      choice: `共同选择${index + 1}`,
+    }));
+    const h = viewHarness(snapshot(chapters, changes, [person]));
+    await h.ready;
+    const v = h.view as unknown as Record<string, any>;
+    v.changeQuery = "共同选择";
+    v.changeField = "choice";
+    v.changeStatus = "actual";
+    v.changeCharacter = person.path;
+    v.changeShown = 150;
+    h.view.render();
+    expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(75);
+    const beforePaths = [...document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")]
+      .map((card) => card.dataset.changePath);
+    const targetCard = document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")[20];
+    const targetPath = targetCard.dataset.changePath!;
+    const noteButton = [...targetCard.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.trim() === "打开原笔记")!;
+    h.scroll(400);
+
+    noteButton.click();
+    expect(h.openNote).toHaveBeenCalledWith(targetPath);
+    h.hideRender();
+    h.setWidth(1600);
+    h.focusViewContainer();
+    h.activate(false);
+    // 模拟宿主/快照在离开期间重建全部卡片；不能持有旧按钮节点。
+    h.view.render();
+    await assertReturnSamples(400, undefined, (active, delay) => {
+      const card = active.closest<HTMLElement>(".moxu-change-card[data-change-path]");
+      expect(card?.dataset.changePath, `${delay}ms 同一变化记录`).toBe(targetPath);
+      expect(active.textContent?.trim(), `${delay}ms 同记录动作`).toBe("打开原笔记");
+      expect(active.isConnected).toBe(true);
+    });
+
+    expect(v.tab).toBe("threads");
+    expect(v.threadSubview).toBe("changes");
+    expect(v.changeQuery).toBe("共同选择");
+    expect(v.changeField).toBe("choice");
+    expect(v.changeStatus).toBe("actual");
+    expect(v.changeCharacter).toBe(person.path);
+    expect(v.changeShown).toBe(150);
+    expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(75);
+    expect([...document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")]
+      .map((card) => card.dataset.changePath)).toEqual(beforePaths);
+    expect(document.querySelector<HTMLInputElement>('input[aria-label="搜索变化"]')?.value).toBe("共同选择");
+    expect(document.querySelector<HTMLSelectElement>('select[aria-label="变化检索字段"]')?.value).toBe("choice");
+    expect(document.querySelector<HTMLSelectElement>('select[aria-label="变化状态筛选"]')?.value).toBe("actual");
+    await flushTimers();
+  }, 30000);
+
+  it("结果失效时回顶部并聚焦同记录标题或稳定子页签，不落 BODY", async () => {
+    const chapters = [chapter(82)];
+    const changes = Array.from({ length: 150 }, (_, index) => change(index + 1, chapters[0]));
+    const h = viewHarness(snapshot(chapters, changes));
+    await h.ready;
+    const v = h.view as unknown as Record<string, any>;
+    v.changeShown = 150;
+    h.view.render();
+    h.scroll(400);
+    const targetCard = document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")[10];
+    const note = exactButton(targetCard, "打开原笔记");
+    note.click();
+    const next = snapshot(chapters, changes.slice(20), []);
+    h.setSnapshot(next);
+    h.hideRender();
+    h.setWidth(1600);
+    h.activate();
+    h.view.render();
+    await vi.waitFor(() => expect(v.navigationReturn).toBeUndefined(), { timeout: 2000 });
+    expect(h.scroller().scrollTop).toBe(0);
+    expect(v.tabScroll.get("main:threads:changes")).toBe(0);
+    expect(document.activeElement?.tagName).not.toBe("BODY");
+    expect(document.activeElement?.closest(".moxu-change-card, [data-subview='changes']")).toBeTruthy();
+  });
+});
+
 describe("V0410-D01 核对提及行返回", () => {
   it("原章/扫描/批次/提及展开/450px 保持，0/30/120/800ms 不落 BODY", async () => {
     const person = entity();
@@ -406,12 +513,21 @@ describe("V0410-D01 核对提及行返回", () => {
     v.render();
     h.scroll(450);
     const sessionBefore = checks.navigationSignature();
-    const firstRow = document.querySelector<HTMLElement>(".moxu-mention-occurrence [data-return-focus]")?.dataset.returnFocus;
-
-    const open = [...document.querySelectorAll<HTMLButtonElement>(".moxu-mention-occurrence button")]
+    const targetButton = [...document.querySelectorAll<HTMLButtonElement>(".moxu-mention-occurrence button")]
       .find((button) => button.textContent?.trim() === "打开");
-    expect(open).toBeTruthy();
-    open!.click();
+    expect(targetButton).toBeTruthy();
+    const firstRow = targetButton!.dataset.returnFocus;
+    expect(firstRow).toBeTruthy();
+    const originalMemoryFocus = v.navigationReturn?.focus;
+
+    targetButton!.click();
+    if (firstRow?.startsWith("v1:")) {
+      expect(v.navigationReturn.focus).toBe(firstRow);
+      expect(v.navigationReturn.focus).not.toContain("\0");
+      expect(firstRow).not.toContain("\0");
+      expect(encodeReturnFocus(v.navigationReturn.focus)).toBe(firstRow);
+    }
+    expect(originalMemoryFocus).toBeUndefined();
     expect(h.openChapterAtLine).toHaveBeenCalledWith(source.path, expect.any(Number));
     // 模拟宿主真实 file-open：来源章不能把“仅本章”核对切走。
     h.fileOpen(source.path);
@@ -422,9 +538,10 @@ describe("V0410-D01 核对提及行返回", () => {
     expect(v.tabScroll.get("main:threads:checks")).toBe(450);
 
     h.setWidth(1600);
-    h.activate();
+    h.activate(false);
+    h.focusViewContainer();
     h.view.render();
-    await assertReturnSamples(450);
+    await assertReturnSamples(450, firstRow);
     expect(checks.renderedChapterPath).toBe(source.path);
     expect(checks.mentionShown).toBe(200);
     expect(checks.session).toBeTruthy();
@@ -435,6 +552,202 @@ describe("V0410-D01 核对提及行返回", () => {
     h.fileOpen(target.path);
     h.view.render();
     expect(checks.renderedChapterPath).toBe(target.path);
+  });
+});
+
+describe("V0411-D01 核对文本/敏感行返回", () => {
+  it.each([
+    { kind: "text", body: "他快速的走过。", enable: (checks: any) => { checks.textEnabled = true; checks.mentionEnabled = false; } },
+    { kind: "sensitive", body: "这里出现禁词。", enable: (checks: any) => { checks.textEnabled = false; checks.mentionEnabled = false; checks.sensitiveEnabled = true; } },
+  ] as const)("$kind 原始键与同记录打开动作在返回后恢复", async ({ body, enable }) => {
+    const source = { ...chapter(2, body), links: [], linkedPaths: [], characters: [], pov: undefined };
+    const h = viewHarness(snapshot([source], [], []));
+    await h.ready;
+    const v = h.view as unknown as Record<string, any>;
+    v.tab = "threads";
+    v.threadSubview = "checks";
+    h.view.render();
+    const checks = v.checks;
+    checks.onlyChapter = true;
+    enable(checks);
+    h.view.render();
+    exactButton(document, "重新扫描").click();
+    await vi.waitFor(() => expect(document.querySelector(".moxu-coverage-status")?.textContent).toContain("覆盖完整"), { timeout: 3000 });
+    for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+    const row = document.querySelector<HTMLElement>(".moxu-proof-issue:not(.is-ignored)");
+    expect(row, `${body} 应产生真实结果行`).toBeTruthy();
+    const open = [...row!.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.trim() === "打开");
+    expect(open).toBeTruthy();
+    const encoded = open!.dataset.returnFocus;
+    if (encoded?.startsWith("v1:")) {
+      const rawFocus = decodeReturnFocus(encoded);
+      expect(rawFocus.startsWith("check-open:")).toBe(true);
+      expect(rawFocus).toContain("\0");
+    }
+    open!.click();
+    h.hideRender();
+    h.setWidth(1600);
+    h.focusViewContainer();
+    h.activate(false);
+    h.view.render();
+    await assertReturnSamples(0, undefined, (active, delay) => {
+      expect(active.textContent?.trim(), `${delay}ms 同核对打开动作`).toBe("打开");
+      expect(active.closest(".moxu-proof-issue, .moxu-mention-occurrence")).toBeTruthy();
+      expect(active.isConnected).toBe(true);
+    });
+    await flushTimers();
+  }, 30000);
+});
+
+describe("V0411-D01 Chromium DOM 属性边界", () => {
+  const candidates = [process.env.CHROME_BIN, "/opt/google/chrome/chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"]
+    .filter((path): path is string => Boolean(path));
+  const browser = candidates.find((path) => existsSync(path));
+  const browserIt = browser ? it : it.skip;
+
+  browserIt("NUL/特殊字符编码经 HTML 序列化重解析后精确还原，未编码 NUL 在该边界变为 U+FFFD", () => {
+    if (!browser) return;
+    const dir = mkdtempSync(join(tmpdir(), "moxu-v0412-nul-"));
+    const htmlFile = join(dir, "attr.html");
+    const raw = "check-mention:雾港/人物/阿照.md\0雾港/正文/第2章.md\0" + "22\0" + "1\0阿照 \"100%\" 😀";
+    const encoded = encodeReturnFocus(raw);
+    const probe = `<!doctype html><body><pre id="out">pending</pre><script src="probe.js"></script>`;
+    writeFileSync(htmlFile, probe);
+    writeFileSync(join(dir, "probe.js"), `
+      const raw = ${JSON.stringify(raw)};
+      const encoded = ${JSON.stringify(encoded)};
+      const roundTrip = (value) => {
+        const button = document.createElement('button');
+        button.setAttribute('data-return-focus', value);
+        const host = document.createElement('div');
+        host.append(button);
+        const reparsed = document.createElement('div');
+        reparsed.innerHTML = host.innerHTML;
+        return reparsed.firstChild.dataset.returnFocus;
+      };
+      const plain = roundTrip(raw);
+      const safe = roundTrip(encoded);
+      document.getElementById('out').textContent = JSON.stringify({
+        plain, safe,
+        plainCodes: [...plain].filter((c) => c.codePointAt(0) === 0 || c.codePointAt(0) === 0xfffd).map((c) => c.codePointAt(0)),
+        safeMatches: safe === encoded,
+      });
+    `);
+    const chrome = spawnSync(browser, [
+      "--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+      `--user-data-dir=${join(dir, "profile")}`, "--virtual-time-budget=1000", "--dump-dom", `file://${htmlFile}`,
+    ], { encoding: "utf8", timeout: 30000 });
+    try {
+      expect(chrome.status, chrome.stderr).toBe(0);
+      const match = /<pre id="out">([\s\S]*?)<\/pre>/.exec(chrome.stdout);
+      expect(match).toBeTruthy();
+      const result = JSON.parse(match![1].replace(/&quot;/g, '"').replace(/&amp;/g, "&")) as {
+        plain: string; safe: string; plainCodes: number[]; safeMatches: boolean;
+      };
+      expect(result.plainCodes).toContain(0xfffd);
+      expect(result.plainCodes).not.toContain(0);
+      expect(result.safeMatches).toBe(true);
+      expect(decodeReturnFocus(result.safe)).toBe(raw);
+    } finally {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  }, 40000);
+});
+
+describe("V0411-D03 引用→提及→既有设定页签返回", () => {
+  it("人物主从详情：恢复实体、type/reason、shown、R、顺序、滚动与入口焦点", async () => {
+    const person = entity();
+    const chapters = Array.from({ length: 120 }, (_, index) => ({
+      ...chapter(index + 1, `第${index + 1}行\n[[书/人物/林澈]]`),
+      pov: person.path,
+    }));
+    const h = viewHarness(snapshot(chapters, [], [person]));
+    await h.ready;
+    const v = h.view as unknown as Record<string, any>;
+    v.tab = "bible";
+    v.bibleSubview = "cards";
+    v.selectedBiblePath = person.path;
+    v.referenceStates.set(person.path, {
+      open: true, type: "chapter", reason: "body-link", shown: 100, coverageOpen: false,
+    });
+    h.view.render();
+    expect(document.querySelectorAll(".moxu-reference-entry")).toHaveLength(100);
+    const beforePaths = [...document.querySelectorAll<HTMLElement>(".moxu-reference-entry")]
+      .map((entry) => entry.textContent);
+    const rText = document.querySelector(".moxu-reference-coverage")?.textContent ?? "";
+    expect(rText).toMatch(/R=120/);
+    h.scroll(520);
+    const mentionEntry = document.querySelector<HTMLButtonElement>(".moxu-reference-mention-entry")!;
+    mentionEntry.focus();
+    expect(document.activeElement).toBe(mentionEntry);
+    const mentionFocus = mentionEntry.dataset.returnFocus!;
+    mentionEntry.click();
+    expect(v.tab).toBe("threads");
+    expect(v.threadSubview).toBe("checks");
+    expect(v.checks.entityFilter).toBe(person.path);
+
+    const bibleTab = document.querySelector<HTMLButtonElement>("#moxu-tab-bible")!;
+    bibleTab.click();
+    expect(v.tab).toBe("bible");
+    expect(v.selectedBiblePath).toBe(person.path);
+    const state = v.referenceStates.get(person.path);
+    expect(state).toMatchObject({ open: true, type: "chapter", reason: "body-link", shown: 100 });
+    expect(document.querySelectorAll(".moxu-reference-entry")).toHaveLength(100);
+    expect([...document.querySelectorAll<HTMLElement>(".moxu-reference-entry")].map((entry) => entry.textContent))
+      .toEqual(beforePaths);
+    expect(document.querySelector(".moxu-reference-coverage")?.textContent).toBe(rText);
+    expect(h.scroller().scrollTop).toBe(520);
+    expect(v.tabScroll.get("main:bible:cards")).toBe(520);
+    expect(mentionEntry.isConnected).toBe(false);
+    expect(document.activeElement?.isConnected).toBe(true);
+    expect((document.activeElement as HTMLElement).dataset?.returnFocus).toBe(mentionFocus);
+    expect(document.activeElement?.textContent).toContain("在核对中查看未链接名称");
+  });
+
+  it("地点折叠详情卡：返回后重新展开并恢复引用批次、R、滚动和入口焦点", async () => {
+    const place = entity("location");
+    const chapters = Array.from({ length: 120 }, (_, index) => ({
+      ...chapter(index + 1, `第${index + 1}行\n[[书/地点/灯塔]]`),
+    }));
+    const h = viewHarness(snapshot(chapters, [], [place]));
+    await h.ready;
+    const v = h.view as unknown as Record<string, any>;
+    v.tab = "bible";
+    v.bibleSubview = "cards";
+    h.view.render();
+    const card = [...document.querySelectorAll<HTMLElement>(".moxu-entity-card")]
+      .find((item) => item.textContent?.includes("灯塔"))!;
+    const details = card.querySelector<HTMLDetailsElement>(".moxu-entity-card-detail")!;
+    details.open = true;
+    details.dispatchEvent(new Event("toggle"));
+    const state = v.referenceStates.get(place.path);
+    state.type = "chapter";
+    state.reason = "body-link";
+    state.shown = 100;
+    state.open = true;
+    h.view.render();
+    expect(details.open).toBe(true);
+    expect(document.querySelectorAll(".moxu-reference-entry")).toHaveLength(100);
+    const rText = document.querySelector(".moxu-reference-coverage")?.textContent ?? "";
+    expect(rText).toMatch(/R=120/);
+    h.scroll(520);
+    const entry = document.querySelector<HTMLButtonElement>(".moxu-reference-mention-entry")!;
+    entry.focus();
+    entry.click();
+    expect(v.tab).toBe("threads");
+    document.querySelector<HTMLButtonElement>("#moxu-tab-bible")!.click();
+    expect(v.tab).toBe("bible");
+    const reopened = [...document.querySelectorAll<HTMLElement>(".moxu-entity-card")]
+      .find((item) => item.textContent?.includes("灯塔"));
+    const detailsAfter = reopened?.querySelector<HTMLDetailsElement>(".moxu-entity-card-detail");
+    expect(detailsAfter?.open, "返回后原实体详情卡应保持展开").toBe(true);
+    expect(document.querySelectorAll(".moxu-reference-entry")).toHaveLength(100);
+    expect(v.referenceStates.get(place.path)).toMatchObject({ open: true, type: "chapter", reason: "body-link", shown: 100 });
+    expect(document.querySelector(".moxu-reference-coverage")?.textContent).toBe(rText);
+    expect(h.scroller().scrollTop).toBe(520);
+    expect(document.activeElement?.isConnected).toBe(true);
+    expect(document.activeElement?.textContent).toContain("在核对中查看未链接名称");
   });
 });
 

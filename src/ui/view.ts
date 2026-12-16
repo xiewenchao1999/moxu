@@ -18,6 +18,7 @@ import { projectStats } from "../domain/stats";
 import { TEMPLATE_KINDS, type TemplateKind } from "../domain/templates";
 
 import { icon } from "./icons";
+import { decodeReturnFocus, encodeReturnFocus } from "./focus";
 import { copyTextToClipboard } from "./draft-guard";
 import {
   companionBack,
@@ -146,6 +147,10 @@ interface NavigationReturnState {
   armed?: boolean;
   /** 只有本视图重新可见后才启动 0/30/120/800ms 焦点采样。 */
   validationStarted?: boolean;
+  /** 原触发按钮已不在结果中时，回到同记录标题或当前页签。 */
+  fallbackFocus?: string;
+  /** 本代次已找到并聚焦原按钮；此后不得抢用户主动操作的焦点。 */
+  focusRestored?: boolean;
 }
 
 function sameOrderedPaths(before: readonly string[], after: readonly string[]): boolean {
@@ -166,7 +171,22 @@ export class MoxuView extends ItemView {
   /** 隐藏/非活动期间旧节点被宿主钳制成 0，恢复前不得采信它。 */
   private scrollRestorePending = new Set<string>();
   private navigationReturn?: NavigationReturnState;
+  /** V0411-D03：从引用进入核对后，使用既有“设定”页签返回的单份现场。 */
+  private referenceMentionReturn?: {
+    entityPath: string;
+    state: ReferencePanelState;
+    scrollTop: number;
+    focus: string;
+    signature: string;
+    bibleKind: string;
+    bibleFilter: string;
+    restored?: boolean;
+    invalid?: boolean;
+  };
+  private expandedEntityCards = new Set<string>();
   private returnFocusGeneration = 0;
+  /** 激活事件早于重绘时，失效回退必须等新 DOM 完成后再聚焦。 */
+  private invalidNavigationFocus?: NavigationReturnState;
   private scrollListenerBound = false;
   private returnFocusTimers: Array<ReturnType<typeof setTimeout>> = [];
   private threadSubview: ThreadSubview = "foreshadow";
@@ -395,6 +415,7 @@ export class MoxuView extends ItemView {
         this.checks?.resetProject();
         this.referenceStates?.clear();
         this.referenceOpenRequested?.clear();
+        this.expandedEntityCards?.clear();
         this.changeQuery = "";
         this.changeStatus = "all";
         this.changeField = "";
@@ -404,6 +425,8 @@ export class MoxuView extends ItemView {
         this.pendingChangeScroll = undefined;
         this.invalidChangesExpanded = false;
         this.clearNavigationReturn();
+        this.referenceMentionReturn = undefined;
+        this.invalidNavigationFocus = undefined;
         this.scrollRestorePending?.clear();
         this.navigationGeneration++;
         this.projectGeneration++;
@@ -883,9 +906,14 @@ export class MoxuView extends ItemView {
         this.renderTabButton(nav, id, this.tab === id, counts[id], () => {
           this.preserveCurrentScroll();
           if (id !== this.tab) this.clearNavigationReturn();
+          const restoreReference = id === "bible" && this.tab === "threads" && this.threadSubview === "checks"
+            ? this.referenceMentionReturn : undefined;
+          if (id !== "bible") this.referenceMentionReturn = undefined;
+          if (id !== this.tab && this.tab === "bible") this.preserveCurrentScroll();
           this.tab = id;
           this.tabTouched = true;
           this.lookup = "";
+          if (restoreReference) this.restoreReferenceMentionReturn(restoreReference);
           this.render();
         });
       }
@@ -929,9 +957,10 @@ export class MoxuView extends ItemView {
     const nextKey = this.scrollKey();
     if (nextScroller) {
       const pending = this.navigationReturn?.key === nextKey ? this.navigationReturn : undefined;
-      if (pending && !this.navigationReturnValid(pending)) {
+      if (pending && this.viewVisibleForScroll() && !this.navigationReturnValid(pending)) {
         this.tabScroll.set(nextKey, 0);
         this.scrollRestorePending.delete(nextKey);
+        this.invalidNavigationFocus = pending;
         this.clearNavigationReturn();
         nextScroller.scrollTop = 0;
       } else {
@@ -948,6 +977,12 @@ export class MoxuView extends ItemView {
     }
     this.restoreFocus(focus);
     this.restoreNavigationFocus();
+    if (this.invalidNavigationFocus) {
+      const invalid = this.invalidNavigationFocus;
+      this.invalidNavigationFocus = undefined;
+      this.focusNavigationFallback(invalid);
+    }
+    this.restoreReferenceMentionFocus();
     this.renderedScrollKey = nextKey;
   }
 
@@ -1007,10 +1042,17 @@ export class MoxuView extends ItemView {
     if (!scroller) return;
     const pending = this.navigationReturn?.key === key ? this.navigationReturn : undefined;
     if (pending && !pending.armed) return;
-    if (pending && !this.navigationReturnValid(pending)) {
+    if (pending && this.viewVisibleForScroll() && !this.navigationReturnValid(pending)) {
       this.tabScroll.set(key, 0);
       scroller.scrollTop = 0;
+      this.invalidNavigationFocus = pending;
       this.clearNavigationReturn();
+      // 若随后整页重绘，render() 会在新 DOM 上消费；否则聚焦仍保留的当前 DOM。
+      void Promise.resolve().then(() => {
+        if (this.invalidNavigationFocus !== pending || this.closed) return;
+        this.invalidNavigationFocus = undefined;
+        this.focusNavigationFallback(pending);
+      });
       return;
     }
     scroller.scrollTop = this.tabScroll.get(key) ?? 0;
@@ -1065,7 +1107,8 @@ export class MoxuView extends ItemView {
     const key = this.renderedScrollKey ?? this.scrollKey();
     if (scroller && this.canCaptureScroll(key)) this.captureScroll(key, scroller);
     this.navigationReturn = {
-      targetPath, key, focus,
+      targetPath, key, focus: focus === undefined ? undefined : encodeReturnFocus(focus),
+      fallbackFocus: this.navigationFallbackFocus(key),
       signature: this.currentResultSignature(key),
     };
     if (key === "main:threads:checks") this.checks?.freezeNavigationChapter?.(targetPath);
@@ -1095,14 +1138,17 @@ export class MoxuView extends ItemView {
     if (pending.validationStarted) return;
     pending.validationStarted = true;
     // 0ms 必须在清理导航状态前同步完成，否则重建后的触发按钮会短暂留在 BODY。
-    this.restoreReturnFocus(pending.focus);
+    this.restoreReturnFocus(pending.focus, pending);
     const generation = ++this.returnFocusGeneration;
     for (const delay of [0, 30, 120, 800]) {
       const timer = setTimeout(() => {
         if (generation !== this.returnFocusGeneration || !this.viewVisibleForScroll()) return;
-        this.restoreReturnFocus(pending.focus);
+        this.restoreReturnFocus(pending.focus, pending);
         if (delay === 0) this.scrollRestorePending.delete(pending.key);
-        if (delay === 800) this.finishNavigationReturn(pending);
+        if (delay === 800) {
+          if (!pending.focusRestored && document.activeElement === document.body) this.focusNavigationFallback(pending);
+          this.finishNavigationReturn(pending);
+        }
       }, delay);
       this.returnFocusTimers.push(timer);
     }
@@ -1110,22 +1156,71 @@ export class MoxuView extends ItemView {
 
   private restoreNavigationFocus(): void {
     const pending = this.navigationReturn;
-    if (pending?.armed && this.viewVisibleForScroll() && pending.focus) this.restoreReturnFocus(pending.focus);
+    if (pending?.armed && this.viewVisibleForScroll()) this.restoreReturnFocus(pending.focus, pending);
   }
 
-  private restoreReturnFocus(focus: string | undefined): void {
-    if (!focus || !this.viewIsActiveLeaf()) return;
-    const active = document.activeElement as HTMLElement | null;
-    if (active && active !== document.body && active !== document.documentElement
-      && active.isConnected && this.contentEl.contains(active)) return;
-    // 扫描键可能含 NUL、引号等字符；直接比较 dataset，不构造 CSS 属性选择器。
-    const target = [...this.contentEl.querySelectorAll<HTMLElement>("[data-return-focus]")]
-      .find((item) => item.dataset.returnFocus === focus) ?? null;
-    if (!target) return;
+  private navigationFallbackFocus(key: string): string | undefined {
+    if (key === "main:threads:changes") return "[data-subview='changes']";
+    if (key === "main:threads:checks") return "[data-subview='checks']";
+    if (key === "main:threads:foreshadow") return "[data-subview='foreshadow']";
+    if (key === "main:bible:cards") return "#moxu-tab-bible";
+    return `#moxu-tab-${this.tab}`;
+  }
+
+  private focusNavigationFallback(pending: NavigationReturnState): void {
+    let recordTarget: HTMLElement | null = null;
+    if (pending.key === "main:threads:changes" && pending.focus) {
+      const rawFocus = decodeReturnFocus(pending.focus);
+      const separator = rawFocus.indexOf(":");
+      const path = separator >= 0 ? rawFocus.slice(separator + 1) : "";
+      const card = path ? [...this.contentEl.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")]
+        .find((item) => item.dataset.changePath === path) : null;
+      recordTarget = card?.querySelector<HTMLElement>(".moxu-change-title, .moxu-change-actions button") ?? null;
+    }
+    const selector = pending.fallbackFocus;
+    const target = recordTarget
+      ?? (selector ? this.contentEl.querySelector<HTMLElement>(selector) : null)
+      ?? this.contentEl.querySelector<HTMLElement>(".moxu-tab.is-active")
+      ?? this.contentEl;
     if (!target.hasAttribute("tabindex") && !/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|A)$/.test(target.tagName)) {
       target.setAttribute("tabindex", "-1");
     }
     target.focus({ preventScroll: true });
+  }
+
+  private restoreReturnFocus(focus: string | undefined, pending?: NavigationReturnState): void {
+    if (!this.viewVisibleForScroll()) return;
+    const active = document.activeElement as HTMLElement | null;
+    // 分屏中本视图可见但并非活动叶时，不抢另一个叶子的编辑器/控件焦点。
+    const activeLeafEl = active?.closest?.(".workspace-leaf");
+    const thisLeafEl = this.contentEl.closest(".workspace-leaf");
+    if (activeLeafEl && thisLeafEl && activeLeafEl !== thisLeafEl) return;
+    // 容器/页签条焦点只是宿主激活时的临时落点，不能阻止同记录按钮恢复。
+    const trivialFocus = !active || active === document.body || active === document.documentElement
+      || active === this.contentEl || active.classList.contains("moxu-view")
+      || active.classList.contains("moxu-main") || active.tagName === "MAIN";
+    if (!trivialFocus && active.isConnected && this.contentEl.contains(active)) {
+      if (pending?.focusRestored || active.hasAttribute("data-return-focus")) return;
+      const isFallback = !!pending && (active.classList.contains("moxu-change-title")
+        || (!!pending.fallbackFocus && active.matches(pending.fallbackFocus)));
+      if (!isFallback) return;
+    }
+    if (focus) {
+      // 扫描键可能含 NUL、引号等字符；直接比较解码后的 dataset，不构造 CSS 选择器。
+      const expected = encodeReturnFocus(focus);
+      const target = [...this.contentEl.querySelectorAll<HTMLElement>("[data-return-focus]")]
+        .find((item) => encodeReturnFocus(item.dataset.returnFocus ?? "") === expected) ?? null;
+      if (target) {
+        if (!target.hasAttribute("tabindex") && !/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|A)$/.test(target.tagName)) {
+          target.setAttribute("tabindex", "-1");
+        }
+        target.focus({ preventScroll: true });
+        if (document.activeElement === target && pending) pending.focusRestored = true;
+        return;
+      }
+    }
+    // 目标可能随同步重绘稍后出现；先给稳定锚点，后续采样仍可恢复原按钮。
+    if (pending) this.focusNavigationFallback(pending);
   }
 
   /** 选区变化时只更新页脚数字，避免整页重绘。 */
@@ -2393,16 +2488,25 @@ export class MoxuView extends ItemView {
       const actions = card.createDiv({ cls: "moxu-change-actions" });
       actions.createEl("button", { cls: "moxu-link", text: "编辑中文属性" }).addEventListener("click", () => this.plugin.editChange(change));
       if (change.chapter && !change.chapter.startsWith("missing:") && !change.chapter.startsWith("ambiguous:")) {
+        const sourceFocus = `change-source:${change.path}`;
         const sourceButton = actions.createEl("button", {
         cls: "moxu-link", text: "来源章",
-        attr: { "data-return-focus": `change-source:${change.path}` },
+        attr: { "data-return-focus": encodeReturnFocus(sourceFocus) },
       });
       sourceButton.addEventListener("click", () => {
-        this.beginNavigationReturn(change.chapter!, `change-source:${change.path}`);
+        this.beginNavigationReturn(change.chapter!, sourceFocus);
         this.navigateToChapter(change.chapter!);
       });
       }
-      actions.createEl("button", { cls: "moxu-link", text: "打开原笔记" }).addEventListener("click", () => void this.plugin.openNote(change.path));
+      const noteFocus = `change-note:${change.path}`;
+      const noteButton = actions.createEl("button", {
+        cls: "moxu-link", text: "打开原笔记",
+        attr: { "data-return-focus": encodeReturnFocus(noteFocus) },
+      });
+      noteButton.addEventListener("click", () => {
+        this.beginNavigationReturn(change.path, noteFocus);
+        void this.plugin.openNote(change.path);
+      });
     }
     if (changes.length > visibleChanges.length) {
       const pager = parent.createDiv({ cls: "moxu-change-pager" });
@@ -2585,14 +2689,22 @@ export class MoxuView extends ItemView {
           for (const text of constraints.slice(0, 2)) row.createSpan({ text: text!.slice(0, 100) });
         }
         const more = card.createEl("details", { cls: "moxu-entity-card-detail" });
+        more.open = this.expandedEntityCards.has(entity.path);
         more.createEl("summary", { text: "详情与显式引用" });
         const body = more.createDiv({ cls: "moxu-entity-card-detail-body" });
         more.addEventListener("toggle", () => {
+          if (more.open) this.expandedEntityCards.add(entity.path);
+          else this.expandedEntityCards.delete(entity.path);
           if (!more.open || body.childElementCount) return;
           this.renderEntityDetail(body, entity);
           const referenceHost = body.createDiv({ cls: "moxu-reference-mount" });
           this.mountReferencePanel(referenceHost, entity);
         });
+        if (more.open) {
+          this.renderEntityDetail(body, entity);
+          const referenceHost = body.createDiv({ cls: "moxu-reference-mount" });
+          this.mountReferencePanel(referenceHost, entity);
+        }
       }
     }
   }
@@ -4198,12 +4310,69 @@ export class MoxuView extends ItemView {
   }
 
   private showMentionFilter(entityPath: string): void {
+    if (this.tab === "bible") {
+      this.preserveCurrentScroll();
+      const state = this.referenceStates.get(entityPath);
+      const entity = this.plugin.snapshot?.entities.find((item) => item.path === entityPath);
+      if (state && entity) {
+        const scroller = this.contentEl.querySelector<HTMLElement>(".moxu-main");
+        const signature = referenceResultSignature(this.referenceContext(entity), state);
+        this.referenceMentionReturn = {
+          entityPath,
+          state: { ...state },
+          scrollTop: scroller?.scrollTop ?? this.tabScroll.get("main:bible:cards") ?? 0,
+          focus: `reference-mention-entry:${entityPath}`,
+          signature,
+          bibleKind: this.bibleKind,
+          bibleFilter: this.bibleFilter,
+        };
+      }
+    }
     const chapterPath = this.currentChapter(this.latestChapters())?.path;
     this.tab = "threads";
     this.threadSubview = "checks";
     this.checks.showMentionsForEntity(entityPath, chapterPath);
     this.tabTouched = true;
     this.render();
+  }
+
+  private restoreReferenceMentionReturn(pending: NonNullable<MoxuView["referenceMentionReturn"]>): void {
+    const entity = this.plugin.snapshot?.entities.find((item) => item.path === pending.entityPath);
+    const state = this.referenceStates.get(pending.entityPath);
+    if (!entity || !state || referenceResultSignature(this.referenceContext(entity), pending.state) !== pending.signature) {
+      this.tabScroll.set("main:bible:cards", 0);
+      pending.invalid = true;
+      this.referenceMentionReturn = pending;
+      return;
+    }
+    Object.assign(state, pending.state);
+    this.selectedBiblePath = pending.entityPath;
+    this.bibleSubview = "cards";
+    this.bibleKind = pending.bibleKind;
+    this.bibleFilter = pending.bibleFilter;
+    this.expandedEntityCards.add(pending.entityPath);
+    this.tabScroll.set("main:bible:cards", pending.scrollTop);
+    this.referenceMentionReturn = pending;
+  }
+
+  private restoreReferenceMentionFocus(): void {
+    const pending = this.referenceMentionReturn;
+    if (pending?.invalid && this.tab === "bible") {
+      this.contentEl.querySelector<HTMLElement>("#moxu-tab-bible")?.focus({ preventScroll: true });
+      this.referenceMentionReturn = undefined;
+      return;
+    }
+    if (pending && !pending.restored && this.tab === "bible" && this.selectedBiblePath === pending.entityPath) {
+      const target = [...this.contentEl.querySelectorAll<HTMLElement>("[data-return-focus]")]
+        .find((item) => decodeReturnFocus(item.dataset.returnFocus ?? "") === pending.focus)
+        ?? this.contentEl.querySelector<HTMLElement>(".moxu-reference-section > summary")
+        ?? this.contentEl.querySelector<HTMLElement>(".moxu-bible-name");
+      if (target) {
+        target.focus({ preventScroll: true });
+        pending.restored = true;
+      }
+    }
+    if (pending?.restored) this.referenceMentionReturn = undefined;
   }
 
   private openReferencesForEntity(path: string): void {
@@ -4272,6 +4441,7 @@ export class MoxuView extends ItemView {
       button.addEventListener("click", () => {
         this.preserveCurrentScroll();
         this.clearNavigationReturn();
+        this.referenceMentionReturn = undefined;
         this.threadSubview = meta.id;
         this.render();
       });

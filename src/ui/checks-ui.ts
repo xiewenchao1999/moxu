@@ -16,6 +16,7 @@ import { chapterRawVersion, type FlatMention, type ScanChapterVersion } from "..
 import { canUseScanResultForIgnore, summarizeScanCoverage, type ScanCoverage, type ScanFailure, type ScanScope } from "../domain/scan-result-page";
 import { recoverIgnoreKeys, ignoreGroupLabel, type IgnoreRuleGroup, type RecoveredIgnore } from "../domain/ignore-recovery";
 import { ConfirmModal } from "./modals";
+import { encodeReturnFocus } from "./focus";
 
 const RENDER_BATCH = 200;
 const IGNORE_BATCH = 100;
@@ -706,7 +707,8 @@ export class ChecksController {
       const isFrequency = !("legacyKey" in item);
       const stale = this.stalePaths.has(item.path);
       this.renderProblemRow(list, item, isFrequency ? item.ruleLabel : item.ruleLabel, stale, [
-        stale ? { label: "打开章节", onClick: () => this.context!.openChapter(item.path, undefined, true) } : { label: "打开", onClick: () => this.context!.openChapter(item.path, item.line) },
+        stale ? { label: "打开章节", path: item.path, focusKey: item.key, onClick: () => this.context!.openChapter(item.path, undefined, true) }
+          : { label: "打开", path: item.path, focusKey: item.key, onClick: () => this.context!.openChapter(item.path, item.line) },
         ...(stale || this.ignoreLocked() ? [] : [{
           label: "忽略", onClick: () => void this.ignoreText(item, isFrequency),
         }]),
@@ -784,7 +786,7 @@ export class ChecksController {
         const focus = `check-mention:${occurrence.key}`;
         row.createEl("button", {
           cls: "moxu-link", text: stale ? "打开章节" : "打开",
-          attr: { "data-return-focus": focus },
+          attr: { "data-return-focus": encodeReturnFocus(focus) },
         }).addEventListener("click", () => {
           this.context!.prepareNavigationReturn?.(occurrence.path, focus);
           this.context!.openChapter(occurrence.path, stale ? undefined : occurrence.line, stale);
@@ -854,13 +856,14 @@ export class ChecksController {
     for (const hit of filtered.slice(0, this.sensitiveShown)) {
       const stale = this.stalePaths.has(hit.path);
       this.renderProblemRow(list, hit, `命中「${hit.word}」`, stale, [
-        stale ? { label: "打开章节", onClick: () => this.context!.openChapter(hit.path, undefined, true) } : { label: "打开", onClick: () => this.context!.openChapter(hit.path, hit.line) },
+        stale ? { label: "打开章节", path: hit.path, focusKey: hit.key, onClick: () => this.context!.openChapter(hit.path, undefined, true) }
+          : { label: "打开", path: hit.path, focusKey: hit.key, onClick: () => this.context!.openChapter(hit.path, hit.line) },
         ...(stale || this.ignoreLocked() ? [] : [{ label: "忽略", onClick: () => void this.ignoreSensitive(hit) }]),
       ]);
     }
   }
 
-  private renderProblemRow(parent: HTMLElement, item: { path: string; chapterTitle: string; line: number; snippet: string; matchStart: number; match?: string }, label: string, stale: boolean, actions: Array<{ label: string; onClick: () => void }>) {
+  private renderProblemRow(parent: HTMLElement, item: { path: string; chapterTitle: string; line: number; snippet: string; matchStart: number; match?: string }, label: string, stale: boolean, actions: Array<{ label: string; onClick: () => void; path?: string; focusKey?: string }>) {
     const row = parent.createEl("article", { cls: `moxu-proof-issue ${stale ? "is-stale" : ""}` });
     const meta = row.createDiv({ cls: "moxu-proof-meta" });
     meta.createSpan({ text: `${item.chapterTitle} · 第 ${item.line} 行${stale ? " · 正文已变，行号可能失准" : ""}` });
@@ -874,7 +877,17 @@ export class ChecksController {
     snippet.createEl("mark", { cls: "moxu-proof-hit", text: chars.slice(start, end).join("") });
     snippet.append(document.createTextNode(chars.slice(end).join("")));
     const buttons = row.createDiv({ cls: "moxu-proof-actions" });
-    for (const action of actions) buttons.createEl("button", { cls: "moxu-link", text: action.label }).addEventListener("click", action.onClick);
+    for (const action of actions) {
+      const focus = action.focusKey ? `check-open:${action.focusKey}` : undefined;
+      const button = buttons.createEl("button", {
+        cls: "moxu-link", text: action.label,
+        attr: focus ? { "data-return-focus": encodeReturnFocus(focus) } : {},
+      });
+      button.addEventListener("click", () => {
+        if (action.path && focus) this.context!.prepareNavigationReturn?.(action.path, focus);
+        action.onClick();
+      });
+    }
   }
 
   private renderCountAndMore(parent: HTMLElement, filtered: number, total: number, shown: number, kind: "text" | "mention" | "sensitive", more: () => void, knownTotal = true) {

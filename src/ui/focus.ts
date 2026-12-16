@@ -1,4 +1,24 @@
 /**
+ * V0411-D01：跨页返回焦点身份的 DOM 安全编码。
+ * 只编码 data-return-focus，不改变扫描、忽略、排序或结果签名中的原始键。
+ */
+export function encodeReturnFocus(focus: string): string {
+  // 调用方可能传入已规范化的返回键；保持幂等，避免二次编码。
+  if (focus.startsWith("v1:")) return focus;
+  return `v1:${encodeURIComponent(focus)}`;
+}
+
+/** 兼容旧的未编码身份；只解码一次，不能对测量 JSON 再次转义/解码。 */
+export function decodeReturnFocus(value: string): string {
+  if (!value.startsWith("v1:")) return value;
+  try {
+    return decodeURIComponent(value.slice(3));
+  } catch {
+    return value;
+  }
+}
+
+/**
  * R-15：写作模式退出后的焦点回落。
  *
  * 优先回到进入前的触发控件；控件已被重渲染销毁，或入口是命令面板（面板已关闭，
