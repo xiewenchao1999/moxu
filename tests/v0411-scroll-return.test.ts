@@ -820,6 +820,9 @@ describe("V0412-D04 实体进入提及按独立来源章决定范围", () => {
   ])("$kind 来源章=$source，计数与命中路径一致", async ({ kind, source, expectedChapters, expectedRows }) => {
     const { h, v, target, chapters, mentionFocus } = await openEntityMentions(kind, source);
     const checks = v.checks;
+    // 旧跨页返回锚点可以是第 1 章，但不能覆盖本次操作明确携带的来源章 C。
+    checks.navigationReturn = { chapterPath: chapters[0].path };
+    h.view.render();
     expect(checks.entityFilter).toBe(target.path);
     expect(checks.onlyChapter).toBe(source);
     expect(checks.sourceChapterPath).toBe(source ? chapters[1].path : undefined);

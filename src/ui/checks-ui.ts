@@ -149,7 +149,7 @@ export class ChecksController {
 
   /** 扫描输入上下文；只有完全相同的上下文允许保留“上次扫描”。 */
   private currentChapterPath(): string | undefined {
-    return this.returnChapterPath() ?? this.sourceChapterPath ?? this.context?.currentChapter?.path;
+    return this.sourceChapterPath ?? this.returnChapterPath() ?? this.context?.currentChapter?.path;
   }
 
   private contextKey(): string {
@@ -315,7 +315,7 @@ export class ChecksController {
       prepareNavigationReturn?(path: string, focus?: string): void;
     },
   ): void {
-    const nextChapterPath = this.returnChapterPath() ?? this.sourceChapterPath ?? currentChapter?.path;
+    const nextChapterPath = this.sourceChapterPath ?? this.returnChapterPath() ?? currentChapter?.path;
     if (this.onlyChapter && this.renderedChapterPath !== nextChapterPath) {
       if (this.renderedChapterPath !== undefined && (this.session || this.scanning || this.fatalError)) {
         // 使上一章尚未返回的请求失效；旧结果绝不能挂到新章名下。
