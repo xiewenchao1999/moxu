@@ -541,6 +541,8 @@ export default class MoxuPlugin extends Plugin {
 
   private async enterMainWritingMode(): Promise<void> {
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+    // activateView/enterWritingMode 可能重建 Header；必须在 await 与重绘前记录入口语义。
+    const triggerIdentity = writingTriggerIdentity(trigger);
     const leaf = await this.activateView();
     const view = leaf.view;
     if (!(view instanceof MoxuView)) return;
@@ -556,7 +558,7 @@ export default class MoxuPlugin extends Plugin {
       document.removeEventListener("keydown", onKey, true);
       view.leaveWritingMode();
       // R-15：焦点回进入前的触发控件；控件失效或命令面板入口时回落 Hero 主按钮。
-      this.restoreFocusAfterWritingMode(view, trigger);
+      this.restoreFocusAfterWritingMode(view, trigger, triggerIdentity);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -629,8 +631,12 @@ export default class MoxuPlugin extends Plugin {
    * 回落到写作页 Hero 主按钮（「打开正文 / 回到光标」），最后兜底视图本身。
    * 任何路径结束后 document.activeElement 都不得是 BODY。
    */
-  private restoreFocusAfterWritingMode(view: MoxuView, trigger?: HTMLElement): void {
-    const triggerIdentity = writingTriggerIdentity(trigger);
+  private restoreFocusAfterWritingMode(
+    view: MoxuView,
+    trigger?: HTMLElement,
+    identity = writingTriggerIdentity(trigger),
+  ): void {
+    const triggerIdentity = identity;
     const focusTarget = (): void => {
       let target = resolveWritingModeFocus(view.contentEl, trigger);
       // 进入/退出会重建 Header，原按钮常已脱离 DOM；按同一入口/页签找回新节点。
