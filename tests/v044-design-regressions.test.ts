@@ -330,6 +330,12 @@ describe("DR-v043-01/02：真实 Chromium 视觉省略、焦点环与六主题�
     const port = 19444;
     const { chrome, cdp } = await launchChrome(profile, port, `file://${htmlFile}`);
     try {
+      let styleReady = false;
+      for (let i = 0; i < 50 && !styleReady; i++) {
+        try { styleReady = await cdp.evaluate<boolean>(`document.readyState === 'complete' && !!document.getElementById('moxu-css')`); } catch { /* 页面导航尚未提交。 */ }
+        if (!styleReady) await sleep(100);
+      }
+      expect(styleReady, "测试 HTML 与样式节点应就绪").toBe(true);
       await cdp.evaluate(`document.getElementById('moxu-css').textContent = ${JSON.stringify(css)}`);
       const themeNames = await cdp.evaluate<string[]>(`Object.keys(window.__themes)`);
       if (process.env.MOXU_REQUIRE_ALL_THEMES === "1") expect(themeNames).toHaveLength(6);
@@ -429,23 +435,26 @@ describe("DR-v043-01/02：真实 Chromium 视觉省略、焦点环与六主题�
           return {theme:${JSON.stringify(theme)},warnings,success,legacyWarning,names,ellipsisPixelsDiffer:false,ellipsisRightEdgePixelsDiffer:false};
         })()`);
 
-        // 首行名称强制 :focus-visible，核对 outline 与列表 overflow 裁剪边界。
-        await cdp.evaluate(`document.querySelector('[data-name-index="0"]').focus()`);
+        // 每个名称都强制 :focus-visible，核对 outline 与列表 overflow 裁剪边界。
         const { root } = await cdp.send<{ root: { nodeId: number } }>("DOM.getDocument");
-        const { nodeId } = await cdp.send<{ nodeId: number }>("DOM.querySelector", { nodeId: root.nodeId, selector: '[data-name-index="0"]' });
-        await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["focus", "focus-visible"] });
-        const focus = await cdp.evaluate<NonNullable<NameMeasurement["focus"]>>(`(()=>{
-          const el=document.querySelector('[data-name-index="0"]'),list=document.querySelector('#bible-list'),style=getComputedStyle(el),r=el.getBoundingClientRect(),l=list.getBoundingClientRect();
-          const offset=parseFloat(style.outlineOffset),width=parseFloat(style.outlineWidth),spread=offset+width;
-          const clip={left:l.left+parseFloat(getComputedStyle(list).borderLeftWidth),top:l.top+parseFloat(getComputedStyle(list).borderTopWidth),right:l.right-parseFloat(getComputedStyle(list).borderRightWidth),bottom:l.bottom-parseFloat(getComputedStyle(list).borderBottomWidth)};
-          const outline={left:r.left-spread,top:r.top-spread,right:r.right+spread,bottom:r.bottom+spread};
-          return {outlineStyle:style.outlineStyle,outlineWidth:style.outlineWidth,outlineOffset:style.outlineOffset,visible:el.matches(':focus-visible'),outlineOutsideList:outline.left<clip.left||outline.top<clip.top||outline.right>clip.right||outline.bottom>clip.bottom,button:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},listClip:clip};
-        })()`);
-        measured.names[0].focus = focus;
-
+        for (const [index, name] of measured.names.entries()) {
+          await cdp.evaluate(`document.querySelector('[data-name-index="${index}"]').focus()`);
+          const { nodeId } = await cdp.send<{ nodeId: number }>("DOM.querySelector", { nodeId: root.nodeId, selector: `[data-name-index="${index}"]` });
+          await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["focus", "focus-visible"] });
+          name.focus = await cdp.evaluate<NonNullable<NameMeasurement["focus"]>>(`(()=>{
+            const el=document.querySelector('[data-name-index="${index}"]'),list=document.querySelector('#bible-list'),style=getComputedStyle(el),r=el.getBoundingClientRect(),l=list.getBoundingClientRect();
+            const offset=parseFloat(style.outlineOffset),width=parseFloat(style.outlineWidth),spread=offset+width;
+            const clip={left:l.left+parseFloat(getComputedStyle(list).borderLeftWidth),top:l.top+parseFloat(getComputedStyle(list).borderTopWidth),right:l.right-parseFloat(getComputedStyle(list).borderRightWidth),bottom:l.bottom-parseFloat(getComputedStyle(list).borderBottomWidth)};
+            const outline={left:r.left-spread,top:r.top-spread,right:r.right+spread,bottom:r.bottom+spread};
+            return {outlineStyle:style.outlineStyle,outlineWidth:style.outlineWidth,outlineOffset:style.outlineOffset,visible:el.matches(':focus-visible'),outlineOutsideList:outline.left<clip.left||outline.top<clip.top||outline.right>clip.right||outline.bottom>clip.bottom,button:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},listClip:clip};
+          })()`);
+          await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
+        }
+        // 隐藏无关状态区并固定取景，避免多次 focus 后页面滚动影响截图比对。
+        await cdp.evaluate(`(()=>{for(const el of document.querySelectorAll('#surface-secondary,#surface-primary'))el.style.display='none';document.querySelector('#bible-workspace').style.width='380px';window.scrollTo(0,0);return true})()`);
+        await sleep(80);
         // 同一长按钮仅切换 text-overflow，比较右缘像素；若省略号被绘制，两种结果必然不同。
         const longHandle = await cdp.evaluate<{ x: number; y: number; width: number; height: number }>(`(()=>{const r=document.querySelector('[data-name-index="3"]').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()`);
-        await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
         const clip = { x: longHandle.x, y: longHandle.y, width: longHandle.width, height: longHandle.height, scale: 2 };
         const shotEllipsis = await cdp.send<{ data: string }>("Page.captureScreenshot", { format: "png", clip, fromSurface: true, captureBeyondViewport: true });
         await cdp.evaluate(`document.querySelector('[data-name-index="3"]').style.textOverflow='clip'`);
@@ -501,12 +510,14 @@ describe("DR-v043-01/02：真实 Chromium 视觉省略、焦点环与六主题�
         expect(result.names[3].clientWidth, `${result.theme} 长名应收缩`).toBeLessThan(result.names[3].scrollWidth);
         expect(result.ellipsisPixelsDiffer, `${result.theme} 长名省略号应产生可视差异`).toBe(true);
         expect(result.ellipsisRightEdgePixelsDiffer, `${result.theme} 省略号应绘制在右缘`).toBe(true);
-        const focus = result.names[0].focus;
-        expect(focus?.visible, result.theme).toBe(true);
-        expect(focus?.outlineStyle, result.theme).not.toBe("none");
-        expect(focus?.outlineWidth, result.theme).toBe("2px");
-        expect(focus?.outlineOffset, result.theme).toBe("1px");
-        expect(focus?.outlineOutsideList, `${result.theme} 首行焦点环被列表裁切`).toBe(false);
+        for (const name of result.names) {
+          const focus = name.focus;
+          expect(focus?.visible, `${result.theme} ${name.text}`).toBe(true);
+          expect(focus?.outlineStyle, result.theme).not.toBe("none");
+          expect(focus?.outlineWidth, result.theme).toBe("2px");
+          expect(focus?.outlineOffset, result.theme).toBe("1px");
+          expect(focus?.outlineOutsideList, `${result.theme} ${name.text} 焦点环被列表裁切`).toBe(false);
+        }
         for (const [key, measurement] of Object.entries(result.success)) {
           expect(measurement.ratio, `${result.theme} ${key} ${JSON.stringify(measurement)}`).toBeGreaterThanOrEqual(4.5);
           expect(measurement.text.length, `${result.theme} success 不能只靠颜色`).toBeGreaterThanOrEqual(4);
