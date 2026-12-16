@@ -11,7 +11,7 @@ import { FreshScanCoordinator } from "../src/vault/fresh-scan";
 import { PluginDataStore } from "../src/vault/plugin-data-store";
 import { ReviewReceiptStore } from "../src/vault/review-receipt-store";
 import { ReviewService } from "../src/vault/review-service";
-import { createReviewReceipt, evaluateReviewReceipt, hashReviewBody, type ReviewNote } from "../src/domain/review-fingerprint";
+import { createReviewReceipt, evaluateReviewReceipt, hashReviewBody, hashReviewFields, type ReviewNote } from "../src/domain/review-fingerprint";
 import { recoverIgnoreKeys } from "../src/domain/ignore-recovery";
 import { sha256Hex } from "../src/knowledge/sha256";
 
@@ -202,7 +202,8 @@ describe("v0.4 UI 集成：当前章完整分批与忽略", () => {
     const repo = { readLatestNote: async () => ({ raw: targetRaw, fileCreatedTime: 1, mtime: 1 }) };
     const service = new ReviewService({ repo, receiptStore: store, setReceipts: () => undefined });
     await service.confirmParsed({
-      projectPath: "书/书.md", kind: "entity-state", notePath: note.path, note, mode: "fields-only",
+      projectPath: "书/书.md", kind: "entity-state", notePath: note.path, note,
+      expectedFieldsHash: hashReviewFields("entity-state", note), mode: "fields-only",
     });
     expect(saveData).toHaveBeenCalledTimes(1);
     const saved = saveData.mock.calls[0]?.[0] as { unknownTop: number; reviewReceipts: Record<string, { items: Record<string, { mode: string }> }> };
