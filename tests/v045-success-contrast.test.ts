@@ -258,6 +258,7 @@ interface ThemeResult {
   contexts: Record<string, TextMeasurement>;
   hoverChange: TextMeasurement;
   selectedEntity: TextMeasurement;
+  selectedTranslucent: TextMeasurement;
   modal: Record<string, TextMeasurement>;
   legacyUnchanged: boolean;
   legacy: Record<string, string>;
@@ -514,6 +515,13 @@ describe("DR-v044-S01：真实 DOM / Chromium 六主题对比度与旧状态不�
           const hover=document.querySelector('[data-surface="hover"]');
           const list=document.createElement('div');list.className='moxu-change-list';list.innerHTML=window.__fixture.contexts.change;hover.append(list);
           document.querySelector('[data-surface="selected"]').innerHTML=window.__fixture.selectedEntity;
+          const translucent=document.createElement('div');translucent.dataset.surface='selected-translucent';
+          const selectedChange=document.createElement('article');
+          selectedChange.className='moxu-change-card change-actual is-selected';
+          selectedChange.style.background='color-mix(in srgb, var(--text-accent) 8%, transparent)';
+          selectedChange.innerHTML=window.__fixture.contexts.change;
+          translucent.append(selectedChange);
+          document.querySelector('.moxu-page').append(translucent);
 
           const legacy=document.createElement('div');legacy.id='legacy-probe';
           legacy.innerHTML='<span class="status-final" data-legacy="status-final">定稿</span>'+
@@ -574,6 +582,7 @@ describe("DR-v044-S01：真实 DOM / Chromium 六主题对比度与旧状态不�
           const hoverCard=document.querySelector('[data-surface="hover"] .moxu-change-card');
           const hoverChange=text(hoverCard.querySelector('.moxu-review-main'));
           const selectedEntity=text(document.querySelector('[data-surface="selected"] .moxu-review-main'));
+          const selectedTranslucent=text(document.querySelector('[data-surface="selected-translucent"] .moxu-review-main'));
           const modal=standard('modal');
           function legacy(){
             const out={};
@@ -590,7 +599,7 @@ describe("DR-v044-S01：真实 DOM / Chromium 六主题对比度与旧状态不�
           style.textContent=window.__oldCss;void document.body.offsetHeight;
           const legacyOld=legacy();
           style.textContent=${JSON.stringify(css)};void document.body.offsetHeight;
-          return {standard:{...standard('primary'),...Object.fromEntries(Object.entries(standard('secondary')).map(([k,v])=>[k+':secondary',v]))},contexts,hoverChange,selectedEntity,modal,legacy:legacyNow,legacyUnchanged:JSON.stringify(legacyNow)===JSON.stringify(legacyOld)};
+          return {standard:{...standard('primary'),...Object.fromEntries(Object.entries(standard('secondary')).map(([k,v])=>[k+':secondary',v]))},contexts,hoverChange,selectedEntity,selectedTranslucent,modal,legacy:legacyNow,legacyUnchanged:JSON.stringify(legacyNow)===JSON.stringify(legacyOld)};
         })()`);
         results.push({ theme, ...measured });
       }
@@ -614,6 +623,8 @@ describe("DR-v044-S01：真实 DOM / Chromium 六主题对比度与旧状态不�
         }
         expect(result.hoverChange.ratio, `${result.theme} actual hover ${JSON.stringify(result.hoverChange)}`).toBeGreaterThanOrEqual(4.5);
         expect(result.selectedEntity.ratio, `${result.theme} selected entity ${JSON.stringify(result.selectedEntity)}`).toBeGreaterThanOrEqual(4.5);
+        expect(result.selectedTranslucent.ratio, `${result.theme} translucent selected ${JSON.stringify(result.selectedTranslucent)}`).toBeGreaterThanOrEqual(4.5);
+        expect(result.selectedTranslucent.background, `${result.theme} 半透明选中背景应已合成`).not.toBe(result.selectedEntity.background);
         for (const [key, measurement] of Object.entries(result.modal)) {
           expect(measurement.ratio, `${result.theme} modal ${key} ${JSON.stringify(measurement)}`).toBeGreaterThanOrEqual(4.5);
         }
