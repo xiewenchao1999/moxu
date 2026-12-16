@@ -107,9 +107,7 @@ export class PropertyCenterModal extends Modal {
   private returnFocus?: HTMLElement;
   private closed = false;
   private userFocusIntent = false;
-  private markUserFocusIntent = (event: Event): void => {
-    if ((event as MouseEvent).isTrusted) this.userFocusIntent = true;
-  };
+  private markUserFocusIntent = (): void => { this.userFocusIntent = true; };
 
   constructor(app: App, private options: PropertyModalOptions) {
     super(app);
@@ -168,12 +166,12 @@ export class PropertyCenterModal extends Modal {
   private reassertReturnFocus(): void {
     for (const delay of [0, 30, 120, 300, 800]) {
       window.setTimeout(() => {
+        // 新弹窗已成为上层焦点时，旧弹窗的关闭兜底必须彻底退出。
+        if (document.querySelector(".modal-container .modal")) return;
         const active = document.activeElement as HTMLElement | null;
+        // 只纠正 BODY/HTML 与 Obsidian 默认落到作品切换器的情况；
+        // 用户或宿主已把焦点送到其他有效控件时不抢焦。
         if (active && active !== document.body && active !== document.documentElement
-          && !active.closest(".modal-container") && this.returnFocus === active) return;
-        // 关闭按钮本身是可信点击；若用户随后主动落到其他外部控件，不抢焦。
-        // 仅纠正 BODY 或 Obsidian 默认的作品切换器焦点。
-        if (this.userFocusIntent && active && active !== document.body
           && !active.matches(".moxu-project-select")) return;
         this.restoreReturnFocus();
       }, delay);
@@ -181,6 +179,8 @@ export class PropertyCenterModal extends Modal {
   }
 
   private restoreReturnFocus(): void {
+    const current = document.activeElement as HTMLElement | null;
+    if (current?.closest(".modal-container") && !current.closest(".moxu-property-modal")) return;
     const trigger = this.returnFocus;
     if (trigger?.isConnected && !trigger.closest(".modal-container")) {
       trigger.focus();
