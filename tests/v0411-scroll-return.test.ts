@@ -233,6 +233,18 @@ function flushTimers() {
   return new Promise<void>((resolve) => setTimeout(resolve, 850));
 }
 
+/** 从返回时刻起在绝对的 0/30/120/800ms 采样，避免累加等待造成口径偏移。 */
+async function assertReturnSamples(top: number) {
+  const started = Date.now();
+  for (const delay of [0, 30, 120, 800]) {
+    const remaining = delay - (Date.now() - started);
+    if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+    const scroller = document.querySelector<HTMLElement>(".moxu-main")!;
+    expect(scroller.scrollTop, `返回后 ${delay}ms 滚动`).toBe(top);
+    expect(document.activeElement?.tagName, `返回后 ${delay}ms 焦点`).not.toBe("BODY");
+  }
+}
+
 describe("V0410-D01 变化结果来源章返回", () => {
   it.each([150, 500])("%i 条：查询/状态/批次/首卡/900px 在隐藏重绘与激活后均保持", async (count) => {
     const chapters = [chapter(82)];
@@ -269,11 +281,7 @@ describe("V0410-D01 变化结果来源章返回", () => {
     h.setWidth(1600);
     h.activate();
     h.view.render();
-    for (const delay of [0, 30, 120, 800]) {
-      await new Promise((resolve) => setTimeout(resolve, delay));
-      expect(h.scroller().scrollTop, `${count} 条返回后 ${delay}ms`).toBe(900);
-      expect(document.activeElement?.tagName, `${count} 条焦点 ${delay}ms`).not.toBe("BODY");
-    }
+    await assertReturnSamples(900);
     expect(v.changeQuery).toBe("变化");
     expect(v.changeStatus).toBe("actual");
     expect(v.changeShown).toBe(count);
@@ -416,11 +424,7 @@ describe("V0410-D01 核对提及行返回", () => {
     h.setWidth(1600);
     h.activate();
     h.view.render();
-    for (const delay of [0, 30, 120, 800]) {
-      await new Promise((resolve) => setTimeout(resolve, delay));
-      expect(h.scroller().scrollTop, `核对返回 ${delay}ms`).toBe(450);
-      expect(document.activeElement?.tagName, `核对焦点 ${delay}ms`).not.toBe("BODY");
-    }
+    await assertReturnSamples(450);
     expect(checks.renderedChapterPath).toBe(source.path);
     expect(checks.mentionShown).toBe(200);
     expect(checks.session).toBeTruthy();
@@ -467,6 +471,7 @@ describe("V0410-D01 引用正文链接返回", () => {
     h.setWidth(1600);
     h.activate();
     h.view.render();
+    await assertReturnSamples(520);
     expect(h.scroller().scrollTop).toBe(520);
     expect(v.selectedBiblePath).toBe(person.path);
     const state = v.referenceStates.get(person.path);

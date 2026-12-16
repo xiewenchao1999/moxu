@@ -532,6 +532,7 @@ export class MoxuView extends ItemView {
       // 从核对结果跳到来源章时，不得把原“仅本章”扫描会话切到目标章。
       return;
     }
+    if (this.navigationReturn?.key === "main:threads:checks") this.clearNavigationReturn();
     this.focusChapterPath = file.path;
     this.confirmedChapterPath = file.path;
     if (this.tab === "write" || (this.isSidebarView() && this.companionTab === "write")) this.render();
@@ -937,7 +938,8 @@ export class MoxuView extends ItemView {
         const top = this.tabScroll.get(nextKey) ?? 0;
         nextScroller.scrollTop = top;
         if (pending?.armed) {
-          this.scrollRestorePending.add(nextKey);
+          if (this.viewVisibleForScroll() && pending.validationStarted) this.scrollRestorePending.delete(nextKey);
+          else this.scrollRestorePending.add(nextKey);
           if (this.viewVisibleForScroll()) this.startNavigationFocusValidation(pending);
         } else if (!pending && this.scrollRestorePending.has(nextKey) && this.viewVisibleForScroll()) {
           this.scrollRestorePending.delete(nextKey);
@@ -1077,30 +1079,33 @@ export class MoxuView extends ItemView {
   private finishNavigationReturn(pending: NavigationReturnState): void {
     if (this.navigationReturn !== pending) return;
     this.navigationReturn = undefined;
+    this.scrollRestorePending.delete(pending.key);
     this.checks?.endNavigationReturn?.();
   }
 
   private clearNavigationReturn(): void {
     const pending = this.navigationReturn;
-    if (pending) this.scrollRestorePending.delete(pending.key);
     this.returnFocusGeneration++;
-    this.finishNavigationReturn(pending!);
+    if (pending) this.scrollRestorePending.delete(pending.key);
+    if (pending) this.finishNavigationReturn(pending);
+    else this.checks?.endNavigationReturn?.();
   }
 
   private startNavigationFocusValidation(pending: NavigationReturnState): void {
     if (pending.validationStarted) return;
     pending.validationStarted = true;
+    // 0ms 必须在清理导航状态前同步完成，否则重建后的触发按钮会短暂留在 BODY。
+    this.restoreReturnFocus(pending.focus);
     const generation = ++this.returnFocusGeneration;
     for (const delay of [0, 30, 120, 800]) {
       const timer = setTimeout(() => {
         if (generation !== this.returnFocusGeneration || !this.viewVisibleForScroll()) return;
         this.restoreReturnFocus(pending.focus);
+        if (delay === 0) this.scrollRestorePending.delete(pending.key);
+        if (delay === 800) this.finishNavigationReturn(pending);
       }, delay);
       this.returnFocusTimers.push(timer);
     }
-    // 滚动和原章冻结只服务于“首次返回”；后续延迟任务仅补焦。
-    this.scrollRestorePending.delete(pending.key);
-    this.finishNavigationReturn(pending);
   }
 
   private restoreNavigationFocus(): void {
