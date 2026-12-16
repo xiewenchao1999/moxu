@@ -34,8 +34,9 @@ beforeAll(() => {
     if (options?.text !== undefined) el.textContent = options.text;
     if (options?.value !== undefined && "value" in el) (el as HTMLInputElement).value = options.value;
     for (const [key, value] of Object.entries(options?.attr ?? {})) {
-      if (key === "type" && (tag === "input" || tag === "textarea")) el.setAttribute(key, value);
-      else el.setAttribute(key, value);
+      // 真实 HTML 序列化/重解析会把属性中的 NUL 改成 U+FFFD；happy-dom 不会自动模拟这一步。
+      // 这里仅模拟宿主 DOM 的解析边界，扫描/忽略内存键仍保持原样。
+      el.setAttribute(key, value.replace(/\0/g, "\uFFFD"));
     }
     this.append(el);
     if (tag === "option" && options?.attr && "selected" in options.attr) (el as HTMLOptionElement).selected = true;
@@ -95,6 +96,7 @@ interface ViewHarness {
   activeLeaf: { getRoot: () => unknown };
   openChapter: ReturnType<typeof vi.fn>;
   openChapterAtLine: ReturnType<typeof vi.fn>;
+  openNote: ReturnType<typeof vi.fn>;
   setWidth(width: number): void;
   hideRender(): void;
   activate(): void;
@@ -108,6 +110,7 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
   let current = snap;
   const openChapter = vi.fn();
   const openChapterAtLine = vi.fn();
+  const openNote = vi.fn(async () => true);
   type TestLeaf = { getRoot: () => unknown };
   const active: { leaf?: TestLeaf } = {};
   const leaf: TestLeaf = { getRoot: () => ({}) };
@@ -151,7 +154,7 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
     reloadSnapshot: vi.fn(async () => current),
     openChapter,
     openChapterAtLine,
-    openNote: vi.fn(),
+    openNote,
     editChange: vi.fn(),
     reportError: vi.fn(),
     freshScan: new FreshScanCoordinator({ loadSnapshot: async () => current }),
@@ -182,7 +185,7 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
   return {
     view, ready, leaf,
     get activeLeaf() { return active.leaf!; },
-    openChapter, openChapterAtLine,
+    openChapter, openChapterAtLine, openNote,
     setWidth,
     hideRender() {
       setWidth(0);
@@ -234,7 +237,7 @@ function flushTimers() {
 }
 
 /** 从返回时刻起在绝对的 0/30/120/800ms 采样，避免累加等待造成口径偏移。 */
-async function assertReturnSamples(top: number) {
+async function assertReturnSamples(top: number, expectedFocus?: string) {
   const started = Date.now();
   for (const delay of [0, 30, 120, 800]) {
     const remaining = delay - (Date.now() - started);
@@ -242,6 +245,9 @@ async function assertReturnSamples(top: number) {
     const scroller = document.querySelector<HTMLElement>(".moxu-main")!;
     expect(scroller.scrollTop, `返回后 ${delay}ms 滚动`).toBe(top);
     expect(document.activeElement?.tagName, `返回后 ${delay}ms 焦点`).not.toBe("BODY");
+    if (expectedFocus !== undefined) {
+      expect((document.activeElement as HTMLElement).dataset.returnFocus, `返回后 ${delay}ms 原触发按钮`).toBe(expectedFocus);
+    }
   }
 }
 
