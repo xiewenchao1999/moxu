@@ -234,8 +234,20 @@ async function launchChrome(profile: string, port: number, initialUrl: string): 
     child.kill("SIGTERM");
     throw new Error("无法连接临时 Chrome CDP");
   }
-  const pages = await httpJson<Array<{ type: string; webSocketDebuggerUrl: string }>>(port, "/json/list");
-  const page = pages.find((item) => item.type === "page")!;
+  // CDP 服务可用不代表初始页已离开 about:blank；等待本次 URL，避免在旧上下文执行内联函数。
+  const expectedUrl = new URL(initialUrl).href;
+  let page: { type: string; url: string; webSocketDebuggerUrl: string } | undefined;
+  for (let i = 0; i < 60 && !page; i++) {
+    try {
+      const pages = await httpJson<Array<{ type: string; url: string; webSocketDebuggerUrl: string }>>(port, "/json/list");
+      page = pages.find((item) => item.type === "page" && item.url === expectedUrl);
+    } catch { /* /json/list 尚未就绪。 */ }
+    if (!page) await sleep(100);
+  }
+  if (!page) {
+    child.kill("SIGTERM");
+    throw new Error(`临时 Chrome 目标页面未就绪：${expectedUrl}`);
+  }
   const cdp = await Cdp.connect(page.webSocketDebuggerUrl);
   await cdp.send("Runtime.enable");
   return { chrome: child, cdp };
@@ -281,6 +293,16 @@ describe("V042-D04：真实 Chrome 指针与禁用失焦回归", () => {
     const port = 19423;
     const { cdp, chrome } = await launchChrome(profile, port, `file://${htmlFile}`);
     try {
+      let focusReady = false;
+      for (let i = 0; i < 50 && !focusReady; i++) {
+        try {
+          focusReady = await cdp.evaluate<boolean>(
+            `document.readyState === 'complete' && location.href === ${JSON.stringify(new URL(`file://${htmlFile}`).href)} && typeof window.openReview === 'function'`,
+          );
+        } catch { /* 内联 bundle/初始化脚本尚未执行。 */ }
+        if (!focusReady) await sleep(100);
+      }
+      expect(focusReady, "焦点测试页与 openReview 初始化应就绪").toBe(true);
       for (const conflict of [true, false]) {
         await cdp.evaluate(`openReview(${conflict})`);
         const before = await cdp.evaluate<{ x: number; y: number; text: string }>(`(()=>{const b=[...document.querySelectorAll('.moxu-review-modal button')].find(x=>x.textContent==='确认已复核');b.focus();const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,text:document.activeElement?.textContent}})()`);

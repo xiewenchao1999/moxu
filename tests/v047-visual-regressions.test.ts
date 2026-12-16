@@ -160,8 +160,22 @@ async function launch(profile: string, port: number, url: string) {
     await sleep(100);
   }
   if (!version?.webSocketDebuggerUrl) throw new Error("无法启动临时 Chromium");
-  const pages = await httpJson<Array<{ type: string; webSocketDebuggerUrl: string }>>(port, "/json/list");
-  const cdp = new Cdp(new WebSocket(pages.find((page) => page.type === "page")!.webSocketDebuggerUrl));
+  // 浏览器 CDP 端口可用时，首个 page target 可能仍停在 about:blank；
+  // 必须等初始导航提交到本次 file:// 页面，否则 Runtime.evaluate 会读到旧执行上下文。
+  const expectedUrl = new URL(url).href;
+  let page: { type: string; url: string; webSocketDebuggerUrl: string } | undefined;
+  for (let i = 0; i < 60 && !page; i++) {
+    try {
+      const pages = await httpJson<Array<{ type: string; url: string; webSocketDebuggerUrl: string }>>(port, "/json/list");
+      page = pages.find((item) => item.type === "page" && item.url === expectedUrl);
+    } catch { /* /json/list 尚未就绪。 */ }
+    if (!page) await sleep(100);
+  }
+  if (!page) {
+    await stop(child);
+    throw new Error(`临时 Chromium 目标页面未就绪：${expectedUrl}`);
+  }
+  const cdp = new Cdp(new WebSocket(page.webSocketDebuggerUrl));
   await cdp.send("Runtime.enable");
   await cdp.send("DOM.enable");
   await cdp.send("CSS.enable");
@@ -214,6 +228,17 @@ describe("V046-D03/D04：v0.4.7 真实 Chromium 短名与 warning 表面矩阵",
     const { child, cdp } = await launch(profile, port, `file://${htmlFile}`);
     const all: ThemeResult[] = [];
     try {
+      // URL 已匹配后仍需等待内联脚本执行完成；导航提交与脚本就绪不是同一时刻。
+      let ready = false;
+      for (let i = 0; i < 50 && !ready; i++) {
+        try {
+          ready = await cdp.evaluate<boolean>(
+            "document.readyState === 'complete' && location.href === " + JSON.stringify(new URL(`file://${htmlFile}`).href) + " && !!window.__themes",
+          );
+        } catch { /* 执行上下文可能仍在替换。 */ }
+        if (!ready) await sleep(100);
+      }
+      expect(ready, "v047 视觉测量页与主题脚本应就绪").toBe(true);
       const themeNames = await cdp.evaluate<string[]>("Object.keys(window.__themes)");
       if (process.env.MOXU_REQUIRE_ALL_THEMES === "1") expect(themeNames).toHaveLength(6);
       for (const theme of themeNames) {
