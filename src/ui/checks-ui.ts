@@ -776,15 +776,16 @@ export class ChecksController {
       }
     }
     if (!this.session) { body.createEl("p", { cls: "moxu-muted", text: "逐处显示行号、上下文与打开动作；名称线索不等于出场或显式引用。" }); return; }
-    this.renderCountAndMore(body, rows.length, allRows.length, this.mentionShown, "mention", () => { this.mentionShown += RENDER_BATCH; this.paint('[data-action="more-mention"]'); }, this.knownRuleTotal("mentions"));
+    const knownTotal = this.knownRuleTotal("mentions");
+    this.renderCountAndMore(body, rows.length, allRows.length, this.mentionShown, "mention", () => { this.mentionShown += RENDER_BATCH; this.paint('[data-action="more-mention"]'); }, knownTotal);
     if (!rows.length) {
       const scope = this.onlyChapter ? "当前章" : "全作品";
-      body.createEl("p", {
-        cls: "moxu-muted",
-        text: this.entityFilter
-          ? `该实体在${scope}没有可归属的未链接名称。`
-          : `${scope}与名称规则下未发现可归属的未链接名称；歧义与被排除语法不计入任一实体。`,
-      });
+      const text = !knownTotal
+        ? `已完成的${scope}范围暂未得到${this.entityFilter ? "该实体" : "可归属名称"}线索；仍有章节、规则或批次未完成，不能据此判断${scope}为 0。`
+        : this.entityFilter
+          ? `当前筛选没有该实体的名称线索（${scope}）。`
+          : `${scope}与已开启规则下未命中可归属的未链接名称；歧义与被排除语法不计入任一实体。`;
+      body.createEl("p", { cls: "moxu-muted", text });
       return;
     }
     const groups = new Map<string, FlatMention[]>();

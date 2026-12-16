@@ -887,18 +887,58 @@ describe("V0412-D04 实体进入提及按独立来源章决定范围", () => {
     entry.focus();
     entry.click();
     expect(v.checks.onlyChapter).toBe(false);
+    expect(mentionSection().querySelector(".moxu-checks-count-line")).toBeNull();
+    expect(mentionSection().textContent).toContain("逐处显示行号、上下文与打开动作");
     await scanMentions();
     expect(mentionSection().querySelectorAll(".moxu-mention-occurrence")).toHaveLength(0);
     expect(mentionSection().querySelector(".moxu-checks-count-line")?.textContent).toContain("T=1");
     expect(mentionSection().querySelector(".moxu-checks-count-line")?.textContent).toContain("V=0");
-    expect(mentionSection().textContent).toContain("该实体在全作品没有可归属的未链接名称");
+    expect(mentionSection().textContent).toContain("当前筛选没有该实体的名称线索（全作品）");
     expect(mentionSection().textContent).not.toContain("先选择或打开一章");
+
+    // 清除实体 chip 后恢复全部实体的 T=V=1，不影响扫描范围。
+    document.querySelector<HTMLButtonElement>('button[aria-label="清除提及实体筛选"]')!.click();
+    expect(v.checks.entityFilter).toBeUndefined();
+    expect(v.checks.onlyChapter).toBe(false);
+    expect(mentionSection().querySelectorAll(".moxu-mention-occurrence")).toHaveLength(1);
+    expect(mentionSection().querySelector(".moxu-checks-count-line")?.textContent).toContain("V=1");
 
     // 返回仍复用 D03 的引用现场，不因章节范围修复丢失实体、展开和入口焦点。
     document.querySelector<HTMLButtonElement>("#moxu-tab-bible")!.click();
     expect(v.selectedBiblePath).toBe(person.path);
     expect(v.referenceStates.get(person.path).open).toBe(true);
     expect(document.activeElement?.textContent).toContain("在核对中查看未链接名称");
+  });
+
+  it("全作品部分完成时实体 0 不冒充全作品 0，且不显示已全部到达", async () => {
+    const person = entity();
+    const other: EntityRecord = { ...entity("location"), title: "灯塔", aliases: [] };
+    const chapters = [
+      { ...chapter(1, "灯塔在第一章。"), links: [], linkedPaths: [], characters: [], pov: undefined },
+      { ...chapter(2, "第二章没有目标名称。"), links: [], linkedPaths: [], characters: [], pov: undefined },
+    ];
+    const h = viewHarness(snapshot(chapters, [], [person, other]));
+    await h.ready;
+    const v = h.view as unknown as Record<string, any>;
+    v.tab = "bible";
+    v.bibleSubview = "cards";
+    v.selectedBiblePath = person.path;
+    v.referenceStates.set(person.path, defaultOpenReferenceState());
+    h.view.render();
+    document.querySelector<HTMLButtonElement>(".moxu-reference-mention-entry")!.click();
+    await scanMentions();
+
+    const session = v.checks.session;
+    expect(session.coverage.status).toBe("complete");
+    const second = session.chapters.get(chapters[1].path);
+    second.settled.delete("mentions");
+    h.view.render();
+    expect(mentionSection().querySelectorAll(".moxu-mention-occurrence")).toHaveLength(0);
+    expect(mentionSection().querySelector(".moxu-checks-count-line")?.textContent).toContain("总数尚不可知");
+    expect(mentionSection().textContent).toContain("已完成的全作品范围暂未得到该实体线索");
+    expect(mentionSection().textContent).toContain("不能据此判断全作品为 0");
+    expect(mentionSection().textContent).not.toContain("已显示当前筛选的全部 0 条");
+    expect(mentionSection().textContent).toContain("继续计算未完成范围");
   });
 });
 
