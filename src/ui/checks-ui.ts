@@ -114,6 +114,10 @@ export class ChecksController {
   private stalePaths = new Set<string>();
   private structureStale = false;
   private renderedChapterPath?: string;
+  /** V0410-D01：跨页打开来源期间保留原核对章与结果现场。 */
+  private navigationReturn?: { chapterPath?: string };
+  private sectionOpen = new Map<string, boolean>();
+  private mentionGroupOpen = new Map<string, boolean>();
   private textShown = RENDER_BATCH;
   private mentionShown = RENDER_BATCH;
   private sensitiveShown = RENDER_BATCH;
@@ -135,6 +139,7 @@ export class ChecksController {
     reloadIssues(): ContinuityIssue[];
     goPlan(): void;
     requestViewRender(): void;
+    prepareNavigationReturn?(path: string, focus?: string): void;
   };
 
   constructor(private plugin: MoxuPlugin) {}
@@ -145,7 +150,7 @@ export class ChecksController {
     return JSON.stringify({
       project: this.plugin.currentProject?.path ?? "",
       scope: this.onlyChapter ? "current-chapter" : "project",
-      chapter: this.onlyChapter ? currentPath ?? "" : "",
+      chapter: this.onlyChapter ? (this.returnChapterPath() ?? currentPath) ?? "" : "",
       text: this.textEnabled,
       frequency: [...this.frequencyRules].sort(),
       mentions: this.mentionEnabled,
@@ -195,7 +200,44 @@ export class ChecksController {
       && !this.ignoreLocked();
   }
 
+  /** 跨页返回签名只描述结果身份、筛选与批次，不包含易变的展开状态。 */
+  navigationSignature(): string {
+    return JSON.stringify({
+      context: this.contextKey(),
+      session: this.session ? {
+        contextKey: this.session.contextKey,
+        scannedAt: this.session.scannedAt,
+        scope: this.session.scope,
+        paths: [...this.session.chapters.keys()],
+        coverage: this.session.coverage.status,
+      } : undefined,
+      textShown: this.textShown,
+      mentionShown: this.mentionShown,
+      sensitiveShown: this.sensitiveShown,
+      entityFilter: this.entityFilter ?? "",
+      onlyUnignored: this.onlyUnignored,
+    });
+  }
+
+  /** 只冻结原核对章；滚动与焦点由主视图统一保存。 */
+  freezeNavigationChapter(_targetPath: string): void {
+    this.navigationReturn = {
+      chapterPath: this.renderedChapterPath ?? this.context?.currentChapter?.path,
+    };
+  }
+
+  endNavigationReturn(): void {
+    this.navigationReturn = undefined;
+  }
+
+  private returnChapterPath(): string | undefined {
+    return this.navigationReturn?.chapterPath;
+  }
+
   resetProject(): void {
+    this.navigationReturn = undefined;
+    this.sectionOpen.clear();
+    this.mentionGroupOpen.clear();
     this.cancelActiveScan();
     this.session = undefined;
     this.progress = undefined;
@@ -257,9 +299,10 @@ export class ChecksController {
       reloadIssues(): ContinuityIssue[];
       goPlan(): void;
       requestViewRender(): void;
+      prepareNavigationReturn?(path: string, focus?: string): void;
     },
   ): void {
-    const nextChapterPath = currentChapter?.path;
+    const nextChapterPath = this.returnChapterPath() ?? currentChapter?.path;
     if (this.onlyChapter && this.renderedChapterPath !== nextChapterPath) {
       if (this.renderedChapterPath !== undefined && (this.session || this.scanning || this.fatalError)) {
         // 使上一章尚未返回的请求失效；旧结果绝不能挂到新章名下。
@@ -571,8 +614,13 @@ export class ChecksController {
   }
 
   private section(title: string, countText: string, open: boolean, status?: string): HTMLElement {
-    const details = this.root!.createEl("details", { cls: "moxu-checks-section moxu-checks-v4-section" });
-    details.open = open;
+    const details = this.root!.createEl("details", {
+      cls: "moxu-checks-section moxu-checks-v4-section",
+      attr: { "data-check-section": title },
+    });
+    const key = title.split(" · ")[0]!;
+    details.open = this.sectionOpen.get(key) ?? open;
+    details.addEventListener("toggle", () => { this.sectionOpen.set(key, details.open); });
     const summary = details.createEl("summary");
     summary.createSpan({ cls: "moxu-checks-section-title", text: title });
     if (countText) summary.createSpan({ cls: "moxu-checks-count-text", text: countText });
@@ -721,7 +769,8 @@ export class ChecksController {
       if (rendered >= this.mentionShown) break;
       const first = groupRows[0];
       const details = list.createEl("details", { cls: "moxu-mention-group", attr: { "data-mention-group": key } });
-      details.open = true;
+      details.open = this.mentionGroupOpen.get(key) ?? true;
+      details.addEventListener("toggle", () => { this.mentionGroupOpen.set(key, details.open); });
       const summary = details.createEl("summary");
       summary.createSpan({ cls: "moxu-mention-title", text: `${first.entityTitle} · ${first.chapterTitle}` });
       summary.createSpan({ cls: "moxu-count", text: String(groupRows.length) });
@@ -732,8 +781,14 @@ export class ChecksController {
         const row = chapter.createDiv({ cls: "moxu-mention-row moxu-mention-occurrence" });
         row.createSpan({ text: `第 ${occurrence.line} 行 · ${occurrence.snippet}` });
         const stale = this.stalePaths.has(occurrence.path);
-        row.createEl("button", { cls: "moxu-link", text: stale ? "打开章节" : "打开" })
-          .addEventListener("click", () => this.context!.openChapter(occurrence.path, stale ? undefined : occurrence.line, stale));
+        const focus = `check-mention:${occurrence.key}`;
+        row.createEl("button", {
+          cls: "moxu-link", text: stale ? "打开章节" : "打开",
+          attr: { "data-return-focus": focus },
+        }).addEventListener("click", () => {
+          this.context!.prepareNavigationReturn?.(occurrence.path, focus);
+          this.context!.openChapter(occurrence.path, stale ? undefined : occurrence.line, stale);
+        });
       }
     }
     body.createEl("p", { cls: "moxu-muted moxu-proof-note", text: "提及没有忽略、恢复或全部忽略；数量只表示未链接名称线索。" });

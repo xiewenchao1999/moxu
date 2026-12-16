@@ -71,9 +71,11 @@ export interface ReferenceActions {
   showUnlinkedMentions(entity: EntityRecord): void;
   showStructure(): void;
   reviewForEntry(entry: ReferenceEntry): { host: ReviewHost; target: ReviewTarget } | undefined;
+  /** 跨页打开正文/来源章前调用；缺省时保持面板原有独立行为。 */
+  prepareNavigationReturn?(path: string, focus: string): void;
 }
 
-interface ReferenceContext {
+export interface ReferenceContext {
   snapshot: VaultSnapshot;
   project: ProjectRecord;
   entity: EntityRecord;
@@ -243,13 +245,8 @@ function rerenderReferencePanel(
   restoreReferenceFocus(container, focusIntent);
 }
 
-function renderReferencePanelContents(
-  container: HTMLElement,
-  context: ReferenceContext,
-  state: ReferencePanelState,
-): void {
-  container.empty();
-  const { snapshot, project, entity, actions } = context;
+function orderedReferenceEntries(context: ReferenceContext): ReferenceEntry[] {
+  const { snapshot, project, entity } = context;
   const index = referenceIndex(snapshot, project, context.allMarkdownPaths);
   const chaptersByPath = new Map(snapshot.chapters.map((chapter) => [chapter.path, chapter]));
   const { duplicateOrders, positions: sourcePositions } = chapterOrderContext(snapshot.chapters);
@@ -259,7 +256,7 @@ function renderReferencePanelContents(
     const chapter = sourceForEntry(entry);
     return knownChapterOrder(chapter?.order ?? entry.chapterOrder, duplicateOrders);
   };
-  const all = index.entriesFor(entity.path).sort((a, b) => {
+  return index.entriesFor(entity.path).sort((a, b) => {
     if (a.recordType !== b.recordType) return a.recordType === "chapter" ? -1 : 1;
     const aOrder = orderForEntry(a);
     const bOrder = orderForEntry(b);
@@ -273,6 +270,30 @@ function renderReferencePanelContents(
     }
     return naturalCompare(a.title, b.title) || naturalCompare(a.path, b.path);
   });
+}
+
+/** 返回前核对筛选、批次和可见记录身份；索引变化时不得套用旧滚动。 */
+export function referenceResultSignature(context: ReferenceContext, state: ReferencePanelState): string {
+  const all = orderedReferenceEntries(context);
+  const visible = all.filter((entry) => state.type === "all" || entry.recordType === state.type)
+    .filter((entry) => state.reason === "all" || entry.reasons.includes(state.reason))
+    .slice(0, state.shown);
+  return JSON.stringify({
+    open: state.open, type: state.type, reason: state.reason, shown: state.shown,
+    paths: visible.map((entry) => `${entry.recordType}:${entry.path}`),
+  });
+}
+
+function renderReferencePanelContents(
+  container: HTMLElement,
+  context: ReferenceContext,
+  state: ReferencePanelState,
+): void {
+  container.empty();
+  const { snapshot, project, entity, actions } = context;
+  const index = referenceIndex(snapshot, project, context.allMarkdownPaths);
+  const { duplicateOrders } = chapterOrderContext(snapshot.chapters);
+  const all = orderedReferenceEntries(context);
   const availableReasons = new Set(all.flatMap((entry) => entry.reasons));
   const filtered = all.filter((entry) => state.type === "all" || entry.recordType === state.type)
     .filter((entry) => state.reason === "all" || entry.reasons.includes(state.reason));
@@ -467,8 +488,15 @@ function renderChapterReference(parent: HTMLElement, entry: ReferenceEntry, chap
   const card = parent.createEl("article", { cls: "moxu-reference-entry" });
   const head = card.createDiv({ cls: "moxu-reference-entry-head" });
   head.createSpan({ cls: "moxu-reference-order", text: chapterOrderLabel(chapter, entry, duplicateOrders) });
-  const title = head.createEl("button", { cls: "moxu-link moxu-reference-entry-title", text: entry.title });
-  title.addEventListener("click", () => context.actions.openChapter(entry.path));
+  const focus = `reference-chapter:${entry.path}`;
+  const title = head.createEl("button", {
+    cls: "moxu-link moxu-reference-entry-title", text: entry.title,
+    attr: { "data-return-focus": focus },
+  });
+  title.addEventListener("click", () => {
+    context.actions.prepareNavigationReturn?.(entry.path, focus);
+    context.actions.openChapter(entry.path);
+  });
   const review = context.actions.reviewForEntry(entry);
   if (review) renderReviewStatus(head, review.host, review.target);
   reasonChips(card, entry);
@@ -493,15 +521,27 @@ function renderChapterReference(parent: HTMLElement, entry: ReferenceEntry, chap
         .filter((item) => item.reason === reason && typeof item.line === "number" && item.line > 0)
         .map((item) => item.line!))];
       for (const line of lines) {
-        actions.createEl("button", { cls: "moxu-link", text: `正文第 ${line} 行` })
-          .addEventListener("click", () => context.actions.openChapterLine(entry.path, line));
+        const lineFocus = `reference-line:${entry.path}:${line}`;
+        actions.createEl("button", {
+          cls: "moxu-link", text: `正文第 ${line} 行`,
+          attr: { "data-return-focus": lineFocus },
+        }).addEventListener("click", () => {
+          context.actions.prepareNavigationReturn?.(entry.path, lineFocus);
+          context.actions.openChapterLine(entry.path, line);
+        });
       }
     } else {
       const fieldButton = actions.createEl("button", { cls: "moxu-link", text: `${reason} 字段` });
       fieldButton.addEventListener("click", () => context.actions.openChapterProperty(entry.path, reason, fieldButton));
     }
   }
-  actions.createEl("button", { cls: "moxu-link", text: "打开章节" }).addEventListener("click", () => context.actions.openChapter(entry.path));
+  const openFocus = `reference-open:${entry.path}`;
+  actions.createEl("button", {
+    cls: "moxu-link", text: "打开章节", attr: { "data-return-focus": openFocus },
+  }).addEventListener("click", () => {
+    context.actions.prepareNavigationReturn?.(entry.path, openFocus);
+    context.actions.openChapter(entry.path);
+  });
 }
 
 function renderChangeReference(
