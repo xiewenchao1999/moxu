@@ -41,6 +41,8 @@ interface ScanSession {
   projectPath: string;
   scope: ScanScope;
   currentChapterPath?: string;
+  /** 扫描输入上下文；跨范围、章节、规则或词表路径不得保留为当前结果。 */
+  contextKey: string;
   enabledRules: Rule[];
   frequencyRules: FrequencyRuleId[];
   sensitiveWords: string[];
@@ -100,7 +102,10 @@ export class ChecksController {
   private stopRequested = false;
   private requestGeneration = 0;
   private progress?: Progress;
+  private activeContextKey?: string;
   private fatalError?: string;
+  private fatalDetail?: string;
+  private fatalContextKey?: string;
   private scanNotice?: string;
   private stalePaths = new Set<string>();
   private structureStale = false;
@@ -127,13 +132,65 @@ export class ChecksController {
 
   constructor(private plugin: MoxuPlugin) {}
 
+  /** 扫描输入上下文；只有完全相同的上下文允许保留“上次扫描”。 */
+  private contextKey(): string {
+    const currentPath = this.context?.currentChapter?.path;
+    return JSON.stringify({
+      project: this.plugin.currentProject?.path ?? "",
+      scope: this.onlyChapter ? "current-chapter" : "project",
+      chapter: this.onlyChapter ? currentPath ?? "" : "",
+      text: this.textEnabled,
+      frequency: [...this.frequencyRules].sort(),
+      mentions: this.mentionEnabled,
+      sensitive: this.sensitiveEnabled,
+      vocabulary: this.sensitiveEnabled ? this.plugin.settings?.sensitiveWordListPath ?? "" : "",
+    });
+  }
+
+  /** 范围、章节、规则或词表变化后，所有旧请求、游标与 session 均失效。 */
+  private invalidateForContextChange(notice: string): void {
+    this.requestGeneration++;
+    this.scanning = false;
+    this.stopRequested = false;
+    this.progress = undefined;
+    this.activeContextKey = undefined;
+    this.session = undefined;
+    this.fatalError = undefined;
+    this.fatalDetail = undefined;
+    this.fatalContextKey = undefined;
+    this.scanNotice = notice;
+    this.stalePaths.clear();
+    this.textShown = this.mentionShown = this.sensitiveShown = RENDER_BATCH;
+  }
+
+  /** 整体 fatal 后，同上下文旧 session 仅可只读参考，不能继续新增忽略。 */
+  private previousScanOnFatal(): boolean {
+    return !!this.fatalError && this.fatalContextKey === this.contextKey()
+      && !!this.session && this.session.contextKey === this.fatalContextKey;
+  }
+
+  private ignoreLocked(): boolean {
+    return this.scanning || !!this.fatalError || this.plugin.pluginData.isBlocked;
+  }
+
+  private canIgnoreItem(path: string): boolean {
+    return !!this.session
+      && this.session.contextKey === this.contextKey()
+      && this.session.chapters.has(path)
+      && !this.stalePaths.has(path)
+      && !this.ignoreLocked();
+  }
+
   resetProject(): void {
     this.requestGeneration++;
     this.scanning = false;
     this.stopRequested = false;
     this.session = undefined;
     this.progress = undefined;
+    this.activeContextKey = undefined;
     this.fatalError = undefined;
+    this.fatalDetail = undefined;
+    this.fatalContextKey = undefined;
     this.scanNotice = undefined;
     this.stalePaths.clear();
     this.renderedChapterPath = undefined;
@@ -160,15 +217,19 @@ export class ChecksController {
   }
 
   enableSensitive(): void {
+    if (this.sensitiveEnabled) return;
     this.sensitiveEnabled = true;
-    this.session = undefined;
+    this.invalidateForContextChange("规则范围已变化，请重新扫描；旧结果不会冒充新规则。");
   }
 
   showMentionsForEntity(entityPath: string, chapterPath?: string): void {
-    this.onlyChapter = !!chapterPath;
+    const nextOnlyChapter = !!chapterPath;
+    const changed = this.onlyChapter !== nextOnlyChapter || !this.mentionEnabled;
+    this.onlyChapter = nextOnlyChapter;
     this.entityFilter = entityPath;
     this.mentionEnabled = true;
-    this.session = undefined;
+    if (changed) this.invalidateForContextChange("范围或规则已变化，请重新扫描；旧结果不会冒充新范围。");
+    else this.session = undefined;
     this.scanNotice = "已带入实体筛选；重新扫描后只筛选提及分组，不影响文本与敏感词。";
   }
 
@@ -188,20 +249,20 @@ export class ChecksController {
   ): void {
     const nextChapterPath = currentChapter?.path;
     if (this.onlyChapter && this.renderedChapterPath !== nextChapterPath) {
-      if (this.renderedChapterPath !== undefined && (this.session || this.scanning)) {
+      if (this.renderedChapterPath !== undefined && (this.session || this.scanning || this.fatalError)) {
         // 使上一章尚未返回的请求失效；旧结果绝不能挂到新章名下。
-        this.requestGeneration++;
-        this.scanning = false;
-        this.stopRequested = false;
-        this.progress = undefined;
-        this.fatalError = undefined;
-        this.scanNotice = "当前章已切换；上一章旧结果已隐藏，请为新章重新扫描。";
+        this.invalidateForContextChange("当前章已切换；上一章旧结果已隐藏，请为新章重新扫描。");
       }
       this.session = undefined;
       this.stalePaths.clear();
     }
     this.renderedChapterPath = nextChapterPath;
     this.context = { parent, snapshot, issues, currentChapter, plugin: this.plugin, ...callbacks };
+    const nextContextKey = this.contextKey();
+    const retainedContextKey = this.activeContextKey ?? this.session?.contextKey ?? this.fatalContextKey;
+    if (retainedContextKey && retainedContextKey !== nextContextKey) {
+      this.invalidateForContextChange("范围或规则已变化，请重新扫描；旧结果不会冒充新范围。");
+    }
     parent.empty();
     this.root = parent.createDiv({ cls: "moxu-checks-v4" });
     this.refreshFreshness();
@@ -229,9 +290,14 @@ export class ChecksController {
     root.empty();
     this.renderCoverage(root);
     this.renderScopeFilters(root);
+    if (this.allOptionalRulesOff()) {
+      root.createDiv({ cls: "moxu-banner moxu-all-optional-off", attr: { role: "status" } })
+        .createEl("p", { text: "文本、提及和敏感词均已关闭；结构检查仍会运行。可在各分区分别开启。" });
+    }
     if (this.fatalError) {
-      root.createDiv({ cls: "moxu-banner is-warning", attr: { role: "alert" } })
-        .createEl("p", { text: this.fatalError });
+      const alert = root.createDiv({ cls: "moxu-banner is-warning moxu-scan-fatal", attr: { role: "alert" } });
+      alert.createEl("p", { text: this.fatalError });
+      if (this.fatalDetail) alert.createEl("p", { cls: "moxu-muted", text: this.fatalDetail });
     }
     if (this.scanNotice) root.createEl("p", { cls: "moxu-muted moxu-checks-notice", text: this.scanNotice, attr: { role: "status" } });
 
@@ -241,12 +307,30 @@ export class ChecksController {
       empty.createEl("p", { text: "当前章范围不会把其他章的 0 命中冒充本章结果，也不会自动偷跑全作品扫描。" });
       const actions = empty.createDiv({ cls: "moxu-empty-actions" });
       actions.createEl("button", { cls: "mod-cta", text: "去规划选择" }).addEventListener("click", () => ctx.goPlan());
-      actions.createEl("button", { cls: "moxu-button", text: "改为全作品扫描" }).addEventListener("click", () => { this.onlyChapter = false; this.session = undefined; this.paint(); });
+      actions.createEl("button", { cls: "moxu-button", text: "改为全作品扫描" }).addEventListener("click", () => {
+        this.onlyChapter = false;
+        this.invalidateForContextChange("范围或规则已变化，请重新扫描；旧结果不会冒充新范围。");
+        this.paint();
+      });
     } else if (!this.session && !this.scanning) {
       const empty = root.createDiv({ cls: "moxu-empty moxu-empty-guided" });
-      empty.createEl("h3", { text: "还没有本次核对结果" });
-      empty.createEl("p", { text: "重新扫描会先读取当前范围内的最新正文；只读，不自动改稿。" });
+      empty.createEl("h3", { text: this.fatalError ? "本次扫描失败" : "还没有本次核对结果" });
+      empty.createEl("p", {
+        text: this.fatalError
+          ? "本次没有可用扫描结果；失败章节不计为 0 命中，也不能据此判断没有问题。请排除读取问题后重新扫描。"
+          : "重新扫描会先读取当前范围内的最新正文；只读，不自动改稿。",
+      });
       empty.createEl("button", { cls: "mod-cta", text: "重新扫描" }).addEventListener("click", () => void this.startScan("full"));
+    }
+
+    const retainedSession = this.session;
+    if (retainedSession && (this.scanning || this.previousScanOnFatal())) {
+      const old = root.createDiv({ cls: "moxu-banner is-warning moxu-previous-scan", attr: { role: "status" } });
+      old.createEl("p", {
+        text: this.fatalError
+          ? `以下为上次扫描 · ${formatTime(retainedSession.scannedAt)}；旧结果不代表本次范围已完成，仅供只读查看，重新扫描成功前不能新增忽略。`
+          : `以下为上次扫描 · ${formatTime(retainedSession.scannedAt)}；正在生成新结果，新旧结果不混排，扫描完成前不能新增忽略。`,
+      });
     }
 
     this.renderStructure();
@@ -272,11 +356,16 @@ export class ChecksController {
     scope.createSpan({ cls: "moxu-checks-kicker", text: "扫描范围" });
     const scopeText = this.onlyChapter ? `当前章《${ctx.currentChapter?.title ?? "未选择"}》` : "全作品";
     scope.createSpan({ text: scopeText });
-    if (session) scope.createSpan({ cls: "moxu-muted", text: `上次完成 ${formatTime(session.scannedAt)}` });
+    const previousOnFatal = this.previousScanOnFatal();
+    if (session) scope.createSpan({ cls: "moxu-muted", text: previousOnFatal ? `上次扫描 · ${formatTime(session.scannedAt)}` : `上次完成 ${formatTime(session.scannedAt)}` });
 
     const coverage = bar.createDiv({ cls: "moxu-scan-coverage-group moxu-checks-v4-status", attr: { tabindex: "-1", "aria-live": "polite" } });
     coverage.createSpan({ cls: "moxu-checks-kicker", text: "覆盖" });
-    if (this.scanning) coverage.createSpan({ text: this.progress ? `正在核对… ${this.progress.done}/${this.progress.total} 章` : "正在读取最新正文…" });
+    if (this.fatalError && !this.scanning) {
+      coverage.createSpan({ cls: "moxu-coverage-status is-failed", text: `${this.onlyChapter ? "当前章" : "全作品"} · 扫描失败` });
+      coverage.createSpan({ cls: "moxu-soft-warning", text: "本次扫描整体不可用；失败章节不计为 0 命中，也不能据此判断没有问题。" });
+      if (session) coverage.createSpan({ cls: "moxu-previous-scan", text: `以下保留上次扫描 · ${formatTime(session.scannedAt)}；旧结果不代表本次范围已完成，仅供查看。` });
+    } else if (this.scanning) coverage.createSpan({ text: this.progress ? `正在核对… ${this.progress.done}/${this.progress.total} 章` : "正在读取最新正文…" });
     else if (session) {
       const noUsable = session.stopped && session.coverage.completedChapterPaths.length === 0 && session.chapters.size === 0;
       const status = noUsable ? "failed" : session.coverage.status;
@@ -296,19 +385,21 @@ export class ChecksController {
     const freshness = bar.createDiv({ cls: "moxu-scan-coverage-group" });
     freshness.createSpan({ cls: "moxu-checks-kicker", text: "新鲜度" });
     if (this.stalePaths.size) freshness.createSpan({ cls: "moxu-soft-warning", text: `${this.stalePaths.size} 章正文待重扫；旧行号可能失准` });
-    else if (session) freshness.createSpan({ cls: "moxu-muted", text: "扫描时正文版本一致" });
+    else if (session && !previousOnFatal) freshness.createSpan({ cls: "moxu-muted", text: "扫描时正文版本一致" });
     if (this.structureStale) freshness.createSpan({ cls: "moxu-soft-warning", text: "属性或关系已变化 · 结构待重扫" });
-    if (session && this.scanning) freshness.createSpan({ cls: "moxu-muted", text: "正在生成新结果；当前显示上次扫描" });
+    if (session && this.scanning) freshness.createSpan({ cls: "moxu-muted moxu-previous-scan", text: "正在生成新结果；当前显示上次扫描" });
+    else if (previousOnFatal) freshness.createSpan({ cls: "moxu-soft-warning moxu-previous-scan", text: "上次扫描仅供只读参考；重新扫描成功前不能新增忽略" });
 
     const actions = bar.createDiv({ cls: "moxu-scan-actions" });
     const rescan = actions.createEl("button", { cls: "moxu-button", text: this.stalePaths.size ? "重新扫描当前范围" : "重新扫描" });
-    rescan.disabled = this.scanning || (this.onlyChapter && !ctx.currentChapter);
+    const coordinatorBusy = this.plugin.freshScan?.scanning ?? false;
+    rescan.disabled = this.scanning || coordinatorBusy || (this.onlyChapter && !ctx.currentChapter);
     rescan.addEventListener("click", () => void this.startScan("full"));
     if (this.scanning) {
       const stop = actions.createEl("button", { cls: "moxu-button", text: this.stopRequested ? "正在停止…" : "停止" });
       stop.disabled = this.stopRequested;
       stop.addEventListener("click", () => { this.stopRequested = true; stop.textContent = "正在停止…"; });
-    } else if (session) {
+    } else if (session && !this.fatalError) {
       const pending = session.coverage.pendingChapterPaths.length;
       const failed = session.coverage.failedChapterPaths.length;
       if (pending) actions.createEl("button", { cls: "moxu-button", text: "继续未完成章节" }).addEventListener("click", () => void this.startScan("continue"));
@@ -323,7 +414,7 @@ export class ChecksController {
       parent.createEl("p", { cls: "moxu-muted", text: `正在读取并核对… 已完成 ${this.progress.done}/${this.progress.total} 章${this.progress.currentTitle ? ` · 当前《${this.progress.currentTitle}》` : ""}${this.progress.batch ? ` · ${this.progress.batch}` : ""}`, attr: { "aria-live": "polite" } });
     }
 
-    if (session && (session.coverage.pendingChapterPaths.length || session.coverage.failedChapterPaths.length || session.coverage.failures.length || session.stopped)) {
+    if (session && !this.fatalError && (session.coverage.pendingChapterPaths.length || session.coverage.failedChapterPaths.length || session.coverage.failures.length || session.stopped)) {
       const details = parent.createEl("details", { cls: "moxu-incomplete-scope" });
       details.createEl("summary", { text: `未完成范围（${session.coverage.pendingChapterPaths.length + session.coverage.failedChapterPaths.length} 章）` });
       const body = details.createDiv({ cls: "moxu-incomplete-body" });
@@ -340,7 +431,11 @@ export class ChecksController {
     const row = parent.createDiv({ cls: "moxu-checks-filters moxu-checks-v4-filters" });
     const toggle = (label: string, active: boolean, aria: string, on: () => void) => {
       const button = row.createEl("button", { cls: `moxu-button moxu-toggle ${active ? "is-active" : ""}`, text: label, attr: { "aria-pressed": active ? "true" : "false", "aria-label": aria } });
-      button.addEventListener("click", () => { on(); this.session = undefined; this.fatalError = undefined; this.scanNotice = "范围或规则已变化，请重新扫描；旧结果不会冒充新范围。"; this.paint(); });
+      button.addEventListener("click", () => {
+        on();
+        this.invalidateForContextChange("范围或规则已变化，请重新扫描；旧结果不会冒充新范围。");
+        this.paint();
+      });
       return button;
     };
     toggle("仅本章", this.onlyChapter, "仅扫描当前章", () => { this.onlyChapter = !this.onlyChapter; this.entityFilter = undefined; });
@@ -443,7 +538,7 @@ export class ChecksController {
       const stale = this.stalePaths.has(item.path);
       this.renderProblemRow(list, item, isFrequency ? item.ruleLabel : item.ruleLabel, stale, [
         stale ? { label: "打开章节", onClick: () => this.context!.openChapter(item.path, undefined, true) } : { label: "打开", onClick: () => this.context!.openChapter(item.path, item.line) },
-        ...(stale || this.plugin.pluginData.isBlocked || this.scanning || !!this.fatalError ? [] : [{
+        ...(stale || this.ignoreLocked() ? [] : [{
           label: "忽略", onClick: () => void this.ignoreText(item, isFrequency),
         }]),
       ]);
@@ -452,10 +547,15 @@ export class ChecksController {
     void enabled;
   }
 
+  private allOptionalRulesOff(): boolean {
+    // 基础校对与高频/重复短语同属文本可选规则；结构检查不计入此汇总。
+    const textRuleEnabled = this.textEnabled && PROOFREAD_RULES.length > 0;
+    const frequencyRuleEnabled = this.textEnabled && this.frequencyRules.size > 0;
+    return !textRuleEnabled && !frequencyRuleEnabled && !this.mentionEnabled && !this.sensitiveEnabled;
+  }
+
   private invalidateForRuleChange(): void {
-    this.session = undefined;
-    this.fatalError = undefined;
-    this.scanNotice = "规则范围已变化，请重新扫描；关闭的规则不参与覆盖。";
+    this.invalidateForContextChange("规则范围已变化，请重新扫描；关闭的规则不参与覆盖。");
     this.paint();
   }
 
@@ -540,7 +640,14 @@ export class ChecksController {
     const rows = this.chapterRows<SensitiveHit>("sensitive");
     const filtered = rows.filter((item) => !this.onlyUnignored || !isSensitiveHitIgnored(item, this.plugin.sensitiveIgnored));
     const ignored = rows.length - filtered.length;
-    const body = this.section("敏感词", this.sensitiveEnabled ? `当前筛选 ${filtered.length} · 总命中 ${rows.length}` : "", this.sensitiveEnabled && filtered.length > 0, this.sensitiveEnabled ? `已忽略 ${ignored}` : "默认关闭");
+    const vocabularyFailure = this.session?.coverage.failures.find((failure) => failure.rule === "sensitive" || failure.code === "vocabulary-error");
+    const vocabularyUnavailable = this.sensitiveEnabled && (!this.plugin.settings.sensitiveWordListPath || !!vocabularyFailure);
+    const body = this.section(
+      "敏感词",
+      this.sensitiveEnabled && !vocabularyUnavailable ? `当前筛选 ${filtered.length} · 总命中 ${rows.length}` : "",
+      this.sensitiveEnabled && !vocabularyUnavailable && filtered.length > 0,
+      this.sensitiveEnabled ? (vocabularyUnavailable ? "未完成" : `已忽略 ${ignored}`) : "默认关闭",
+    );
     const label = body.createEl("label", { cls: "moxu-switch-label moxu-checks-section-switch" });
     label.createSpan({ cls: "moxu-switch-title", text: "敏感词自查" });
     const box = label.createEl("input", { attr: { type: "checkbox", role: "switch", "aria-label": "敏感词自查开关" } });
@@ -550,17 +657,21 @@ export class ChecksController {
       this.invalidateForRuleChange();
     });
     if (!this.sensitiveEnabled) { body.createEl("p", { cls: "moxu-muted", text: "默认关闭；未开启时不扫描、不显示“0 违规”。只检查你指定的词表，不承诺平台审核结果。" }); return; }
+    const changeVocabulary = () => this.plugin.chooseSensitiveList(() => {
+      this.invalidateForContextChange("词表已变化，请重新扫描；旧结果不会冒充新词表。");
+      this.paint();
+    });
     if (!this.plugin.settings.sensitiveWordListPath) {
-      body.createEl("p", { cls: "moxu-muted", text: "还没有指定词表。词表是一行一词的普通文本，# 开头为注释。" });
-      body.createEl("button", { cls: "moxu-button", text: "选择词表文件" }).addEventListener("click", () => this.plugin.chooseSensitiveList(() => { this.session = undefined; this.paint(); }));
+      body.createEl("p", { cls: "moxu-muted moxu-vocabulary-incomplete", text: "还没有指定词表。词表是一行一词的普通文本，# 开头为注释。未完成词表检查，不显示“未命中”或零结论。" });
+      body.createEl("button", { cls: "moxu-button", text: "选择词表文件" }).addEventListener("click", changeVocabulary);
       return;
     }
-    if (this.session?.coverage.failures.some((failure) => failure.rule === "sensitive" || failure.code === "vocabulary-error")) {
-      const failure = this.session.coverage.failures.find((item) => item.rule === "sensitive" || item.code === "vocabulary-error");
-      body.createEl("p", { cls: "moxu-soft-warning", text: failure?.message ?? "词表为空或无法读取；敏感词未完成，不显示 0 违规。" });
-      body.createEl("button", { cls: "moxu-button", text: "重新选择词表" }).addEventListener("click", () => this.plugin.chooseSensitiveList(() => { this.session = undefined; this.paint(); }));
+    if (vocabularyFailure) {
+      body.createEl("p", { cls: "moxu-soft-warning moxu-vocabulary-incomplete", text: vocabularyFailure.message });
+      body.createEl("button", { cls: "moxu-button", text: "重新选择词表" }).addEventListener("click", changeVocabulary);
     }
     if (!this.session) { body.createEl("p", { cls: "moxu-muted", text: "扫描时读取词表；词表不可读或为空会标为未完成配置，不计为 0 违规。" }); return; }
+    if (vocabularyFailure) return;
     this.renderCountAndMore(body, filtered.length, rows.length, this.sensitiveShown, "sensitive", () => { this.sensitiveShown += RENDER_BATCH; this.paint('[data-action="more-sensitive"]'); }, this.knownRuleTotal("sensitive"));
     if (!filtered.length) { body.createEl("p", { cls: "moxu-muted", text: ignored > 0 && this.onlyUnignored ? "当前筛选无未忽略项；可在底部恢复。" : "当前范围未命中作者词表；这不代表没有合规风险。" }); return; }
     const list = body.createDiv({ cls: "moxu-proof-list" });
@@ -568,7 +679,7 @@ export class ChecksController {
       const stale = this.stalePaths.has(hit.path);
       this.renderProblemRow(list, hit, `命中「${hit.word}」`, stale, [
         stale ? { label: "打开章节", onClick: () => this.context!.openChapter(hit.path, undefined, true) } : { label: "打开", onClick: () => this.context!.openChapter(hit.path, hit.line) },
-        ...(stale || this.plugin.pluginData.isBlocked || this.scanning || !!this.fatalError ? [] : [{ label: "忽略", onClick: () => void this.ignoreSensitive(hit) }]),
+        ...(stale || this.ignoreLocked() ? [] : [{ label: "忽略", onClick: () => void this.ignoreSensitive(hit) }]),
       ]);
     }
   }
@@ -647,6 +758,7 @@ export class ChecksController {
   }
 
   private async restoreIgnored(item: RecoveredIgnore): Promise<void> {
+    // 独立“已忽略”管理区仍可恢复既有忽略键；这里不涉及旧扫描行新增忽略。
     try {
       if (item.group === "sensitive") {
         await this.plugin.restoreSensitiveHit(item.key);
@@ -673,10 +785,11 @@ export class ChecksController {
   }
 
   private renderUndo(parent: HTMLElement): void {
-    if (!this.undo) return;
+    if (!this.undo || this.fatalError) return;
     const bar = parent.createDiv({ cls: "moxu-ignore-undo", attr: { role: "status" } });
     bar.createSpan({ text: "已忽略该命中" });
     bar.createEl("button", { cls: "moxu-link", text: "撤销" }).addEventListener("click", async () => {
+      if (this.fatalError) return;
       const undo = this.undo!;
       try {
         if (undo.kind === "proofread") await this.plugin.restoreProofreadIssue(undo.key, undo.legacyKey);
@@ -688,7 +801,7 @@ export class ChecksController {
   }
 
   private async ignoreText(item: ProofreadIssue | FrequencyIssue, frequency: boolean): Promise<void> {
-    if (this.stalePaths.has(item.path) || this.scanning || !canUseScanResultForIgnore("fresh")) return;
+    if (!this.canIgnoreItem(item.path) || !canUseScanResultForIgnore("fresh")) return;
     const previous = [...this.plugin.proofreadIgnores];
     try {
       if (frequency) await this.plugin.ignoreProofreadIssue(item.key);
@@ -703,7 +816,7 @@ export class ChecksController {
   }
 
   private async ignoreSensitive(hit: SensitiveHit): Promise<void> {
-    if (this.stalePaths.has(hit.path) || this.scanning) return;
+    if (!this.canIgnoreItem(hit.path)) return;
     const previous = new Set(this.plugin.sensitiveIgnored);
     try {
       await this.plugin.ignoreSensitiveHit(hit.key);
@@ -718,16 +831,30 @@ export class ChecksController {
 
   private async startScan(mode: ScanMode): Promise<void> {
     if (this.scanning) return;
+    if (this.plugin.freshScan?.scanning) {
+      this.scanNotice = "上一次读取尚未结束；请等待其完成后再重新扫描，旧响应不会写入当前范围。";
+      this.paint();
+      return;
+    }
     const ctx = this.context;
     const project = this.plugin.currentProject;
     if (!ctx || !project) return;
     const currentPath = ctx.currentChapter?.path;
     if (this.onlyChapter && !currentPath) return;
+    if (this.allOptionalRulesOff()) {
+      this.scanNotice = "文本、提及和敏感词均已关闭；无需发起可选规则扫描，结构检查仍按全作品独立运行。";
+      this.paint();
+      return;
+    }
     const scope: ScanScope = this.onlyChapter ? "current-chapter" : "project";
     const generation = ++this.requestGeneration;
+    const contextKey = this.contextKey();
+    this.activeContextKey = contextKey;
     this.scanning = true;
     this.stopRequested = false;
     this.fatalError = undefined;
+    this.fatalDetail = undefined;
+    this.fatalContextKey = undefined;
     this.scanNotice = "";
     this.progress = { done: 0, total: this.onlyChapter ? 1 : ctx.snapshot.chapters.length };
     this.paint();
@@ -737,6 +864,7 @@ export class ChecksController {
       let vocabularyFailure: ScanFailure | undefined;
       if (this.sensitiveEnabled) {
         const load = await this.plugin.loadSensitiveList();
+        if (generation !== this.requestGeneration || this.activeContextKey !== contextKey) return;
         if (!load || load.status !== "ok" || !load.list.words.length) {
           vocabularyFailure = {
             code: "vocabulary-error",
@@ -759,9 +887,12 @@ export class ChecksController {
         projectChapterPaths: ctx.snapshot.chapters.map((chapter) => chapter.path),
         failures: vocabularyFailure ? [vocabularyFailure] : [],
       });
-      if (generation !== this.requestGeneration || this.plugin.currentProject?.path !== project.path) return;
+      if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.plugin.currentProject?.path !== project.path) return;
       const activeContext = this.context;
-      if (!activeContext) return;
+      if (!activeContext || this.contextKey() !== contextKey) {
+        this.invalidateForContextChange("范围或规则已变化，请重新扫描；旧结果不会冒充新范围。");
+        return;
+      }
       this.plugin.snapshot = fresh.snapshot;
       activeContext.snapshot = fresh.snapshot;
       if (activeContext.currentChapter) {
@@ -829,6 +960,8 @@ export class ChecksController {
           done++;
           this.progress = { done, total: this.progress.total, currentTitle: chapter.title };
           this.paint();
+          await new Promise<void>((resolve) => setTimeout(resolve, 0));
+          if (generation !== this.requestGeneration || this.activeContextKey !== contextKey) return;
           continue;
         }
 
@@ -843,7 +976,7 @@ export class ChecksController {
           // 每章一次取完稳定序列；UI 仍按最多 200 行渲染，领域上限不会成为终点。
           limit: Number.MAX_SAFE_INTEGER,
         });
-        if (generation !== this.requestGeneration) return;
+        if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
         const data = emptyChapter(chapter);
         data.proofread.push(...(result.proofread?.items ?? []));
         data.frequency.push(...(result.frequency?.items ?? []));
@@ -876,8 +1009,10 @@ export class ChecksController {
         this.progress = { done, total: this.progress.total, currentTitle: chapter.title };
         this.paint();
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
       }
 
+      if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
       const stopped = this.stopRequested;
       const coverage = FreshScanCoordinator.withRuleProgress(
         fresh,
@@ -887,7 +1022,7 @@ export class ChecksController {
       );
       const structureSignature = fresh.snapshot.chapters.map((chapter) => `${chapter.path}:${chapter.metadataSha256 ?? chapter.mtime}`).join("|");
       this.session = {
-        projectPath: project.path, scope, currentChapterPath: currentPath, enabledRules,
+        projectPath: project.path, scope, currentChapterPath: currentPath, contextKey, enabledRules,
         frequencyRules: [...this.frequencyRules], sensitiveWords: words,
         fresh, chapters: chapterMap, versions, structureSignature, coverage,
         scannedAt: new Date().toISOString(), stopped, failures,
@@ -899,13 +1034,22 @@ export class ChecksController {
         ? "扫描已停止；已完成部分保留，未完成范围可继续。"
         : mode === "full" ? "新扫描结果已替换上次结果。" : "已仅继续缺失或失败范围；已完成且版本未变的章节未重新计算。";
     } catch (error) {
-      if (generation !== this.requestGeneration) return;
-      this.fatalError = `本次扫描整体不可用；失败章节不计为 0 命中。${error instanceof Error ? error.message : String(error)}`;
-      this.scanNotice = this.session ? "以下仍为上次扫描；其忽略操作在重新扫描成功前禁用。" : "本次没有可用结果。";
+      if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
+      const message = error instanceof Error ? error.message : String(error);
+      this.fatalError = `本次扫描整体不可用；失败章节不计为 0 命中，也不能据此判断没有问题。${message}`;
+      this.fatalDetail = "请检查 vault 读取状态后重新扫描；失败不会写成 0 命中或 0 违规。";
+      this.fatalContextKey = contextKey;
+      this.scanNotice = this.session
+        ? "以下仍为上次扫描；其忽略、撤销等改变旧命中状态的操作在重新扫描成功前禁用。"
+        : "本次没有可用结果；请排除读取问题后重试。";
     } finally {
-      if (generation === this.requestGeneration) {
+      if (generation === this.requestGeneration && this.activeContextKey === contextKey) {
         this.scanning = false;
         this.progress = undefined;
+        this.activeContextKey = undefined;
+        this.paint();
+      } else if (!this.scanning && this.root?.isConnected) {
+        // 失效请求结束后刷新按钮的“协调器仍忙”禁用态；不会写旧 session。
         this.paint();
       }
     }

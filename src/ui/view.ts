@@ -163,6 +163,7 @@ export class MoxuView extends ItemView {
   private changeStatus: "all" | "planned" | "actual" = "all";
   private changeField: "" | ChangeSearchField = "";
   private changeShown = 50;
+  private invalidChangesExpanded = false;
   private changeQueryTimer?: ReturnType<typeof setTimeout>;
   private referenceStates = new Map<string, ReferencePanelState>();
   private referenceOpenRequested = new Set<string>();
@@ -354,6 +355,7 @@ export class MoxuView extends ItemView {
         this.changeStatus = "all";
         this.changeField = "";
         this.changeShown = 50;
+        this.invalidChangesExpanded = false;
         this.navigationGeneration++;
         this.projectGeneration++;
         this.pendingNavigations = 0;
@@ -1861,7 +1863,24 @@ export class MoxuView extends ItemView {
     if (invalidChanges.length) {
       const warning = parent.createDiv({ cls: "moxu-banner is-warning", attr: { role: "alert" } });
       warning.createEl("p", { text: `${invalidChanges.length} 条变化未纳入检索；即使结果为 0，也不能说全库没有这个词。` });
-      for (const change of invalidChanges) warning.createEl("button", { cls: "moxu-link", text: `打开未完成记录：${change.title}` }).addEventListener("click", () => void this.plugin.openNote(change.path));
+      const details = warning.createEl("details", { cls: "moxu-invalid-change-details" });
+      details.open = this.invalidChangesExpanded;
+      details.createEl("summary", { text: `查看未完成记录 ${invalidChanges.length} 条（完整路径与原因）` });
+      details.addEventListener("toggle", () => { this.invalidChangesExpanded = details.open; });
+      const body = details.createDiv({ cls: "moxu-invalid-change-body" });
+      for (const change of invalidChanges) {
+        const row = body.createDiv({ cls: "moxu-invalid-change", attr: { "data-path": change.path } });
+        row.createEl("p", { cls: "moxu-invalid-change-title", text: change.title });
+        row.createEl("p", { cls: "moxu-muted moxu-invalid-change-path", text: change.path });
+        row.createEl("p", {
+          cls: "moxu-soft-warning",
+          text: change.readError
+            ? `原因：读取失败：${change.readError}`
+            : `原因：YAML/属性解析失败：${change.parseError ?? "变化记录无法解析"}`,
+        });
+        row.createEl("button", { cls: "moxu-link", text: `打开未完成记录：${change.title}` })
+          .addEventListener("click", () => void this.plugin.openNote(change.path));
+      }
     }
     if (hasSearch) {
       parent.createEl("p", { cls: "moxu-muted", text: `找到 ${searched.length} 条变化${this.changeCharacter ? " · 已叠加人物显式关系" : ""}${this.changeStatus !== "all" ? ` · 状态${this.changeStatus === "actual" ? "事实" : "计划"}` : ""}${this.changeQuery ? ` · 查询“${this.changeQuery.trim()}”` : ""}` });

@@ -112,6 +112,7 @@ export function renderReviewStatus(parent: HTMLElement, host: ReviewHost, target
     const labels = statusText(evaluation);
     el.setText(`复核：${labels.join("；") || "无回执"}`);
     el.toggleClass("is-warning", statusClass(evaluation) === "is-warning");
+    el.toggleClass("is-current", statusClass(evaluation) === "is-current");
     if (evaluation.receipt?.reviewedAt && evaluation.status === "current") {
       el.setAttribute("title", `${formatTime(evaluation.receipt.reviewedAt)} · ${evaluation.receipt.mode === "fields-and-body" ? "字段与来源正文版本一致" : "仅字段版本一致，未验证正文"}；不表示剧情正确`);
     } else {
