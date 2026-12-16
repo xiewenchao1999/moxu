@@ -2963,7 +2963,12 @@ body,
   font-size: var(--moxu-fs-xs);
 }
 
-:is(.moxu-view, .modal) .moxu-footer .moxu-link { color: var(--text-muted); font-size: var(--moxu-fs-xs); }
+:is(.moxu-view, .modal) .moxu-footer .moxu-link,
+:is(.moxu-view, .modal) .moxu-footer .moxu-link:hover,
+:is(.moxu-view, .modal) .moxu-footer .moxu-link:focus-visible {
+  color: color-mix(in srgb, var(--text-muted) 90%, var(--text-normal));
+  font-size: var(--moxu-fs-xs);
+}
 
 /* Row-based collections: grouping lines, not floating cards. */
 :is(.moxu-view, .modal) .moxu-chapter-list,
@@ -6321,6 +6326,19 @@ body,
 .moxu-entity-fields-v4 { row-gap: 2px; }
 
 .moxu-review-modal { width: 480px; max-width: calc(100vw - 32px); }
+/* v0.4.10 / K10：矮屏由内容区滚动，复核/属性底部操作条常驻。 */
+.modal.moxu-review-modal,
+.modal.moxu-property-modal {
+  overflow: hidden;
+}
+.modal.moxu-review-modal .modal-content,
+.modal.moxu-property-modal .modal-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 64px;
+}
 .moxu-review-modal .moxu-modal-note { margin-bottom: var(--moxu-space-3); }
 .moxu-review-fields { line-height: 1.7; }
 .moxu-review-mode { display: flex; flex-direction: column; gap: var(--moxu-space-2); margin: var(--moxu-space-3) 0; }
