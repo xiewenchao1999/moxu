@@ -4293,7 +4293,7 @@ export class MoxuView extends ItemView {
           this.changeStatus = "all";
           void this.openMainAt("threads", (view) => { view.threadSubview = "changes"; });
         },
-        showUnlinkedMentions: (item) => this.showMentionFilter(item.path),
+        showUnlinkedMentions: (item, sourceChapterPath) => this.showMentionFilter(item.path, sourceChapterPath),
         showStructure: () => { this.tab = "threads"; this.threadSubview = "checks"; this.render(); },
         reviewForEntry: (entry) => {
           if (entry.recordType === "chapter") {
@@ -4309,7 +4309,12 @@ export class MoxuView extends ItemView {
     };
   }
 
-  private showMentionFilter(entityPath: string): void {
+  private showMentionFilter(entityPath: string, sourceChapterPath?: string): void {
+    // 只有入口明确携带的来源章才能收窄范围；当前活动章不是实体详情的来源上下文。
+    if (sourceChapterPath && !this.validChapterPath(sourceChapterPath)) {
+      this.reportMissingChapter();
+      return;
+    }
     if (this.tab === "bible") {
       this.preserveCurrentScroll();
       const state = this.referenceStates.get(entityPath);
@@ -4328,10 +4333,9 @@ export class MoxuView extends ItemView {
         };
       }
     }
-    const chapterPath = this.currentChapter(this.latestChapters())?.path;
     this.tab = "threads";
     this.threadSubview = "checks";
-    this.checks.showMentionsForEntity(entityPath, chapterPath);
+    this.checks.showMentionsForEntity(entityPath, sourceChapterPath);
     this.tabTouched = true;
     this.render();
   }

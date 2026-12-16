@@ -115,6 +115,8 @@ export class ChecksController {
   private stalePaths = new Set<string>();
   private structureStale = false;
   private renderedChapterPath?: string;
+  /** V0412-D04：只由明确的实体来源章入口设置；活动章不能替代它。 */
+  private sourceChapterPath?: string;
   /** V0410-D01：跨页打开来源期间保留原核对章与结果现场。 */
   private navigationReturn?: { chapterPath?: string };
   private sectionOpen = new Map<string, boolean>();
@@ -146,12 +148,15 @@ export class ChecksController {
   constructor(private plugin: MoxuPlugin) {}
 
   /** 扫描输入上下文；只有完全相同的上下文允许保留“上次扫描”。 */
+  private currentChapterPath(): string | undefined {
+    return this.returnChapterPath() ?? this.sourceChapterPath ?? this.context?.currentChapter?.path;
+  }
+
   private contextKey(): string {
-    const currentPath = this.context?.currentChapter?.path;
     return JSON.stringify({
       project: this.plugin.currentProject?.path ?? "",
       scope: this.onlyChapter ? "current-chapter" : "project",
-      chapter: this.onlyChapter ? (this.returnChapterPath() ?? currentPath) ?? "" : "",
+      chapter: this.onlyChapter ? this.currentChapterPath() ?? "" : "",
       text: this.textEnabled,
       frequency: [...this.frequencyRules].sort(),
       mentions: this.mentionEnabled,
@@ -249,6 +254,7 @@ export class ChecksController {
     this.scanNotice = undefined;
     this.stalePaths.clear();
     this.renderedChapterPath = undefined;
+    this.sourceChapterPath = undefined;
     this.entityFilter = undefined;
     this.textShown = this.mentionShown = this.sensitiveShown = RENDER_BATCH;
   }
@@ -277,15 +283,21 @@ export class ChecksController {
     this.invalidateForContextChange("规则范围已变化，请重新扫描；旧结果不会冒充新规则。");
   }
 
-  showMentionsForEntity(entityPath: string, chapterPath?: string): void {
-    const nextOnlyChapter = !!chapterPath;
-    const changed = this.onlyChapter !== nextOnlyChapter || !this.mentionEnabled;
+  showMentionsForEntity(entityPath: string, sourceChapterPath?: string): void {
+    const nextOnlyChapter = !!sourceChapterPath;
+    const changed = this.onlyChapter !== nextOnlyChapter
+      || this.sourceChapterPath !== sourceChapterPath
+      || !this.mentionEnabled;
     this.onlyChapter = nextOnlyChapter;
+    this.sourceChapterPath = sourceChapterPath;
     this.entityFilter = entityPath;
     this.mentionEnabled = true;
+    this.sectionOpen.set("提及", true);
     if (changed) this.invalidateForContextChange("范围或规则已变化，请重新扫描；旧结果不会冒充新范围。");
     else this.session = undefined;
-    this.scanNotice = "已带入实体筛选；重新扫描后只筛选提及分组，不影响文本与敏感词。";
+    this.scanNotice = sourceChapterPath
+      ? "已带入实体与来源章筛选；重新扫描后只筛选提及分组，不影响文本与敏感词。"
+      : "已带入实体筛选，范围为全作品；重新扫描后只筛选提及分组，不影响文本与敏感词。";
   }
 
   render(
@@ -303,7 +315,7 @@ export class ChecksController {
       prepareNavigationReturn?(path: string, focus?: string): void;
     },
   ): void {
-    const nextChapterPath = this.returnChapterPath() ?? currentChapter?.path;
+    const nextChapterPath = this.returnChapterPath() ?? this.sourceChapterPath ?? currentChapter?.path;
     if (this.onlyChapter && this.renderedChapterPath !== nextChapterPath) {
       if (this.renderedChapterPath !== undefined && (this.session || this.scanning || this.fatalError)) {
         // 使上一章尚未返回的请求失效；旧结果绝不能挂到新章名下。
@@ -374,7 +386,7 @@ export class ChecksController {
     }
     if (this.scanNotice) root.createEl("p", { cls: "moxu-muted moxu-checks-notice", text: this.scanNotice, attr: { role: "status" } });
 
-    if (this.onlyChapter && !ctx.currentChapter) {
+    if (this.onlyChapter && !this.currentChapterPath()) {
       const empty = root.createDiv({ cls: "moxu-empty moxu-empty-guided" });
       empty.createEl("h3", { text: "先选择或打开一章" });
       empty.createEl("p", { text: "当前章范围不会把其他章的 0 命中冒充本章结果，也不会自动偷跑全作品扫描。" });
@@ -513,7 +525,10 @@ export class ChecksController {
     const bar = parent.createDiv({ cls: "moxu-scan-coverage", attr: { "aria-label": "扫描范围、覆盖与新鲜度" } });
     const scope = bar.createDiv({ cls: "moxu-scan-coverage-group" });
     scope.createSpan({ cls: "moxu-checks-kicker", text: "扫描范围" });
-    const scopeText = this.onlyChapter ? `当前章《${ctx.currentChapter?.title ?? "未选择"}》` : "全作品";
+    const scopeChapterPath = this.currentChapterPath();
+    const scopeChapter = ctx.snapshot.chapters.find((chapter) => chapter.path === scopeChapterPath)
+      ?? (scopeChapterPath === ctx.currentChapter?.path ? ctx.currentChapter : undefined);
+    const scopeText = this.onlyChapter ? `当前章《${scopeChapter?.title ?? "未选择"}》` : "全作品";
     scope.createSpan({ text: scopeText });
     const previousOnFatal = this.previousScanOnFatal();
     if (session) scope.createSpan({ cls: "moxu-muted", text: previousOnFatal ? `上次扫描 · ${formatTime(session.scannedAt)}` : `上次完成 ${formatTime(session.scannedAt)}` });
@@ -552,7 +567,7 @@ export class ChecksController {
     const actions = bar.createDiv({ cls: "moxu-scan-actions" });
     const rescan = actions.createEl("button", { cls: "moxu-button", text: this.stalePaths.size ? "重新扫描当前范围" : "重新扫描" });
     const coordinatorBusy = this.plugin.freshScan?.scanning ?? false;
-    rescan.disabled = this.scanning || coordinatorBusy || (this.onlyChapter && !ctx.currentChapter);
+    rescan.disabled = this.scanning || coordinatorBusy || (this.onlyChapter && !this.currentChapterPath());
     rescan.addEventListener("click", () => void this.startScan("full"));
     if (this.scanning) {
       const stop = actions.createEl("button", { cls: "moxu-button", text: this.stopRequested ? "正在停止…" : "停止" });
@@ -603,7 +618,12 @@ export class ChecksController {
       });
       return button;
     };
-    toggle("仅本章", this.onlyChapter, "仅扫描当前章", () => { this.onlyChapter = !this.onlyChapter; this.entityFilter = undefined; });
+    toggle("仅本章", this.onlyChapter, "仅扫描当前章", () => {
+      this.onlyChapter = !this.onlyChapter;
+      this.sourceChapterPath = undefined;
+      this.entityFilter = undefined;
+      this.renderedChapterPath = this.currentChapterPath();
+    });
     const unignored = row.createEl("button", { cls: `moxu-button moxu-toggle ${this.onlyUnignored ? "is-active" : ""}`, text: "未忽略", attr: { "aria-pressed": this.onlyUnignored ? "true" : "false" } });
     unignored.addEventListener("click", () => { this.onlyUnignored = !this.onlyUnignored; this.textShown = this.sensitiveShown = RENDER_BATCH; this.paint(); });
     row.createSpan({ cls: "moxu-muted", text: "未忽略只过滤校对、高频与敏感词；不过滤提及和结构。" });
@@ -731,8 +751,8 @@ export class ChecksController {
   }
 
   private renderMentions(): void {
-    const rows = this.chapterRows<FlatMention>("mentions")
-      .filter((item) => !this.entityFilter || item.entityPath === this.entityFilter);
+    const allRows = this.chapterRows<FlatMention>("mentions");
+    const rows = allRows.filter((item) => !this.entityFilter || item.entityPath === this.entityFilter);
     const body = this.section("提及", this.mentionEnabled ? `${rows.length} 处名称线索` : "", this.mentionEnabled && rows.length > 0, this.mentionEnabled ? "无忽略" : "已关闭");
     const label = body.createEl("label", { cls: "moxu-switch-label moxu-checks-section-switch" });
     label.createSpan({ cls: "moxu-switch-title", text: "未链接提及" });
@@ -756,8 +776,17 @@ export class ChecksController {
       }
     }
     if (!this.session) { body.createEl("p", { cls: "moxu-muted", text: "逐处显示行号、上下文与打开动作；名称线索不等于出场或显式引用。" }); return; }
-    this.renderCountAndMore(body, rows.length, rows.length, this.mentionShown, "mention", () => { this.mentionShown += RENDER_BATCH; this.paint('[data-action="more-mention"]'); }, this.knownRuleTotal("mentions"));
-    if (!rows.length) { body.createEl("p", { cls: "moxu-muted", text: this.entityFilter ? "该实体在当前范围没有可归属的未链接名称。" : "当前范围与名称规则下未发现可归属的未链接名称；歧义与被排除语法不计入任一实体。" }); return; }
+    this.renderCountAndMore(body, rows.length, allRows.length, this.mentionShown, "mention", () => { this.mentionShown += RENDER_BATCH; this.paint('[data-action="more-mention"]'); }, this.knownRuleTotal("mentions"));
+    if (!rows.length) {
+      const scope = this.onlyChapter ? "当前章" : "全作品";
+      body.createEl("p", {
+        cls: "moxu-muted",
+        text: this.entityFilter
+          ? `该实体在${scope}没有可归属的未链接名称。`
+          : `${scope}与名称规则下未发现可归属的未链接名称；歧义与被排除语法不计入任一实体。`,
+      });
+      return;
+    }
     const groups = new Map<string, FlatMention[]>();
     for (const row of rows) {
       const key = `${row.entityPath}\0${row.path}`;
@@ -1029,7 +1058,7 @@ export class ChecksController {
     const ctx = this.context;
     const project = this.plugin.currentProject;
     if (!ctx || !project) return;
-    const currentPath = ctx.currentChapter?.path;
+    const currentPath = this.currentChapterPath();
     if (this.onlyChapter && !currentPath) return;
     if (this.allOptionalRulesOff()) {
       this.scanNotice = "文本、提及和敏感词均已关闭；无需发起可选规则扫描，结构检查仍按全作品独立运行。";

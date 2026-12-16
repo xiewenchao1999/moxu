@@ -69,7 +69,7 @@ export interface ReferenceActions {
   openNote(path: string): void;
   filterChangesByCharacter(entity: EntityRecord): void;
   searchChangesByName(entity: EntityRecord): void;
-  showUnlinkedMentions(entity: EntityRecord): void;
+  showUnlinkedMentions(entity: EntityRecord, sourceChapterPath?: string): void;
   showStructure(): void;
   reviewForEntry(entry: ReferenceEntry): { host: ReviewHost; target: ReviewTarget } | undefined;
   /** 跨页打开正文/来源章前调用；缺省时保持面板原有独立行为。 */

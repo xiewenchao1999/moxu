@@ -107,6 +107,7 @@ interface ViewHarness {
   activate(activeLeafIdentity?: boolean): void;
   focusViewContainer(): void;
   fileOpen(path: string): void;
+  setActiveFile(path: string | undefined): void;
   setSnapshot(next: VaultSnapshot): void;
   scroll(top: number): void;
   scroller(): HTMLElement;
@@ -119,6 +120,7 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
   const openNote = vi.fn(async () => true);
   type TestLeaf = { getRoot: () => unknown };
   const active: { leaf?: TestLeaf } = {};
+  let activeFilePath: string | null = null;
   const leaf: TestLeaf = { getRoot: () => ({}) };
   active.leaf = leaf;
   const workspaceHandlers = new Map<string, (...args: any[]) => void>();
@@ -130,7 +132,7 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
         workspaceHandlers.set(event, handler);
         return {};
       }),
-      getActiveFile: () => null,
+      getActiveFile: () => activeFilePath ? { path: activeFilePath } : null,
       getMostRecentLeaf: () => undefined,
     },
     vault: {
@@ -212,7 +214,11 @@ function viewHarness(snap: VaultSnapshot, width = 1600): ViewHarness {
       contentEl.focus({ preventScroll: true });
     },
     fileOpen(path: string) {
+      activeFilePath = path;
       workspaceHandlers.get("file-open")?.({ path });
+    },
+    setActiveFile(path: string | undefined) {
+      activeFilePath = path ?? null;
     },
     setSnapshot(next: VaultSnapshot) {
       current = next;
@@ -750,6 +756,155 @@ describe("V0411-D03 引用→提及→既有设定页签返回", () => {
     expect(document.activeElement?.textContent).toContain("在核对中查看未链接名称");
   });
 });
+
+describe("V0412-D04 实体进入提及按独立来源章决定范围", () => {
+  const mentionChapters = () => [
+    { ...chapter(1, "林澈与灯塔在第一章。"), links: [], linkedPaths: [], characters: [], pov: undefined },
+    { ...chapter(2, "林澈与灯塔在第二章。"), links: [], linkedPaths: [], characters: [], pov: undefined },
+    { ...chapter(3, "第三章没有目标名称。"), links: [], linkedPaths: [], characters: [], pov: undefined },
+  ];
+
+  async function openEntityMentions(kind: EntityRecord["kind"], withSourceChapter: boolean) {
+    const target = entity(kind);
+    const other = entity(kind === "character" ? "location" : "character");
+    const chapters = mentionChapters();
+    const h = viewHarness(snapshot(chapters, [], [target, other]));
+    await h.ready;
+    const v = h.view as unknown as Record<string, any>;
+    // 活动章始终是第 3 章；它只是当前展示/活动上下文，不是实体详情的来源章。
+    v.focusChapterPath = chapters[2].path;
+    v.confirmedChapterPath = chapters[2].path;
+    h.setActiveFile(chapters[2].path);
+    v.tab = "bible";
+    v.bibleSubview = "cards";
+    if (kind === "character") v.selectedBiblePath = target.path;
+    else {
+      v.bibleKind = kind;
+      v.expandedEntityCards.add(target.path);
+    }
+    v.referenceStates.set(target.path, defaultOpenReferenceState());
+    h.view.render();
+    const entry = document.querySelector<HTMLButtonElement>(".moxu-reference-mention-entry")!;
+    expect(entry).toBeTruthy();
+    if (withSourceChapter) {
+      // 模拟“引用/变化/核对”入口显式携带第 2 章；不得读取活动第 3 章代替。
+      v.showMentionFilter(target.path, chapters[1].path);
+    } else {
+      entry.click();
+    }
+    expect(v.tab).toBe("threads");
+    expect(v.threadSubview).toBe("checks");
+    return { h, v, target, chapters, mentionFocus: entry.dataset.returnFocus! };
+  }
+
+  async function scanMentions() {
+    exactButton(document, "重新扫描").click();
+    await vi.waitFor(() => {
+      expect(document.querySelector(".moxu-coverage-status")?.textContent).toContain("覆盖完整");
+    }, { timeout: 3000 });
+    for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  function mentionSection(): HTMLElement {
+    const section = [...document.querySelectorAll<HTMLElement>(".moxu-checks-section")]
+      .find((item) => item.querySelector("summary")?.textContent?.startsWith("提及"));
+    if (!section) throw new Error("找不到提及分区");
+    return section;
+  }
+
+  it.each([
+    { kind: "character" as const, source: false, expectedChapters: [1, 2], expectedRows: 2 },
+    { kind: "character" as const, source: true, expectedChapters: [2], expectedRows: 1 },
+    { kind: "location" as const, source: false, expectedChapters: [1, 2], expectedRows: 2 },
+    { kind: "location" as const, source: true, expectedChapters: [2], expectedRows: 1 },
+  ])("$kind 来源章=$source，计数与命中路径一致", async ({ kind, source, expectedChapters, expectedRows }) => {
+    const { h, v, target, chapters, mentionFocus } = await openEntityMentions(kind, source);
+    const checks = v.checks;
+    expect(checks.entityFilter).toBe(target.path);
+    expect(checks.onlyChapter).toBe(source);
+    expect(checks.sourceChapterPath).toBe(source ? chapters[1].path : undefined);
+    expect(document.querySelector(".moxu-scan-coverage")?.textContent).toContain(source ? "当前章《第002章》" : "全作品");
+    await scanMentions();
+
+    const rows = [...mentionSection().querySelectorAll<HTMLElement>(".moxu-mention-occurrence")];
+    expect(rows).toHaveLength(expectedRows);
+    const groupTitles = [...mentionSection().querySelectorAll<HTMLElement>(".moxu-mention-title")]
+      .map((item) => item.textContent ?? "");
+    expect(groupTitles).toHaveLength(expectedRows);
+    for (const index of expectedChapters) {
+      expect(groupTitles.some((title) => title.includes(`第${String(index).padStart(3, "0")}章`))).toBe(true);
+    }
+    expect([...checks.session.chapters.keys()]).toEqual(source ? [chapters[1].path] : chapters.map((chapter) => chapter.path));
+    const count = mentionSection().querySelector(".moxu-checks-count-line")?.textContent ?? "";
+    expect(count).toContain(`T=${expectedRows * 2}`);
+    expect(count).toContain(`V=${expectedRows}`);
+    expect(count).toContain(`L=${expectedRows}`);
+    expect(mentionSection().textContent).toContain(`已显示当前筛选的全部 ${expectedRows} 条`);
+
+    // 活动章切到第 1 章不是新的来源上下文；来源章入口仍锁定第 2 章，无来源入口仍为全作品。
+    h.fileOpen(chapters[0].path);
+    h.view.render();
+    expect(checks.onlyChapter).toBe(source);
+    expect(checks.sourceChapterPath).toBe(source ? chapters[1].path : undefined);
+    expect(checks.contextKey()).toContain(source ? chapters[1].path : "project");
+    expect([...checks.session.chapters.keys()]).toEqual(source ? [chapters[1].path] : chapters.map((chapter) => chapter.path));
+    expect(mentionSection().querySelectorAll(".moxu-mention-occurrence")).toHaveLength(expectedRows);
+
+    // 既有“仅本章”开关是用户主动改范围：清除来源锁定与实体筛选，改用当前活动章。
+    exactButton(document, "仅本章").click();
+    expect(checks.onlyChapter).toBe(!source);
+    expect(checks.sourceChapterPath).toBeUndefined();
+    expect(checks.entityFilter).toBeUndefined();
+    expect(checks.renderedChapterPath).toBe(chapters[0].path);
+    h.view.render();
+    expect(checks.contextKey()).toContain(!source ? chapters[0].path : "project");
+
+    // 返回设定时仍恢复原实体引用现场与入口焦点，不新增专用返回按钮。
+    document.querySelector<HTMLButtonElement>("#moxu-tab-bible")!.click();
+    expect(v.selectedBiblePath).toBe(target.path);
+    expect(v.referenceStates.get(target.path).open).toBe(true);
+    expect(document.activeElement?.isConnected).toBe(true);
+    expect((document.activeElement as HTMLElement).dataset.returnFocus).toBe(mentionFocus);
+  });
+
+  it("无来源章且目标实体 0 命中：全作品 T 保留其他实体，V=0 使用全作品空态；返回恢复引用现场", async () => {
+    const person = entity();
+    const other: EntityRecord = { ...entity("location"), title: "灯塔", aliases: [] };
+    const chapters = [
+      { ...chapter(1, "灯塔在第一章。"), links: [], linkedPaths: [], characters: [], pov: undefined },
+      { ...chapter(2, "第二章没有目标名称。"), links: [], linkedPaths: [], characters: [], pov: undefined },
+    ];
+    const h = viewHarness(snapshot(chapters, [], [person, other]));
+    await h.ready;
+    const v = h.view as unknown as Record<string, any>;
+    v.focusChapterPath = chapters[0].path;
+    v.tab = "bible";
+    v.bibleSubview = "cards";
+    v.selectedBiblePath = person.path;
+    v.referenceStates.set(person.path, defaultOpenReferenceState());
+    h.view.render();
+    const entry = document.querySelector<HTMLButtonElement>(".moxu-reference-mention-entry")!;
+    entry.focus();
+    entry.click();
+    expect(v.checks.onlyChapter).toBe(false);
+    await scanMentions();
+    expect(mentionSection().querySelectorAll(".moxu-mention-occurrence")).toHaveLength(0);
+    expect(mentionSection().querySelector(".moxu-checks-count-line")?.textContent).toContain("T=1");
+    expect(mentionSection().querySelector(".moxu-checks-count-line")?.textContent).toContain("V=0");
+    expect(mentionSection().textContent).toContain("该实体在全作品没有可归属的未链接名称");
+    expect(mentionSection().textContent).not.toContain("先选择或打开一章");
+
+    // 返回仍复用 D03 的引用现场，不因章节范围修复丢失实体、展开和入口焦点。
+    document.querySelector<HTMLButtonElement>("#moxu-tab-bible")!.click();
+    expect(v.selectedBiblePath).toBe(person.path);
+    expect(v.referenceStates.get(person.path).open).toBe(true);
+    expect(document.activeElement?.textContent).toContain("在核对中查看未链接名称");
+  });
+});
+
+function defaultOpenReferenceState() {
+  return { open: true, type: "all" as const, reason: "all" as const, shown: 50, coverageOpen: false };
+}
 
 describe("V0410-D01 引用正文链接返回", () => {
   it("实体选中、引用筛选/100 条批次、首条与 520px 均保持，隐藏重绘不写 0", async () => {
