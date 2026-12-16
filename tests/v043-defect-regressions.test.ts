@@ -383,6 +383,10 @@ describe("V042-D01/DR-v042-01/D02/D03：真实 Chromium 计算样式与网格", 
     const port = 19424;
     const { cdp, chrome } = await launchChrome(profile, port, `file://${htmlFile}`);
     try {
+      await vi.waitFor(async () => {
+        const ready = await cdp.evaluate<boolean>(`document.readyState === 'complete' && !!document.getElementById('moxu-css')`).catch(() => false);
+        expect(ready).toBe(true);
+      }, { timeout: 5000 });
       await cdp.evaluate(`document.getElementById('moxu-css').textContent = ${JSON.stringify(css)}`);
       const results: StyleResult[] = [];
       const themeNames = await cdp.evaluate<string[]>(`Object.keys(window.__themes)`);
