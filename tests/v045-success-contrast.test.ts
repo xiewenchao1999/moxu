@@ -449,7 +449,7 @@ describe("DR-v044-S01：真实 DOM / Chromium 六主题对比度与旧状态不�
     const profile = mkdtempSync(join(tmpdir(), "moxu-v045-profile-"));
     const dir = mkdtempSync(join(tmpdir(), "moxu-v045-"));
     const htmlFile = join(dir, "success.html");
-    const html = `<!doctype html><html><head><style id="theme-vars"></style><style id="theme-css"></style><style>
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style id="theme-vars"></style><style id="theme-css"></style><style>
       *{box-sizing:border-box;transition:none!important;animation:none!important}
       html,body{margin:0;padding:0}body{background:var(--background-primary)}
       #probe-host{width:1400px}.moxu-main{min-height:0}.probe-secondary{padding:12px 0}
@@ -470,7 +470,7 @@ describe("DR-v044-S01：真实 DOM / Chromium 六主题对比度与旧状态不�
       document.getElementById('moxu-css').textContent = ${JSON.stringify(css)};
       document.getElementById('ready').textContent = 'ready';
     </script></body></html>`;
-    writeFileSync(htmlFile, html);
+    writeFileSync(htmlFile, html, "utf8");
 
     const port = 19455;
     const { chrome, cdp } = await launchChrome(profile, port, `file://${htmlFile}`);
@@ -478,7 +478,7 @@ describe("DR-v044-S01：真实 DOM / Chromium 六主题对比度与旧状态不�
       let ready = false;
       for (let i = 0; i < 50 && !ready; i++) {
         try {
-          ready = await cdp.evaluate<boolean>(`document.readyState === 'complete' && document.getElementById('ready')?.textContent === 'ready' && !!window.__themes && !!window.__fixture`);
+          ready = await cdp.evaluate<boolean>(`document.readyState === 'complete' && document.characterSet === 'UTF-8' && location.href === ${JSON.stringify(new URL(`file://${htmlFile}`).href)} && document.getElementById('ready')?.textContent === 'ready' && !!window.__themes && !!window.__fixture`);
         } catch { /* file:// 页面导航尚未提交。 */ }
         if (!ready) await sleep(100);
       }

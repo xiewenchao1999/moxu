@@ -40,7 +40,10 @@ export class Modal {
     document.body.append(this.containerEl);
   }
   open() { this.onOpen(); }
-  close() { this.containerEl?.remove?.(); }
+  close() {
+    this.containerEl?.remove?.();
+    if (typeof this.onClose === "function") this.onClose();
+  }
   onOpen() {}
   onClose() {}
 }
@@ -81,6 +84,8 @@ export class ItemView {
   register(_callback: unknown) {}
 
   registerEvent(_callback: unknown) {}
+
+  registerDomEvent(_element: unknown, _event: string, _callback: unknown) {}
 }
 
 export class Menu {}
