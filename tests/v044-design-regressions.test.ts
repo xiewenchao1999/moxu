@@ -221,7 +221,7 @@ describe("DR-v043-01/02：v0.4.4 最小样式契约与文字原因", () => {
     expect(name).toMatch(/white-space:\s*nowrap/);
     expect(name).not.toMatch(/inline-flex|justify-content|align-items/);
 
-    const expected = "color: color-mix(in srgb, var(--text-warning, var(--moxu-color-warning)) 45%, var(--text-normal));";
+    const expected = "color: color-mix(in srgb, var(--text-warning, var(--moxu-color-warning)) 35%, var(--text-normal));";
     for (const selector of [
       ":is(.moxu-view, .modal) .moxu-soft-warning",
       ".moxu-review-status.is-warning .moxu-review-main",
@@ -235,6 +235,9 @@ describe("DR-v043-01/02：v0.4.4 最小样式契约与文字原因", () => {
     expect(failed).toContain(expected);
     expect(css).toContain("--moxu-color-warning: var(--color-orange, #d98b2b);");
     expect(css.match(/\.moxu-goal-warning\s*\{[^}]*45%/g)).toHaveLength(1);
+    const meta = /\.moxu-view \.moxu-bible-row-meta\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(meta).toMatch(/flex:\s*1 1 0/);
+    expect(meta).toMatch(/min-width:\s*0/);
     expect(css).toMatch(/\.moxu-overdue-note\s*\{[^}]*color:\s*var\(--moxu-color-warning\)/);
     // v0.4.5 起，三条 v0.4 success 按设计裁定使用 35% success + 65% normal。
     for (const selector of [
@@ -498,13 +501,22 @@ describe("DR-v043-01/02：真实 Chromium 视觉省略、焦点环与六主题�
           expect(name.width, `${result.theme} ${name.text}`).toBeGreaterThanOrEqual(24);
           expect(name.height, `${result.theme} ${name.text}`).toBeGreaterThanOrEqual(24);
           expect(name.firstCharacterPreserved, `${result.theme} ${name.text} 应保留开头`).toBe(true);
+          const isShortName = name.text === "阿照" || name.text === "林澈" || name.text === "照";
+          if (name.text === "阿照" || name.text === "林澈") {
+            expect(name.scrollWidth, `${result.theme} 380px ${name.text} 不应省略`).toBeLessThanOrEqual(name.clientWidth + 1);
+            expect(name.widths[380].width, `${result.theme} 380px ${name.text} 应按内容展开`).toBeGreaterThan(24.5);
+          }
           for (const width of [316, 380, 700, 1100, 1600]) {
             const geometry = name.widths[width];
             expect(geometry.width, `${result.theme}@${width} ${name.text}`).toBeGreaterThanOrEqual(24);
             expect(geometry.height, `${result.theme}@${width} ${name.text}`).toBeGreaterThanOrEqual(24);
             expect(geometry.overflow, `${result.theme}@${width} 横向溢出`).toBeLessThanOrEqual(1);
-            expect(geometry.metaWidth, `${result.theme}@${width} meta 被挤出`).toBeGreaterThan(0);
-            expect(geometry.metaLeft, `${result.theme}@${width} meta 与名称重叠`).toBeGreaterThanOrEqual(geometry.nameRight + 7);
+            // v0.4.7：短名必须给 meta 保留空间；长名空间不足时 meta 可收缩到 0。
+            if (isShortName) {
+              expect(geometry.metaWidth, `${result.theme}@${width} ${name.text} meta 被挤出`).toBeGreaterThan(0);
+            }
+            expect(geometry.metaWidth, `${result.theme}@${width} meta 不得为负`).toBeGreaterThanOrEqual(0);
+            expect(geometry.metaLeft, `${result.theme}@${width} meta 与名称重叠或侵入 gap`).toBeGreaterThanOrEqual(geometry.nameRight + 7);
             expect(geometry.metaRight, `${result.theme}@${width} meta 超出整行`).toBeLessThanOrEqual(geometry.rowRight + 1);
           }
         }
