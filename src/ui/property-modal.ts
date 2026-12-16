@@ -16,7 +16,7 @@ import {
 } from "../domain/property-schema";
 import { normalizeStringList, scalarString } from "../domain/properties";
 import { ConfirmModal, TextPromptModal } from "./modals";
-import { copyTextToClipboard, guardDraftClose, requestModalClose } from "./draft-guard";
+import { copyTextToClipboard, guardDraftClose, requestModalClose, trapModalFocus } from "./draft-guard";
 import { isConcurrentModificationMessage } from "./interaction-model";
 import { defaultVocabulary } from "../knowledge/vocabulary";
 import type { Vocabulary } from "../knowledge/types";
@@ -106,23 +106,34 @@ export class PropertyCenterModal extends Modal {
   private unknownKeys: string[] = [];
   private returnFocus?: HTMLElement;
   private closed = false;
+  private cleanupFocusTrap?: () => void;
+  private defaultFocusScheduled = false;
   private userFocusIntent = false;
   private markUserFocusIntent = (): void => { this.userFocusIntent = true; };
 
   constructor(app: App, private options: PropertyModalOptions) {
     super(app);
     this.target = options.target;
+    // 构造发生在 click 的同步调用栈；等到 onOpen 时宿主可能已把焦点移入弹窗。
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body && active !== document.documentElement
+      && !active.closest(".modal-container")) this.returnFocus = active;
+    if (options.triggerElement?.isConnected) this.returnFocus = options.triggerElement;
   }
 
   override onOpen() {
-    const active = document.activeElement;
-    this.returnFocus = active instanceof HTMLElement && active !== document.body ? active : undefined;
+    if (!this.returnFocus) {
+      const active = document.activeElement;
+      this.returnFocus = active instanceof HTMLElement && active !== document.body && active !== document.documentElement
+        && !active.closest(".modal-container") ? active : undefined;
+    }
     // 字段入口可能只传递了 focusKey，而点击后宿主已先把焦点移走；由调用方补记触发元素。
     if (this.options.triggerElement?.isConnected) this.returnFocus = this.options.triggerElement;
     guardDraftClose(this, () => this.dirty.size > 0, () => this.saving, () => {
       this.dirty.clear();
       discardPropertyDraft(this.target.path);
     });
+    this.cleanupFocusTrap = trapModalFocus(this);
     this.modalEl.addClass("moxu-property-modal");
     this.contentEl.addEventListener("mousedown", this.markUserFocusIntent, true);
     this.contentEl.addEventListener("keydown", this.markUserFocusIntent, true);
@@ -138,17 +149,16 @@ export class PropertyCenterModal extends Modal {
   }
 
   override onClose() {
+    this.closed = true;
+    this.cleanupFocusTrap?.();
     this.restoreReturnFocus();
-    if (!this.closed) {
-      this.closed = true;
-      if (this.dirty.size && !this.saving) {
-        draftRecovery.set(this.target.path, {
-          values: Object.fromEntries(this.dirtyKeys().map((key) => [key, this.drafts[key]])),
-          dirty: this.dirtyKeys(),
-          target: this.target,
-          at: Date.now(),
-        });
-      }
+    if (this.dirty.size && !this.saving) {
+      draftRecovery.set(this.target.path, {
+        values: Object.fromEntries(this.dirtyKeys().map((key) => [key, this.drafts[key]])),
+        dirty: this.dirtyKeys(),
+        target: this.target,
+        at: Date.now(),
+      });
     }
     this.contentEl.removeEventListener("mousedown", this.markUserFocusIntent, true);
     this.contentEl.removeEventListener("keydown", this.markUserFocusIntent, true);
@@ -315,6 +325,22 @@ export class PropertyCenterModal extends Modal {
       text: `${this.options.saveLabel ?? "保存修改"}${this.dirty.size ? `（${this.dirty.size}）` : ""}`,
     });
     this.saveButton.addEventListener("click", () => void this.save());
+    if (!this.options.focusKey && !this.defaultFocusScheduled) {
+      this.defaultFocusScheduled = true;
+      for (const delay of [0, 30, 120]) {
+        window.setTimeout(() => {
+          if (this.closed || this.userFocusIntent || this.options.focusKey) return;
+          const modals = document.querySelectorAll<HTMLElement>(".modal-container .modal");
+          if (modals.length && modals[modals.length - 1] !== this.modalEl) return;
+          const preferred = this.contentEl.querySelector<HTMLElement>(
+            "input:not([disabled]):not([type='hidden']), textarea:not([disabled]), select:not([disabled])",
+          );
+          const target = preferred ?? this.contentEl;
+          if (target === this.contentEl && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+        }, delay);
+      }
+    }
   }
 
   private markDirty(field: PropertyField) {

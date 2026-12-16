@@ -17,6 +17,7 @@ import {
   type ReviewReceipts,
 } from "../domain/review-fingerprint";
 import { ReviewContentConflictError, type ConfirmReviewInput } from "../vault/review-service";
+import { trapModalFocus } from "./draft-guard";
 
 export interface ReviewTarget {
   kind: ReviewKind;
@@ -138,10 +139,12 @@ export function renderReviewRow(parent: HTMLElement, host: ReviewHost, target: R
   const actions = row.createDiv({ cls: "moxu-review-actions" });
   let currentEvaluation: ReviewEvaluation | undefined;
 
-  const openConfirm = () => {
-    new ReviewConfirmModal(host.app, host, target, () => {
+  const openConfirm = (trigger?: HTMLElement) => {
+    const modal = new ReviewConfirmModal(host.app, host, target, () => {
       host.requestRender();
-    }).open();
+    }, trigger);
+    modal.open();
+    return modal;
   };
 
   const paint = (evaluation: ReviewEvaluation) => {
@@ -177,7 +180,7 @@ export function renderReviewRow(parent: HTMLElement, host: ReviewHost, target: R
       });
       button.disabled = host.dataBlocked;
       if (host.dataBlocked) button.setAttribute("title", "data.json 暂时无法安全读取；修复并重新读取后才能保存复核标记");
-      button.addEventListener("click", openConfirm);
+      button.addEventListener("click", () => openConfirm(button));
     }
   };
 
@@ -213,6 +216,7 @@ export function renderReviewRow(parent: HTMLElement, host: ReviewHost, target: R
   }
   // 供集成测试和焦点恢复定位，不展示内部算法字段。
   row.dataset.reviewKind = target.kind;
+  row.dataset.reviewPath = target.path;
   row.dataset.reviewFields = REVIEW_FIELDS[target.kind].join(",");
   void currentEvaluation;
   return row;
@@ -223,19 +227,33 @@ class ReviewConfirmModal extends Modal {
   private mode: ReviewMode;
   private alert?: HTMLElement;
   private submit?: HTMLButtonElement;
+  private cancel?: HTMLButtonElement;
+  private returnFocus?: HTMLElement;
+  private cleanupFocusTrap?: () => void;
+  private closed = false;
 
   constructor(
     app: App,
     private host: ReviewHost,
     private target: ReviewTarget,
     private onSaved: () => void,
+    trigger?: HTMLElement,
   ) {
     super(app);
+    const active = document.activeElement;
+    this.returnFocus = trigger?.isConnected ? trigger
+      : active instanceof HTMLElement && active !== document.body && active !== document.documentElement
+        && !active.closest(".modal-container") ? active : undefined;
     this.mode = target.sourcePath && target.expectedBodyHashes?.has(target.sourcePath) ? "fields-and-body" : "fields-only";
     this.modalEl.addClass("moxu-review-modal");
   }
 
   override onOpen() {
+    if (!this.returnFocus) {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active !== document.body && !active.closest(".modal-container")) this.returnFocus = active;
+    }
+    this.cleanupFocusTrap = trapModalFocus(this);
     const { contentEl, titleEl } = this;
     titleEl.setText("复核这个版本");
     contentEl.createEl("h3", { text: `复核《${this.target.title}》` });
@@ -269,11 +287,59 @@ class ReviewConfirmModal extends Modal {
     }
 
     const buttons = contentEl.createDiv({ cls: "modal-button-container moxu-review-modal-actions" });
-    const cancel = buttons.createEl("button", { text: "取消" });
-    cancel.addEventListener("click", () => this.close());
+    this.cancel = buttons.createEl("button", { text: "取消" });
+    this.cancel.addEventListener("click", () => this.close());
     this.submit = buttons.createEl("button", { cls: "mod-cta", text: "确认已复核" });
     this.submit.addEventListener("click", () => void this.submitReview());
-    setTimeout(() => this.submit?.focus(), 30);
+    for (const delay of [0, 30, 120]) {
+      window.setTimeout(() => {
+        if (!this.closed && this.submit?.isConnected && !this.submit.disabled) this.submit.focus({ preventScroll: true });
+      }, delay);
+    }
+  }
+
+  override onClose() {
+    this.closed = true;
+    this.cleanupFocusTrap?.();
+    this.restoreReturnFocus();
+    for (const delay of [0, 30, 120, 800]) {
+      window.setTimeout(() => {
+        if (document.querySelector(".modal-container .modal")) return;
+        const active = document.activeElement as HTMLElement | null;
+        if (active && active !== document.body && active !== document.documentElement && active.isConnected) return;
+        this.restoreReturnFocus();
+      }, delay);
+    }
+    super.onClose();
+  }
+
+  private restoreReturnFocus(): void {
+    if (document.querySelector(".modal-container .modal")) return;
+    const trigger = this.returnFocus;
+    if (trigger?.isConnected && !trigger.closest(".modal-container")) {
+      trigger.focus({ preventScroll: true });
+      return;
+    }
+    const rows = [...document.querySelectorAll<HTMLElement>(".moxu-review-row")]
+      .filter((row) => row.dataset.reviewKind === this.target.kind && row.dataset.reviewPath === this.target.path);
+    for (const row of rows) {
+      const action = row.querySelector<HTMLElement>(".moxu-review-button:not([disabled])")
+        ?? row.querySelector<HTMLElement>("button:not([disabled])");
+      if (action) { action.focus({ preventScroll: true }); return; }
+      const status = row.querySelector<HTMLElement>(".moxu-review-status");
+      if (status) {
+        if (!status.hasAttribute("tabindex")) status.setAttribute("tabindex", "-1");
+        status.focus({ preventScroll: true });
+        return;
+      }
+    }
+    const view = document.querySelector<HTMLElement>(".moxu-view");
+    const fallback = view?.querySelector<HTMLElement>(".moxu-tab.is-active, button:not([disabled]), summary");
+    if (!fallback) return;
+    if (!fallback.hasAttribute("tabindex") && !/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|A)$/.test(fallback.tagName)) {
+      fallback.setAttribute("tabindex", "-1");
+    }
+    fallback.focus({ preventScroll: true });
   }
 
   private addMode(parent: HTMLElement, value: ReviewMode, title: string, description: string, disabled: boolean) {
@@ -310,6 +376,8 @@ class ReviewConfirmModal extends Modal {
     this.saving = true;
     this.submit.disabled = true;
     this.submit.textContent = "保存中…";
+    // 禁用当前焦点按钮会让浏览器把 activeElement 清到 BODY；等待期间保留明确落点。
+    this.cancel?.focus({ preventScroll: true });
     try {
       const expectedFieldsHash = hashReviewFields(this.target.kind, this.target.note);
       await this.host.confirm(this.target, {

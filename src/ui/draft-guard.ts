@@ -134,6 +134,52 @@ export function guardDraftClose(
   (modal as Modal & CloseRequester).requestMoxuClose = requestClose;
 }
 
+const FOCUSABLE_SELECTOR = [
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "a[href]",
+  "summary",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
+/**
+ * 仅补齐 Obsidian 宿主未提供的首尾循环；宿主仍负责阻止焦点离开最上层弹窗。
+ * 嵌套确认框打开时，底层弹窗的监听自动让路。
+ */
+export function trapModalFocus(modal: Modal): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== "Tab" || event.isComposing) return;
+    const containers = document.querySelectorAll<HTMLElement>(".modal-container .modal");
+    if (containers.length && containers[containers.length - 1] !== modal.modalEl) return;
+    const focusable = [...modal.modalEl.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)]
+      .filter((element) => !element.closest("[hidden], [inert]")
+        && element.getAttribute("aria-hidden") !== "true"
+        && !(element instanceof HTMLInputElement && element.type === "hidden"));
+    if (!focusable.length) {
+      event.preventDefault();
+      if (!modal.modalEl.hasAttribute("tabindex")) modal.modalEl.setAttribute("tabindex", "-1");
+      modal.modalEl.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    const outside = !(active instanceof HTMLElement) || !modal.modalEl.contains(active);
+    if (event.shiftKey && (active === first || outside)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || outside)) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  window.addEventListener("keydown", onKeyDown, true);
+  return () => window.removeEventListener("keydown", onKeyDown, true);
+}
+
 export function requestModalClose(modal: Modal): void {
   const requester = (modal as Modal & CloseRequester).requestMoxuClose;
   if (requester) requester();

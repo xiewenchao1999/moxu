@@ -120,6 +120,9 @@ export class ChecksController {
   private ignoredShown: Record<IgnoreRuleGroup, number> = { proofread: IGNORE_BATCH, frequency: IGNORE_BATCH, sensitive: IGNORE_BATCH };
   private undo?: { kind: "proofread" | "sensitive"; key: string; legacyKey?: string };
   private root?: HTMLElement;
+  /** 整区重绘前的操作锚点；只在焦点原本位于核对面板内时生效。 */
+  private focusAnchor?: { key: string; sectionKey?: string };
+  private focusRestoreGeneration = 0;
   private context?: {
     parent: HTMLElement;
     snapshot: VaultSnapshot;
@@ -272,8 +275,16 @@ export class ChecksController {
     if (retainedContextKey && retainedContextKey !== nextContextKey) {
       this.invalidateForContextChange("范围或规则已变化，请重新扫描；旧结果不会冒充新范围。");
     }
+    this.focusAnchor = undefined;
+    this.focusRestoreGeneration++;
     parent.empty();
     this.root = parent.createDiv({ cls: "moxu-checks-v4" });
+    const remember = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement) this.rememberFocusAnchor(target.closest<HTMLElement>("button, summary, input, select, [data-check-focus]"));
+    };
+    this.root.addEventListener("focusin", remember);
+    this.root.addEventListener("click", remember, true);
     this.refreshFreshness();
     this.paint();
   }
@@ -302,6 +313,9 @@ export class ChecksController {
     const root = this.root;
     const ctx = this.context;
     if (!root || !ctx || !root.isConnected) return;
+    // 即使本轮没有新锚点，也要让上一轮排队的 rAF/setTimeout 补焦失效。
+    this.focusRestoreGeneration++;
+    this.captureFocusAnchor(root);
     root.empty();
     this.renderCoverage(root);
     this.renderScopeFilters(root);
@@ -355,12 +369,98 @@ export class ChecksController {
     this.renderIgnored();
     this.renderScopeHelp(root);
     this.renderUndo(root);
-    if (focusSelector) {
-      requestAnimationFrame(() => {
-        const target = this.root?.querySelector<HTMLElement>(focusSelector);
-        (target ?? this.root?.querySelector<HTMLElement>(".moxu-checks-v4-status"))?.focus();
-      });
+    if (focusSelector && !this.focusAnchor) {
+      this.focusAnchor = { key: `selector:${focusSelector}` };
     }
+    this.restoreFocusAnchor();
+  }
+
+  /** 用稳定动作/行键而非按钮文案或行号作锚点，避免追加后命中另一条结果。 */
+  private captureFocusAnchor(root: HTMLElement): void {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement) || !root.contains(active)) return;
+    this.rememberFocusAnchor(active.closest<HTMLElement>("button, summary, input, select, [data-check-focus], .moxu-checks-v4-status"));
+  }
+
+  private rememberFocusAnchor(control: HTMLElement | null): void {
+    if (!control || control.hasAttribute("disabled")) return;
+    const section = control.closest<HTMLElement>(".moxu-checks-section");
+    const sectionKey = section?.querySelector(".moxu-checks-section-title")?.textContent?.trim();
+    let key: string | undefined;
+    if (control.dataset.checkFocus) key = `focus:${control.dataset.checkFocus}`;
+    else if (control.dataset.action) key = `action:${control.dataset.action}`;
+    else if (control.classList.contains("moxu-checks-v4-status")) key = "status:coverage";
+    else if (control instanceof HTMLInputElement) key = `input:${control.getAttribute("aria-label") ?? ""}`;
+    else if (control.tagName === "SUMMARY") key = `summary:${sectionKey ?? ""}`;
+    else if (control instanceof HTMLButtonElement) {
+      const row = control.closest<HTMLElement>("[data-check-row]");
+      key = row?.dataset.checkRow
+        ? `row:${row.dataset.checkRow}:${control.textContent?.trim() ?? ""}`
+        : `button:${control.textContent?.trim() ?? ""}`;
+    }
+    if (!key || key.endsWith(":")) return;
+    this.focusAnchor = { key, sectionKey };
+  }
+
+  private restoreFocusAnchor(): void {
+    const anchor = this.focusAnchor;
+    if (!anchor || !this.root) return;
+    const root = this.root;
+    const generation = this.focusRestoreGeneration;
+    const apply = () => {
+      if (generation !== this.focusRestoreGeneration || root !== this.root) return;
+      // 用户已在后续重绘间隙主动操作其他控件时，不抢焦。
+      const active = document.activeElement as HTMLElement | null;
+      if (active && active !== document.body && active !== document.documentElement && root.contains(active)) return;
+      const section = [...root.querySelectorAll<HTMLElement>(".moxu-checks-section")]
+        .find((item) => item.querySelector(".moxu-checks-section-title")?.textContent?.trim() === anchor.sectionKey);
+      const scope: ParentNode = section ?? root;
+      let target: HTMLElement | null = null;
+      if (anchor.key.startsWith("selector:")) {
+        target = root.querySelector<HTMLElement>(anchor.key.slice("selector:".length));
+      } else if (anchor.key.startsWith("focus:")) {
+        const value = anchor.key.slice("focus:".length);
+        target = [...root.querySelectorAll<HTMLElement>("[data-check-focus]")]
+          .find((item) => item.dataset.checkFocus === value) ?? null;
+      } else if (anchor.key.startsWith("action:")) {
+        const value = anchor.key.slice("action:".length);
+        target = [...root.querySelectorAll<HTMLElement>("[data-action]")]
+          .find((item) => item.dataset.action === value && !(item as HTMLButtonElement).disabled) ?? null;
+      } else if (anchor.key.startsWith("input:")) {
+        const label = anchor.key.slice("input:".length);
+        target = [...scope.querySelectorAll<HTMLInputElement>("input")]
+          .find((item) => item.getAttribute("aria-label") === label && !item.disabled) ?? null;
+      } else if (anchor.key.startsWith("row:")) {
+        const [, rowKey, action] = anchor.key.split(":");
+        const row = [...root.querySelectorAll<HTMLElement>("[data-check-row]")]
+          .find((item) => item.dataset.checkRow === rowKey);
+        target = [...(row?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? [])]
+          .find((button) => button.textContent?.trim() === action) ?? null;
+      } else if (anchor.key.startsWith("summary:")) {
+        target = section?.querySelector<HTMLElement>("summary") ?? null;
+      } else if (anchor.key === "status:coverage") {
+        target = root.querySelector<HTMLElement>(".moxu-checks-v4-status");
+      } else if (anchor.key.startsWith("button:")) {
+        const text = anchor.key.slice("button:".length);
+        target = [...scope.querySelectorAll<HTMLButtonElement>("button:not([disabled])")]
+          .find((button) => button.textContent?.trim() === text) ?? null;
+      }
+      if (!target && section) {
+        const done = section.querySelector<HTMLElement>(".moxu-checks-all-shown");
+        const count = section.querySelector<HTMLElement>(".moxu-checks-count-line");
+        target = done ?? count ?? section.querySelector<HTMLElement>("summary");
+      }
+      if (!target) target = root.querySelector<HTMLElement>(".moxu-checks-v4-status");
+      if (!target) return;
+      if (!target.hasAttribute("tabindex") && !/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|A)$/.test(target.tagName)) {
+        target.setAttribute("tabindex", "-1");
+      }
+      target.focus({ preventScroll: true });
+      if (document.activeElement === target) this.focusAnchor = undefined;
+    };
+    // 与视图/宿主的异步重绘同帧执行；0ms 兜底覆盖 rAF 被节流的环境。
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(apply);
+    window.setTimeout(apply, 0);
   }
 
   private renderCoverage(parent: HTMLElement): void {
@@ -733,11 +833,12 @@ export class ChecksController {
       const button = parent.createEl("button", {
         cls: "moxu-button moxu-checks-more",
         text: `继续显示剩余 ${filtered - visible} 条`,
-        attr: { "data-action": `more-${kind}` },
+        attr: { "data-action": `more-${kind}`, "data-check-focus": `more-${kind}` },
       });
       button.addEventListener("click", more);
     } else if (knownTotal) {
-      parent.createEl("p", { cls: "moxu-muted moxu-checks-all-shown", text: `已显示当前筛选的全部 ${filtered} 条`, attr: { tabindex: "-1", "data-focus": `${kind}-done` } });
+      const done = parent.createEl("p", { cls: "moxu-muted moxu-checks-all-shown", text: `已显示当前筛选的全部 ${filtered} 条`, attr: { tabindex: "-1", "data-focus": `${kind}-done` } });
+      done.dataset.checkFocus = `${kind}-done`;
     }
   }
 
