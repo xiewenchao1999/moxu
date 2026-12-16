@@ -346,7 +346,11 @@ export class NovelRepository {
     return projects;
   }
 
-  async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false): Promise<VaultSnapshot> {
+  async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false, signal?: AbortSignal): Promise<VaultSnapshot> {
+    const throwIfAborted = () => {
+      if (signal?.aborted) throw new DOMException("快照读取已取消", "AbortError");
+    };
+    throwIfAborted();
     this.rebuildLinkNameIndex();
     const chapters: ChapterRecord[] = [];
     const entities: EntityRecord[] = [];
@@ -365,6 +369,7 @@ export class NovelRepository {
     const versionBeforeAll = files.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
     const nativeFallback = new Map<string, Record<string, unknown>>();
     await Promise.all(files.map(async (file) => {
+      throwIfAborted();
       let raw: string | undefined;
       let parsed: Record<string, unknown> | null = null;
       let parsedFromRaw = false;
@@ -375,6 +380,7 @@ export class NovelRepository {
       let cachedHashes: { contentSha256: string; metadataSha256?: string; wordCount: number; bodyLinks?: { targets: string[]; links: string[] } } | undefined;
       try {
         raw = includeBodies ? await (freshReads ? this.vault.read(file) : this.vault.cachedRead(file)) : "";
+        throwIfAborted();
         if (file.stat.mtime !== versionBefore) {
           throw new Error("读取期间文件发生变化；为避免把旧内容用于写入保护，已要求重新刷新。");
         }
@@ -391,6 +397,7 @@ export class NovelRepository {
           parsedFromRaw = true;
         }
       } catch (error) {
+        throwIfAborted();
         const message = error instanceof Error ? error.message : String(error);
         if (raw === undefined) {
           readError = message;
@@ -591,6 +598,7 @@ export class NovelRepository {
       }
     }));
 
+    throwIfAborted();
     const nativeLinks = files.map((file) => [
       file.path,
       this.metadata.getFileCache(file)?.links?.map((link) => [link.link, link.original, link.displayText]),

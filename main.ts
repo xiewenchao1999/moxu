@@ -129,7 +129,7 @@ export default class MoxuPlugin extends Plugin {
     setReceipts: (receipts) => { this.reviewReceiptData = receipts; this.notifyProjectChanged(); },
   });
   readonly freshScan = new FreshScanCoordinator({
-    loadSnapshot: (project, includeBodies, freshReads) => this.repo.loadSnapshot(project, includeBodies, freshReads),
+    loadSnapshot: (project, includeBodies, freshReads, signal) => this.repo.loadSnapshot(project, includeBodies, freshReads, signal),
   });
   reviewReceiptData: ReviewReceipts = {};
   /** 写作历史是派生数据，存放在插件 data.json，可删除重建。 */

@@ -7,13 +7,13 @@ import { Notice } from "obsidian";
 import type MoxuPlugin from "../../main";
 import type { VaultSnapshot } from "../vault/repository";
 import type { ChapterRecord, ContinuityIssue } from "../domain/types";
-import { FreshScanCoordinator, type FreshScanResult } from "../vault/fresh-scan";
+import { FreshScanCoordinator, ScanCancelledError, raceWithAbort, type FreshScanResult } from "../vault/fresh-scan";
 import { currentChapterChecks, type CurrentCheckRule } from "../domain/current-chapter-checks";
 import { PROOFREAD_RULES, isProofreadIssueIgnored, type ProofreadIssue } from "../domain/proofread";
 import { FREQUENCY_RULES, isFrequencyIssueIgnored, type FrequencyIssue, type FrequencyRuleId } from "../domain/text-frequency";
 import { isSensitiveHitIgnored, type SensitiveHit } from "../domain/sensitive";
 import { chapterRawVersion, type FlatMention, type ScanChapterVersion } from "../domain/scan-session";
-import { canUseScanResultForIgnore, type ScanCoverage, type ScanFailure, type ScanScope } from "../domain/scan-result-page";
+import { canUseScanResultForIgnore, summarizeScanCoverage, type ScanCoverage, type ScanFailure, type ScanScope } from "../domain/scan-result-page";
 import { recoverIgnoreKeys, ignoreGroupLabel, type IgnoreRuleGroup, type RecoveredIgnore } from "../domain/ignore-recovery";
 import { ConfirmModal } from "./modals";
 
@@ -46,7 +46,10 @@ interface ScanSession {
   enabledRules: Rule[];
   frequencyRules: FrequencyRuleId[];
   sensitiveWords: string[];
-  fresh: FreshScanResult;
+  /** 快照读取阶段停止时尚未取得新快照；不得沿用旧正文声称“版本一致”。 */
+  fresh?: FreshScanResult;
+  /** 本次声明范围的目录；fresh 缺失时用于继续扫描与显示待完成章节。 */
+  plannedChapterPaths: string[];
   chapters: Map<string, ChapterData>;
   /** 每章结果实际对应的正文版本；继续扫描未重算章节时不得换成最新快照版本。 */
   versions: Map<string, ScanChapterVersion>;
@@ -100,6 +103,7 @@ export class ChecksController {
   private session?: ScanSession;
   private scanning = false;
   private stopRequested = false;
+  private scanAbort?: AbortController;
   private requestGeneration = 0;
   private progress?: Progress;
   private activeContextKey?: string;
@@ -147,12 +151,19 @@ export class ChecksController {
     });
   }
 
-  /** 范围、章节、规则或词表变化后，所有旧请求、游标与 session 均失效。 */
-  private invalidateForContextChange(notice: string): void {
+  /** 使旧扫描立即失去写入资格，并释放控制器对重新扫描的等待。 */
+  private cancelActiveScan(): void {
     this.requestGeneration++;
+    this.scanAbort?.abort();
+    this.scanAbort = undefined;
     this.scanning = false;
     this.stopRequested = false;
     this.progress = undefined;
+  }
+
+  /** 范围、章节、规则或词表变化后，所有旧请求、游标与 session 均失效。 */
+  private invalidateForContextChange(notice: string): void {
+    this.cancelActiveScan();
     this.activeContextKey = undefined;
     this.session = undefined;
     this.fatalError = undefined;
@@ -182,9 +193,7 @@ export class ChecksController {
   }
 
   resetProject(): void {
-    this.requestGeneration++;
-    this.scanning = false;
-    this.stopRequested = false;
+    this.cancelActiveScan();
     this.session = undefined;
     this.progress = undefined;
     this.activeContextKey = undefined;
@@ -273,6 +282,12 @@ export class ChecksController {
     const session = this.session;
     const snapshot = this.context?.snapshot;
     if (!session || !snapshot) return;
+    if (!session.fresh) {
+      // 快照读取阶段已停止：没有可比较的新版本，不能把空签名当成“结构已变化”。
+      this.stalePaths.clear();
+      this.structureStale = false;
+      return;
+    }
     const currentVersions = snapshot.chapters.map(chapterRawVersion);
     const expected = [...session.versions.values()];
     const currentByPath = new Map(currentVersions.map((chapter) => [chapter.path, chapter.rawSha256]));
@@ -385,7 +400,7 @@ export class ChecksController {
     const freshness = bar.createDiv({ cls: "moxu-scan-coverage-group" });
     freshness.createSpan({ cls: "moxu-checks-kicker", text: "新鲜度" });
     if (this.stalePaths.size) freshness.createSpan({ cls: "moxu-soft-warning", text: `${this.stalePaths.size} 章正文待重扫；旧行号可能失准` });
-    else if (session && !previousOnFatal) freshness.createSpan({ cls: "moxu-muted", text: "扫描时正文版本一致" });
+    else if (session && !previousOnFatal && session.fresh) freshness.createSpan({ cls: "moxu-muted", text: "扫描时正文版本一致" });
     if (this.structureStale) freshness.createSpan({ cls: "moxu-soft-warning", text: "属性或关系已变化 · 结构待重扫" });
     if (session && this.scanning) freshness.createSpan({ cls: "moxu-muted moxu-previous-scan", text: "正在生成新结果；当前显示上次扫描" });
     else if (previousOnFatal) freshness.createSpan({ cls: "moxu-soft-warning moxu-previous-scan", text: "上次扫描仅供只读参考；重新扫描成功前不能新增忽略" });
@@ -398,7 +413,13 @@ export class ChecksController {
     if (this.scanning) {
       const stop = actions.createEl("button", { cls: "moxu-button", text: this.stopRequested ? "正在停止…" : "停止" });
       stop.disabled = this.stopRequested;
-      stop.addEventListener("click", () => { this.stopRequested = true; stop.textContent = "正在停止…"; });
+      stop.addEventListener("click", () => {
+        if (this.stopRequested || !this.scanning) return;
+        this.stopRequested = true;
+        // 只中止本代次；协调器立即释放新扫描资格，迟到的旧 I/O 由代次丢弃。
+        this.scanAbort?.abort();
+        this.paint();
+      });
     } else if (session && !this.fatalError) {
       const pending = session.coverage.pendingChapterPaths.length;
       const failed = session.coverage.failedChapterPaths.length;
@@ -493,7 +514,7 @@ export class ChecksController {
     if (!session) return false;
     const paths = session.scope === "current-chapter"
       ? [session.currentChapterPath].filter((path): path is string => !!path)
-      : [...session.fresh.snapshot.chapters.map((chapter) => chapter.path)];
+      : session.plannedChapterPaths;
     return paths.length > 0 && paths.every((path) => session.chapters.get(path)?.settled.has(rule));
   }
 
@@ -847,8 +868,20 @@ export class ChecksController {
       return;
     }
     const scope: ScanScope = this.onlyChapter ? "current-chapter" : "project";
+    const projectChapterPaths = ctx.snapshot.chapters.map((chapter) => chapter.path);
+    const declaredChapterPaths = scope === "current-chapter"
+      ? [currentPath].filter((path): path is string => !!path)
+      : projectChapterPaths;
     const generation = ++this.requestGeneration;
     const contextKey = this.contextKey();
+    const existingSession = this.session;
+    const previous = mode === "full" ? undefined : existingSession;
+    // 重试整体 fatal 时暂时解除旧警告；若用户停止且没有得到新结果，必须恢复只读门禁。
+    const previousFatal = existingSession && this.fatalError && this.fatalContextKey === contextKey
+      ? { message: this.fatalError, detail: this.fatalDetail, contextKey: this.fatalContextKey }
+      : undefined;
+    const abort = new AbortController();
+    this.scanAbort = abort;
     this.activeContextKey = contextKey;
     this.scanning = true;
     this.stopRequested = false;
@@ -859,11 +892,18 @@ export class ChecksController {
     this.progress = { done: 0, total: this.onlyChapter ? 1 : ctx.snapshot.chapters.length };
     this.paint();
 
+    let words: string[] = [];
+    // 若词表读取阶段被停止，敏感词也必须保持未完成；不能从声明范围中消失。
+    let enabledRules: Rule[] = [
+      ...(this.textEnabled ? ["proofread" as const] : []),
+      ...(this.textEnabled && this.frequencyRules.size ? ["frequency" as const] : []),
+      ...(this.mentionEnabled ? ["mentions" as const] : []),
+      ...(this.sensitiveEnabled ? ["sensitive" as const] : []),
+    ];
     try {
-      let words: string[] = [];
       let vocabularyFailure: ScanFailure | undefined;
       if (this.sensitiveEnabled) {
-        const load = await this.plugin.loadSensitiveList();
+        const load = await raceWithAbort(Promise.resolve(this.plugin.loadSensitiveList()), abort.signal);
         if (generation !== this.requestGeneration || this.activeContextKey !== contextKey) return;
         if (!load || load.status !== "ok" || !load.list.words.length) {
           vocabularyFailure = {
@@ -873,21 +913,23 @@ export class ChecksController {
           };
         } else words = load.list.words;
       }
-      const enabledRules: Rule[] = [
+      enabledRules = [
         ...(this.textEnabled ? ["proofread" as const] : []),
         ...(this.textEnabled && this.frequencyRules.size ? ["frequency" as const] : []),
         ...(this.mentionEnabled ? ["mentions" as const] : []),
         ...(this.sensitiveEnabled && words.length ? ["sensitive" as const] : []),
       ];
-      const fresh = await this.plugin.freshScan.scan({
+      const fresh = await raceWithAbort(this.plugin.freshScan.scan({
         project,
         scope,
         currentChapterPath: currentPath,
         enabledRules,
-        projectChapterPaths: ctx.snapshot.chapters.map((chapter) => chapter.path),
+        projectChapterPaths,
         failures: vocabularyFailure ? [vocabularyFailure] : [],
-      });
+        signal: abort.signal,
+      }), abort.signal);
       if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.plugin.currentProject?.path !== project.path) return;
+      if (abort.signal.aborted) throw new ScanCancelledError();
       const activeContext = this.context;
       if (!activeContext || this.contextKey() !== contextKey) {
         this.invalidateForContextChange("范围或规则已变化，请重新扫描；旧结果不会冒充新范围。");
@@ -901,7 +943,7 @@ export class ChecksController {
       }
       activeContext.issues = activeContext.reloadIssues();
 
-      const previous = mode === "full" ? undefined : this.session;
+      if (abort.signal.aborted) throw new ScanCancelledError();
       const previousCoverage = previous?.coverage;
       const changedSincePrevious = new Set(previous
         ? fresh.chapters.filter((chapter) => previous.versions.get(chapter.path)?.rawSha256 !== chapterRawVersion(chapter).rawSha256).map((chapter) => chapter.path)
@@ -952,7 +994,7 @@ export class ChecksController {
       this.progress = { done, total: scope === "current-chapter" ? 1 : fresh.snapshot.chapters.length };
       for (const chapter of fresh.chapters) {
         if (!targets.has(chapter.path)) continue;
-        if (this.stopRequested) break;
+        if (abort.signal.aborted) break;
         if (chapter.readError || chapter.parseError) {
           const message = chapter.readError ?? chapter.parseError ?? "章节无法读取";
           addFailure({ path: chapter.path, code: chapter.readError ? "read-error" : "parse-error", message, retryable: true });
@@ -1013,18 +1055,20 @@ export class ChecksController {
       }
 
       if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
-      const stopped = this.stopRequested;
       const coverage = FreshScanCoordinator.withRuleProgress(
         fresh,
-        { project, scope, currentChapterPath: currentPath, enabledRules, projectChapterPaths: fresh.snapshot.chapters.map((chapter) => chapter.path) },
+        { project, scope, currentChapterPath: currentPath, enabledRules, projectChapterPaths },
         [...states.values()],
         failures,
       );
+      // 停止恰好落在末章完成之后时，真实覆盖仍是 complete；不能 retroactively 标成停止。
+      const stopped = abort.signal.aborted && coverage.status !== "complete";
       const structureSignature = fresh.snapshot.chapters.map((chapter) => `${chapter.path}:${chapter.metadataSha256 ?? chapter.mtime}`).join("|");
       this.session = {
         projectPath: project.path, scope, currentChapterPath: currentPath, contextKey, enabledRules,
         frequencyRules: [...this.frequencyRules], sensitiveWords: words,
-        fresh, chapters: chapterMap, versions, structureSignature, coverage,
+        fresh, plannedChapterPaths: fresh.snapshot.chapters.map((chapter) => chapter.path),
+        chapters: chapterMap, versions, structureSignature, coverage,
         scannedAt: new Date().toISOString(), stopped, failures,
       };
       this.stalePaths.clear();
@@ -1032,9 +1076,51 @@ export class ChecksController {
       this.textShown = this.mentionShown = this.sensitiveShown = RENDER_BATCH;
       this.scanNotice = stopped
         ? "扫描已停止；已完成部分保留，未完成范围可继续。"
-        : mode === "full" ? "新扫描结果已替换上次结果。" : "已仅继续缺失或失败范围；已完成且版本未变的章节未重新计算。";
+        : abort.signal.aborted && coverage.status === "complete"
+          ? "停止到达时全部章节已完成；本次结果覆盖完整。"
+          : mode === "full" ? "新扫描结果已替换上次结果。" : "已仅继续缺失或失败范围；已完成且版本未变的章节未重新计算。";
     } catch (error) {
       if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
+      if (error instanceof ScanCancelledError || abort.signal.aborted) {
+        // 已经进入章节循环的停止会在上方正常落盘；这里只处理新快照尚未返回
+        // 就中止的情况。没有上次结果时建立全 pending 会话，绝不伪造 0 命中。
+        if (!existingSession) {
+          const states = declaredChapterPaths.map((path) => ({
+            path,
+            title: ctx.snapshot.chapters.find((chapter) => chapter.path === path)?.title ?? pathTitle(ctx.snapshot, path),
+            status: "pending" as const,
+            completedRules: [] as string[],
+            exhaustedRules: [] as string[],
+          }));
+          const coverage = summarizeScanCoverage({
+            scope,
+            chapters: states,
+            enabledRules,
+            projectChapterPaths,
+          });
+          this.session = {
+            projectPath: project.path, scope, currentChapterPath: currentPath, contextKey, enabledRules,
+            frequencyRules: [...this.frequencyRules], sensitiveWords: words,
+            plannedChapterPaths: declaredChapterPaths,
+            chapters: new Map(), versions: new Map(), structureSignature: "",
+            coverage, scannedAt: new Date().toISOString(), stopped: true, failures: [],
+          };
+          this.scanNotice = "扫描已停止；尚未读取新正文，全部章节保留为未完成，可继续扫描。";
+        } else if (this.session === existingSession) {
+          if (existingSession.coverage.pendingChapterPaths.length || existingSession.coverage.failedChapterPaths.length) {
+            existingSession.stopped = true;
+          }
+          if (previousFatal) {
+            this.fatalError = previousFatal.message;
+            this.fatalDetail = previousFatal.detail;
+            this.fatalContextKey = previousFatal.contextKey;
+          }
+          this.scanNotice = existingSession.coverage.status === "complete"
+            ? "已停止本次重新扫描；上次完整结果保留，可随时重新扫描。"
+            : "扫描已停止；上次部分结果保留，未完成范围可继续扫描。";
+        }
+        return;
+      }
       const message = error instanceof Error ? error.message : String(error);
       this.fatalError = `本次扫描整体不可用；失败章节不计为 0 命中，也不能据此判断没有问题。${message}`;
       this.fatalDetail = "请检查 vault 读取状态后重新扫描；失败不会写成 0 命中或 0 违规。";
@@ -1045,8 +1131,10 @@ export class ChecksController {
     } finally {
       if (generation === this.requestGeneration && this.activeContextKey === contextKey) {
         this.scanning = false;
+        this.stopRequested = false;
         this.progress = undefined;
         this.activeContextKey = undefined;
+        if (this.scanAbort === abort) this.scanAbort = undefined;
         this.paint();
       } else if (!this.scanning && this.root?.isConnected) {
         // 失效请求结束后刷新按钮的“协调器仍忙”禁用态；不会写旧 session。

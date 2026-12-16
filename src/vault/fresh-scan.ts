@@ -11,7 +11,7 @@ import type { ScanChapterCoverage, ScanCoverage, ScanFailure, ScanScope } from "
 import { summarizeScanCoverage } from "../domain/scan-result-page";
 
 export interface FreshScanHost {
-  loadSnapshot(project: ProjectRecord, includeBodies: boolean, freshReads: boolean): Promise<VaultSnapshot>;
+  loadSnapshot(project: ProjectRecord, includeBodies: boolean, freshReads: boolean, signal?: AbortSignal): Promise<VaultSnapshot>;
 }
 
 export interface FreshScanOptions {
@@ -22,6 +22,36 @@ export interface FreshScanOptions {
   projectChapterPaths?: readonly string[];
   /** 词表读取失败等全局规则故障；敏感词不应被计为“已完成 0 命中”。 */
   failures?: readonly ScanFailure[];
+  /** 停止或切换上下文；只放弃本次等待，不中断已经发出的宿主读取。 */
+  signal?: AbortSignal;
+}
+
+/** 取消不是读取失败；调用方据此保留 partial，而不是显示 fatal。 */
+export class ScanCancelledError extends Error {
+  constructor() {
+    super("扫描已停止；尚未读取的章节保持未完成。");
+    this.name = "ScanCancelledError";
+  }
+}
+
+function throwIfAborted(signal: AbortSignal | undefined): void {
+  if (signal?.aborted) throw new ScanCancelledError();
+}
+
+/** 让调用方无需等待不可中断的 vault I/O；底层 Promise 迟到后由代次丢弃。 */
+export async function raceWithAbort<T>(work: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+  if (!signal) return work;
+  throwIfAborted(signal);
+  let onAbort: (() => void) | undefined;
+  const aborted = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(new ScanCancelledError());
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    return await Promise.race([work, aborted]);
+  } finally {
+    if (onAbort) signal.removeEventListener("abort", onAbort);
+  }
 }
 
 export interface FreshScanResult {
@@ -41,16 +71,31 @@ export class FreshScanCoordinator {
 
   async scan(options: FreshScanOptions): Promise<FreshScanResult> {
     if (this.inFlight) throw new Error("已有扫描正在进行，请等待完成或取消后再试。");
-    const run = this.perform(options).finally(() => { this.inFlight = undefined; });
+    throwIfAborted(options.signal);
+    let run: Promise<FreshScanResult> | undefined;
+    // abort 同步释放资格，使用户无需等不可中断的底层 I/O 才能重新扫描。
+    const release = () => { if (run && this.inFlight === run) this.inFlight = undefined; };
+    options.signal?.addEventListener("abort", release, { once: true });
+    run = this.perform(options).finally(() => {
+      options.signal?.removeEventListener("abort", release);
+      // 旧 I/O 可能在新扫描开始后才 settle，不能清掉新代次的 inFlight。
+      release();
+    });
     this.inFlight = run;
+    // 极端情况下宿主在 perform 同步段就中止；赋值后再释放一次。
+    if (options.signal?.aborted) release();
     return run;
   }
 
   private async perform(options: FreshScanOptions): Promise<FreshScanResult> {
     let snapshot: VaultSnapshot;
     try {
-      snapshot = await this.repo.loadSnapshot(options.project, true, true);
+      throwIfAborted(options.signal);
+      const loading = Promise.resolve(this.repo.loadSnapshot(options.project, true, true, options.signal));
+      snapshot = await raceWithAbort(loading, options.signal);
+      throwIfAborted(options.signal);
     } catch (error) {
+      if (error instanceof ScanCancelledError || options.signal?.aborted) throw new ScanCancelledError();
       const failure: ScanFailure = {
         code: "scan-error", message: error instanceof Error ? error.message : String(error), retryable: true,
       };

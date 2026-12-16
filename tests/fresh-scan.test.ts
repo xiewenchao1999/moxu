@@ -66,6 +66,37 @@ describe("FR-28 新鲜扫描协调器", () => {
     expect(result.coverage.failures.some((failure) => failure.message.includes("没有活动章"))).toBe(true);
   });
 
+  it("中止立即释放扫描资格；旧 I/O 迟到不会清掉或覆盖新代次", async () => {
+    let resolveOld!: (value: VaultSnapshot) => void;
+    let resolveNew!: (value: VaultSnapshot) => void;
+    const oldPromise = new Promise<VaultSnapshot>((resolve) => { resolveOld = resolve; });
+    const newPromise = new Promise<VaultSnapshot>((resolve) => { resolveNew = resolve; });
+    let calls = 0;
+    const coordinator = new FreshScanCoordinator({
+      loadSnapshot: () => {
+        calls++;
+        return calls === 1 ? oldPromise : newPromise;
+      },
+    });
+    const oldAbort = new AbortController();
+    const oldScan = coordinator.scan({ project, scope: "project", enabledRules: ["proofread"], signal: oldAbort.signal });
+    oldAbort.abort();
+    await expect(oldScan).rejects.toMatchObject({ name: "ScanCancelledError" });
+    expect(coordinator.scanning).toBe(false);
+
+    const newAbort = new AbortController();
+    const newScan = coordinator.scan({ project, scope: "project", enabledRules: ["proofread"], signal: newAbort.signal });
+    expect(coordinator.scanning).toBe(true);
+    resolveOld(snapshot([chapter("old.md", "旧读取")]));
+    await Promise.resolve();
+    expect(coordinator.scanning).toBe(true);
+
+    resolveNew(snapshot([chapter("new.md", "新读取")]));
+    const result = await newScan;
+    expect(result.chapters.map((item) => item.path)).toEqual(["new.md"]);
+    expect(coordinator.scanning).toBe(false);
+  });
+
   it("扫描结果只在内存，不提供任何持久化键", () => {
     const result: Partial<FreshScanResult> = {};
     expect("scanResults" in result).toBe(false);
