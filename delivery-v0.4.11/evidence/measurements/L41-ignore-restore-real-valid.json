@@ -1,0 +1,23 @@
+{
+  "info": [
+    {
+      "text": "文本当前筛选 0 · 总命中 1已忽略 1",
+      "open": true,
+      "buttons": []
+    },
+    {
+      "text": "已忽略 · 文本校对1独立于已加载扫描页",
+      "open": false,
+      "buttons": [
+        "恢复",
+        "打开章节",
+        "清除全部文本校对忽略（1）"
+      ]
+    }
+  ],
+  "clicked": true,
+  "afterKeys": [],
+  "remainingDetails": [
+    "文本当前筛选 1 · 总命中 1已忽略 0"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "entered": {
+    "active": true,
+    "w": 0,
+    "header": "none",
+    "tabs": "none",
+    "footer": "none",
+    "exit": "退出写作模式 · Esc",
+    "focus": "第1章第1段：人物001人物002走过长街，查询变化记录与旧册线索。这是用于引用和核对的合成正文。第",
+    "activeLeaf": "markdown"
+  },
+  "exited": {
+    "active": false,
+    "w": 0,
+    "header": "block",
+    "tabs": "flex",
+    "focus": "第1章第1段：人物001人物002走过长街，查询变化记录与旧册线索。这是用于引用和核对的合成正文。第"
+  }
+}

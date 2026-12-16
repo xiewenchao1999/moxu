@@ -1,0 +1,119 @@
+{
+  "before": {
+    "scroll": 450,
+    "map": 450,
+    "signature": "{\"context\":\"{\\\"project\\\":\\\"雾港/雾港.md\\\",\\\"scope\\\":\\\"project\\\",\\\"chapter\\\":\\\"\\\",\\\"text\\\":true,\\\"frequency\\\":[],\\\"mentions\\\":true,\\\"sensitive\\\":false,\\\"vocabulary\\\":\\\"\\\"}\",\"session\":{\"contextKey\":\"{\\\"project\\\":\\\"雾港/雾港.md\\\",\\\"scope\\\":\\\"project\\\",\\\"chapter\\\":\\\"\\\",\\\"text\\\":true,\\\"frequency\\\":[],\\\"mentions\\\":true,\\\"sensitive\\\":false,\\\"vocabulary\\\":\\\"\\\"}\",\"scannedAt\":\"2026-12-16T17:54:49.708Z\",\"scope\":\"project\",\"paths\":[\"雾港/正文/第2章 空白的一页.md\",\"雾港/正文/第1章 雨夜归港.md\",\"雾港/正文/第10章 潮声之外.md\"],\"coverage\":\"complete\"},\"textShown\":200,\"mentionShown\":200,\"sensitiveShown\":200,\"entityFilter\":\"\",\"onlyUnignored\":true}",
+    "openGroups": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "chapter": "雾港/正文/第1章 雨夜归港.md",
+    "only": false,
+    "shown": 200,
+    "first": "DIV"
+  },
+  "opened": {
+    "file": "雾港/正文/第2章 空白的一页.md",
+    "active": "markdown",
+    "map": 450,
+    "chapter": "雾港/正文/第1章 雨夜归港.md",
+    "sameSig": true,
+    "nav": true
+  },
+  "targetFocus": "check-mention:雾港/地点/灯塔.md\u0000雾港/正文/第2章 空白的一页.md\u000020\u00001\u0000灯塔",
+  "samples": [
+    {
+      "ms": 0,
+      "scroll": 450,
+      "map": 450,
+      "focus": "BODY",
+      "focusMatched": false,
+      "body": true,
+      "chapter": "雾港/正文/第1章 雨夜归港.md",
+      "only": false,
+      "shown": 200,
+      "sameSig": true,
+      "openGroups": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "nav": true
+    },
+    {
+      "ms": 30,
+      "scroll": 450,
+      "map": 450,
+      "focus": "BODY",
+      "focusMatched": false,
+      "body": true,
+      "chapter": "雾港/正文/第1章 雨夜归港.md",
+      "only": false,
+      "shown": 200,
+      "sameSig": true,
+      "openGroups": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "nav": true
+    },
+    {
+      "ms": 120,
+      "scroll": 450,
+      "map": 450,
+      "focus": "BODY",
+      "focusMatched": false,
+      "body": true,
+      "chapter": "雾港/正文/第1章 雨夜归港.md",
+      "only": false,
+      "shown": 200,
+      "sameSig": true,
+      "openGroups": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "nav": true
+    },
+    {
+      "ms": 800,
+      "scroll": 450,
+      "map": 450,
+      "focus": "BODY",
+      "focusMatched": false,
+      "body": true,
+      "chapter": "雾港/正文/第1章 雨夜归港.md",
+      "only": false,
+      "shown": 200,
+      "sameSig": true,
+      "openGroups": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "nav": true
+    }
+  ]
+}

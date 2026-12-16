@@ -1,0 +1,19 @@
+{
+  "before": {
+    "scroll": 0,
+    "map": 400,
+    "title": "变化001"
+  },
+  "open": {
+    "modal": true,
+    "active": "INPUT"
+  },
+  "after": {
+    "active": "BUTTON",
+    "cls": "moxu-link moxu-change-title",
+    "text": "变化001",
+    "scroll": 0,
+    "map": 0,
+    "modal": false
+  }
+}

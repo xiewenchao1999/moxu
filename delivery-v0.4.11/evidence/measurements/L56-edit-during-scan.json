@@ -1,0 +1,14 @@
+{
+  "scanInProgress": true,
+  "inputResult": null,
+  "scanningAfter": false,
+  "sessionCoverage": {
+    "status": "complete",
+    "completed": 200,
+    "pending": 0,
+    "failed": 0
+  },
+  "readRecords": 800,
+  "startCalls": 1,
+  "note": "临时输入已恢复为扫描前编辑器值；是否落盘由 Obsidian 自动保存决定，需再核对磁盘哈希。"
+}

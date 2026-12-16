@@ -1,0 +1,73 @@
+{
+  "before": {
+    "query": "林澈",
+    "status": "actual",
+    "shown": 50,
+    "cards": 2,
+    "scroll": 200,
+    "map": 200,
+    "first": "雾港/变化/阿照交出值守记录.md"
+  },
+  "opened": {
+    "file": "雾港/正文/第2章 空白的一页.md",
+    "leafW": 0,
+    "scroll": 0,
+    "map": 200,
+    "nav": {
+      "key": "main:threads:changes",
+      "target": "雾港/正文/第2章 空白的一页.md",
+      "armed": true
+    },
+    "active": "DIV"
+  },
+  "samples": [
+    {
+      "ms": 0,
+      "scroll": 200,
+      "map": 200,
+      "focus": "BODY",
+      "query": "林澈",
+      "status": "actual",
+      "shown": 50,
+      "cards": 2,
+      "first": "雾港/变化/阿照交出值守记录.md",
+      "sub": "changes"
+    },
+    {
+      "ms": 30,
+      "scroll": 200,
+      "map": 200,
+      "focus": "BODY",
+      "query": "林澈",
+      "status": "actual",
+      "shown": 50,
+      "cards": 2,
+      "first": "雾港/变化/阿照交出值守记录.md",
+      "sub": "changes"
+    },
+    {
+      "ms": 120,
+      "scroll": 200,
+      "map": 200,
+      "focus": "BODY",
+      "query": "林澈",
+      "status": "actual",
+      "shown": 50,
+      "cards": 2,
+      "first": "雾港/变化/阿照交出值守记录.md",
+      "sub": "changes"
+    },
+    {
+      "ms": 800,
+      "scroll": 200,
+      "map": 200,
+      "focus": "BODY",
+      "query": "林澈",
+      "status": "actual",
+      "shown": 50,
+      "cards": 2,
+      "first": "雾港/变化/阿照交出值守记录.md",
+      "sub": "changes"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "stale": [
+    "性能/正文/第82章.md"
+  ],
+  "staleRows": 30,
+  "row": "第 16 行 · 物001]]人物002走过长街，查询变化记录与旧册线索。这是\n打开章节",
+  "button": "打开章节",
+  "opened": {
+    "activeType": "markdown",
+    "file": "性能/正文/第82章.md",
+    "cursor": {
+      "line": 13,
+      "ch": 0
+    },
+    "lineText": "# 第82章"
+  },
+  "expectedNoJumpToOldLine": true
+}

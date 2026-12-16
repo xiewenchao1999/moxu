@@ -1,0 +1,64 @@
+{
+  "beforeRetry": {
+    "coverage": {
+      "status": "partial",
+      "completed": 199,
+      "failed": 1,
+      "pending": 0,
+      "failures": [
+        {
+          "path": "性能/正文/第77章.md",
+          "code": "read-error",
+          "message": "测试注入：第77章一次性读取失败",
+          "retryable": true
+        },
+        {
+          "path": "性能/正文/第77章.md",
+          "code": "read-error",
+          "message": "测试注入：第77章一次性读取失败",
+          "retryable": true
+        }
+      ]
+    },
+    "retryButton": true,
+    "countLines": [
+      "已取得 1 条 · 当前可见 1 条；未完成章节/规则的总数尚不可知 · 已显示 L=1 条 · 剩余 0 条",
+      "已取得 5970 条 · 当前可见 5970 条；未完成章节/规则的总数尚不可知 · 已显示 L=200 条 · 剩余 5770 条"
+    ]
+  },
+  "afterRetry": {
+    "coverage": {
+      "status": "complete",
+      "completed": 200,
+      "failed": 0,
+      "pending": 0
+    },
+    "retainedObjects": 199,
+    "totalBefore": 199,
+    "totalAfter": 200
+  },
+  "stopping": {
+    "scanning": true,
+    "stopVisible": true,
+    "progress": {
+      "done": 11,
+      "total": 200,
+      "currentTitle": "第90章"
+    }
+  },
+  "stopped": {
+    "coverage": {
+      "status": "partial",
+      "completed": 11,
+      "pending": 189,
+      "failed": 0
+    },
+    "stopped": true,
+    "countLines": [
+      "已取得 0 条 · 当前可见 0 条；未完成章节/规则的总数尚不可知 · 已显示 L=0 条 · 剩余 0 条",
+      "已取得 330 条 · 当前可见 330 条；未完成章节/规则的总数尚不可知 · 已显示 L=200 条 · 剩余 130 条"
+    ],
+    "unknownTotalText": true,
+    "continueButton": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) obsidian/1.15.1 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36",
+  "platform": "Linux x86_64",
+  "screen": {
+    "w": 1364,
+    "h": 1024,
+    "availW": 1364,
+    "availH": 962
+  },
+  "active": "性能/性能.md"
+}

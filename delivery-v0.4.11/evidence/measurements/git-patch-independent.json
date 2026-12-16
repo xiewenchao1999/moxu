@@ -1,0 +1,722 @@
+{
+  "schemaVersion": "moxu-v0.4.11-independent-git-verification/v1",
+  "generatedAtUtc": "2026-12-16T18:07:45.454Z",
+  "verifier": "independent Git verification task",
+  "release": "v0.4.11",
+  "paths": {
+    "deliveryDirectory": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11",
+    "buildSourceDirectory": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11",
+    "temporaryRoot": "/tmp/moxu-v0411-git-verify.HF4Fpc",
+    "clone": "/tmp/moxu-v0411-git-verify.HF4Fpc/bundle-clone"
+  },
+  "expected": {
+    "head": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb",
+    "tree": "36011cfa968c9327326f70a782be3262d266e76401b98826fc05031e02089177",
+    "branches": [
+      "v0.4.11-fix"
+    ],
+    "baselines": {
+      "changes": "954e91cdc28c67aa315bab186a2b20b583d51678dd5b1b9c0ecf000f83222bd2",
+      "v0411": "a6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14"
+    }
+  },
+  "environment": {
+    "gitVersion": "2.47.3",
+    "nodeVersion": "v22.23.4",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "summary": {
+    "overall": "PASS",
+    "coreVerificationPassed": true,
+    "patchReplayPassed": {
+      "changes": true,
+      "v0411": true
+    },
+    "bundlePassed": true,
+    "versionsPassed": true,
+    "artifactsPassed": true,
+    "deliveryDirectoryStandaloneSha256SumsPassed": false,
+    "coreFailureCount": 0,
+    "failures": [],
+    "warnings": [],
+    "deliveryLayoutObservation": {
+      "id": "evidence-directory-and-build-source-have-distinct-roles",
+      "severity": "informational",
+      "message": "交付证据目录保留 SHA256SUMS 与验收材料，但未复制 6 个发布实体；本次按任务指定从构建源读取，全部存在且 SHA-256 匹配。该事实不判定为发布核验失败，也不要求改变既定目录分工。",
+      "filesAbsentFromEvidenceDirectory": [
+        "changes.patch",
+        "v0.4.11.patch",
+        "v0.4.11.bundle",
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    }
+  },
+  "inputVerification": {
+    "sourceSha256Sums": {
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS.txt"
+      ],
+      "exitCode": 0,
+      "stdout": "changes.patch: OK\nv0.4.11.patch: OK\nv0.4.11.bundle: OK\nmain.js: OK\nmanifest.json: OK\nstyles.css: OK\n修复说明.md: OK\n提交SHA记录.md: OK",
+      "stderr": ""
+    },
+    "deliverySha256Sums": {
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS.txt"
+      ],
+      "exitCode": 1,
+      "stdout": "changes.patch: FAILED open or read\nv0.4.11.patch: FAILED open or read\nv0.4.11.bundle: FAILED open or read\nmain.js: FAILED open or read\nmanifest.json: FAILED open or read\nstyles.css: FAILED open or read\n修复说明.md: OK\n提交SHA记录.md: OK",
+      "stderr": "sha256sum: changes.patch: 没有那个文件或目录\nsha256sum: v0.4.11.patch: 没有那个文件或目录\nsha256sum: v0.4.11.bundle: 没有那个文件或目录\nsha256sum: main.js: 没有那个文件或目录\nsha256sum: manifest.json: 没有那个文件或目录\nsha256sum: styles.css: 没有那个文件或目录\nsha256sum: WARNING: 6 listed files could not be read"
+    },
+    "files": [
+      {
+        "name": "changes.patch",
+        "expectedSha256": "0e5472a7dc9cd9efe1cea0938a21e5868d5d021def4b7f59825160920dc5a52a",
+        "source": {
+          "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/changes.patch",
+          "relativeToBuildSource": "changes.patch",
+          "exists": true,
+          "sizeBytes": 3371100,
+          "sha256": "0e5472a7dc9cd9efe1cea0938a21e5868d5d021def4b7f59825160920dc5a52a"
+        },
+        "sourceMatches": true,
+        "delivery": {
+          "path": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/changes.patch",
+          "exists": false
+        },
+        "deliveryPresent": false,
+        "deliveryMatches": false
+      },
+      {
+        "name": "v0.4.11.patch",
+        "expectedSha256": "1f02a3268d48e13e2e185db276f1898e4d5ecb15ceaec7762c5b8d4f48275961",
+        "source": {
+          "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/v0.4.11.patch",
+          "relativeToBuildSource": "v0.4.11.patch",
+          "exists": true,
+          "sizeBytes": 2801654,
+          "sha256": "1f02a3268d48e13e2e185db276f1898e4d5ecb15ceaec7762c5b8d4f48275961"
+        },
+        "sourceMatches": true,
+        "delivery": {
+          "path": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/v0.4.11.patch",
+          "exists": false
+        },
+        "deliveryPresent": false,
+        "deliveryMatches": false
+      },
+      {
+        "name": "v0.4.11.bundle",
+        "expectedSha256": "f7e8e71d4c46c382b900e0d2c6b00ebb2f0590ac146760fbfed9245c2063000e",
+        "source": {
+          "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/v0.4.11.bundle",
+          "relativeToBuildSource": "v0.4.11.bundle",
+          "exists": true,
+          "sizeBytes": 7504802,
+          "sha256": "f7e8e71d4c46c382b900e0d2c6b00ebb2f0590ac146760fbfed9245c2063000e"
+        },
+        "sourceMatches": true,
+        "delivery": {
+          "path": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/v0.4.11.bundle",
+          "exists": false
+        },
+        "deliveryPresent": false,
+        "deliveryMatches": false
+      },
+      {
+        "name": "main.js",
+        "expectedSha256": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f",
+        "source": {
+          "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/main.js",
+          "relativeToBuildSource": "main.js",
+          "exists": true,
+          "sizeBytes": 705697,
+          "sha256": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f"
+        },
+        "sourceMatches": true,
+        "delivery": {
+          "path": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/main.js",
+          "exists": false
+        },
+        "deliveryPresent": false,
+        "deliveryMatches": false
+      },
+      {
+        "name": "manifest.json",
+        "expectedSha256": "47a50523e131d6c1e10ac0ff2a5443c9dd67ae140247a18482048a8df39db283",
+        "source": {
+          "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/manifest.json",
+          "relativeToBuildSource": "manifest.json",
+          "exists": true,
+          "sizeBytes": 335,
+          "sha256": "47a50523e131d6c1e10ac0ff2a5443c9dd67ae140247a18482048a8df39db283"
+        },
+        "sourceMatches": true,
+        "delivery": {
+          "path": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/manifest.json",
+          "exists": false
+        },
+        "deliveryPresent": false,
+        "deliveryMatches": false
+      },
+      {
+        "name": "styles.css",
+        "expectedSha256": "8f1eb398c40aa475f904fb9ef3d23b51fd4f81bac9bab95184f48cc15feb0668",
+        "source": {
+          "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/styles.css",
+          "relativeToBuildSource": "styles.css",
+          "exists": true,
+          "sizeBytes": 172733,
+          "sha256": "8f1eb398c40aa475f904fb9ef3d23b51fd4f81bac9bab95184f48cc15feb0668"
+        },
+        "sourceMatches": true,
+        "delivery": {
+          "path": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/styles.css",
+          "exists": false
+        },
+        "deliveryPresent": false,
+        "deliveryMatches": false
+      },
+      {
+        "name": "修复说明.md",
+        "expectedSha256": "7a30f93476c77b535842041ce128d1d00135eb333848de7d23842f78a6bf3a3f",
+        "source": {
+          "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/修复说明.md",
+          "relativeToBuildSource": "修复说明.md",
+          "exists": true,
+          "sizeBytes": 7167,
+          "sha256": "7a30f93476c77b535842041ce128d1d00135eb333848de7d23842f78a6bf3a3f"
+        },
+        "sourceMatches": true,
+        "delivery": {
+          "path": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/修复说明.md",
+          "exists": true,
+          "sizeBytes": 7167,
+          "sha256": "7a30f93476c77b535842041ce128d1d00135eb333848de7d23842f78a6bf3a3f"
+        },
+        "deliveryPresent": true,
+        "deliveryMatches": true
+      },
+      {
+        "name": "提交SHA记录.md",
+        "expectedSha256": "813461c405e4534d432208f19dcce0c1329f637533325818a92c2a2d9c4e548a",
+        "source": {
+          "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/提交SHA记录.md",
+          "relativeToBuildSource": "提交SHA记录.md",
+          "exists": true,
+          "sizeBytes": 3655,
+          "sha256": "813461c405e4534d432208f19dcce0c1329f637533325818a92c2a2d9c4e548a"
+        },
+        "sourceMatches": true,
+        "delivery": {
+          "path": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/提交SHA记录.md",
+          "exists": true,
+          "sizeBytes": 3655,
+          "sha256": "813461c405e4534d432208f19dcce0c1329f637533325818a92c2a2d9c4e548a"
+        },
+        "deliveryPresent": true,
+        "deliveryMatches": true
+      }
+    ]
+  },
+  "patches": {
+    "changes": {
+      "patch": {
+        "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/changes.patch",
+        "relativeToBuildSource": "changes.patch",
+        "exists": true,
+        "sizeBytes": 3371100,
+        "sha256": "0e5472a7dc9cd9efe1cea0938a21e5868d5d021def4b7f59825160920dc5a52a"
+      },
+      "baseline": "954e91cdc28c67aa315bab186a2b20b583d51678dd5b1b9c0ecf000f83222bd2",
+      "baselineCommitTree": "0adbb306ef806c41acfdf43dc2c584c3f39d342d21a0ed67130128c32785903e",
+      "worktree": "/tmp/moxu-v0411-git-verify.HF4Fpc/changes-wt",
+      "detachedHead": "954e91cdc28c67aa315bab186a2b20b583d51678dd5b1b9c0ecf000f83222bd2",
+      "steps": {
+        "worktreeAdd": 0,
+        "baselineStatusClean": true,
+        "applyCheck": 0,
+        "apply": 0,
+        "gitAddA": 0,
+        "writeTree": 0,
+        "diffCachedTarget": 0,
+        "finalWorktreeDiff": 0
+      },
+      "resultTree": "36011cfa968c9327326f70a782be3262d266e76401b98826fc05031e02089177",
+      "expectedTargetTree": "36011cfa968c9327326f70a782be3262d266e76401b98826fc05031e02089177",
+      "treeMatchesTarget": true,
+      "stagedTreeDiffersFromTarget": false,
+      "finalWorktreeClean": true,
+      "changedFilesVsBaseline": 62,
+      "changedPathsVsBaseline": [
+        ".gitignore",
+        "README.md",
+        "VALIDATION.md",
+        "example-vault/.obsidian/plugins/moxu-writing/main.js",
+        "example-vault/.obsidian/plugins/moxu-writing/manifest.json",
+        "example-vault/.obsidian/plugins/moxu-writing/styles.css",
+        "main.js",
+        "main.ts",
+        "manifest.json",
+        "package-lock.json",
+        "package.json",
+        "src/domain/change-search.ts",
+        "src/domain/changes.ts",
+        "src/domain/current-chapter-checks.ts",
+        "src/domain/ignore-recovery.ts",
+        "src/domain/mentions.ts",
+        "src/domain/reference-index.ts",
+        "src/domain/review-fingerprint.ts",
+        "src/domain/scan-result-page.ts",
+        "src/domain/scan-session.ts",
+        "src/domain/sensitive.ts",
+        "src/domain/text-frequency.ts",
+        "src/domain/types.ts",
+        "src/ui/checks-ui.ts",
+        "src/ui/draft-guard.ts",
+        "src/ui/focus.ts",
+        "src/ui/property-modal.ts",
+        "src/ui/reference-ui.ts",
+        "src/ui/review-ui.ts",
+        "src/ui/settings.ts",
+        "src/ui/view.ts",
+        "src/vault/fresh-scan.ts",
+        "src/vault/plugin-data-store.ts",
+        "src/vault/repository.ts",
+        "src/vault/review-receipt-store.ts",
+        "src/vault/review-service.ts",
+        "styles.css",
+        "tests/_obsidian-stub.ts",
+        "tests/current-chapter-checks.test.ts",
+        "tests/fresh-scan.test.ts",
+        "tests/performance-v040.test.ts",
+        "tests/plugin-data-store.test.ts",
+        "tests/reference-index.test.ts",
+        "tests/repository-scan.test.ts",
+        "tests/review-fingerprint.test.ts",
+        "tests/review-service.test.ts",
+        "tests/scan-result-page.test.ts",
+        "tests/v040-end-to-end.test.ts",
+        "tests/v040-reference-search-ui.test.ts",
+        "tests/v040-ui-integration.test.ts",
+        "tests/v041-defect-regressions.test.ts",
+        "tests/v0410-focus-batch.test.ts",
+        "tests/v0411-scroll-return.test.ts",
+        "tests/v042-defect-regressions.test.ts",
+        "tests/v043-defect-regressions.test.ts",
+        "tests/v044-design-regressions.test.ts",
+        "tests/v045-success-contrast.test.ts",
+        "tests/v046-adopt-plan.test.ts",
+        "tests/v047-regressions.test.ts",
+        "tests/v047-visual-regressions.test.ts",
+        "tests/v048-ui-regressions.test.ts",
+        "tests/v049-stop-cancel.test.ts"
+      ],
+      "shortstatVsBaseline": " 62 files changed, 17429 insertions(+), 1239 deletions(-)",
+      "passed": true,
+      "evidenceLog": "evidence/logs/git-patch-changes.log"
+    },
+    "v0411": {
+      "patch": {
+        "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/v0.4.11.patch",
+        "relativeToBuildSource": "v0.4.11.patch",
+        "exists": true,
+        "sizeBytes": 2801654,
+        "sha256": "1f02a3268d48e13e2e185db276f1898e4d5ecb15ceaec7762c5b8d4f48275961"
+      },
+      "baseline": "a6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14",
+      "baselineCommitTree": "d067b494e8be6ed278eff02b0211422f8b033e3e7b5894de06fd89228c1caa51",
+      "worktree": "/tmp/moxu-v0411-git-verify.HF4Fpc/v0411-wt",
+      "detachedHead": "a6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14",
+      "steps": {
+        "worktreeAdd": 0,
+        "baselineStatusClean": true,
+        "applyCheck": 0,
+        "apply": 0,
+        "gitAddA": 0,
+        "writeTree": 0,
+        "diffCachedTarget": 0,
+        "finalWorktreeDiff": 0
+      },
+      "resultTree": "36011cfa968c9327326f70a782be3262d266e76401b98826fc05031e02089177",
+      "expectedTargetTree": "36011cfa968c9327326f70a782be3262d266e76401b98826fc05031e02089177",
+      "treeMatchesTarget": true,
+      "stagedTreeDiffersFromTarget": false,
+      "finalWorktreeClean": true,
+      "changedFilesVsBaseline": 10,
+      "changedPathsVsBaseline": [
+        "example-vault/.obsidian/plugins/moxu-writing/main.js",
+        "example-vault/.obsidian/plugins/moxu-writing/manifest.json",
+        "main.js",
+        "manifest.json",
+        "package-lock.json",
+        "package.json",
+        "src/ui/checks-ui.ts",
+        "src/ui/reference-ui.ts",
+        "src/ui/view.ts",
+        "tests/v0411-scroll-return.test.ts"
+      ],
+      "shortstatVsBaseline": " 10 files changed, 1146 insertions(+), 271 deletions(-)",
+      "passed": true,
+      "evidenceLog": "evidence/logs/git-patch-v0411.log"
+    }
+  },
+  "bundle": {
+    "bundle": {
+      "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/v0.4.11.bundle",
+      "relativeToBuildSource": "v0.4.11.bundle",
+      "exists": true,
+      "sizeBytes": 7504802,
+      "sha256": "f7e8e71d4c46c382b900e0d2c6b00ebb2f0590ac146760fbfed9245c2063000e"
+    },
+    "verify": {
+      "exitCode": 0,
+      "stdout": "这个归档包中含有 7 个引用：\n4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298 refs/heads/main\n4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298 refs/heads/trae/agent-d0fbd74e89e116d9\nc8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb refs/heads/v0.4.11-fix\na6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14 refs/remotes/handoff/v0.4.10-fix\n4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298 refs/remotes/origin/HEAD\n4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298 refs/remotes/origin/main\nc8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb HEAD\n这个归档包记录一个完整历史。\n该归档包使用的哈希算法：sha256",
+      "stderr": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/v0.4.11.bundle 可以"
+    },
+    "advertisedRefs": [
+      {
+        "ref": "refs/heads/main",
+        "objectName": "4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298"
+      },
+      {
+        "ref": "refs/heads/trae/agent-d0fbd74e89e116d9",
+        "objectName": "4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298"
+      },
+      {
+        "ref": "refs/heads/v0.4.11-fix",
+        "objectName": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb"
+      },
+      {
+        "ref": "refs/remotes/handoff/v0.4.10-fix",
+        "objectName": "a6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14"
+      },
+      {
+        "ref": "refs/remotes/origin/HEAD",
+        "objectName": "4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298"
+      },
+      {
+        "ref": "refs/remotes/origin/main",
+        "objectName": "4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298"
+      },
+      {
+        "ref": "HEAD",
+        "objectName": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb"
+      }
+    ],
+    "clone": {
+      "path": "/tmp/moxu-v0411-git-verify.HF4Fpc/bundle-clone",
+      "exitCode": 0,
+      "head": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb",
+      "tree": "36011cfa968c9327326f70a782be3262d266e76401b98826fc05031e02089177",
+      "branch": "v0.4.11-fix",
+      "symbolicRef": null,
+      "detached": true,
+      "clean": true,
+      "statusPorcelain": "",
+      "shallow": false,
+      "objectFormat": "sha256",
+      "headCommitCount": 116,
+      "allRefsCommitCount": 116,
+      "rootCommits": [
+        "8492e0d9fa287e2213f0a3aa6c0aec792e09c215f7779e66c416d48f75b2d29f",
+        "e1b1fd8d4e61b03aa0bcac76b1522b25a5312dd4222e0e4a22c65b8cd7e9ef7a"
+      ],
+      "fsckFullStrictExit": 0,
+      "fsckStdout": "",
+      "fsckStderr": "",
+      "refs": [
+        {
+          "ref": "refs/heads/v0.4.11-fix",
+          "objectName": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb"
+        },
+        {
+          "ref": "refs/remotes/handoff/v0.4.10-fix",
+          "objectName": "a6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14"
+        },
+        {
+          "ref": "refs/remotes/origin/HEAD",
+          "objectName": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb"
+        },
+        {
+          "ref": "refs/remotes/origin/main",
+          "objectName": "4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298"
+        },
+        {
+          "ref": "refs/remotes/origin/trae/agent-d0fbd74e89e116d9",
+          "objectName": "4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298"
+        },
+        {
+          "ref": "refs/remotes/origin/v0.4.11-fix",
+          "objectName": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb"
+        }
+      ],
+      "remote": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/v0.4.11.bundle"
+    },
+    "expectedHeadMatches": true,
+    "expectedTreeMatches": true,
+    "expectedBranch": "v0.4.11-fix",
+    "expectedBranchMatches": true,
+    "targetRefs": [
+      "refs/heads/v0.4.11-fix",
+      "refs/remotes/origin/HEAD",
+      "refs/remotes/origin/v0.4.11-fix"
+    ],
+    "main": {
+      "ref": "refs/remotes/origin/main",
+      "objectName": "4ff6189d95bf390e9d99f1a6054618bb820c276681677986c7ebe8b0c2b28298"
+    },
+    "handoffV0410": {
+      "ref": "refs/remotes/handoff/v0.4.10-fix",
+      "objectName": "a6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14"
+    },
+    "baselineObjectsPresent": {
+      "changes": true,
+      "v0411": true
+    },
+    "commitsAheadOfBaseline": {
+      "changes": 45,
+      "v0411": 3
+    },
+    "baselineAncestorChecks": {
+      "changes": true,
+      "v0411": true
+    },
+    "v0411Commits": [
+      {
+        "sha": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb",
+        "tree": "36011cfa968c9327326f70a782be3262d266e76401b98826fc05031e02089177",
+        "parents": [
+          "5df078987355e2a784064f7aba984889b7aa1c60945c6a5213a5acadb06d554b"
+        ],
+        "subject": "fix(ui): 保证返回瞬间与后续采样的焦点连续"
+      },
+      {
+        "sha": "5df078987355e2a784064f7aba984889b7aa1c60945c6a5213a5acadb06d554b",
+        "tree": "18ad1828cdd4c7f5398a3ed30caf4fcae2442823e3ab4f097565c76c3dd9e7e4",
+        "parents": [
+          "71e5a2152616ff42021dbe8237fa6ef9b9071290b49c09e70dcf293bc1130c6f"
+        ],
+        "subject": "chore(release): 更新 v0.4.11 构建产物"
+      },
+      {
+        "sha": "71e5a2152616ff42021dbe8237fa6ef9b9071290b49c09e70dcf293bc1130c6f",
+        "tree": "94087dcd9ea037679e56f8000aff3d70918207f39eaf95ab5e8367ec088167ab",
+        "parents": [
+          "a6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14"
+        ],
+        "subject": "fix(ui): 恢复跨页来源导航的列表滚动现场 V0410-D01"
+      }
+    ],
+    "fullHistory": true,
+    "passed": true,
+    "evidenceLogs": [
+      "evidence/logs/git-patch-bundle.log",
+      "evidence/logs/git-patch-final-audit.log"
+    ]
+  },
+  "versions": {
+    "expected": "0.4.11",
+    "releaseManifest": {
+      "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/manifest.json",
+      "version": "0.4.11",
+      "id": "moxu-writing",
+      "minAppVersion": "1.15.0"
+    },
+    "targetManifest": {
+      "path": "manifest.json",
+      "version": "0.4.11",
+      "id": "moxu-writing",
+      "minAppVersion": "1.15.0"
+    },
+    "targetPackageJson": {
+      "path": "package.json",
+      "version": "0.4.11",
+      "name": "moxu-obsidian"
+    },
+    "targetPackageLock": {
+      "path": "package-lock.json",
+      "version": "0.4.11",
+      "rootPackagesVersion": "0.4.11",
+      "lockfileVersion": 3
+    },
+    "targetExampleVaultManifest": {
+      "path": "example-vault/.obsidian/plugins/moxu-writing/manifest.json",
+      "version": "0.4.11"
+    },
+    "packageJsonPresentInReleaseDirectory": false,
+    "packageLockPresentInReleaseDirectory": false,
+    "note": "发布目录未单独提供 package.json/package-lock.json；包版本核对取自目标 Git 提交，目标两个补丁均包含对应版本变更。",
+    "passed": true
+  },
+  "artifacts": [
+    {
+      "name": "main.js",
+      "expectedSha256FromSha256Sums": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f",
+      "release": {
+        "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/main.js",
+        "relativeToBuildSource": "main.js",
+        "exists": true,
+        "sizeBytes": 705697,
+        "sha256": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f"
+      },
+      "target": {
+        "path": "main.js",
+        "gitBlobId": "c7b781ca742ebef93228a94576a50511600b90ece0af14462da475086a12e6bf",
+        "sizeBytes": 705697,
+        "sha256": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f"
+      },
+      "exampleVaultTarget": {
+        "path": "example-vault/.obsidian/plugins/moxu-writing/main.js",
+        "gitBlobId": "c7b781ca742ebef93228a94576a50511600b90ece0af14462da475086a12e6bf",
+        "sizeBytes": 705697,
+        "sha256": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f"
+      },
+      "worktrees": {
+        "changes": {
+          "path": "/tmp/moxu-v0411-git-verify.HF4Fpc/changes-wt/main.js",
+          "sha256": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f",
+          "matchesRelease": true
+        },
+        "v0411": {
+          "path": "/tmp/moxu-v0411-git-verify.HF4Fpc/v0411-wt/main.js",
+          "sha256": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f",
+          "matchesRelease": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "manifest.json",
+      "expectedSha256FromSha256Sums": "47a50523e131d6c1e10ac0ff2a5443c9dd67ae140247a18482048a8df39db283",
+      "release": {
+        "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/manifest.json",
+        "relativeToBuildSource": "manifest.json",
+        "exists": true,
+        "sizeBytes": 335,
+        "sha256": "47a50523e131d6c1e10ac0ff2a5443c9dd67ae140247a18482048a8df39db283"
+      },
+      "target": {
+        "path": "manifest.json",
+        "gitBlobId": "ee7cd86921917c0ad94d4d0d8cae26e58ca9c673008e3f1239b6d27329e4f7df",
+        "sizeBytes": 335,
+        "sha256": "47a50523e131d6c1e10ac0ff2a5443c9dd67ae140247a18482048a8df39db283"
+      },
+      "exampleVaultTarget": {
+        "path": "example-vault/.obsidian/plugins/moxu-writing/manifest.json",
+        "gitBlobId": "ee7cd86921917c0ad94d4d0d8cae26e58ca9c673008e3f1239b6d27329e4f7df",
+        "sizeBytes": 335,
+        "sha256": "47a50523e131d6c1e10ac0ff2a5443c9dd67ae140247a18482048a8df39db283"
+      },
+      "worktrees": {
+        "changes": {
+          "path": "/tmp/moxu-v0411-git-verify.HF4Fpc/changes-wt/manifest.json",
+          "sha256": "47a50523e131d6c1e10ac0ff2a5443c9dd67ae140247a18482048a8df39db283",
+          "matchesRelease": true
+        },
+        "v0411": {
+          "path": "/tmp/moxu-v0411-git-verify.HF4Fpc/v0411-wt/manifest.json",
+          "sha256": "47a50523e131d6c1e10ac0ff2a5443c9dd67ae140247a18482048a8df39db283",
+          "matchesRelease": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "styles.css",
+      "expectedSha256FromSha256Sums": "8f1eb398c40aa475f904fb9ef3d23b51fd4f81bac9bab95184f48cc15feb0668",
+      "release": {
+        "path": "/trae/shared/agv2_9e454a62d56cb53b050e03fdb8f8b740b7ccd3d8/moxu-v040-ui/build-v0.4.11/styles.css",
+        "relativeToBuildSource": "styles.css",
+        "exists": true,
+        "sizeBytes": 172733,
+        "sha256": "8f1eb398c40aa475f904fb9ef3d23b51fd4f81bac9bab95184f48cc15feb0668"
+      },
+      "target": {
+        "path": "styles.css",
+        "gitBlobId": "e1c33e7de179ef803640474c3b2a3ce490669cdc0c2cb40f1b0a4d22f714a11a",
+        "sizeBytes": 172733,
+        "sha256": "8f1eb398c40aa475f904fb9ef3d23b51fd4f81bac9bab95184f48cc15feb0668"
+      },
+      "exampleVaultTarget": {
+        "path": "example-vault/.obsidian/plugins/moxu-writing/styles.css",
+        "gitBlobId": "e1c33e7de179ef803640474c3b2a3ce490669cdc0c2cb40f1b0a4d22f714a11a",
+        "sizeBytes": 172733,
+        "sha256": "8f1eb398c40aa475f904fb9ef3d23b51fd4f81bac9bab95184f48cc15feb0668"
+      },
+      "worktrees": {
+        "changes": {
+          "path": "/tmp/moxu-v0411-git-verify.HF4Fpc/changes-wt/styles.css",
+          "sha256": "8f1eb398c40aa475f904fb9ef3d23b51fd4f81bac9bab95184f48cc15feb0668",
+          "matchesRelease": true
+        },
+        "v0411": {
+          "path": "/tmp/moxu-v0411-git-verify.HF4Fpc/v0411-wt/styles.css",
+          "sha256": "8f1eb398c40aa475f904fb9ef3d23b51fd4f81bac9bab95184f48cc15feb0668",
+          "matchesRelease": true
+        }
+      },
+      "passed": true
+    }
+  ],
+  "scope": {
+    "actions": [
+      "read release inputs",
+      "created isolated /tmp clone and detached worktrees",
+      "ran git apply --check and git apply",
+      "ran git add -A and git write-tree",
+      "cloned and inspected bundle",
+      "compared versions and artifact bytes"
+    ],
+    "commitsCreated": 0,
+    "pushes": 0,
+    "networkFetches": 0,
+    "productBuildOrTestsRerun": false,
+    "note": "本次仅独立核验 Git 与发布文件；未重新执行 npm test/build，未替代真实 Obsidian 实机或设计验收。临时 worktree 中的应用改动是核验对象，不是对构建源产品代码的修改。"
+  },
+  "logs": [
+    {
+      "path": "evidence/logs/git-patch-artifacts.log",
+      "sizeBytes": 4975,
+      "sha256": "1e21bb34f77286f29981d4b84f59854e973d3387a1f13cda581b16e9fe98837a"
+    },
+    {
+      "path": "evidence/logs/git-patch-bundle.log",
+      "sizeBytes": 17032,
+      "sha256": "97ab4ab20d749da768b901f0342f27874fd10265b853bfa911960165da7325db"
+    },
+    {
+      "path": "evidence/logs/git-patch-changes.log",
+      "sizeBytes": 5271,
+      "sha256": "b9951feed2505f31461fae0f059e448d56789cc02193dbccd867daa663e5fd34"
+    },
+    {
+      "path": "evidence/logs/git-patch-final-audit.log",
+      "sizeBytes": 3162,
+      "sha256": "a83f86cf8fb43af0936fd3d42798f5edf3c0e94ae5bc5e74ad56fac73f500c79"
+    },
+    {
+      "path": "evidence/logs/git-patch-inputs.log",
+      "sizeBytes": 8392,
+      "sha256": "ff418aa234d60fa5f327589815e50acc99669baf39e555a91e79d85fae7c53f4"
+    },
+    {
+      "path": "evidence/logs/git-patch-v0411.log",
+      "sizeBytes": 2058,
+      "sha256": "ed7ff1d105d0fabf59a1fe846554cf8e0a5452ce88e60f4ddb502924f7bd1841"
+    }
+  ],
+  "postScriptDeliveryCompletion": {
+    "at": "2026-12-16T18:58:20.191Z",
+    "note": "测试工程师随后将六个发布实体复制到最终交付目录；此前 deliveryDirectoryStandaloneSha256SumsPassed=false 仅因当时按证据目录分工未复制。",
+    "releaseInputSha256RecheckLog": "evidence/logs/release-input-sha-final.log",
+    "releaseInputSha256RecheckPassed": true
+  }
+}

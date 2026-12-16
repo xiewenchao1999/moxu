@@ -1,0 +1,78 @@
+{
+  "before": {
+    "scroll": 333,
+    "map": 333,
+    "nav": false
+  },
+  "opened": {
+    "active": "markdown",
+    "w": 0,
+    "nav": {
+      "armed": true
+    },
+    "pending": [
+      "main:threads:checks"
+    ]
+  },
+  "focus": "check-mention:雾港/地点/灯塔.md\u0000雾港/正文/第2章 空白的一页.md\u000020\u00001\u0000灯塔",
+  "samples": [
+    {
+      "ms": 0,
+      "active": "moxu-writing-view",
+      "w": 956,
+      "hasFocus": true,
+      "focus": "BODY",
+      "focusMatched": false,
+      "scroll": 333,
+      "nav": {
+        "armed": true,
+        "validationStarted": true
+      },
+      "pending": [
+        "main:threads:checks"
+      ]
+    },
+    {
+      "ms": 30,
+      "active": "moxu-writing-view",
+      "w": 956,
+      "hasFocus": true,
+      "focus": "BODY",
+      "focusMatched": false,
+      "scroll": 333,
+      "nav": {
+        "armed": true,
+        "validationStarted": true
+      },
+      "pending": []
+    },
+    {
+      "ms": 120,
+      "active": "moxu-writing-view",
+      "w": 956,
+      "hasFocus": true,
+      "focus": "BODY",
+      "focusMatched": false,
+      "scroll": 333,
+      "nav": {
+        "armed": true,
+        "validationStarted": true
+      },
+      "pending": []
+    },
+    {
+      "ms": 800,
+      "active": "moxu-writing-view",
+      "w": 956,
+      "hasFocus": true,
+      "focus": "BODY",
+      "focusMatched": false,
+      "scroll": 333,
+      "nav": {
+        "armed": true,
+        "validationStarted": true
+      },
+      "pending": []
+    }
+  ]
+}

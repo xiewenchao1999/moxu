@@ -1,0 +1,53 @@
+{
+  "before": {
+    "scroll": 120,
+    "map": 120
+  },
+  "opened": {
+    "active": "markdown",
+    "map": 120,
+    "nav": true
+  },
+  "samples": [
+    {
+      "ms": 0,
+      "active": "moxu-writing-view",
+      "scroll": 120,
+      "map": 120,
+      "focusTag": "BUTTON",
+      "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+      "bodyHas": true,
+      "nav": true
+    },
+    {
+      "ms": 30,
+      "active": "moxu-writing-view",
+      "scroll": 120,
+      "map": 120,
+      "focusTag": "BUTTON",
+      "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+      "bodyHas": true,
+      "nav": true
+    },
+    {
+      "ms": 120,
+      "active": "moxu-writing-view",
+      "scroll": 120,
+      "map": 120,
+      "focusTag": "BUTTON",
+      "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+      "bodyHas": true,
+      "nav": true
+    },
+    {
+      "ms": 800,
+      "active": "moxu-writing-view",
+      "scroll": 120,
+      "map": 120,
+      "focusTag": "BUTTON",
+      "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+      "bodyHas": true,
+      "nav": false
+    }
+  ]
+}

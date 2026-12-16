@@ -1,0 +1,48 @@
+{
+  "before": {
+    "scroll": 400,
+    "map": 400,
+    "cards": 50,
+    "nav": false
+  },
+  "afterOpen": {
+    "active": "markdown",
+    "file": "性能/变化/变化001.md",
+    "nav": false,
+    "map": 400
+  },
+  "samples": [
+    {
+      "ms": 0,
+      "scroll": 400,
+      "map": 400,
+      "active": "moxu-writing-view",
+      "focus": "墨序写作台 - moxu-v0411-vault - Obsidian 1.15.1 \n\n(func",
+      "nav": false
+    },
+    {
+      "ms": 30,
+      "scroll": 400,
+      "map": 400,
+      "active": "moxu-writing-view",
+      "focus": "墨序写作台 - moxu-v0411-vault - Obsidian 1.15.1 \n\n(func",
+      "nav": false
+    },
+    {
+      "ms": 120,
+      "scroll": 400,
+      "map": 400,
+      "active": "moxu-writing-view",
+      "focus": "墨序写作台 - moxu-v0411-vault - Obsidian 1.15.1 \n\n(func",
+      "nav": false
+    },
+    {
+      "ms": 800,
+      "scroll": 400,
+      "map": 400,
+      "active": "moxu-writing-view",
+      "focus": "墨序写作台 - moxu-v0411-vault - Obsidian 1.15.1 \n\n(func",
+      "nav": false
+    }
+  ]
+}

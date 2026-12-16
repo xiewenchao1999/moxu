@@ -1,0 +1,16 @@
+{
+  "scanInProgress": true,
+  "activeType": "markdown",
+  "activeDuringInput": "性能/正文/第82章.md",
+  "hasMarker": true,
+  "restored": true,
+  "finalHasMarker": false,
+  "scanningAfter": false,
+  "coverage": {
+    "status": "complete",
+    "completed": 200,
+    "pending": 0,
+    "failed": 0
+  },
+  "startCallsObserved": "wrapper-installed"
+}

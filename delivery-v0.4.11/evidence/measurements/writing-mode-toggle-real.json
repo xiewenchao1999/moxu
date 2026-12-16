@@ -1,0 +1,23 @@
+{
+  "entered": {
+    "w": 1556,
+    "activeLeaf": "moxu-writing-view",
+    "header": "none",
+    "tabs": "none",
+    "footer": "none",
+    "exitRect": [
+      44,
+      78.4375,
+      1556,
+      24
+    ],
+    "focus": "退出写作模式 · Esc"
+  },
+  "exited": {
+    "writing": false,
+    "w": 0,
+    "header": "block",
+    "tabs": "flex",
+    "focus": "# 第1章第1段：人物001人物002走过长街，查询变化记录与旧册线索。这是用于引用和核对的合成正文"
+  }
+}

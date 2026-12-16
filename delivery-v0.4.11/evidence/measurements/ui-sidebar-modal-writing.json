@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-16T18:39:56.078Z",
+  "sidebar": [
+    {
+      "tab": "write",
+      "width": 300,
+      "height": 760,
+      "overflow": 0,
+      "segments": []
+    },
+    {
+      "tab": "lookup",
+      "width": 300,
+      "height": 760,
+      "overflow": 0,
+      "segments": []
+    },
+    {
+      "tab": "more",
+      "width": 300,
+      "height": 760,
+      "overflow": 0,
+      "segments": []
+    }
+  ],
+  "modals": [
+    {
+      "kind": "chapter-property",
+      "open": true,
+      "width": 392,
+      "height": 688,
+      "viewport": [
+        424,
+        800
+      ],
+      "text": "章节属性 · 第82章\n\n只用中文界面修改你需要的项；保存时仅写入本次改动。未识别的旧字段会保留英文键名，复杂结构只读。正文不会被改写。\n\n基本信息\n显示标题\n只影响墨序中的显示；文件名不会随之改变。\n写作状态\n“章纲”只表示规划状态，不代表正文一定为空。\n未设置 / 留空\n章纲\n初稿\n修订中\n已定"
+    },
+    {
+      "kind": "after-escape",
+      "open": false
+    }
+  ],
+  "writing": [
+    {
+      "state": "entered",
+      "active": true,
+      "header": true,
+      "tabs": true,
+      "footer": true,
+      "exit": "退出写作模式 · Esc",
+      "width": 0
+    },
+    {
+      "state": "after-escape",
+      "active": false,
+      "header": true,
+      "tabs": true
+    }
+  ]
+}

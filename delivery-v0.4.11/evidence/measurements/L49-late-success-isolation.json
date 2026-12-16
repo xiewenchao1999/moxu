@@ -1,0 +1,23 @@
+{
+  "started": {
+    "scanning": true,
+    "chapter": "性能/正文/第4章.md",
+    "request": 18,
+    "activeContext": "{\"project\":\"性能/性能.md\",\"scope\":\"current-chapter\",\"chapter\":\"性能/正文/第4章.md\",\"text\":true,\"frequency\":[],\"mentions\":true,\"sensitive\":false,\"vocabulary\":\"\"}"
+  },
+  "switched": {
+    "chapter": "性能/正文/第5章.md",
+    "session": false,
+    "notice": "当前章已切换；上一章旧结果已隐藏，请为新章重新扫描。",
+    "request": 19
+  },
+  "late": {
+    "chapter": "性能/正文/第5章.md",
+    "session": false,
+    "notice": "当前章已切换；上一章旧结果已隐藏，请为新章重新扫描。",
+    "scanning": false,
+    "request": 19,
+    "activeFile": "性能/正文/第5章.md"
+  },
+  "pass": true
+}

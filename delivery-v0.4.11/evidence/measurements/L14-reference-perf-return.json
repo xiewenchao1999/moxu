@@ -1,0 +1,133 @@
+{
+  "before": {
+    "state": {
+      "open": true,
+      "type": "chapter",
+      "reason": "pov",
+      "shown": 100,
+      "coverageOpen": false
+    },
+    "entries": 66,
+    "pager": "已显示 66 / 共 66 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+    "scroll": 520,
+    "map": 520,
+    "selected": "性能/人物/人物001.md",
+    "subview": "cards",
+    "first": "reference-chapter:性能/正文/第3章.md",
+    "reasonOptions": [
+      [
+        "all",
+        "全部关系"
+      ],
+      [
+        "pov",
+        "视角 pov 66"
+      ],
+      [
+        "characters",
+        "在场 characters 200"
+      ],
+      [
+        "location",
+        "地点 location 0"
+      ],
+      [
+        "body-link",
+        "正文链接 120"
+      ],
+      [
+        "change-character",
+        "变化人物 characters 500"
+      ]
+    ]
+  },
+  "targetFocus": "reference-line:性能/正文/第1章.md:16",
+  "afterOpen": {
+    "active": "markdown",
+    "file": "性能/正文/第1章.md",
+    "map": 520,
+    "nav": true
+  },
+  "samples": [
+    {
+      "ms": 0,
+      "scroll": 0,
+      "map": 520,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": true
+    },
+    {
+      "ms": 30,
+      "scroll": 0,
+      "map": 520,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": true
+    },
+    {
+      "ms": 120,
+      "scroll": 0,
+      "map": 520,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": true
+    },
+    {
+      "ms": 800,
+      "scroll": 0,
+      "map": 520,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": true
+    }
+  ]
+}

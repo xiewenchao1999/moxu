@@ -1,0 +1,95 @@
+{
+  "before": {
+    "state": {
+      "open": true,
+      "type": "all",
+      "reason": "body-link",
+      "shown": 50,
+      "coverageOpen": false
+    },
+    "scroll": 0,
+    "map": 357,
+    "entries": 1,
+    "first": "reference-chapter:雾港/正文/第1章 雨夜归港.md"
+  },
+  "opened": {
+    "file": "雾港/正文/第1章 雨夜归港.md",
+    "active": "markdown",
+    "map": 357,
+    "nav": true
+  },
+  "samples": [
+    {
+      "ms": 0,
+      "scroll": 357,
+      "map": 357,
+      "focus": "reference-line:雾港/正文/第1章 雨夜归港.md:23",
+      "body": false,
+      "state": {
+        "open": true,
+        "type": "all",
+        "reason": "body-link",
+        "shown": 50,
+        "coverageOpen": false
+      },
+      "entries": 1,
+      "selected": "雾港/人物/林澈.md",
+      "sub": "cards",
+      "first": "reference-chapter:雾港/正文/第1章 雨夜归港.md"
+    },
+    {
+      "ms": 30,
+      "scroll": 357,
+      "map": 357,
+      "focus": "reference-line:雾港/正文/第1章 雨夜归港.md:23",
+      "body": false,
+      "state": {
+        "open": true,
+        "type": "all",
+        "reason": "body-link",
+        "shown": 50,
+        "coverageOpen": false
+      },
+      "entries": 1,
+      "selected": "雾港/人物/林澈.md",
+      "sub": "cards",
+      "first": "reference-chapter:雾港/正文/第1章 雨夜归港.md"
+    },
+    {
+      "ms": 120,
+      "scroll": 357,
+      "map": 357,
+      "focus": "reference-line:雾港/正文/第1章 雨夜归港.md:23",
+      "body": false,
+      "state": {
+        "open": true,
+        "type": "all",
+        "reason": "body-link",
+        "shown": 50,
+        "coverageOpen": false
+      },
+      "entries": 1,
+      "selected": "雾港/人物/林澈.md",
+      "sub": "cards",
+      "first": "reference-chapter:雾港/正文/第1章 雨夜归港.md"
+    },
+    {
+      "ms": 800,
+      "scroll": 357,
+      "map": 357,
+      "focus": "reference-line:雾港/正文/第1章 雨夜归港.md:23",
+      "body": false,
+      "state": {
+        "open": true,
+        "type": "all",
+        "reason": "body-link",
+        "shown": 50,
+        "coverageOpen": false
+      },
+      "entries": 1,
+      "selected": "雾港/人物/林澈.md",
+      "sub": "cards",
+      "first": "reference-chapter:雾港/正文/第1章 雨夜归港.md"
+    }
+  ]
+}

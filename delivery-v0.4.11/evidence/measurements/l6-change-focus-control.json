@@ -1,0 +1,33 @@
+{
+  "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+  "samples": [
+    {
+      "ms": 0,
+      "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+      "matched": true,
+      "scroll": 222,
+      "nav": true
+    },
+    {
+      "ms": 30,
+      "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+      "matched": true,
+      "scroll": 222,
+      "nav": true
+    },
+    {
+      "ms": 120,
+      "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+      "matched": true,
+      "scroll": 222,
+      "nav": true
+    },
+    {
+      "ms": 800,
+      "focus": "change-source:雾港/变化/林澈决定查阅旧册.md",
+      "matched": true,
+      "scroll": 222,
+      "nav": true
+    }
+  ]
+}

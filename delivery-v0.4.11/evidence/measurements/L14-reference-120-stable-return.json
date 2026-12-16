@@ -1,0 +1,131 @@
+{
+  "before": {
+    "state": {
+      "open": true,
+      "type": "chapter",
+      "reason": "body-link",
+      "shown": 150,
+      "coverageOpen": false
+    },
+    "entries": 120,
+    "scroll": 520,
+    "map": 520,
+    "height": 23191,
+    "client": 806,
+    "first": "reference-chapter:性能/正文/第1章.md"
+  },
+  "targetFocus": "reference-line:性能/正文/第1章.md:16",
+  "afterOpen": {
+    "active": "markdown",
+    "file": "性能/正文/第1章.md",
+    "map": 520,
+    "nav": true
+  },
+  "samples": [
+    {
+      "ms": 0,
+      "scroll": 520,
+      "map": 520,
+      "height": 23191,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": true
+    },
+    {
+      "ms": 30,
+      "scroll": 520,
+      "map": 520,
+      "height": 23191,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": true
+    },
+    {
+      "ms": 120,
+      "scroll": 520,
+      "map": 520,
+      "height": 23191,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": true
+    },
+    {
+      "ms": 800,
+      "scroll": 520,
+      "map": 520,
+      "height": 23191,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": true
+    },
+    {
+      "ms": 1600,
+      "scroll": 520,
+      "map": 520,
+      "height": 23191,
+      "focus": "reference-line:性能/正文/第1章.md:16",
+      "focusMatched": true,
+      "body": false,
+      "selected": "性能/人物/人物001.md",
+      "subview": "cards",
+      "state": {
+        "open": true,
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 150,
+        "coverageOpen": false
+      },
+      "entries": 120,
+      "first": "reference-chapter:性能/正文/第1章.md",
+      "nav": false
+    }
+  ]
+}

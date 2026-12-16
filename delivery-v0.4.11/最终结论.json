@@ -1,0 +1,529 @@
+{
+  "schema": "moxu-v0411-final-verdict/v1",
+  "generatedAt": "2026-12-16T18:56:53.405326+00:00",
+  "candidate": {
+    "version": "0.4.11",
+    "branch": "v0.4.11-fix",
+    "head": "c8f15f0c8ccdc05f9a66ef591525d6a043b82271dbb191cbfef930cf253458bb",
+    "tree": "36011cfa968c9327326f70a782be3262d266e76401b98826fc05031e02089177",
+    "baseline": "v0.4.10 a6102e7b52ca6654dde2d7eab200b3ac422ddeb8f65f0da2bb09ca11c906ae14",
+    "obsidian": "1.15.1",
+    "electron": "43.8.9",
+    "platform": "Linux X11 / Xvfb :99 / XFCE",
+    "mainJsSha256": "866de3a9f66df01b5cc4f9e310225e549041aea0386a379d6e0ee031c854597f"
+  },
+  "P0": 0,
+  "P1": 0,
+  "P2": 3,
+  "P3": 1,
+  "P2Ids": [
+    "V0411-D01",
+    "V0411-D02",
+    "V0411-D03"
+  ],
+  "P3Ids": [
+    "V0411-O01"
+  ],
+  "V0410-D01": {
+    "originalChangeSourcePath": "closed",
+    "L6WholeItem": "FAIL",
+    "evidence": "evidence/measurements/V0410-D01-perf-150.json",
+    "scope": "150 cards/query=变化/status=actual/first=变化491/scroll=900/tabScroll preserved/focus at 0/30/120/800ms; does not cover checks focus, original-note return or stale result signature."
+  },
+  "L6": "FAIL-V0411-D01-and-partial-original-note",
+  "L12": "NOT-PASSED-no-reference-return-path",
+  "L14": "NOT-PASSED-original-note-return-focus-gap",
+  "archiveAllowed": false,
+  "designAcceptanceReady": false,
+  "noP0P1Regression": true,
+  "noP0P1RegressionScope": "本轮未发现新P0/P1；不等于全部169条或所有历史分支重新实机。",
+  "automation": {
+    "npmCi": "PASS",
+    "defaultParallel": "5/5 PASS; 75 files / 737 tests each",
+    "serial": "PASS; 75 files / 737 tests",
+    "tsc": "PASS",
+    "build": "PASS; rebuilt main.js matches delivery SHA-256",
+    "bundleAndPatches": "PASS; bundle clone/HEAD and both patch write-tree match",
+    "sha256": "PASS for release inputs; final output SHA256SUMS generated after reports"
+  },
+  "hard": {
+    "L4": "executed-actions-zero-md-write; full-action formal R pending",
+    "L6": "FAIL",
+    "L9": "partial",
+    "L12": "partial-no-return",
+    "L13": "reference-side-specified-evidence-pass",
+    "L14": "partial-original-note-return",
+    "L18": "partial-counts-pass-combinations-pending",
+    "L23": "conditional-on-L4-R",
+    "L41": "specified-stale-open-and-restore-pass",
+    "L44": "partial-next-batch-failure-ui-uncovered",
+    "L47": "partial: denominator/read-failure/stop/unknown-total pass; rule/batch incomplete and next-batch failure UI not fully constructed",
+    "L49": "partial-real-switch-and-late-success-pass-late-reject-uncovered",
+    "L52": "specified-hard-evidence-pass-pending-formal-R",
+    "L53": "partial-input-and-manual-rescan-pass-other-races-pending",
+    "L54": "historical-specified-evidence-pass-pending-R; raw JSON missing from v0410 delivery",
+    "L56": "partial-zero-write-read-counts-load-more-and-edit-pass-performance-open",
+    "H2": "FAIL-whole-item-footer-subitem-historically-closed",
+    "H3": "known-deviation",
+    "K7": "historical-specified-pass-not-rerun-as-full-matrix"
+  },
+  "l4Hash": {
+    "markdownFiles": 819,
+    "beforeAfterSame": true,
+    "actions": "8 groups + ignore/restore",
+    "combinedSha256": "d86db4ebd2025839ad6cd450bf6276598d52e34bec31e1017d38084855087360",
+    "notMathematicalExhaustion": true
+  },
+  "l56": {
+    "fullScanReads": 200,
+    "uniqueChapterPaths": 200,
+    "repeatReads": 0,
+    "loadMoreNewReads": 0,
+    "mentionRows": "200 -> 400",
+    "editDuringScan": "PASS with temporary text restored",
+    "performanceClaim": "NONE"
+  },
+  "l47L52": {
+    "readFailure": "199 complete + 1 failed -> retry -> 200 complete; 199 objects retained",
+    "stop": "11 complete / 189 pending -> continue -> 200 complete",
+    "unknownTotalTextObserved": true
+  },
+  "windowMatrix": {
+    "rows": 70,
+    "states": [
+      {
+        "id": "S0",
+        "outer": [
+          1600,
+          1000
+        ],
+        "view": [
+          1556,
+          921.56
+        ],
+        "note": "manual size; sidebars collapsed; not OS maximize"
+      },
+      {
+        "id": "S3",
+        "outer": [
+          1364,
+          1024
+        ],
+        "view": [
+          1320,
+          945.53
+        ],
+        "note": "physical screen; not 1920/2560 maximize"
+      },
+      {
+        "id": "S1",
+        "outer": [
+          682,
+          1024
+        ],
+        "view": [
+          638,
+          945.53
+        ],
+        "note": "manual half, not OS snapping"
+      },
+      {
+        "id": "S2",
+        "outer": [
+          682,
+          512
+        ],
+        "view": [
+          638,
+          435.05
+        ],
+        "note": "manual quarter, not OS snapping"
+      },
+      {
+        "id": "W1100",
+        "outer": [
+          1144,
+          900
+        ],
+        "view": [
+          1100,
+          821.73
+        ]
+      },
+      {
+        "id": "W700",
+        "outer": [
+          744,
+          900
+        ],
+        "view": [
+          700,
+          821.73
+        ]
+      },
+      {
+        "id": "W380",
+        "outer": [
+          424,
+          800
+        ],
+        "view": [
+          380,
+          721.95
+        ]
+      }
+    ],
+    "overflow": {
+      "doc": 0,
+      "view": 0,
+      "main": 0,
+      "tabs": 0
+    },
+    "headerMaxHeight": 73.05,
+    "tabs380Height": 41,
+    "designSignoff": false
+  },
+  "assertion169": {
+    "total": 169,
+    "uniqueIds": 169,
+    "countsByOriginalOrUpdatedDisposition": {
+      "D-E待逐项处置/设计书面接受": 49,
+      "D-R可接受未验证残留": 43,
+      "正式R签署（裁定§3.1）": 18,
+      "本轮沿用v048整项通过（限定层级）": 11,
+      "R采信/待需求签署生效": 10,
+      "部分/设计或故障注入残留": 10,
+      "既有通过/准予R归档": 7,
+      "通过（指定补证）": 2,
+      "失败/核对路径新P2候选；V0410-D01变化原路径关闭": 1,
+      "失败（整条）/footer子项通过": 1,
+      "已知偏差": 1,
+      "指定硬项通过/整项待R": 1,
+      "条件未满足/仍待L4正式签署": 1,
+      "通过（分母/partial/未知总数指定补证）；批次失败另计": 1,
+      "通过（引用侧指定补证）；变化缺失/歧义沿用历史": 1,
+      "通过（指定stale打开与恢复）；其余fresh分支沿用": 1,
+      "通过（文案项）/全忽略映射沿用": 1,
+      "通过（量化）": 1,
+      "部分/别名与筛选通过；引用→提及→返回未闭合": 1,
+      "部分/子项通过未整项闭合": 1,
+      "部分/当前计数与分页通过；组合/异步窗口按原限制": 1,
+      "部分/扫描中输入与手动重扫通过；原子替换/迟到reject保留": 1,
+      "部分/本轮8+1组零写入；待需求按全动作清单签署": 1,
+      "部分/正文链接与编辑弹窗通过；原笔记返回焦点缺口": 1,
+      "部分/真实切章与迟到成功通过；迟到reject未覆盖": 1,
+      "部分/稳定排序与恢复通过；下一批失败UI仍未覆盖": 1,
+      "部分/零写入+200章每章1读+加载更多0读+编辑可输入；性能残留": 1
+    },
+    "normalizedCounts": {
+      "D-E": 49,
+      "D-R": 43,
+      "existingPass": 7,
+      "partial": 20,
+      "specifiedOrLimitedPass": 16,
+      "fail": 2,
+      "knownDeviation": 1,
+      "R": 28,
+      "conditional": 1,
+      "pendingR": 2
+    },
+    "idsByNormalizedStatus": {
+      "D-E": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A8",
+        "A11",
+        "B1",
+        "B2",
+        "B10",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "D2",
+        "D7",
+        "E7",
+        "E9",
+        "E11",
+        "E12",
+        "E13",
+        "F3",
+        "F8",
+        "G1",
+        "G2",
+        "G3",
+        "H1",
+        "H6",
+        "H7",
+        "I1",
+        "I3",
+        "I4",
+        "I5",
+        "J1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6",
+        "K8",
+        "K9",
+        "K10",
+        "K11",
+        "K12",
+        "K13",
+        "K14",
+        "K16",
+        "K17"
+      ],
+      "D-R": [
+        "A6",
+        "A7",
+        "A12",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C11",
+        "D1",
+        "D3",
+        "D5",
+        "D6",
+        "E1",
+        "E2",
+        "E5",
+        "E6",
+        "E10",
+        "E14",
+        "F1",
+        "F2",
+        "F4",
+        "F7",
+        "F9",
+        "F10",
+        "F11",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "I2",
+        "I6",
+        "I8",
+        "I9",
+        "J2",
+        "J3",
+        "J4",
+        "J5"
+      ],
+      "R": [
+        "L1",
+        "L2",
+        "L3",
+        "L5",
+        "L7",
+        "L15",
+        "L21",
+        "L24",
+        "L25",
+        "L26",
+        "L27",
+        "L28",
+        "L29",
+        "L30",
+        "L32",
+        "L34",
+        "L35",
+        "L36",
+        "L37",
+        "L38",
+        "L39",
+        "L40",
+        "L42",
+        "L43",
+        "L46",
+        "L48",
+        "L50",
+        "L55"
+      ],
+      "conditional": [
+        "L23"
+      ],
+      "existingPass": [
+        "A9",
+        "A10",
+        "D4",
+        "E3",
+        "E4",
+        "I7",
+        "K15"
+      ],
+      "fail": [
+        "H2",
+        "L6"
+      ],
+      "knownDeviation": [
+        "H3"
+      ],
+      "partial": [
+        "B8",
+        "C10",
+        "H4",
+        "H5",
+        "H8",
+        "K1",
+        "L4",
+        "L8",
+        "L9",
+        "L12",
+        "L14",
+        "L18",
+        "L44",
+        "L47",
+        "L49",
+        "L53",
+        "L56",
+        "L58",
+        "L59",
+        "L60"
+      ],
+      "pendingR": [
+        "L52",
+        "L54"
+      ],
+      "specifiedOrLimitedPass": [
+        "E8",
+        "K7",
+        "L10",
+        "L11",
+        "L13",
+        "L16",
+        "L17",
+        "L19",
+        "L20",
+        "L22",
+        "L31",
+        "L33",
+        "L41",
+        "L45",
+        "L51",
+        "L57"
+      ]
+    },
+    "note": "互斥主分类合计169；R/通过不等于本轮全部重新实机；D-R是未验证残留，D-E需补证或书面延期。L52/L54计入pendingR，不计入17个通过。"
+  },
+  "core37": {
+    "total": 37,
+    "R": 13,
+    "passedLimitedOrSpecified": 13,
+    "pendingR": 2,
+    "partialOrOpen": 9,
+    "idsByCategory": {
+      "R": [
+        "L15",
+        "L21",
+        "L24",
+        "L30",
+        "L32",
+        "L35",
+        "L38",
+        "L39",
+        "L40",
+        "L46",
+        "L48",
+        "L50",
+        "L52",
+        "L54",
+        "L55"
+      ],
+      "pendingR": [
+        "L52",
+        "L54"
+      ],
+      "partialOrOpen": [
+        "L9",
+        "L12",
+        "L14",
+        "L18",
+        "L23",
+        "L44",
+        "L49",
+        "L53",
+        "L56"
+      ]
+    }
+  },
+  "archiveBlockers": [
+    {
+      "item": "L6 whole item / V0411-D01",
+      "owner": "插件开发工程师；测试修复后回归",
+      "target": "v0.4.12 候选（建议，未批准）"
+    },
+    {
+      "item": "L12 reference→mentions→reference return / V0411-D03",
+      "owner": "需求工程师先裁定口径；若属范围则插件开发工程师",
+      "target": "v0.4.12 或书面延期版本"
+    },
+    {
+      "item": "L14 original-note return focus / V0411-D02",
+      "owner": "插件开发工程师；需求确认“或”分支口径",
+      "target": "v0.4.12（建议）"
+    },
+    {
+      "item": "L44/L47 next-batch/rule-batch incomplete evidence and L44 applicability",
+      "owner": "需求工程师 + 领域/插件开发工程师",
+      "target": "下一候选前书面裁定"
+    },
+    {
+      "item": "L4 full-action list formal R; L23 conditional",
+      "owner": "需求工程师",
+      "target": "归档签署前"
+    },
+    {
+      "item": "L9/L18/L49/L53/L56 remaining clauses; L52/L54 R",
+      "owner": "需求工程师裁定/签署，测试补指定证据，领域或插件开发协助",
+      "target": "归档前或逐项书面延期"
+    },
+    {
+      "item": "43 D-R + 49 D-E dispositions; H2/H3 and design acceptance",
+      "owner": "需求工程师 + UI设计师 + 团队助理",
+      "target": "最终设计验收/归档前"
+    },
+    {
+      "item": "P2 formal owner/version/date plan and missing v0410 raw evidence",
+      "owner": "团队助理 + 各责任角色",
+      "target": "归档前"
+    }
+  ],
+  "environmentResiduals": [
+    "真实F11",
+    "OS系统吸附",
+    "2560x1440/S3b",
+    "280-315",
+    "Obsidian六主题全页/Minimal/Baseline本轮未复测",
+    "全侧栏笛卡尔/写作模式四态",
+    "干净进程重启持久化",
+    "迟到reject/快速连续文件事件",
+    "≤3s/ABAB/全开性能"
+  ],
+  "missingHistoricalEvidence": [
+    "v0.4.10 实机验证-v0.4.10/ 原始 measurements 与多数截图未随共享构建目录交付；本报告只按旧报告转述，不声称复核原始JSON。"
+  ],
+  "evidenceDir": "evidence",
+  "reports": [
+    "实机验证报告.md",
+    "缺陷清单.md",
+    "断言覆盖表.md",
+    "累计收口表.md",
+    "M1-M3-37项收口表.md",
+    "最终结论.json"
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "rows": 70,
+  "mainOverflow": [],
+  "tabsOverflow": [],
+  "docOverflow": [],
+  "headerOver96": [],
+  "states": [
+    {
+      "id": "S0-1600x1000",
+      "requested": [
+        1600,
+        1000
+      ],
+      "actualOuter": [
+        1600,
+        1000
+      ],
+      "actualView": {
+        "w": 1556,
+        "h": 921.56,
+        "x": 44,
+        "y": 78
+      },
+      "headerHeight": 56,
+      "tabsHeight": 34,
+      "footerHeight": 26
+    },
+    {
+      "id": "S3-1364x1024",
+      "requested": [
+        1364,
+        1024
+      ],
+      "actualOuter": [
+        1364,
+        1024
+      ],
+      "actualView": {
+        "w": 1320,
+        "h": 945.53,
+        "x": 44,
+        "y": 78
+      },
+      "headerHeight": 56,
+      "tabsHeight": 34,
+      "footerHeight": 26
+    },
+    {
+      "id": "S1-half-682x1024",
+      "requested": [
+        682,
+        1024
+      ],
+      "actualOuter": [
+        682,
+        1024
+      ],
+      "actualView": {
+        "w": 638,
+        "h": 945.53,
+        "x": 44,
+        "y": 78
+      },
+      "headerHeight": 73.05,
+      "tabsHeight": 34,
+      "footerHeight": 26
+    },
+    {
+      "id": "S2-quarter-682x512",
+      "requested": [
+        682,
+        512
+      ],
+      "actualOuter": [
+        682,
+        512
+      ],
+      "actualView": {
+        "w": 638,
+        "h": 435.05,
+        "x": 44,
+        "y": 77
+      },
+      "headerHeight": 73.05,
+      "tabsHeight": 34,
+      "footerHeight": 26
+    },
+    {
+      "id": "W1100",
+      "requested": [
+        1144,
+        900
+      ],
+      "actualOuter": [
+        1144,
+        900
+      ],
+      "actualView": {
+        "w": 1100,
+        "h": 821.73,
+        "x": 44,
+        "y": 78
+      },
+      "headerHeight": 56,
+      "tabsHeight": 34,
+      "footerHeight": 26
+    },
+    {
+      "id": "W700",
+      "requested": [
+        744,
+        900
+      ],
+      "actualOuter": [
+        744,
+        900
+      ],
+      "actualView": {
+        "w": 700,
+        "h": 821.73,
+        "x": 44,
+        "y": 78
+      },
+      "headerHeight": 73.05,
+      "tabsHeight": 34,
+      "footerHeight": 26
+    },
+    {
+      "id": "W380",
+      "requested": [
+        424,
+        800
+      ],
+      "actualOuter": [
+        424,
+        800
+      ],
+      "actualView": {
+        "w": 380,
+        "h": 721.95,
+        "x": 44,
+        "y": 78
+      },
+      "headerHeight": 73.05,
+      "tabsHeight": 41,
+      "footerHeight": 26
+    }
+  ]
+}

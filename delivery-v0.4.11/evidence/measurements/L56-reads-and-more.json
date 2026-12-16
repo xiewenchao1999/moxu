@@ -1,0 +1,38 @@
+{
+  "beforeMore": {
+    "records": 800,
+    "chapterReads": 200,
+    "unique": 200,
+    "repeated": [],
+    "scanning": false,
+    "elapsed": 2755.2999999998137,
+    "coverage": {
+      "status": "complete",
+      "completed": 200,
+      "pending": 0,
+      "failed": 0
+    },
+    "mentionRows": 200,
+    "countLines": [
+      "共 T=0 条 · 当前筛选 V=0 条 · 已显示 L=0 条 · 剩余 0 条",
+      "共 T=6000 条 · 当前筛选 V=6000 条 · 已显示 L=200 条 · 剩余 5800 条"
+    ],
+    "scopeBefore": {
+      "pressed": "false",
+      "only": false
+    },
+    "scopeAfter": false
+  },
+  "afterMore": {
+    "clicked": true,
+    "button": "继续显示剩余 5800 条",
+    "newChapterReads": 0,
+    "totalReads": 0,
+    "mentionRows": 400,
+    "countLines": [
+      "共 T=0 条 · 当前筛选 V=0 条 · 已显示 L=0 条 · 剩余 0 条",
+      "共 T=6000 条 · 当前筛选 V=6000 条 · 已显示 L=400 条 · 剩余 5600 条"
+    ]
+  },
+  "allReadPathsSample": []
+}

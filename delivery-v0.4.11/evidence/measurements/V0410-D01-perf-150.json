@@ -1,0 +1,115 @@
+{
+  "startedAt": "2026-12-16T18:22:14.924Z",
+  "version": "0.4.11",
+  "before": {
+    "query": "变化",
+    "status": "actual",
+    "shown": 150,
+    "cards": 150,
+    "first": "性能/变化/变化491.md",
+    "scrollTop": 900,
+    "tabScroll": 900,
+    "scrollHeight": 64505,
+    "clientHeight": 806,
+    "viewport": [
+      1600,
+      1000
+    ],
+    "view": [
+      956,
+      922
+    ],
+    "activeFile": "雾港/正文/第1章 雨夜归港.md"
+  },
+  "sourceFocus": "change-source:性能/变化/变化492.md",
+  "afterOpen": {
+    "activeLeaf": "markdown",
+    "activeFile": "性能/正文/第82章.md",
+    "width": 0,
+    "domScroll": 0,
+    "tabScroll": 900,
+    "navigation": {
+      "key": "main:threads:changes",
+      "target": "性能/正文/第82章.md",
+      "armed": true
+    },
+    "pending": [
+      "main:threads:changes"
+    ]
+  },
+  "samples": [
+    {
+      "ms": 0,
+      "activeLeaf": "moxu-writing-view",
+      "width": 956,
+      "scrollTop": 900,
+      "tabScroll": 900,
+      "focusTag": "BUTTON",
+      "focus": "change-source:性能/变化/变化492.md",
+      "focusMatched": true,
+      "focusInBody": false,
+      "query": "变化",
+      "status": "actual",
+      "shown": 150,
+      "cards": 150,
+      "first": "性能/变化/变化491.md",
+      "subview": "changes",
+      "navigation": true
+    },
+    {
+      "ms": 30,
+      "activeLeaf": "moxu-writing-view",
+      "width": 956,
+      "scrollTop": 900,
+      "tabScroll": 900,
+      "focusTag": "BUTTON",
+      "focus": "change-source:性能/变化/变化492.md",
+      "focusMatched": true,
+      "focusInBody": false,
+      "query": "变化",
+      "status": "actual",
+      "shown": 150,
+      "cards": 150,
+      "first": "性能/变化/变化491.md",
+      "subview": "changes",
+      "navigation": true
+    },
+    {
+      "ms": 120,
+      "activeLeaf": "moxu-writing-view",
+      "width": 956,
+      "scrollTop": 900,
+      "tabScroll": 900,
+      "focusTag": "BUTTON",
+      "focus": "change-source:性能/变化/变化492.md",
+      "focusMatched": true,
+      "focusInBody": false,
+      "query": "变化",
+      "status": "actual",
+      "shown": 150,
+      "cards": 150,
+      "first": "性能/变化/变化491.md",
+      "subview": "changes",
+      "navigation": true
+    },
+    {
+      "ms": 800,
+      "activeLeaf": "moxu-writing-view",
+      "width": 956,
+      "scrollTop": 900,
+      "tabScroll": 900,
+      "focusTag": "BUTTON",
+      "focus": "change-source:性能/变化/变化492.md",
+      "focusMatched": true,
+      "focusInBody": false,
+      "query": "变化",
+      "status": "actual",
+      "shown": 150,
+      "cards": 150,
+      "first": "性能/变化/变化491.md",
+      "subview": "changes",
+      "navigation": true
+    }
+  ],
+  "pass": true
+}
