@@ -475,8 +475,14 @@ describe("DR-v044-S01：真实 DOM / Chromium 六主题对比度与旧状态不�
     const port = 19455;
     const { chrome, cdp } = await launchChrome(profile, port, `file://${htmlFile}`);
     try {
-      const ready = await cdp.evaluate<boolean>(`document.readyState === 'complete' && document.getElementById('ready')?.textContent === 'ready'`);
-      expect(ready, "测量页应就绪").toBe(true);
+      let ready = false;
+      for (let i = 0; i < 50 && !ready; i++) {
+        try {
+          ready = await cdp.evaluate<boolean>(`document.readyState === 'complete' && document.getElementById('ready')?.textContent === 'ready' && !!window.__themes && !!window.__fixture`);
+        } catch { /* file:// 页面导航尚未提交。 */ }
+        if (!ready) await sleep(100);
+      }
+      expect(ready, "测量页与真实 DOM 夹具应就绪").toBe(true);
       const themeNames = await cdp.evaluate<string[]>(`Object.keys(window.__themes)`);
       if (process.env.MOXU_REQUIRE_ALL_THEMES === "1") expect(themeNames).toHaveLength(6);
       const results: ThemeResult[] = [];
