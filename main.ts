@@ -1245,7 +1245,13 @@ export default class MoxuPlugin extends Plugin {
       for (const name of PROJECT_SUBFOLDERS) await this.repo.createFolder(`${folder}/${name}`);
       await this.generateBases();
     }
-    await this.activateView();
+    const leaf = await this.activateView();
+    // V043-D01：只约束接管出口。revealLeaf 已等待视图加载，仍需兼顾后台
+    // deferred 叶子；不新增确认步骤，也不额外移动焦点。
+    if (mode === "adopt") {
+      await leaf.loadIfDeferred?.();
+      if (leaf.view instanceof MoxuView) leaf.view.showPage("plan");
+    }
     new Notice(mode === "adopt"
       ? `已读取 ${this.snapshot?.chapters.length ?? 0} 章；旧稿保持原样。`
       : "作品已创建；旧章节未被改动。", 6000);
