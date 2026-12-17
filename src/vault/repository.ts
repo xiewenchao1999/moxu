@@ -1,4 +1,5 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
+import { access as accessPath, constants as fsConstants } from "node:fs/promises";
 import { metadataPrefix, parseFrontmatter, parseFrontmatterForRead, removeTopLevelProperties, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
 import { nativeYamlParser } from "../domain/native-yaml";
 import { countWords, extractWikilinks, manuscriptBody, maskNonProseExamples, plainTitle, wikilinkTarget } from "../domain/manuscript";
@@ -57,6 +58,43 @@ export interface VaultSnapshot {
   invalid: VaultIssue[];
 }
 
+export interface PropertyBatchTarget {
+  path: string;
+  /** 批量写入必须提供完整内容哈希；只校验 YAML 会漏掉并发正文修改。 */
+  expected: FileVersion;
+}
+
+export interface PropertyBatchFailure {
+  path: string;
+  title: string;
+  reason: string;
+}
+
+export interface PropertyBatchResult {
+  updated: number;
+  failed: PropertyBatchFailure[];
+  /** 未能确认恢复原状的文件；调用方必须显式展示，不能当作已回滚。 */
+  rollbackFailures: PropertyBatchFailure[];
+}
+
+interface PreparedPropertyBatchEntry {
+  file: TFile;
+  expected: FileVersion;
+  originalBytes: Uint8Array;
+  originalRaw: string;
+  /** 预检计算出的预期结果，用于识别写后异常与外部修改。 */
+  writtenBytes: Uint8Array;
+  writtenRaw: string;
+}
+
+function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 export class NovelRepository {
   constructor(private app: App) {}
 
@@ -82,6 +120,7 @@ export class NovelRepository {
   private linkNameIndex?: Map<string, number>;
   private snapshotResultSignature?: string;
   private snapshotResult?: VaultSnapshot;
+  private propertyBatchQueue: Promise<unknown> = Promise.resolve();
 
   private rebuildLinkNameIndex(): void {
     const index = new Map<string, number>();
@@ -668,6 +707,28 @@ export class NovelRepository {
     this.assertVersion(file, await this.vault.read(file), expected);
   }
 
+  private assertPropertyValues(raw: string, path: string, values: Record<string, unknown>): void {
+    const file = this.vault.getFileByPath(path);
+    const label = file?.basename ?? path.split("/").pop()?.replace(/\.md$/i, "") ?? path;
+    const fm = parseFrontmatter(raw);
+    if (fm) assertSupportedProperties(fm, Object.keys(values), label);
+    if (Object.hasOwn(values, "aliases")) {
+      const beforeAliases = fm?.aliases;
+      if (beforeAliases && !Array.isArray(beforeAliases) && typeof beforeAliases !== "string") {
+        throw new Error("现有 aliases 是复杂结构；为避免误改，请先在 Obsidian 原生属性面板整理。");
+      }
+      const oldAliases = new Set(normalizeStringList(beforeAliases).map(normalizeLinkName));
+      const added = normalizeStringList(values.aliases)
+        .filter((alias) => !oldAliases.has(normalizeLinkName(alias)));
+      this.assertUniqueLinkNames(added, path);
+    }
+  }
+
+  private transformPropertyWrite(raw: string, path: string, values: Record<string, unknown>): string {
+    this.assertPropertyValues(raw, path, values);
+    return transformProperties(raw, values);
+  }
+
   async updateProperties(
     path: string,
     values: Record<string, unknown>,
@@ -691,19 +752,187 @@ export class NovelRepository {
       // Re-check after process queues the write, closing the gap between the
       // first stat check and the actual transform.
       assertCurrent(raw);
-      const fm = parseFrontmatter(raw);
-      if (fm) assertSupportedProperties(fm, Object.keys(values), file.basename);
-      if (Object.hasOwn(values, "aliases")) {
-        const beforeAliases = fm?.aliases;
-        if (beforeAliases && !Array.isArray(beforeAliases) && typeof beforeAliases !== "string") {
-          throw new Error("现有 aliases 是复杂结构；为避免误改，请先在 Obsidian 原生属性面板整理。");
+      return this.transformPropertyWrite(raw, path, values);
+    });
+  }
+
+  private async assertBatchWritable(path: string, file: TFile): Promise<void> {
+    const adapter = this.vault.adapter as unknown as { getFullPath?: (normalizedPath: string) => string };
+    if (typeof adapter.getFullPath !== "function") return;
+    let absolutePath: string;
+    try {
+      absolutePath = adapter.getFullPath(path);
+    } catch (error) {
+      throw new Error(`《${file.basename}》无法定位磁盘路径，已在写入前停止：${errorMessage(error)}`);
+    }
+    // 仅对桌面文件系统的真实绝对路径做权限预检；测试/移动适配器没有可检查
+    // 的 POSIX 路径时不伪造结果，实际 process 写入仍会检查并可能失败。
+    if (!absolutePath || !/^(?:\/|[A-Za-z]:[\\/])/.test(absolutePath)) return;
+    try {
+      await accessPath(absolutePath, fsConstants.W_OK);
+    } catch (error) {
+      const code = typeof error === "object" && error !== null && "code" in error
+        ? String((error as { code: unknown }).code) : "";
+      const reason = code === "EACCES" || code === "EROFS" || code === "EPERM"
+        ? "文件只读或当前用户没有写入权限"
+        : `写入前权限检查失败${code ? `（${code}）` : ""}`;
+      throw new Error(`《${file.basename}》${reason}，整批未写入。`);
+    }
+  }
+
+  private async readBatchBytes(file: TFile): Promise<Uint8Array> {
+    if (typeof this.vault.readBinary === "function") {
+      return new Uint8Array(await this.vault.readBinary(file));
+    }
+    return new TextEncoder().encode(await this.vault.read(file));
+  }
+
+  /**
+   * 批量单字段属性写入的尽力补偿事务。
+   *
+   * 边界仅限传入的 Markdown 目标；不写 data.json、不创建持久事务日志。
+   * 所有目标先完成读取、完整哈希、字段转换和可写性预检，再顺序写入。
+   * 任一写入失败后逆序恢复已尝试文件的原始字节；若发现未知外部修改或恢复
+   * 写入失败，则保留现场并列入 rollbackFailures，绝不静默宣称全部恢复。
+   */
+  updatePropertiesAtomically(
+    targets: readonly PropertyBatchTarget[],
+    key: string,
+    value: unknown,
+  ): Promise<PropertyBatchResult> {
+    const run = async (): Promise<PropertyBatchResult> => {
+      if (!targets.length) return { updated: 0, failed: [], rollbackFailures: [] };
+      const uniquePaths = new Set<string>();
+      const prepared: PreparedPropertyBatchEntry[] = [];
+      let currentTarget = targets[0];
+      try {
+        for (const target of targets) {
+          currentTarget = target;
+          if (uniquePaths.has(target.path)) throw new Error(`批量目标重复：${target.path}`);
+          uniquePaths.add(target.path);
+          const file = this.vault.getFileByPath(target.path);
+          if (!file) throw new Error(`文件不存在：${target.path}`);
+          if (!target.expected.contentSha256) {
+            throw new Error(`《${file.basename}》缺少完整内容哈希；为避免覆盖并发修改，整批未写入。`);
+          }
+          await this.assertBatchWritable(target.path, file);
+          const originalBytes = await this.readBatchBytes(file);
+          // ignoreBOM=true 让 BOM 保留在字符串中，后续局部 YAML 改写与回滚
+          // 都不会悄悄丢掉文件头。
+          const originalRaw = new TextDecoder("utf-8", { ignoreBOM: true }).decode(originalBytes);
+          this.assertVersion(file, originalRaw, target.expected);
+          const nextRaw = this.transformPropertyWrite(originalRaw, target.path, { [key]: value });
+          const nextBytes = new TextEncoder().encode(nextRaw);
+          // UTF-8 原文应可无损往返；无法验证字节保真时宁可整批不写。
+          if (!sameBytes(new TextEncoder().encode(originalRaw), originalBytes)) {
+            throw new Error(`《${file.basename}》不是可无损处理的 UTF-8 Markdown；为避免改变原文字节，整批未写入。`);
+          }
+          prepared.push({
+            file,
+            expected: target.expected,
+            originalBytes,
+            originalRaw,
+            writtenBytes: nextBytes,
+            writtenRaw: nextRaw,
+          });
         }
-        const oldAliases = new Set(normalizeStringList(beforeAliases).map(normalizeLinkName));
-        const added = normalizeStringList(values.aliases)
-          .filter((alias) => !oldAliases.has(normalizeLinkName(alias)));
-        this.assertUniqueLinkNames(added, path);
+      } catch (error) {
+        const path = currentTarget.path;
+        const file = this.vault.getFileByPath(path);
+        return {
+          updated: 0,
+          failed: [{ path, title: file?.basename ?? path, reason: errorMessage(error) }],
+          rollbackFailures: [],
+        };
       }
-      return transformProperties(raw, values);
+
+      let attempted = 0;
+      const rollbackFailures: PropertyBatchFailure[] = [];
+      let primaryFailure: PropertyBatchFailure | undefined;
+      for (const entry of prepared) {
+        try {
+          // 保留公共写入口，确保实机故障注入与单章保存走同一校验链。
+          await this.updateProperty(entry.file.path, key, value, entry.expected);
+          attempted += 1;
+        } catch (error) {
+          attempted += 1;
+          primaryFailure = {
+            path: entry.file.path,
+            title: entry.file.basename,
+            reason: errorMessage(error),
+          };
+          break;
+        }
+      }
+
+      if (!primaryFailure) {
+        return { updated: attempted, failed: [], rollbackFailures: [] };
+      }
+
+      // 包含抛错的当前次：若写入实际已落盘，也必须恢复。是否需要恢复由回滚
+      // 前的字节比较决定；失败前未改动的文件不会被多余写一次。
+      for (let index = attempted - 1; index >= 0; index -= 1) {
+        const entry = prepared[index];
+        let current: Uint8Array;
+        try {
+          current = await this.readBatchBytes(entry.file);
+        } catch (error) {
+          rollbackFailures.push({
+            path: entry.file.path,
+            title: entry.file.basename,
+            reason: `回滚失败：无法读取当前内容，未覆盖任何新修改；请从备份或原文手动恢复。${errorMessage(error)}`,
+          });
+          continue;
+        }
+        if (sameBytes(current, entry.originalBytes)) continue;
+        if (!sameBytes(current, entry.writtenBytes)) {
+          rollbackFailures.push({
+            path: entry.file.path,
+            title: entry.file.basename,
+            reason: "回滚失败：文件在本批写入后又出现无法确认的外部修改；为避免覆盖新内容，未自动恢复，请人工核对并恢复原始内容。",
+          });
+          continue;
+        }
+        try {
+          if (typeof this.vault.process === "function") {
+            await this.vault.process(entry.file, (latestRaw) => {
+              if (latestRaw !== entry.writtenRaw) {
+                throw new Error("回滚时发现文件内容已不是本批写入结果，可能存在外部修改");
+              }
+              return entry.originalRaw;
+            });
+          } else {
+            if (typeof this.vault.modifyBinary !== "function") throw new Error("当前适配器不支持恢复写入");
+            await this.vault.modifyBinary(entry.file, entry.originalBytes.slice().buffer);
+          }
+          const restored = await this.readBatchBytes(entry.file);
+          if (!sameBytes(restored, entry.originalBytes)) {
+            throw new Error("恢复后读取的字节与原始快照不一致");
+          }
+        } catch (error) {
+          rollbackFailures.push({
+            path: entry.file.path,
+            title: entry.file.basename,
+            reason: `回滚失败：自动恢复原始字节未成功，请立即从备份或原文手动核对恢复。${errorMessage(error)}`,
+          });
+        }
+      }
+
+      const failure = primaryFailure;
+      if (rollbackFailures.length) {
+        failure.reason = `${failure.reason}；另有 ${rollbackFailures.length} 个文件回滚失败：${rollbackFailures.map((item) => `《${item.title}》${item.reason}`).join("；")}`;
+      } else {
+        failure.reason = `${failure.reason}；本批已停止并恢复全部已尝试文件的原始字节。`;
+      }
+      return { updated: 0, failed: [failure], rollbackFailures };
+    };
+
+    const previous = this.propertyBatchQueue;
+    let release: () => void = () => undefined;
+    this.propertyBatchQueue = new Promise<void>((resolve) => { release = resolve; });
+    return previous.catch(() => undefined).then(async () => {
+      try { return await run(); }
+      finally { release(); }
     });
   }
 

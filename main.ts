@@ -475,9 +475,9 @@ export default class MoxuPlugin extends Plugin {
   }
 
   /**
-   * FR-09 批量写入：先整批预检版本，再逐章只写目标字段。
-   * 任一章预检或写入失败即停止后续写入，并返回已完成与失败清单，调用方据此提示；
-   * 不触碰正文、不自动创建卷。
+   * FR-09 批量写入：整批预检后顺序写入目标字段，任一步失败即停止并逆序补偿。
+   * 事务边界仅为本批章节 Markdown；不写 data.json，也不创建持久事务日志。
+   * 回滚失败会并入失败原因显式展示，绝不把部分提交报告为成功。
    */
   async batchUpdateChapters(
     paths: readonly string[],
@@ -494,39 +494,26 @@ export default class MoxuPlugin extends Plugin {
     if (missing.length) {
       return { updated: 0, failed: missing.map((path) => ({ title: this.repo.displayTitle(path), reason: "章节已不在当前作品中。" })) };
     }
-    const failed: Array<{ title: string; reason: string }> = [];
-    // 先整批预检，避免写到一半才发现某个文件被外部修改。
-    for (const chapter of targets) {
-      try {
-        await this.repo.preflightVersion(chapter.path, {
-          mtime: chapter.mtime,
+    const result = await this.repo.updatePropertiesAtomically(
+      targets.map((chapter) => ({
+        path: chapter.path,
+        expected: {
+          // 批量事务以完整原文作为并发冲突依据，包含正文；不能只校验 YAML，
+          // 也不使用会在本批写入后自然变化的 mtime 作为前置条件。
           contentSha256: chapter.contentSha256,
-          metadataSha256: chapter.metadataSha256,
-        });
-      } catch (error) {
-        return {
-          updated: 0,
-          failed: [{ title: chapter.title, reason: error instanceof Error ? error.message : String(error) }],
-        };
-      }
-    }
-    let updated = 0;
-    for (const chapter of targets) {
-      try {
-        await this.repo.updateProperty(chapter.path, field, value, {
-          mtime: chapter.mtime,
-          contentSha256: chapter.contentSha256,
-          metadataSha256: chapter.metadataSha256,
-        });
-        updated += 1;
-      } catch (error) {
-        failed.push({ title: chapter.title, reason: error instanceof Error ? error.message : String(error) });
-        break;
-      }
-    }
+        },
+      })),
+      field,
+      value,
+    );
     await this.reloadSnapshot();
-    this.notifyProjectChanged();
-    return { updated, failed };
+    // 失败且完整回滚时也刷新内存缓存，但不发送“项目已变更”通知，避免把失败
+    // 当成成功写入；回滚失败信息已包含在返回值中，由现有通知文案展示。
+    if (!result.failed.length) this.notifyProjectChanged();
+    return {
+      updated: result.updated,
+      failed: result.failed.map((item) => ({ title: item.title, reason: item.reason })),
+    };
   }
 
   /** 写作模式只收起 moxu 自己的界面；不新开窗口、不接管宿主全屏。 */
