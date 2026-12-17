@@ -6416,6 +6416,10 @@ body,
   line-height: 16px;
 }
 
+/* C8：standard 与 comfy 的摘要都最多两行，避免标准不限行、宽松反而更矮。 */
+.moxu-view .moxu-page[data-density="standard"] .moxu-entity-card > p,
+.moxu-view .moxu-page[data-density="standard"] .moxu-thread-summary,
+.moxu-view .moxu-page[data-density="standard"] .moxu-change-detail p,
 .moxu-view .moxu-page[data-density="comfy"] .moxu-entity-card > p,
 .moxu-view .moxu-page[data-density="comfy"] .moxu-thread-summary,
 .moxu-view .moxu-page[data-density="comfy"] .moxu-change-detail p {
