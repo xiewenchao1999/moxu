@@ -44,7 +44,7 @@ export class MoxuSettingTab extends PluginSettingTab {
     containerEl.createEl("h3", { text: "界面" });
     new Setting(containerEl)
       .setName("列表密度默认值")
-      .setDesc("规划页与设定列表的初始行高；仍可在页内切换。≤430px 时自动退回标准档。")
+      .setDesc("规划、设定、线索、作品列表的初始行高；仍可在四页页内切换。≤430px 时紧凑档禁用并使用标准行高。")
       .addDropdown((dropdown) => {
         dropdown.addOption("dense", "紧凑（32px）");
         dropdown.addOption("standard", "标准（44px）");

@@ -1,4 +1,4 @@
-import { ItemView, MarkdownView, Menu, Notice, TFile, WorkspaceLeaf, setTooltip } from "obsidian";
+import { ItemView, Menu, Notice, TFile, WorkspaceLeaf, setTooltip } from "obsidian";
 import type MoxuPlugin from "../../main";
 import { analyzeContinuity, planReorder } from "../domain/continuity";
 import { hasCompleteOrder, sortChapters } from "../domain/manuscript";
@@ -165,7 +165,11 @@ export class MoxuView extends ItemView {
   private outlineChapterPath?: string;
   private outlineQuery = "";
   private outlineArcFilter = "";
+  /** 用户选择的密度；窄屏临时强制标准，恢复宽度后仍保留原选择。 */
   private density: Density = "standard";
+  private renderedDensity: Density = "standard";
+  private cursorFocusGeneration = 0;
+  private cursorFocusTrigger?: HTMLElement;
   /** 每个页签/子视图独立保存滚动位置，切换页签不丢现场（A4、V0410-D01）。 */
   private tabScroll = new Map<string, number>();
   /** 隐藏/非活动期间旧节点被宿主钳制成 0，恢复前不得采信它。 */
@@ -776,7 +780,7 @@ export class MoxuView extends ItemView {
     this.project = project;
     const sidebar = this.isSidebarView();
     this.contentEl.toggleClass("moxu-view-sidebar", sidebar);
-    if (root.clientWidth > 0) this.density = effectiveDensity(this.density, root.clientWidth);
+    this.renderedDensity = effectiveDensity(this.density, root.clientWidth || this.contentWidth());
     const chapters = sortChapters(snapshot.chapters);
     const book = projectProgress(chapters, project);
     const todayWords = this.plugin.todayWords(project.path);
@@ -935,7 +939,11 @@ export class MoxuView extends ItemView {
     const listPage = !sidebar && this.tab !== "write";
     const page = content.createDiv({
       cls: `moxu-page ${sidebar ? "is-companion-page" : ""} ${listPage ? "is-list-page" : ""}`,
-      attr: sidebar ? {} : { id: `moxu-panel-${this.tab}`, role: "tabpanel", "aria-labelledby": `moxu-tab-${this.tab}` },
+      attr: {
+        "data-density": this.renderedDensity,
+        style: `--moxu-row-height:${densityRowHeight(this.renderedDensity)}px`,
+        ...(sidebar ? {} : { id: `moxu-panel-${this.tab}`, role: "tabpanel", "aria-labelledby": `moxu-tab-${this.tab}` }),
+      },
     });
     if (this.plugin.pluginData.isBlocked) {
       const dataAlert = page.createDiv({ cls: "moxu-banner is-warning moxu-data-blocked-alert", attr: { role: "alert" } });
@@ -1444,6 +1452,38 @@ export class MoxuView extends ItemView {
     // A9：空库首屏只保留三个动作与说明链接，不出现知识库/Agent 入口。
   }
 
+  /** C8：规划/设定/线索/作品共用同一密度控件；窄屏只禁用紧凑，不隐藏入口。 */
+  private renderDensityControl(parent: HTMLElement): HTMLElement {
+    const width = this.contentWidth();
+    const narrow = width > 0 && width <= 430;
+    const density = parent.createDiv({ cls: "moxu-segmented moxu-density", attr: { role: "group", "aria-label": "列表密度" } });
+    for (const [id, label] of [["dense", "紧凑"], ["standard", "标准"], ["comfy", "宽松"]] as const) {
+      const active = this.renderedDensity === id;
+      const disabled = narrow && id === "dense";
+      const button = density.createEl("button", {
+        cls: `moxu-segment ${active ? "is-active" : ""}`,
+        text: label,
+        attr: {
+          "aria-pressed": active ? "true" : "false",
+          "data-density": id,
+          ...(disabled ? {
+            disabled: "true",
+            "aria-disabled": "true",
+            title: "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑",
+          } : { title: id === "dense" ? "紧凑（32px）" : id === "comfy" ? "宽松（56px）" : "标准（44px）" }),
+        },
+      });
+      button.addEventListener("click", () => {
+        if (disabled) return;
+        this.density = id;
+        this.renderedDensity = id;
+        void this.plugin.setViewPrefs({ listDensity: id });
+        this.render();
+      });
+    }
+    return density;
+  }
+
   /** 规划页：唯一章节列表 + 右详情；不再同时存在“章节/大纲”两份可编辑列表。 */
   private renderPlan(parent: HTMLElement, chapters: ChapterRecord[]) {
     const snapshot = this.plugin.snapshot!;
@@ -1472,19 +1512,7 @@ export class MoxuView extends ItemView {
     arcSelect.value = this.outlineArcFilter;
     arcSelect.addEventListener("change", () => { this.outlineArcFilter = arcSelect.value; this.render(); });
 
-    const density = toolbar.createDiv({ cls: "moxu-segmented moxu-density", attr: { role: "group", "aria-label": "列表密度" } });
-    for (const [id, label] of [["dense", "紧凑"], ["standard", "标准"], ["comfy", "宽松"]] as const) {
-      const active = this.density === id;
-      density.createEl("button", {
-        cls: `moxu-segment ${active ? "is-active" : ""}`,
-        text: label,
-        attr: { "aria-pressed": active ? "true" : "false", "data-density": id },
-      }).addEventListener("click", () => {
-        this.density = id;
-        void this.plugin.setViewPrefs({ listDensity: id });
-        this.render();
-      });
-    }
+    this.renderDensityControl(toolbar);
     const selectButton = toolbar.createEl("button", {
       cls: `moxu-button moxu-toggle ${this.multiSelect ? "is-active" : ""}`,
       text: this.multiSelect ? "退出多选" : "多选",
@@ -1640,9 +1668,8 @@ export class MoxuView extends ItemView {
       cls: `moxu-plan-item ${chapter.path === this.outlineChapterPath ? "is-selected" : ""} ${chapter.path === this.currentChapter(all)?.path ? "is-current" : ""}`,
       attr: {
         "data-path": chapter.path,
-        "data-density": this.density,
+        "data-density": this.renderedDensity,
         tabindex: "0",
-        style: `--moxu-row-height:${densityRowHeight(this.density)}px`,
       },
     });
     row.setAttribute("aria-label", `${chapter.title}${this.multiSelect ? `，已${this.selectedPaths.has(chapter.path) ? "" : "未"}选择` : "，查看详情"}`);
@@ -2459,7 +2486,7 @@ export class MoxuView extends ItemView {
     for (const change of visibleChanges) {
       const card = list.createEl("article", {
         cls: `moxu-change-card change-${change.status}`,
-        attr: { "data-change-path": change.path },
+        attr: { "data-change-path": change.path, "data-density": this.renderedDensity },
       });
       const head = card.createDiv({ cls: "moxu-change-head" });
       const title = head.createEl("button", { cls: "moxu-link moxu-change-title", text: change.title });
@@ -2581,6 +2608,7 @@ export class MoxuView extends ItemView {
     const entities = snapshot.entities;
     const toolbar = parent.createDiv({ cls: "moxu-toolbar moxu-bible-tools" });
     toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "设定" });
+    this.renderDensityControl(toolbar);
     const addEntity = toolbar.createEl("button", { cls: "moxu-button", text: "新建设定" });
     addEntity.prepend(icon("plus", 14));
     addEntity.addEventListener("click", (event) => {
@@ -2784,7 +2812,7 @@ export class MoxuView extends ItemView {
     for (const entity of sorted) {
       const row = list.createDiv({
         cls: `moxu-bible-row ${entity.path === selectedPath ? "is-selected" : ""}`,
-        attr: { role: "listitem", tabindex: "0", "data-path": entity.path },
+        attr: { role: "listitem", tabindex: "0", "data-path": entity.path, "data-density": this.renderedDensity },
       });
       const name = row.createEl("button", { cls: "moxu-bible-name", text: entity.title });
       name.addEventListener("click", () => { this.selectedBiblePath = entity.path; this.render(); });
@@ -3331,6 +3359,80 @@ export class MoxuView extends ItemView {
     this.renderChapterThreads(rail, active);
     this.renderChapterChanges(rail, active);
   }
+  /**
+   * B2/G3：点击侧栏/主区 CTA 后活动叶子可能是墨序，不能依赖 getActiveViewOfType。
+   * 优先最近使用的同章可见叶子，再退回同路径编辑器。只 focus，不 setCursor；
+   * 仅当没有任何可见编辑器时才 reveal 既有章节，不主动重置光标或滚动位置。
+   */
+  private findCursorEditor(chapterPath: string): WorkspaceLeaf | undefined {
+    const workspace = this.app.workspace;
+    const candidates = workspace.getLeavesOfType("markdown").filter((leaf) => {
+      const view = leaf.view as unknown as {
+        editor?: { focus?: () => void };
+        contentEl?: HTMLElement;
+      };
+      if (!view?.editor || typeof view.editor.focus !== "function") return false;
+      // 隐藏叶子的 clientWidth=0；测试桩可能没有 contentEl，不因此排除。
+      return !view.contentEl || view.contentEl.clientWidth > 0;
+    });
+    const recent = workspace.getMostRecentLeaf?.(workspace.rootSplit);
+    const recentCandidate = candidates.find((leaf) => leaf === recent);
+    if (recentCandidate
+      && (recentCandidate.view as unknown as { file?: { path?: string } }).file?.path === chapterPath) {
+      return recentCandidate;
+    }
+    return candidates.find((leaf) => (leaf.view as unknown as { file?: { path?: string } }).file?.path === chapterPath)
+      ?? candidates.find((leaf) => (leaf.view as unknown as { file?: { path?: string } }).file?.path === workspace.getActiveFile()?.path)
+      ?? recentCandidate;
+  }
+
+  private async focusChapterEditor(chapterPath: string, trigger?: HTMLElement): Promise<void> {
+    const generation = ++this.cursorFocusGeneration;
+    this.cursorFocusTrigger = trigger;
+    let target = this.findCursorEditor(chapterPath);
+    if (!target) {
+      // 工作台与正文可能在同一标签组，正文叶子被遮住。此时先恢复既有章节叶子；
+      // openChapter 只 reveal/open，不设置光标，已有 CodeMirror selection/scroll 仍保留。
+      const opened = await this.plugin.openChapter(chapterPath);
+      if (!opened || generation !== this.cursorFocusGeneration || this.closed) return;
+      target = this.findCursorEditor(chapterPath)
+        ?? this.app.workspace.getLeavesOfType("markdown").find((leaf) =>
+          (leaf.view as unknown as { file?: { path?: string } }).file?.path === chapterPath);
+    }
+    if (!target) return;
+    const editor = (target.view as unknown as { editor: { focus: () => void; hasFocus?: () => boolean } }).editor;
+    const apply = () => {
+      if (generation !== this.cursorFocusGeneration || this.closed) return;
+      // 可见的非活动分屏中，只调用 editor.focus() 会被活动叶的焦点状态压回按钮。
+      // setActiveLeaf 只改变活动叶/焦点归属，不 reveal、不打开文件，也不动 selection。
+      if (this.app.workspace.activeLeaf !== target) {
+        this.app.workspace.setActiveLeaf(target, { focus: true });
+      }
+      editor.focus();
+      const active = document.activeElement;
+      if (editor.hasFocus?.() || active?.closest?.(".markdown-source-view")) return;
+      // 某些宿主时序下 editor.focus() 尚未把活动元素送入 DOM；只补 CodeMirror 内容区，
+      // 不点击坐标、不重设 selection，避免改变光标和滚动。
+      const content = (target!.view as unknown as { containerEl?: HTMLElement }).containerEl
+        ?.querySelector<HTMLElement>(".cm-content[contenteditable='true'], .cm-content");
+      content?.focus({ preventScroll: true });
+    };
+    apply();
+    // reveal/侧栏点击后的宿主重排可能晚于一帧；仅在编辑器尚未获焦时补焦。
+    for (const delay of [30, 120, 800]) {
+      window.setTimeout(() => {
+        if (generation !== this.cursorFocusGeneration || this.closed) return;
+        if (editor.hasFocus?.()) return;
+        const active = document.activeElement;
+        if (active?.closest?.(".markdown-source-view")) return;
+        // 用户已主动转到其他控件时不抢焦；只处理原 CTA 仍停留或焦点落 BODY/HTML 的宿主回退。
+        const isBody = !active || active === document.body || active === document.documentElement;
+        if (!isBody && active !== this.cursorFocusTrigger) return;
+        apply();
+      }, delay);
+    }
+  }
+
   /** 本章头部：三行内完成导航、状态、目标与主要动作（≤96px）。 */
   private renderWriteHero(parent: HTMLElement, chapter: ChapterRecord, chapters: ChapterRecord[]) {
     if (!this.validChapterPath(this.confirmedChapterPath)) this.confirmedChapterPath = chapter.path;
@@ -3445,7 +3547,7 @@ export class MoxuView extends ItemView {
       // G3：活动文件就是本章时，主按钮跟随为“回到光标”。
       const compactOpen = actions.createEl("button", { cls: "mod-cta moxu-primary", text: chapterIsActive ? "回到光标" : "打开正文" });
       compactOpen.addEventListener("click", () => {
-        if (chapterIsActive) this.app.workspace.getActiveViewOfType(MarkdownView)?.editor?.focus();
+        if (chapterIsActive) void this.focusChapterEditor(chapter.path, compactOpen);
         else this.navigateToChapter(chapter.path);
       });
       const compactMore = this.iconButton(actions, "more-horizontal", "更多章节操作", () => this.chapterMenu(top, chapter));
@@ -3457,7 +3559,7 @@ export class MoxuView extends ItemView {
     open.prepend(icon("pen", 14));
     open.addEventListener("click", () => {
       if (!isActive) this.navigateToChapter(chapter.path);
-      else this.app.workspace.getActiveViewOfType(MarkdownView)?.editor?.focus();
+      else void this.focusChapterEditor(chapter.path, open);
     });
     const outline = actions.createEl("button", { cls: "moxu-button", text: "章纲" });
     outline.prepend(icon("outline", 14));
@@ -4483,6 +4585,7 @@ export class MoxuView extends ItemView {
     const issues = this.issues();
     const toolbar = parent.createDiv({ cls: "moxu-toolbar" });
     toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "线索" });
+    this.renderDensityControl(toolbar);
     const seg = toolbar.createDiv({ cls: "moxu-segmented", attr: { role: "tablist", "aria-label": "线索子视图" } });
     const counts: Record<ThreadSubview, number> = {
       foreshadow: snapshot.threads.length,
@@ -4589,7 +4692,7 @@ export class MoxuView extends ItemView {
         const thread = cardView.thread;
         const card = body.createEl("article", {
           cls: `moxu-thread-card thread-${column.status}`,
-          attr: { role: "listitem", tabindex: "0", draggable: "true" },
+          attr: { role: "listitem", tabindex: "0", draggable: "true", "data-density": this.renderedDensity },
         });
         card.addEventListener("dragstart", (event) => {
           this.draggingThreadPath = thread.path;
@@ -4682,6 +4785,7 @@ export class MoxuView extends ItemView {
     const dailyGoal = Math.max(1, project.dailyGoal);
     const toolbar = parent.createDiv({ cls: "moxu-toolbar" });
     toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "作品" });
+    this.renderDensityControl(toolbar);
     toolbar.createEl("button", { cls: "moxu-button", text: "编辑目标" }).addEventListener("click", () => void this.plugin.editProject(project));
     toolbar.createEl("button", { cls: "moxu-button", text: "作品设置" }).addEventListener("click", () => void this.plugin.editProject(project));
 
@@ -4736,7 +4840,7 @@ export class MoxuView extends ItemView {
       arcs.createEl("summary", { text: `按卷小计（${arcSubtotals.length} 卷）` });
       const list = arcs.createDiv({ cls: "moxu-project-arc-list" });
       for (const row of arcSubtotals) {
-        const line = list.createDiv({ cls: "moxu-project-arc-row" });
+        const line = list.createDiv({ cls: "moxu-project-arc-row", attr: { "data-density": this.renderedDensity } });
         line.createSpan({ text: row.arcTitle });
         line.createSpan({ cls: "moxu-muted", text: `${row.chapterCount} 章 · ${row.actual.toLocaleString()} / ${row.planned.toLocaleString()} 字${row.unplannedChapters ? ` · ${row.unplannedChapters} 章未设目标` : ""}` });
       }
@@ -4778,7 +4882,7 @@ export class MoxuView extends ItemView {
     const statusDist = stats.createDiv({ cls: "moxu-status-dist" });
     const statusTotal = Math.max(1, data.statusDistribution.reduce((sum, item) => sum + item.count, 0));
     for (const item of data.statusDistribution) {
-      const row = statusDist.createDiv({ cls: "moxu-status-dist-row" });
+      const row = statusDist.createDiv({ cls: "moxu-status-dist-row", attr: { "data-density": this.renderedDensity } });
       row.createSpan({ cls: "moxu-status-dist-label", text: item.label });
       const track = row.createDiv({ cls: "moxu-status-dist-track", attr: { role: "img", "aria-label": `${item.label} ${item.count} 章` } });
       track.createSpan({ cls: "moxu-status-dist-fill" }).style.width = `${Math.round(item.count / statusTotal * 100)}%`;
@@ -4852,7 +4956,7 @@ export class MoxuView extends ItemView {
     const templateList = templates.createDiv({ cls: "moxu-template-list" });
     for (const kind of TEMPLATE_KINDS) {
       const preview = this.plugin.templatePreview(kind);
-      const row = templateList.createDiv({ cls: "moxu-template-row", attr: { "data-template-kind": kind } });
+      const row = templateList.createDiv({ cls: "moxu-template-row", attr: { "data-template-kind": kind, "data-density": this.renderedDensity } });
       const info = row.createDiv({ cls: "moxu-template-info" });
       info.createSpan({ cls: "moxu-template-kind", text: TEMPLATE_LABELS[kind] });
       info.createSpan({
@@ -5135,6 +5239,7 @@ export class MoxuView extends ItemView {
     }
     if (this.lookupTimer) clearTimeout(this.lookupTimer);
     this.closed = true;
+    this.cursorFocusGeneration++;
     this.navigationGeneration++;
     this.projectGeneration++;
     this.unregisterWords?.();

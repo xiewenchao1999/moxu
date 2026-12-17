@@ -508,15 +508,17 @@ export class BatchConfirmModal extends Modal {
     this.modalEl.addClass("moxu-batch-confirm-modal");
     const { contentEl, titleEl } = this;
     titleEl.setText(`批量修改 ${this.plan.rows.length} 章`);
-    contentEl.createEl("p", {
+    // 只有说明、错误和预览表进入滚动区；底部操作条留在 flex 尾部，长错误/长表不能把它挤出视口。
+    const scroll = contentEl.createDiv({ cls: "moxu-batch-modal-scroll" });
+    scroll.createEl("p", {
       cls: "moxu-modal-note",
       text: `只写入“${this.plan.field === "arc" ? "所属卷" : "状态"}”这一列，其余属性与正文不动。${this.plan.filtered ? "当前处于筛选状态，仅影响已选章节。" : ""}`,
     });
     if (this.plan.errors.length) {
-      const alert = contentEl.createDiv({ cls: "moxu-banner is-warning", attr: { role: "alert" } });
+      const alert = scroll.createDiv({ cls: "moxu-banner is-warning", attr: { role: "alert" } });
       for (const error of this.plan.errors) alert.createEl("p", { text: error });
     }
-    this.errorBox = contentEl.createDiv({
+    this.errorBox = scroll.createDiv({
       cls: "moxu-batch-error",
       attr: {
         id: "moxu-batch-write-error",
@@ -527,7 +529,7 @@ export class BatchConfirmModal extends Modal {
       },
     });
     this.errorBox.style.display = "none";
-    const wrap = contentEl.createDiv({ cls: "moxu-batch-table-wrap", attr: { tabindex: "0" } });
+    const wrap = scroll.createDiv({ cls: "moxu-batch-table-wrap", attr: { tabindex: "0" } });
     const table = wrap.createEl("table", { cls: "moxu-batch-table" });
     const head = table.createEl("thead").createEl("tr");
     for (const label of ["章节", "字段", "旧值 → 新值"]) head.createEl("th", { text: label, attr: { scope: "col" } });
@@ -539,7 +541,7 @@ export class BatchConfirmModal extends Modal {
       tr.createEl("td", { text: row.changed ? `${row.fromLabel || "未设置"} → ${row.toLabel}` : `${row.toLabel}（不变）` });
     }
     if (this.plan.unchanged > 0) {
-      contentEl.createEl("p", { cls: "moxu-muted", text: `${this.plan.unchanged} 章已是目标值，不会重复写入。` });
+      scroll.createEl("p", { cls: "moxu-muted", text: `${this.plan.unchanged} 章已是目标值，不会重复写入。` });
     }
     const buttons = contentEl.createDiv({ cls: "modal-button-container" });
     // I5：失败后仍保留同一组按钮及顺序，不通过改文字或增删按钮改变宽度。
@@ -638,8 +640,15 @@ export class BatchConfirmModal extends Modal {
   }
 
   private focusFailureAction(): void {
-    if (this.cancelButton?.isConnected) this.cancelButton.focus({ preventScroll: true });
-    else this.errorBox?.focus({ preventScroll: true });
+    const box = this.errorBox;
+    if (box?.isConnected && box.style.display !== "none") {
+      // 错误可能位于长表格上方；先让外层内容区把错误滚入视野，再聚焦取消。
+      // 不用 preventScroll，也不把错误区和表格同时滚到互相不可见的位置。
+      box.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    if (this.cancelButton?.isConnected) this.cancelButton.focus();
+    else this.errorBox?.focus();
+    this.cancelButton?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   override onClose() {

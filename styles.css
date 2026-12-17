@@ -4123,32 +4123,70 @@ body,
   font-weight: 600;
 }
 
-.moxu-view .moxu-batch-table-wrap {
+.moxu-batch-confirm-modal .moxu-batch-table-wrap {
   max-height: 46vh;
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--moxu-line);
   border-radius: var(--moxu-radius-panel);
 }
 
-.moxu-view .moxu-batch-table {
+.moxu-batch-confirm-modal .moxu-batch-table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--moxu-fs-sm);
 }
 
-.moxu-view .moxu-batch-table th,
-.moxu-view .moxu-batch-table td {
+.moxu-batch-confirm-modal .moxu-batch-table th,
+.moxu-batch-confirm-modal .moxu-batch-table td {
   padding: 6px 8px;
   border-bottom: 1px solid var(--moxu-line-quiet);
   text-align: left;
   vertical-align: top;
 }
 
-.moxu-view .moxu-batch-table thead th {
+.moxu-batch-confirm-modal .moxu-batch-table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--moxu-surface-sunken);
+}
+
+/* V0414-I5：标题固定，说明/错误/表格共用可收缩内容区，操作条留在 Modal 底部。 */
+.modal.moxu-batch-confirm-modal {
+  --moxu-line: var(--background-modifier-border);
+  display: flex;
+  flex-direction: column;
+  max-height: min(86vh, calc(100vh - 48px));
+  overflow: hidden;
+}
+
+.moxu-batch-confirm-modal .modal-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.moxu-batch-confirm-modal .moxu-batch-modal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.moxu-batch-confirm-modal .modal-button-container {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin-top: 8px;
+  margin-bottom: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--moxu-line-quiet);
+  background: var(--moxu-surface);
 }
 
 /* I5：失败原因留在同一确认弹窗内；长路径/回滚明细独立滚动，不挤压按钮顺序。 */
@@ -4157,9 +4195,9 @@ body,
   margin: 0 0 12px;
   padding: 10px 12px;
   overflow-y: auto;
-  border: 1px solid color-mix(in srgb, var(--text-error) 42%, var(--moxu-line));
+  border: 1px solid color-mix(in srgb, var(--text-error) 42%, var(--moxu-line-quiet));
   border-radius: var(--moxu-radius-panel);
-  background: color-mix(in srgb, var(--text-error) 8%, var(--moxu-surface));
+  background: transparent;
   color: var(--text-error);
   font-size: var(--moxu-fs-sm);
   line-height: 1.6;
@@ -5153,10 +5191,6 @@ body,
   }
 
   .moxu-view .moxu-header-actions .moxu-writing-button {
-    display: none;
-  }
-
-  .moxu-view .moxu-density {
     display: none;
   }
 
@@ -6234,9 +6268,140 @@ body,
   min-width: 128px;
 }
 
-/* 密度分段不再用 auto 外边距把后续动作推到页右端（D-04）。 */
-.moxu-view .moxu-plan-tools > .moxu-density {
+/* 密度分段不再用 auto 外边距把后续动作推到页右端（D-04）；四页共用同一控件。 */
+.moxu-view .moxu-toolbar > .moxu-density {
   margin-left: 0;
+}
+
+.moxu-view .moxu-density .moxu-segment:disabled,
+.moxu-view .moxu-density .moxu-segment[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* C8：只作用于列表/摘要代表行；详情、矩阵和看板布局语义不变。 */
+.moxu-view .moxu-bible-row,
+.moxu-view .moxu-project-arc-row,
+.moxu-view .moxu-status-dist-row,
+.moxu-view .moxu-template-row {
+  box-sizing: border-box;
+  min-height: var(--moxu-row-height, var(--moxu-row-h));
+}
+
+.moxu-view .moxu-stats-table tbody tr {
+  height: var(--moxu-row-height, var(--moxu-row-h));
+}
+
+.moxu-view .moxu-stats-table tbody td {
+  height: var(--moxu-row-height, var(--moxu-row-h));
+  box-sizing: border-box;
+}
+
+.moxu-view .moxu-entity-card,
+.moxu-view .moxu-change-card,
+.moxu-view .moxu-thread-card,
+.moxu-view .moxu-thread {
+  --moxu-list-row-height: var(--moxu-row-height, var(--moxu-row-h));
+}
+
+.moxu-view .moxu-page[data-density="dense"] .moxu-entity-card,
+.moxu-view .moxu-page[data-density="dense"] .moxu-change-card,
+.moxu-view .moxu-page[data-density="dense"] .moxu-thread-card,
+.moxu-view .moxu-page[data-density="dense"] .moxu-thread {
+  min-height: var(--moxu-row-height);
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.moxu-view .moxu-page[data-density="dense"] .moxu-thread-card-title {
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  line-height: 18px;
+}
+
+.moxu-view .moxu-page[data-density="dense"] .moxu-bible-row {
+  height: var(--moxu-row-height);
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.moxu-view .moxu-page[data-density="dense"] .moxu-bible-name {
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  line-height: 18px;
+}
+
+.moxu-view .moxu-page[data-density="dense"] .moxu-entity-card > p,
+.moxu-view .moxu-page[data-density="dense"] .moxu-change-detail p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.moxu-view .moxu-page[data-density="dense"] .moxu-change-source,
+.moxu-view .moxu-page[data-density="dense"] .moxu-change-people,
+.moxu-view .moxu-page[data-density="dense"] .moxu-change-prior,
+.moxu-view .moxu-page[data-density="dense"] .moxu-change-search-matches,
+.moxu-view .moxu-page[data-density="dense"] .moxu-thread-card-meta,
+.moxu-view .moxu-page[data-density="dense"] .moxu-thread-summary,
+.moxu-view .moxu-page[data-density="dense"] .moxu-thread-chain,
+.moxu-view .moxu-page[data-density="dense"] .moxu-entity-constraints {
+  display: none;
+}
+
+.moxu-view .moxu-page[data-density="dense"] .moxu-change-actions {
+  min-height: 0;
+  margin-top: 2px;
+  padding-top: 2px;
+}
+
+.moxu-view .moxu-page[data-density="standard"] .moxu-thread-card,
+.moxu-view .moxu-page[data-density="comfy"] .moxu-thread-card {
+  box-sizing: border-box;
+  min-height: var(--moxu-row-height);
+}
+
+.moxu-view .moxu-page[data-density="standard"] .moxu-thread-card {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.moxu-view .moxu-page[data-density="standard"] .moxu-thread-card-title {
+  height: 18px;
+  min-height: 18px;
+  line-height: 18px;
+}
+
+.moxu-view .moxu-page[data-density="standard"] .moxu-thread-card-title,
+.moxu-view .moxu-page[data-density="comfy"] .moxu-thread-card-title {
+  flex: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  line-height: 20px;
+}
+
+.moxu-view .moxu-page[data-density="standard"] .moxu-thread-card-meta,
+.moxu-view .moxu-page[data-density="comfy"] .moxu-thread-card-meta {
+  margin-top: 2px;
+  line-height: 16px;
+}
+
+.moxu-view .moxu-page[data-density="comfy"] .moxu-entity-card > p,
+.moxu-view .moxu-page[data-density="comfy"] .moxu-thread-summary,
+.moxu-view .moxu-page[data-density="comfy"] .moxu-change-detail p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* F-01 / D-08：自 701 起才强制单行，让搜索框先收缩（≥128）；
