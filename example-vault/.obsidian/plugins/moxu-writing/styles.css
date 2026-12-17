@@ -4151,6 +4151,58 @@ body,
   background: var(--moxu-surface-sunken);
 }
 
+/* I5：失败原因留在同一确认弹窗内；长路径/回滚明细独立滚动，不挤压按钮顺序。 */
+.moxu-batch-error {
+  max-height: 22vh;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--text-error) 42%, var(--moxu-line));
+  border-radius: var(--moxu-radius-panel);
+  background: color-mix(in srgb, var(--text-error) 8%, var(--moxu-surface));
+  color: var(--text-error);
+  font-size: var(--moxu-fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.moxu-batch-error:focus-visible {
+  outline: 2px solid var(--text-error);
+  outline-offset: 2px;
+}
+
+.moxu-batch-error strong {
+  color: var(--text-error);
+}
+
+.moxu-batch-error p {
+  margin: 6px 0;
+}
+
+.moxu-batch-failures {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.moxu-batch-failures li {
+  padding-left: 2px;
+}
+
+.moxu-batch-failures strong,
+.moxu-batch-failures span {
+  display: block;
+}
+
+.moxu-batch-failures span {
+  color: var(--text-normal);
+}
+
+.moxu-batch-failures.is-rollback strong {
+  color: var(--text-warning, var(--moxu-color-warning));
+}
+
 /* 本章：三行头部、前情提要、小节、时点状态 */
 .moxu-view .moxu-write-hero {
   padding: 10px 12px;
