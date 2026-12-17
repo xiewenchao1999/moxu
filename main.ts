@@ -1778,28 +1778,54 @@ export default class MoxuPlugin extends Plugin {
     this.requireProject();
     if (!this.snapshot?.chapters.length) { new Notice("正文文件夹中还没有章节。"); return; }
     const sourceChapters = this.snapshot.chapters;
+    const active = document.activeElement;
+    const trigger = active instanceof HTMLElement && !active.closest(".modal-container")
+      ? active
+      : document.querySelector<HTMLElement>(".moxu-reorder-trigger") ?? undefined;
+    // 仅当前这一轮预览有效；取消第二层后可重试，已完成路径不拿旧版本重复提交。
+    const completedPaths = new Set<string>();
+    let totalCompleted = 0;
+    let writtenSignature: string | undefined;
     new ReorderModal(this.app, sortChapters(sourceChapters), async (paths) => {
+      const signature = paths.join("\n");
+      if (completedPaths.size && writtenSignature !== signature) {
+        throw new Error("首轮已有部分章节写入成功，之后预览顺序又发生变化；为避免按旧版本误写，本次已停止。请取消并重新打开“整理顺序”，刷新核对后再安排剩余章节。");
+      }
       const unreadable = sourceChapters.find((chapter) => chapter.readError || !chapter.contentSha256 || !chapter.metadataSha256);
       if (unreadable) throw new Error(`《${unreadable.title}》没有完整的已校验原文或 YAML 版本；请先刷新并修复读取问题，再整理顺序。未写入任何章节。`);
       const plan = planReorder(sourceChapters, paths);
-      const changed = plan.updates.length;
-      if (!changed) { new Notice("顺序没有变化，未写入任何文件。"); return; }
+      const changed = plan.updates.filter((update) => !completedPaths.has(update.path)).length;
+      if (!changed) {
+        if (!completedPaths.size) new Notice("顺序没有变化，未写入任何文件。");
+        return true;
+      }
       const expected = new Map(sourceChapters.map((chapter) => [chapter.path, {
         mtime: chapter.mtime, contentSha256: chapter.contentSha256, metadataSha256: chapter.metadataSha256,
       }]));
-      new ConfirmModal(this.app, "确认写入章节编号", `将修改 ${changed} 个章节的 order 属性，${plan.unchanged} 个保持不变。不会移动文件或修改正文。写入前先检查全部版本；若提交中仍发生外部修改，会报告已完成和未完成章节。`, "确认写入", async () => {
+      const confirm = new ConfirmModal(this.app, "确认写入章节编号", `将修改 ${changed} 个章节的 order 属性，${plan.unchanged + completedPaths.size} 个保持不变。不会移动文件或修改正文。写入前先检查全部版本；若提交中仍发生外部修改，会报告已完成和未完成章节。`, "确认写入", async () => {
+        // 每次重试重新排除已确认完成项，避免旧版本预检重复拦截首轮成功文件。
+        const pendingUpdates = plan.updates.filter((update) => !completedPaths.has(update.path));
         const result = await executeReorder(
-          plan.updates,
+          pendingUpdates,
           expected,
           (path, order, version) => this.repo.updateOrder(path, order, version),
           (path, version) => this.repo.preflightVersion(path, version),
         );
+        for (const update of result.completed) completedPaths.add(update.path);
+        if (result.completed.length) writtenSignature = signature;
+        totalCompleted += result.completed.length;
         await this.reloadSnapshot();
         this.notifyProjectChanged();
         if (result.failed) throw new Error(formatReorderFailure(result));
-        new Notice(`已更新 ${result.completed.length} 个 order 属性。`);
-      }).open();
-    }).open();
+        new Notice(`已更新 ${totalCompleted} 个 order 属性。`);
+      }, {
+        persistentError: true,
+        guardedClose: true,
+        rejectDetachedFailure: true,
+      });
+      confirm.open();
+      return await confirm.result;
+    }, { triggerElement: trigger }).open();
   }
 
   async linkThreadChapter(threadPath: string, key: "planted" | "payoff", current?: string, expectedMtime?: number) {

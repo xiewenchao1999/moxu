@@ -1973,7 +1973,10 @@ export class MoxuView extends ItemView {
 
   private planMenu(anchor: HTMLElement) {
     const menu = new Menu();
-    menu.addItem((item) => item.setTitle("整理章节顺序（安全模式）").setIcon("sort").onClick(() => void this.plugin.openReorder()));
+    menu.addItem((item) => item.setTitle("整理章节顺序（安全模式）").setIcon("sort").onClick(() => {
+      this.containerEl.querySelector<HTMLElement>(".moxu-reorder-trigger")?.focus({ preventScroll: true });
+      void this.plugin.openReorder();
+    }));
     menu.addItem((item) => item.setTitle("新建卷").setIcon("folder-plus").onClick(() => void this.plugin.createArc()));
     menu.addItem((item) => item.setTitle("生成或更新 Bases 视图").setIcon("database").onClick(() => void this.plugin.generateBases()));
     menu.addSeparator();
@@ -4632,7 +4635,7 @@ export class MoxuView extends ItemView {
       add.prepend(icon("plus", 14));
       add.addEventListener("click", () => void this.plugin.createChange());
     } else {
-      toolbar.createEl("button", { cls: "moxu-button", text: "整理顺序" })
+      toolbar.createEl("button", { cls: "moxu-button moxu-reorder-trigger", text: "整理顺序" })
         .addEventListener("click", () => void this.plugin.openReorder());
     }
 

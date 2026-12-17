@@ -302,19 +302,45 @@ export class ProjectModal extends Modal {
   }
 }
 
+export interface ReorderModalOptions {
+  /** 从触发入口打开时，关闭后把焦点还给它；视图重绘后失效则忽略。 */
+  triggerElement?: HTMLElement;
+}
+
 export class ReorderModal extends Modal {
   private ordered: ChapterRecord[];
   private initialOrder = "";
   private saving = false;
-  constructor(app: App, chapters: ChapterRecord[], private onSave: (paths: string[]) => Promise<void>) {
+  private closed = false;
+  private returnFocus?: HTMLElement;
+  constructor(
+    app: App,
+    chapters: ChapterRecord[],
+    private onSave: (paths: string[]) => Promise<boolean | void>,
+    options: ReorderModalOptions = {},
+  ) {
     super(app);
     this.ordered = [...chapters];
+    const active = document.activeElement;
+    this.returnFocus = options.triggerElement?.isConnected
+      ? options.triggerElement
+      : active instanceof HTMLElement && active !== document.body && !active.closest(".modal-container")
+        ? active
+        : undefined;
   }
 
   override onOpen() {
+    this.closed = false;
     const { contentEl, titleEl } = this;
     this.initialOrder = this.ordered.map((chapter) => chapter.path).join("\n");
-    guardDraftClose(this, () => this.ordered.map((chapter) => chapter.path).join("\n") !== this.initialOrder, () => this.saving);
+    guardDraftClose(
+      this,
+      () => this.ordered.map((chapter) => chapter.path).join("\n") !== this.initialOrder,
+      () => this.saving,
+      undefined,
+      // 慢写入中也要给用户明确出口；关闭只废弃当前 UI 回调，不中断已开始的 vault 写入。
+      { closeWhileSaving: () => true },
+    );
     titleEl.setText("整理章节顺序");
     contentEl.createEl("p", { cls: "moxu-modal-note", text: "使用上下移动调整。确认后仅重写发生变化的 order 标量；正文和其他属性不动。文件不会被移动或改名。" });
     const list = contentEl.createDiv({ cls: "moxu-reorder-list" });
@@ -339,22 +365,63 @@ export class ReorderModal extends Modal {
       });
     };
     render();
+    const errorBox = contentEl.createDiv({
+      cls: "moxu-reorder-error",
+      attr: { role: "alert", "aria-live": "assertive", tabindex: "-1" },
+    });
+    errorBox.style.display = "none";
     const buttons = contentEl.createDiv({ cls: "modal-button-container" });
     buttons.createEl("button", { text: "取消" }).addEventListener("click", () => requestModalClose(this));
     const save = buttons.createEl("button", { cls: "mod-cta", text: "预览并写入 order" });
-    save.addEventListener("click", async () => {
+    save.addEventListener("click", () => void submit());
+    const submit = async () => {
+      if (this.saving || this.closed) return;
       this.saving = true;
       save.disabled = true;
+      errorBox.empty();
+      errorBox.style.display = "none";
       try {
-        await this.onSave(this.ordered.map((c) => c.path));
+        const completed = await this.onSave(this.ordered.map((c) => c.path));
+        if (this.closed) return;
+        if (completed === false) {
+          if (save.isConnected) save.focus({ preventScroll: true });
+          return;
+        }
         this.initialOrder = this.ordered.map((chapter) => chapter.path).join("\n");
+        // 必须先释放守卫读取的 saving，再走统一 close()；否则成功关闭会被当成保存中吞掉。
+        this.saving = false;
         this.close();
       } catch (error) {
-        new Notice(error instanceof Error ? error.message : String(error), 9000);
+        if (this.closed) return;
+        const message = error instanceof Error ? error.message : String(error);
+        new Notice(message, 9000);
+        errorBox.textContent = message;
+        errorBox.style.display = "";
+        errorBox.scrollIntoView({ block: "nearest" });
+        errorBox.focus({ preventScroll: true });
+      } finally {
         this.saving = false;
         save.disabled = false;
       }
-    });
+    };
+  }
+
+  override onClose() {
+    this.closed = true;
+    this.saving = false;
+    this.restoreReturnFocus();
+    super.onClose();
+  }
+
+  /** draft-guard 在真正关闭的同一调用栈中调用，覆盖 Esc、X、遮罩与取消。 */
+  restoreMoxuReturnFocus(): void {
+    this.restoreReturnFocus();
+  }
+
+  private restoreReturnFocus(): void {
+    const target = this.returnFocus;
+    if (!target?.isConnected || target.closest(".modal-container")) return;
+    target.focus({ preventScroll: true });
   }
 }
 
@@ -408,12 +475,37 @@ export class RuleReplayModal extends Modal {
   }
 }
 
+export interface ConfirmModalOptions {
+  /** 失败时在确认框内保留原因；重排链路需要重试，其他确认框保持原 Notice 行为。 */
+  persistentError?: boolean;
+  /** 写入中被关闭且最终失败时，让 result 以同一异常 reject；成功则 resolve(true)。 */
+  rejectDetachedFailure?: boolean;
+  /** 重排确认框接入统一 X/Esc/遮罩守卫，并允许关闭进行中的写入；结果仍延后收敛。 */
+  guardedClose?: boolean;
+}
+
 export class ConfirmModal extends Modal {
   private settled = false;
+  private submitting = false;
+  private closed = false;
   private resolveResult?: (confirmed: boolean) => void;
-  constructor(app: App, private title: string, private message: string, private confirmText: string, private onConfirm: () => Promise<void>) {
+  private rejectResult?: (error: unknown) => void;
+  private errorBox?: HTMLElement;
+  private options: ConfirmModalOptions;
+  constructor(
+    app: App,
+    private title: string,
+    private message: string,
+    private confirmText: string,
+    private onConfirm: () => Promise<void>,
+    options: ConfirmModalOptions = {},
+  ) {
     super(app);
-    this.result = new Promise<boolean>((resolve) => { this.resolveResult = resolve; });
+    this.options = options;
+    this.result = new Promise<boolean>((resolve, reject) => {
+      this.resolveResult = resolve;
+      this.rejectResult = reject;
+    });
   }
   readonly result: Promise<boolean>;
   private settle(value: boolean): void {
@@ -421,21 +513,79 @@ export class ConfirmModal extends Modal {
     this.settled = true;
     this.resolveResult?.(value);
   }
+
+  private failResult(error: unknown): void {
+    if (this.settled) return;
+    this.settled = true;
+    if (this.options.rejectDetachedFailure) this.rejectResult?.(error);
+    else this.resolveResult?.(false);
+  }
   override onClose() {
-    this.settle(false);
+    this.closed = true;
+    if (!this.submitting) this.settle(false);
     super.onClose();
   }
   override onOpen() {
+    this.closed = false;
+    if (this.options.guardedClose) {
+      guardDraftClose(this, () => false, () => this.submitting, undefined, { closeWhileSaving: () => true });
+    }
     this.titleEl.setText(this.title);
     this.contentEl.createEl("p", { text: this.message });
+    if (this.options.persistentError) {
+      this.errorBox = this.contentEl.createDiv({
+        cls: "moxu-confirm-error",
+        attr: { role: "alert", "aria-live": "assertive", tabindex: "-1" },
+      });
+      this.errorBox.style.display = "none";
+    }
     const buttons = this.contentEl.createDiv({ cls: "modal-button-container" });
-    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
-    const ok = buttons.createEl("button", { cls: "mod-cta", text: this.confirmText });
-    ok.addEventListener("click", async () => {
-      ok.disabled = true;
-      try { await this.onConfirm(); this.settle(true); this.close(); }
-      catch (error) { new Notice(error instanceof Error ? error.message : String(error), 9000); ok.disabled = false; }
+    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => {
+      if (this.options.guardedClose) requestModalClose(this);
+      else this.close();
     });
+    const ok = buttons.createEl("button", { cls: "mod-cta", text: this.confirmText });
+    ok.addEventListener("click", () => void submit());
+    const submit = async () => {
+      if (this.submitting || this.closed) return;
+      this.submitting = true;
+      ok.disabled = true;
+      if (this.errorBox) {
+        this.errorBox.empty();
+        this.errorBox.style.display = "none";
+      }
+      try {
+        await this.onConfirm();
+        if (this.closed) {
+          // 关闭不能取消已经开始的写入；Promise 在此时才兑现，底层 saving 也才会释放。
+          this.submitting = false;
+          this.settle(true);
+          return;
+        }
+        // 与重排第一层相同：先释放守卫状态，再关闭；否则成功 close() 会被提交中判断吞掉。
+        this.submitting = false;
+        this.settle(true);
+        this.close();
+      } catch (error) {
+        if (this.closed) {
+          this.submitting = false;
+          this.failResult(error);
+          return;
+        }
+        const message = error instanceof Error ? error.message : String(error);
+        new Notice(message, 9000);
+        if (this.errorBox) {
+          this.errorBox.textContent = message;
+          this.errorBox.style.display = "";
+          this.errorBox.scrollIntoView({ block: "nearest" });
+        }
+        this.submitting = false;
+        ok.disabled = false;
+        ok.focus();
+      } finally {
+        this.submitting = false;
+      }
+    };
   }
 }
 

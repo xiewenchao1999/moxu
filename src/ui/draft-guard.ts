@@ -13,12 +13,14 @@ export function guardDraftClose(
   isDirty: () => boolean,
   isSaving: () => boolean,
   onDiscard?: () => void,
+  options: { closeWhileSaving?: () => boolean } = {},
 ): void {
   let confirming = false;
   let composing = false;
+  const saveBlocksClose = () => isSaving() && options.closeWhileSaving?.() !== true;
 
   const requestClose = () => {
-    if (isSaving() || composing) return;
+    if (saveBlocksClose() || composing) return;
     if (!isDirty()) {
       modal.close();
       return;
@@ -75,7 +77,7 @@ export function guardDraftClose(
       closeAndRestoreFocus();
       return;
     }
-    if (isSaving() || composing) return;
+    if (saveBlocksClose() || composing) return;
     if (!isDirty()) {
       closeAndRestoreFocus();
       return;

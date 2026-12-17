@@ -4217,6 +4217,28 @@ body,
   margin: 6px 0;
 }
 
+/* C10：重排预览/二次确认复用同一危险提示视觉，但不改动 I5 的选择器契约。 */
+.moxu-reorder-error,
+.moxu-confirm-error {
+  max-height: 22vh;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--text-error) 42%, var(--moxu-line-quiet));
+  border-radius: var(--moxu-radius-panel);
+  background: transparent;
+  color: var(--text-error);
+  font-size: var(--moxu-fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.moxu-reorder-error:focus-visible,
+.moxu-confirm-error:focus-visible {
+  outline: 2px solid var(--text-error);
+  outline-offset: 2px;
+}
+
 .moxu-batch-failures {
   display: grid;
   gap: 8px;
