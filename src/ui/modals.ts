@@ -522,7 +522,7 @@ export class ConfirmModal extends Modal {
   }
   override onClose() {
     this.closed = true;
-    if (!this.submitting) this.settle(false);
+    if (!this.submitting || !this.options.guardedClose) this.settle(false);
     super.onClose();
   }
   override onOpen() {
@@ -567,21 +567,23 @@ export class ConfirmModal extends Modal {
         this.settle(true);
         this.close();
       } catch (error) {
-        if (this.closed) {
+        if (this.closed && this.options.guardedClose) {
           this.submitting = false;
           this.failResult(error);
           return;
         }
         const message = error instanceof Error ? error.message : String(error);
         new Notice(message, 9000);
-        if (this.errorBox) {
+        if (!this.closed && this.errorBox) {
           this.errorBox.textContent = message;
           this.errorBox.style.display = "";
           this.errorBox.scrollIntoView({ block: "nearest" });
         }
         this.submitting = false;
-        ok.disabled = false;
-        ok.focus();
+        if (!this.closed) {
+          ok.disabled = false;
+          ok.focus();
+        }
       } finally {
         this.submitting = false;
       }
