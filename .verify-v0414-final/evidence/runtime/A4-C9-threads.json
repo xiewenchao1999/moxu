@@ -1,0 +1,314 @@
+{
+  "schema": "moxu-v0414-a4c9-focused/v1",
+  "startedAt": "2026-12-17T02:18:34.739Z",
+  "cases": [
+    {
+      "id": "C9-thread-board-list-roundtrip",
+      "before": {
+        "label": "thread-board-before",
+        "tab": "threads",
+        "sub": "foreshadow",
+        "threadView": "board",
+        "threadFilter": "all",
+        "changeQuery": "",
+        "changeStatus": "all",
+        "selectedThread": null,
+        "planQuery": "",
+        "planArc": "",
+        "planDetail": false,
+        "tabScroll": {
+          "main:plan": 0,
+          "main:threads:foreshadow": 0
+        },
+        "candidates": [
+          {
+            "cls": "moxu-main",
+            "scrollTop": 0,
+            "scrollHeight": 768,
+            "clientHeight": 768,
+            "scrollWidth": 1020,
+            "clientWidth": 1020
+          },
+          {
+            "cls": "moxu-page  is-list-page",
+            "scrollTop": 0,
+            "scrollHeight": 255,
+            "clientHeight": 255,
+            "scrollWidth": 996,
+            "clientWidth": 996
+          },
+          {
+            "cls": "moxu-thread-board",
+            "scrollTop": 0,
+            "scrollHeight": 199,
+            "clientHeight": 199,
+            "scrollWidth": 996,
+            "clientWidth": 996
+          }
+        ],
+        "scrollable": null,
+        "cards": [
+          {
+            "path": null,
+            "text": "晚了三年的值守日期 埋设 空白的一页"
+          },
+          {
+            "path": null,
+            "text": "缺失的一页 埋设 雨夜归港 计划兑现 第12章前"
+          }
+        ],
+        "changes": [],
+        "text": "雾港\n零属性旧稿\n全书\n259 字\n3 章\n写作模式\n本次 0 字\n今日 81 / 500\n今日需写 419 字\n计划 0 字 · 3 章未设目标\n落后 6 天\n写作\n规划\n3\n设定\n5\n线索\n2\n作品\n线索\n伏笔\n2\n变化\n3\n核对\n3\n看板\n列表\n全部\n只看逾期\n新建伏笔\n未兑现\n2\n晚了三年的值守日期\n埋设 空白的一页\n缺失的一页\n埋设 雨夜归港\n计划兑现 第12章前\n已兑现\n0\n\n拖动卡片到这里\n\n已放弃\n0\n\n拖动卡片到这里\n\n只提醒，不自动改稿\n作品设置",
+        "active": {
+          "tag": "BODY",
+          "text": "墨序写作台 - vault - Obsidian 1.15.1 \n\n(function () {\n\tvar started = false;\n\t// Whether the snapshot may "
+        },
+        "scrollSet": {
+          "set": false,
+          "reason": "no scrollable container",
+          "candidates": [
+            {
+              "cls": "moxu-main",
+              "sh": 768,
+              "ch": 768
+            },
+            {
+              "cls": "moxu-page  is-list-page",
+              "sh": 255,
+              "ch": 255
+            }
+          ]
+        }
+      },
+      "list": {
+        "label": "thread-list",
+        "tab": "threads",
+        "sub": "foreshadow",
+        "threadView": "list",
+        "threadFilter": "all",
+        "changeQuery": "",
+        "changeStatus": "all",
+        "selectedThread": null,
+        "planQuery": "",
+        "planArc": "",
+        "planDetail": false,
+        "tabScroll": {
+          "main:plan": 0,
+          "main:threads:foreshadow": 0
+        },
+        "candidates": [
+          {
+            "cls": "moxu-main",
+            "scrollTop": 0,
+            "scrollHeight": 768,
+            "clientHeight": 768,
+            "scrollWidth": 1020,
+            "clientWidth": 1020
+          },
+          {
+            "cls": "moxu-page  is-list-page",
+            "scrollTop": 0,
+            "scrollHeight": 337,
+            "clientHeight": 337,
+            "scrollWidth": 996,
+            "clientWidth": 996
+          },
+          {
+            "cls": "moxu-thread-list",
+            "scrollTop": 0,
+            "scrollHeight": 279,
+            "clientHeight": 279,
+            "scrollWidth": 994,
+            "clientWidth": 994
+          }
+        ],
+        "scrollable": null,
+        "cards": [],
+        "changes": [],
+        "text": "雾港\n零属性旧稿\n全书\n259 字\n3 章\n写作模式\n本次 0 字\n今日 81 / 500\n今日需写 419 字\n计划 0 字 · 3 章未设目标\n落后 6 天\n写作\n规划\n3\n设定\n5\n线索\n2\n作品\n线索\n伏笔\n2\n变化\n3\n核对\n3\n看板\n列表\n全部\n只看逾期\n新建伏笔\n晚了三年的值守日期\n属性\n未兑现\n\n父亲的名字出现在死亡证明之后的值守表上。\n\n埋设\n第2章 空白的一页\n兑现\n第10章 潮声之外\n缺失的一页\n属性\n未兑现\n\n信封中少了一页；旧印说明它与灯塔有关。\n\n埋设\n第1章 雨夜归港\n兑现\n第10章 潮声之外\n计划：第12章前\n只提醒，不自动改稿\n作品设置",
+        "active": {
+          "tag": "BODY",
+          "text": "墨序写作台 - vault - Obsidian 1.15.1 \n\n(function () {\n\tvar started = false;\n\t// Whether the snapshot may "
+        }
+      },
+      "after": {
+        "label": "thread-after",
+        "tab": "threads",
+        "sub": "foreshadow",
+        "threadView": "board",
+        "threadFilter": "all",
+        "changeQuery": "",
+        "changeStatus": "all",
+        "selectedThread": null,
+        "planQuery": "",
+        "planArc": "",
+        "planDetail": false,
+        "tabScroll": {
+          "main:plan": 0,
+          "main:threads:foreshadow": 0,
+          "main:bible:cards": 0
+        },
+        "candidates": [
+          {
+            "cls": "moxu-main",
+            "scrollTop": 0,
+            "scrollHeight": 768,
+            "clientHeight": 768,
+            "scrollWidth": 1020,
+            "clientWidth": 1020
+          },
+          {
+            "cls": "moxu-page  is-list-page",
+            "scrollTop": 0,
+            "scrollHeight": 255,
+            "clientHeight": 255,
+            "scrollWidth": 996,
+            "clientWidth": 996
+          },
+          {
+            "cls": "moxu-thread-board",
+            "scrollTop": 0,
+            "scrollHeight": 199,
+            "clientHeight": 199,
+            "scrollWidth": 996,
+            "clientWidth": 996
+          }
+        ],
+        "scrollable": null,
+        "cards": [
+          {
+            "path": null,
+            "text": "晚了三年的值守日期 埋设 空白的一页"
+          },
+          {
+            "path": null,
+            "text": "缺失的一页 埋设 雨夜归港 计划兑现 第12章前"
+          }
+        ],
+        "changes": [],
+        "text": "雾港\n零属性旧稿\n全书\n259 字\n3 章\n写作模式\n本次 0 字\n今日 81 / 500\n今日需写 419 字\n计划 0 字 · 3 章未设目标\n落后 6 天\n写作\n规划\n3\n设定\n5\n线索\n2\n作品\n线索\n伏笔\n2\n变化\n3\n核对\n3\n看板\n列表\n全部\n只看逾期\n新建伏笔\n未兑现\n2\n晚了三年的值守日期\n埋设 空白的一页\n缺失的一页\n埋设 雨夜归港\n计划兑现 第12章前\n已兑现\n0\n\n拖动卡片到这里\n\n已放弃\n0\n\n拖动卡片到这里\n\n只提醒，不自动改稿\n作品设置",
+        "active": {
+          "tag": "BODY",
+          "text": "墨序写作台 - vault - Obsidian 1.15.1 \n\n(function () {\n\tvar started = false;\n\t// Whether the snapshot may "
+        }
+      },
+      "pass": false,
+      "scrollVerified": false
+    },
+    {
+      "id": "A4-thread-changes-filter-return",
+      "before": {
+        "label": "changes-before",
+        "tab": "threads",
+        "sub": "changes",
+        "threadView": "board",
+        "threadFilter": "all",
+        "changeQuery": "旧册",
+        "changeStatus": "actual",
+        "selectedThread": null,
+        "planQuery": "",
+        "planArc": "",
+        "planDetail": false,
+        "tabScroll": {
+          "main:plan": 0,
+          "main:threads:foreshadow": 0,
+          "main:bible:cards": 0,
+          "main:threads:changes": 0
+        },
+        "candidates": [
+          {
+            "cls": "moxu-main",
+            "scrollTop": 0,
+            "scrollHeight": 1158,
+            "clientHeight": 768,
+            "scrollWidth": 1010,
+            "clientWidth": 1010
+          },
+          {
+            "cls": "moxu-page  is-list-page",
+            "scrollTop": 0,
+            "scrollHeight": 1146,
+            "clientHeight": 1146,
+            "scrollWidth": 986,
+            "clientWidth": 986
+          }
+        ],
+        "scrollable": {
+          "cls": "moxu-main",
+          "scrollTop": 0,
+          "scrollHeight": 1158,
+          "clientHeight": 768,
+          "scrollWidth": 1010,
+          "clientWidth": 1010
+        },
+        "cards": [],
+        "changes": [
+          "雾港/变化/阿照交出值守记录.md",
+          "雾港/变化/林澈决定查阅旧册.md"
+        ],
+        "text": "雾港\n零属性旧稿\n全书\n259 字\n3 章\n写作模式\n本次 0 字\n今日 81 / 500\n今日需写 419 字\n计划 0 字 · 3 章未设目标\n落后 6 天\n写作\n规划\n3\n设定\n5\n线索\n2\n作品\n线索\n伏笔\n2\n变化\n3\n核对\n3\n新变化\n人物\n全部人物\n阿照\n林澈\n全部可检索字段\n标题\n压力\n可选做法\n计划\n实际选择\n有意不行动\n行动\n后果\n代价\n之后\n证据\n来源章标题\n人物名\n全部状态\n计划\n事实\n空格分隔的多个词按 AND，可分别命中不同字段；选定字段后各词须同在该字段。不搜变化正文与未知 YAML。\n\n找到 2 条变化 · 状态事实 · 查询“旧册”\n\n阿照交出值守记录\n成稿事实\n来源：第2章 空白的一页\n定位：旧册受潮，阿照透露最后一次值守的时间\n阿照\n林澈\n压力\n\n林澈已经查到父亲名字，继续隐瞒会让她独自追查。\n\n实际选择\n\n阿照开口补充最后一次值守的时间，并让她查看旧册。\n\n可观察行动\n\n他把钥匙放在桌上，说明林澈父亲最后到灯塔的夜晚与她记忆不同。\n\n直接后果\n\n林澈发现父亲死亡证明与值守日期存在矛盾。\n\n代价\n\n阿照失去继续维持沉默的余地，但没有因此获得原谅。\n\n之后\n\n林澈获得第一条可核查的旧记录；阿照从阻拦者变成有限度的知情者。\n\n选择\n\n…口补充最后一次值守的时间，并让她查看旧册。\n\n证据\n\n旧册受潮，阿照透露最后一次值守的时间\n\n尚未记录复核版本\n不等于已过期或内容有误\n标记已复核\n编辑中文属性\n来源章\n打开原笔记\n林澈决定查阅旧册\n成稿事实\n来源：第1章 雨夜归港\n定位：码头被拦后，她改用灯塔旧册作为突破口\n林澈\n压力\n\n码头封闭，阿照不愿谈三年前的事；她无法按原计划渡海。\n\n实际选择\n\n她不直接逼问阿照，而是转向灯塔旧册。\n\n可观察行动\n\n她以旧印为突破口，进入灯塔查阅记录。\n\n直接后果\n\n她拿到进入灯塔的机会，并发现信封缺页。\n\n代价\n\n她与阿照的争执加深，也让追查不再只停留在信件本身。\n\n之后\n\n林澈从等待解释转为主动核查旧记录；阿照被迫面对她的回来。\n\n标题\n\n林澈决定查阅旧册\n\n选项\n\n暂时离开，或从灯塔旧册寻找线索。\n\n选择",
+        "active": {
+          "tag": "BODY",
+          "text": "墨序写作台 - vault - Obsidian 1.15.1 \n\n(function () {\n\tvar started = false;\n\t// Whether the snapshot may "
+        }
+      },
+      "after": {
+        "label": "changes-after",
+        "tab": "threads",
+        "sub": "changes",
+        "threadView": "board",
+        "threadFilter": "all",
+        "changeQuery": "旧册",
+        "changeStatus": "actual",
+        "selectedThread": null,
+        "planQuery": "",
+        "planArc": "",
+        "planDetail": false,
+        "tabScroll": {
+          "main:plan": 0,
+          "main:threads:foreshadow": 0,
+          "main:bible:cards": 0,
+          "main:threads:changes": 0
+        },
+        "candidates": [
+          {
+            "cls": "moxu-main",
+            "scrollTop": 0,
+            "scrollHeight": 1158,
+            "clientHeight": 768,
+            "scrollWidth": 1010,
+            "clientWidth": 1010
+          },
+          {
+            "cls": "moxu-page  is-list-page",
+            "scrollTop": 0,
+            "scrollHeight": 1146,
+            "clientHeight": 1146,
+            "scrollWidth": 986,
+            "clientWidth": 986
+          }
+        ],
+        "scrollable": {
+          "cls": "moxu-main",
+          "scrollTop": 0,
+          "scrollHeight": 1158,
+          "clientHeight": 768,
+          "scrollWidth": 1010,
+          "clientWidth": 1010
+        },
+        "cards": [],
+        "changes": [
+          "雾港/变化/阿照交出值守记录.md",
+          "雾港/变化/林澈决定查阅旧册.md"
+        ],
+        "text": "雾港\n零属性旧稿\n全书\n259 字\n3 章\n写作模式\n本次 0 字\n今日 81 / 500\n今日需写 419 字\n计划 0 字 · 3 章未设目标\n落后 6 天\n写作\n规划\n3\n设定\n5\n线索\n2\n作品\n线索\n伏笔\n2\n变化\n3\n核对\n3\n新变化\n人物\n全部人物\n阿照\n林澈\n全部可检索字段\n标题\n压力\n可选做法\n计划\n实际选择\n有意不行动\n行动\n后果\n代价\n之后\n证据\n来源章标题\n人物名\n全部状态\n计划\n事实\n空格分隔的多个词按 AND，可分别命中不同字段；选定字段后各词须同在该字段。不搜变化正文与未知 YAML。\n\n找到 2 条变化 · 状态事实 · 查询“旧册”\n\n阿照交出值守记录\n成稿事实\n来源：第2章 空白的一页\n定位：旧册受潮，阿照透露最后一次值守的时间\n阿照\n林澈\n压力\n\n林澈已经查到父亲名字，继续隐瞒会让她独自追查。\n\n实际选择\n\n阿照开口补充最后一次值守的时间，并让她查看旧册。\n\n可观察行动\n\n他把钥匙放在桌上，说明林澈父亲最后到灯塔的夜晚与她记忆不同。\n\n直接后果\n\n林澈发现父亲死亡证明与值守日期存在矛盾。\n\n代价\n\n阿照失去继续维持沉默的余地，但没有因此获得原谅。\n\n之后\n\n林澈获得第一条可核查的旧记录；阿照从阻拦者变成有限度的知情者。\n\n选择\n\n…口补充最后一次值守的时间，并让她查看旧册。\n\n证据\n\n旧册受潮，阿照透露最后一次值守的时间\n\n尚未记录复核版本\n不等于已过期或内容有误\n标记已复核\n编辑中文属性\n来源章\n打开原笔记\n林澈决定查阅旧册\n成稿事实\n来源：第1章 雨夜归港\n定位：码头被拦后，她改用灯塔旧册作为突破口\n林澈\n压力\n\n码头封闭，阿照不愿谈三年前的事；她无法按原计划渡海。\n\n实际选择\n\n她不直接逼问阿照，而是转向灯塔旧册。\n\n可观察行动\n\n她以旧印为突破口，进入灯塔查阅记录。\n\n直接后果\n\n她拿到进入灯塔的机会，并发现信封缺页。\n\n代价\n\n她与阿照的争执加深，也让追查不再只停留在信件本身。\n\n之后\n\n林澈从等待解释转为主动核查旧记录；阿照被迫面对她的回来。\n\n标题\n\n林澈决定查阅旧册\n\n选项\n\n暂时离开，或从灯塔旧册寻找线索。\n\n选择",
+        "active": {
+          "tag": "BODY",
+          "text": "墨序写作台 - vault - Obsidian 1.15.1 \n\n(function () {\n\tvar started = false;\n\t// Whether the snapshot may "
+        }
+      },
+      "pass": true
+    }
+  ],
+  "finishedAt": "2026-12-17T02:18:44.443Z"
+}

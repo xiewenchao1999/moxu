@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-17T02:21:46.243852+00:00",
+  "os": "Linux-6.18.5-x86_64-with-glibc2.41",
+  "node": "v22.23.4",
+  "npm": "10.9.9",
+  "obsidian": "1.15.1",
+  "electron": "host reported by Obsidian; not independently queried",
+  "screen": [
+    1364,
+    1024
+  ],
+  "appImageSha256": "515ff49bb263d08841069adc46002dae94562e5041fb7762b3a1dcb7be10a51a  Obsidian-1.15.1.AppImage",
+  "obsidianAsarSha256": "42bf7f34782752f159d63c17ac6bac4ad01dd55709578f9879f76f8295abb2eb  squashfs-root/resources/obsidian.asar",
+  "installedMainJsSha256": "469224fe8339a6c48c3cb8ac8479159c31a7fd763fd76592b4a4100f1e72e129  /tmp/moxu-v0414-final/vault/.obsidian/plugins/moxu-writing/main.js",
+  "vault": "/tmp/moxu-v0414-final/vault (isolated copy of example-vault; not product workspace)",
+  "cdpPort": 9344,
+  "display": ":99",
+  "x11": true,
+  "note": "Obsidian launched with --disable-gpu under Xvfb; no mobile, OS Snap, 2560x1440, F11 Fullscreen API or six-theme full-page claim."
+}

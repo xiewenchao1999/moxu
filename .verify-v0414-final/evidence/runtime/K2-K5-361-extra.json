@@ -1,0 +1,44 @@
+{
+  "outer": [
+    405,
+    900
+  ],
+  "viewWidth": 61,
+  "tabs": [
+    {
+      "tab": "write",
+      "aria": "写作",
+      "title": "写作",
+      "label": "block",
+      "icon": "none"
+    },
+    {
+      "tab": "plan",
+      "aria": "规划，54",
+      "title": "规划",
+      "label": "block",
+      "icon": "none"
+    },
+    {
+      "tab": "bible",
+      "aria": "设定，5",
+      "title": "设定",
+      "label": "block",
+      "icon": "none"
+    },
+    {
+      "tab": "threads",
+      "aria": "线索，2",
+      "title": "线索",
+      "label": "block",
+      "icon": "none"
+    },
+    {
+      "tab": "project",
+      "aria": "作品",
+      "title": "作品",
+      "label": "block",
+      "icon": "none"
+    }
+  ]
+}

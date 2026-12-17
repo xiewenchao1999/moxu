@@ -1,0 +1,40 @@
+{
+  "schema": "moxu-v0410-l54-real/v1",
+  "at": "2026-12-16T14:54:30.648Z",
+  "result": {
+    "beforeHas": {
+      "sens": true,
+      "legacy": true
+    },
+    "rows": [
+      {
+        "text": "第199章 潮汐记录199 · proofread · 「旧词」\n旧记录未保存精确位置；不伪造行号\n恢复\n打开章节",
+        "visible": true,
+        "buttons": [
+          "恢复",
+          "打开章节"
+        ]
+      },
+      {
+        "text": "第200章 潮汐记录200 · 「不存在的词」\n恢复\n打开章节",
+        "visible": true,
+        "buttons": [
+          "恢复",
+          "打开章节"
+        ]
+      }
+    ],
+    "legacy": {
+      "text": "第199章 潮汐记录199 · proofread · 「旧词」旧记录未保存精确位置；不伪造行号恢复打开章节",
+      "noPosition": true,
+      "fakeLine": false
+    },
+    "restoreClicked": true,
+    "afterSens": false,
+    "afterLegacy": true,
+    "pendingChapters": null,
+    "loadedChapters": 0
+  },
+  "mdSame": true,
+  "changed": []
+}

@@ -1,0 +1,811 @@
+{
+  "schema": "moxu-v0414-b2g3-companion/v1",
+  "startedAt": "2026-12-17T02:05:16.179Z",
+  "cases": [
+    {
+      "cycle": 1,
+      "nonbody": {
+        "label": "cycle1-nonbody",
+        "activeFile": "雾港/变化/林澈决定查阅旧册.md",
+        "activeLeafType": "markdown",
+        "documentHasFocus": true,
+        "companion": {
+          "width": 300,
+          "height": 984,
+          "tab": "write",
+          "buttons": [
+            {
+              "text": "打开正文",
+              "cls": "mod-cta moxu-primary"
+            }
+          ]
+        },
+        "markdown": {
+          "path": "雾港/变化/林澈决定查阅旧册.md",
+          "width": 0,
+          "visible": false,
+          "editorHasFocus": false
+        },
+        "active": {
+          "tag": "DIV",
+          "cls": "cm-content cm-lineWrapping",
+          "text": "林澈决定查阅旧册这是《雾港》的演示索引，不是插件自动从正文推断出的心理结论。正文只明确写到她要去灯塔、阿照阻拦以及旧印线索；“选择”和“代价”是为演示整理的作者笔记，使用时应按自己的正文证据修改。",
+          "insideMarkdown": true,
+          "insideMoxu": false,
+          "isContentEditable": true,
+          "rect": {
+            "x": 198,
+            "y": 719.15625,
+            "width": 700,
+            "height": 640.0625
+          }
+        },
+        "selection": {
+          "cursor": {
+            "line": 17,
+            "ch": 0
+          },
+          "anchor": {
+            "line": 17,
+            "ch": 0
+          },
+          "head": {
+            "line": 17,
+            "ch": 0
+          },
+          "cm": {
+            "anchor": 374,
+            "head": 374
+          }
+        }
+      },
+      "openPoint": {
+        "x": 1193.5,
+        "y": 236.046875,
+        "text": "打开正文"
+      },
+      "body": {
+        "label": "cycle1-body-after-open",
+        "activeFile": "雾港/正文/第1章 雨夜归港.md",
+        "activeLeafType": "markdown",
+        "documentHasFocus": true,
+        "companion": {
+          "width": 300,
+          "height": 984,
+          "tab": "write",
+          "buttons": [
+            {
+              "text": "回到光标",
+              "cls": "mod-cta moxu-primary"
+            }
+          ]
+        },
+        "markdown": {
+          "path": "雾港/正文/第1章 雨夜归港.md",
+          "width": 1020,
+          "visible": true,
+          "editorHasFocus": true
+        },
+        "active": {
+          "tag": "DIV",
+          "cls": "cm-content cm-lineWrapping",
+          "text": "第一章 雨夜归港雨落到码头的铁皮顶上，像有人在暗处不停叩门。林澈把信往衣襟里按了按。信纸边缘已经磨软，只有右下角的蓝色灯塔旧印还清楚：一座没有灯的塔。“今晚不开船。”阿照挡在铁门前，伞沿的水连成一条线。“我不过海。”她说，“我去灯塔。”阿照",
+          "insideMarkdown": true,
+          "insideMoxu": false,
+          "isContentEditable": true,
+          "rect": {
+            "x": 198,
+            "y": 791.90625,
+            "width": 700,
+            "height": 1044.859375
+          }
+        },
+        "selection": {
+          "cursor": {
+            "line": 20,
+            "ch": 2
+          },
+          "anchor": {
+            "line": 20,
+            "ch": 2
+          },
+          "head": {
+            "line": 20,
+            "ch": 2
+          },
+          "cm": {
+            "anchor": 379,
+            "head": 379
+          }
+        }
+      },
+      "before": {
+        "label": "cycle1-body-before-return",
+        "activeFile": "雾港/正文/第1章 雨夜归港.md",
+        "activeLeafType": "markdown",
+        "documentHasFocus": true,
+        "companion": {
+          "width": 300,
+          "height": 984,
+          "tab": "write",
+          "buttons": [
+            {
+              "text": "回到光标",
+              "cls": "mod-cta moxu-primary"
+            }
+          ]
+        },
+        "markdown": {
+          "path": "雾港/正文/第1章 雨夜归港.md",
+          "width": 1020,
+          "visible": true,
+          "editorHasFocus": true
+        },
+        "active": {
+          "tag": "DIV",
+          "cls": "cm-content cm-lineWrapping",
+          "text": "# 第一章 雨夜归港雨落到码头的铁皮顶上，像有人在暗处不停叩门。林澈把信往衣襟里按了按。信纸边缘已经磨软，只有右下角的蓝色灯塔旧印还清楚：一座没有灯的塔。“今晚不开船。”阿照挡在铁门前，伞沿的水连成一条线。“我不过海。”她说，“我去灯塔。”",
+          "insideMarkdown": true,
+          "insideMoxu": false,
+          "isContentEditable": true,
+          "rect": {
+            "x": 198,
+            "y": 791.90625,
+            "width": 700,
+            "height": 1044.859375
+          }
+        },
+        "selection": {
+          "cursor": {
+            "line": 18,
+            "ch": 3
+          },
+          "anchor": {
+            "line": 18,
+            "ch": 3
+          },
+          "head": {
+            "line": 18,
+            "ch": 3
+          },
+          "cm": {
+            "anchor": 368,
+            "head": 368
+          }
+        }
+      },
+      "returnPoint": {
+        "x": 1193.5,
+        "y": 236.046875,
+        "text": "回到光标"
+      },
+      "samples": [
+        {
+          "label": "return-0",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "activeLeafType": "moxu-writing-view",
+          "documentHasFocus": true,
+          "companion": {
+            "width": 300,
+            "height": 984,
+            "tab": "write",
+            "buttons": [
+              {
+                "text": "回到光标",
+                "cls": "mod-cta moxu-primary"
+              }
+            ]
+          },
+          "markdown": {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "width": 1020,
+            "visible": true,
+            "editorHasFocus": false
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "mod-cta moxu-primary",
+            "text": "回到光标",
+            "insideMarkdown": false,
+            "insideMoxu": true,
+            "isContentEditable": false,
+            "rect": {
+              "x": 1076,
+              "y": 223.046875,
+              "width": 235,
+              "height": 26
+            }
+          },
+          "selection": {
+            "cursor": {
+              "line": 18,
+              "ch": 3
+            },
+            "anchor": {
+              "line": 18,
+              "ch": 3
+            },
+            "head": {
+              "line": 18,
+              "ch": 3
+            },
+            "cm": {
+              "anchor": 368,
+              "head": 368
+            }
+          }
+        },
+        {
+          "label": "return-30",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "activeLeafType": "moxu-writing-view",
+          "documentHasFocus": true,
+          "companion": {
+            "width": 300,
+            "height": 984,
+            "tab": "write",
+            "buttons": [
+              {
+                "text": "回到光标",
+                "cls": "mod-cta moxu-primary"
+              }
+            ]
+          },
+          "markdown": {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "width": 1020,
+            "visible": true,
+            "editorHasFocus": false
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "mod-cta moxu-primary",
+            "text": "回到光标",
+            "insideMarkdown": false,
+            "insideMoxu": true,
+            "isContentEditable": false,
+            "rect": {
+              "x": 1076,
+              "y": 223.046875,
+              "width": 235,
+              "height": 26
+            }
+          },
+          "selection": {
+            "cursor": {
+              "line": 18,
+              "ch": 3
+            },
+            "anchor": {
+              "line": 18,
+              "ch": 3
+            },
+            "head": {
+              "line": 18,
+              "ch": 3
+            },
+            "cm": {
+              "anchor": 368,
+              "head": 368
+            }
+          }
+        },
+        {
+          "label": "return-120",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "activeLeafType": "moxu-writing-view",
+          "documentHasFocus": true,
+          "companion": {
+            "width": 300,
+            "height": 984,
+            "tab": "write",
+            "buttons": [
+              {
+                "text": "回到光标",
+                "cls": "mod-cta moxu-primary"
+              }
+            ]
+          },
+          "markdown": {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "width": 1020,
+            "visible": true,
+            "editorHasFocus": false
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "mod-cta moxu-primary",
+            "text": "回到光标",
+            "insideMarkdown": false,
+            "insideMoxu": true,
+            "isContentEditable": false,
+            "rect": {
+              "x": 1076,
+              "y": 223.046875,
+              "width": 235,
+              "height": 26
+            }
+          },
+          "selection": {
+            "cursor": {
+              "line": 18,
+              "ch": 3
+            },
+            "anchor": {
+              "line": 18,
+              "ch": 3
+            },
+            "head": {
+              "line": 18,
+              "ch": 3
+            },
+            "cm": {
+              "anchor": 368,
+              "head": 368
+            }
+          }
+        },
+        {
+          "label": "return-800",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "activeLeafType": "moxu-writing-view",
+          "documentHasFocus": true,
+          "companion": {
+            "width": 300,
+            "height": 984,
+            "tab": "write",
+            "buttons": [
+              {
+                "text": "回到光标",
+                "cls": "mod-cta moxu-primary"
+              }
+            ]
+          },
+          "markdown": {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "width": 1020,
+            "visible": true,
+            "editorHasFocus": false
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "mod-cta moxu-primary",
+            "text": "回到光标",
+            "insideMarkdown": false,
+            "insideMoxu": true,
+            "isContentEditable": false,
+            "rect": {
+              "x": 1076,
+              "y": 223.046875,
+              "width": 235,
+              "height": 26
+            }
+          },
+          "selection": {
+            "cursor": {
+              "line": 18,
+              "ch": 3
+            },
+            "anchor": {
+              "line": 18,
+              "ch": 3
+            },
+            "head": {
+              "line": 18,
+              "ch": 3
+            },
+            "cm": {
+              "anchor": 368,
+              "head": 368
+            }
+          }
+        }
+      ]
+    },
+    {
+      "cycle": 2,
+      "nonbody": {
+        "label": "cycle2-nonbody",
+        "activeFile": "雾港/变化/林澈决定查阅旧册.md",
+        "activeLeafType": "markdown",
+        "documentHasFocus": true,
+        "companion": {
+          "width": 300,
+          "height": 984,
+          "tab": "write",
+          "buttons": [
+            {
+              "text": "打开正文",
+              "cls": "mod-cta moxu-primary"
+            }
+          ]
+        },
+        "markdown": {
+          "path": "雾港/变化/林澈决定查阅旧册.md",
+          "width": 1020,
+          "visible": true,
+          "editorHasFocus": true
+        },
+        "active": {
+          "tag": "DIV",
+          "cls": "cm-content cm-lineWrapping",
+          "text": "林澈决定查阅旧册这是《雾港》的演示索引，不是插件自动从正文推断出的心理结论。正文只明确写到她要去灯塔、阿照阻拦以及旧印线索；“选择”和“代价”是为演示整理的作者笔记，使用时应按自己的正文证据修改。",
+          "insideMarkdown": true,
+          "insideMoxu": false,
+          "isContentEditable": true,
+          "rect": {
+            "x": 198,
+            "y": 719.15625,
+            "width": 700,
+            "height": 640.0625
+          }
+        },
+        "selection": {
+          "cursor": {
+            "line": 17,
+            "ch": 0
+          },
+          "anchor": {
+            "line": 17,
+            "ch": 0
+          },
+          "head": {
+            "line": 17,
+            "ch": 0
+          },
+          "cm": {
+            "anchor": 374,
+            "head": 374
+          }
+        }
+      },
+      "openPoint": {
+        "x": 1193.5,
+        "y": 236.046875,
+        "text": "打开正文"
+      },
+      "body": {
+        "label": "cycle2-body-after-open",
+        "activeFile": "雾港/正文/第1章 雨夜归港.md",
+        "activeLeafType": "markdown",
+        "documentHasFocus": true,
+        "companion": {
+          "width": 300,
+          "height": 984,
+          "tab": "write",
+          "buttons": [
+            {
+              "text": "回到光标",
+              "cls": "mod-cta moxu-primary"
+            }
+          ]
+        },
+        "markdown": {
+          "path": "雾港/正文/第1章 雨夜归港.md",
+          "width": 1020,
+          "visible": true,
+          "editorHasFocus": true
+        },
+        "active": {
+          "tag": "DIV",
+          "cls": "cm-content cm-lineWrapping",
+          "text": "第一章 雨夜归港雨落到码头的铁皮顶上，像有人在暗处不停叩门。林澈把信往衣襟里按了按。信纸边缘已经磨软，只有右下角的蓝色灯塔旧印还清楚：一座没有灯的塔。“今晚不开船。”阿照挡在铁门前，伞沿的水连成一条线。“我不过海。”她说，“我去灯塔。”阿照",
+          "insideMarkdown": true,
+          "insideMoxu": false,
+          "isContentEditable": true,
+          "rect": {
+            "x": 198,
+            "y": 791.90625,
+            "width": 700,
+            "height": 1044.859375
+          }
+        },
+        "selection": {
+          "cursor": {
+            "line": 18,
+            "ch": 0
+          },
+          "anchor": {
+            "line": 18,
+            "ch": 0
+          },
+          "head": {
+            "line": 18,
+            "ch": 0
+          },
+          "cm": {
+            "anchor": 365,
+            "head": 365
+          }
+        }
+      },
+      "before": {
+        "label": "cycle2-body-before-return",
+        "activeFile": "雾港/正文/第1章 雨夜归港.md",
+        "activeLeafType": "markdown",
+        "documentHasFocus": true,
+        "companion": {
+          "width": 300,
+          "height": 984,
+          "tab": "write",
+          "buttons": [
+            {
+              "text": "回到光标",
+              "cls": "mod-cta moxu-primary"
+            }
+          ]
+        },
+        "markdown": {
+          "path": "雾港/正文/第1章 雨夜归港.md",
+          "width": 1020,
+          "visible": true,
+          "editorHasFocus": true
+        },
+        "active": {
+          "tag": "DIV",
+          "cls": "cm-content cm-lineWrapping",
+          "text": "# 第一章 雨夜归港雨落到码头的铁皮顶上，像有人在暗处不停叩门。林澈把信往衣襟里按了按。信纸边缘已经磨软，只有右下角的蓝色灯塔旧印还清楚：一座没有灯的塔。“今晚不开船。”阿照挡在铁门前，伞沿的水连成一条线。“我不过海。”她说，“我去灯塔。”",
+          "insideMarkdown": true,
+          "insideMoxu": false,
+          "isContentEditable": true,
+          "rect": {
+            "x": 198,
+            "y": 791.90625,
+            "width": 700,
+            "height": 1044.859375
+          }
+        },
+        "selection": {
+          "cursor": {
+            "line": 18,
+            "ch": 3
+          },
+          "anchor": {
+            "line": 18,
+            "ch": 3
+          },
+          "head": {
+            "line": 18,
+            "ch": 3
+          },
+          "cm": {
+            "anchor": 368,
+            "head": 368
+          }
+        }
+      },
+      "returnPoint": {
+        "x": 1193.5,
+        "y": 236.046875,
+        "text": "回到光标"
+      },
+      "samples": [
+        {
+          "label": "return-0",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "activeLeafType": "moxu-writing-view",
+          "documentHasFocus": true,
+          "companion": {
+            "width": 300,
+            "height": 984,
+            "tab": "write",
+            "buttons": [
+              {
+                "text": "回到光标",
+                "cls": "mod-cta moxu-primary"
+              }
+            ]
+          },
+          "markdown": {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "width": 1020,
+            "visible": true,
+            "editorHasFocus": false
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "mod-cta moxu-primary",
+            "text": "回到光标",
+            "insideMarkdown": false,
+            "insideMoxu": true,
+            "isContentEditable": false,
+            "rect": {
+              "x": 1076,
+              "y": 223.046875,
+              "width": 235,
+              "height": 26
+            }
+          },
+          "selection": {
+            "cursor": {
+              "line": 18,
+              "ch": 3
+            },
+            "anchor": {
+              "line": 18,
+              "ch": 3
+            },
+            "head": {
+              "line": 18,
+              "ch": 3
+            },
+            "cm": {
+              "anchor": 368,
+              "head": 368
+            }
+          }
+        },
+        {
+          "label": "return-30",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "activeLeafType": "moxu-writing-view",
+          "documentHasFocus": true,
+          "companion": {
+            "width": 300,
+            "height": 984,
+            "tab": "write",
+            "buttons": [
+              {
+                "text": "回到光标",
+                "cls": "mod-cta moxu-primary"
+              }
+            ]
+          },
+          "markdown": {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "width": 1020,
+            "visible": true,
+            "editorHasFocus": false
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "mod-cta moxu-primary",
+            "text": "回到光标",
+            "insideMarkdown": false,
+            "insideMoxu": true,
+            "isContentEditable": false,
+            "rect": {
+              "x": 1076,
+              "y": 223.046875,
+              "width": 235,
+              "height": 26
+            }
+          },
+          "selection": {
+            "cursor": {
+              "line": 18,
+              "ch": 3
+            },
+            "anchor": {
+              "line": 18,
+              "ch": 3
+            },
+            "head": {
+              "line": 18,
+              "ch": 3
+            },
+            "cm": {
+              "anchor": 368,
+              "head": 368
+            }
+          }
+        },
+        {
+          "label": "return-120",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "activeLeafType": "moxu-writing-view",
+          "documentHasFocus": true,
+          "companion": {
+            "width": 300,
+            "height": 984,
+            "tab": "write",
+            "buttons": [
+              {
+                "text": "回到光标",
+                "cls": "mod-cta moxu-primary"
+              }
+            ]
+          },
+          "markdown": {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "width": 1020,
+            "visible": true,
+            "editorHasFocus": false
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "mod-cta moxu-primary",
+            "text": "回到光标",
+            "insideMarkdown": false,
+            "insideMoxu": true,
+            "isContentEditable": false,
+            "rect": {
+              "x": 1076,
+              "y": 223.046875,
+              "width": 235,
+              "height": 26
+            }
+          },
+          "selection": {
+            "cursor": {
+              "line": 18,
+              "ch": 3
+            },
+            "anchor": {
+              "line": 18,
+              "ch": 3
+            },
+            "head": {
+              "line": 18,
+              "ch": 3
+            },
+            "cm": {
+              "anchor": 368,
+              "head": 368
+            }
+          }
+        },
+        {
+          "label": "return-800",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "activeLeafType": "moxu-writing-view",
+          "documentHasFocus": true,
+          "companion": {
+            "width": 300,
+            "height": 984,
+            "tab": "write",
+            "buttons": [
+              {
+                "text": "回到光标",
+                "cls": "mod-cta moxu-primary"
+              }
+            ]
+          },
+          "markdown": {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "width": 1020,
+            "visible": true,
+            "editorHasFocus": false
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "mod-cta moxu-primary",
+            "text": "回到光标",
+            "insideMarkdown": false,
+            "insideMoxu": true,
+            "isContentEditable": false,
+            "rect": {
+              "x": 1076,
+              "y": 223.046875,
+              "width": 235,
+              "height": 26
+            }
+          },
+          "selection": {
+            "cursor": {
+              "line": 18,
+              "ch": 3
+            },
+            "anchor": {
+              "line": 18,
+              "ch": 3
+            },
+            "head": {
+              "line": 18,
+              "ch": 3
+            },
+            "cm": {
+              "anchor": 368,
+              "head": 368
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "openPass": true,
+  "focusPass": false,
+  "cursorPass": true,
+  "passed": false,
+  "finishedAt": "2026-12-17T02:05:24.448Z"
+}

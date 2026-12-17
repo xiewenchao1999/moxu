@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-12-17T02:28:52.462953+00:00",
+  "note": "需求R签署中的B13/B12/B11/B10是相对build-v0.4.14的兄弟目录；本索引保存真实来源与本地副本。历史证据只在其原版本/夹具范围内有效。",
+  "items": [
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/runtime/controller-failures.json",
+      "local": "evidence/historical/controller-failures.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/runtime/L4-action-matrix.json",
+      "local": "evidence/historical/L4-action-matrix.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/runtime/L6-sameSessionAndOrder.json",
+      "local": "evidence/historical/L6-sameSessionAndOrder.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/runtime/D04-real.json",
+      "local": "evidence/historical/D04-real.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/runtime/C5-D03C.json",
+      "local": "evidence/historical/C5-D03C.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/runtime/C6-I5-write-failure.json",
+      "local": "evidence/historical/C6-I5-write-failure.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/runtime/L9-FR26-28-smoke.json",
+      "local": "evidence/historical/L9-FR26-28-smoke.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/historical/v0411-L4-actions-run.json",
+      "local": "evidence/historical/v0411-L4-actions-run.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/historical/v0411-L53-input-manual-rescan.json",
+      "local": "evidence/historical/v0411-L53-input-manual-rescan.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/historical/v0411-L56-reads-and-more.json",
+      "local": "evidence/historical/v0411-L56-reads-and-more.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/historical/v0411-L49-late-success-isolation.json",
+      "local": "evidence/historical/v0411-L49-late-success-isolation.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/historical/v0412-D03-reference-return.json",
+      "local": "evidence/historical/v0412-D03-reference-return.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/historical/v0412-L18-type-reason-counts.json",
+      "local": "evidence/historical/v0412-L18-type-reason-counts.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.13/evidence/historical/v0412-L6-checks-stale-return.json",
+      "local": "evidence/historical/v0412-L6-checks-stale-return.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.12/evidence/measurements/D02-original-note-return.json",
+      "local": "evidence/historical/D02-original-note-return.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.12/evidence/measurements/L6-reference-body-link-return.json",
+      "local": "evidence/historical/L6-reference-body-link-return.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/evidence/measurements/L12-alias-explicit-negative.json",
+      "local": "evidence/historical/L12-alias-explicit-negative.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/evidence/measurements/L14-change-modal-return.json",
+      "local": "evidence/historical/L14-change-modal-return.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/evidence/measurements/L18-reference-counts.json",
+      "local": "evidence/historical/L18-reference-counts.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/evidence/measurements/L52-continue-after-stop.json",
+      "local": "evidence/historical/L52-continue-after-stop.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.11/evidence/measurements/L56-edit-during-scan-valid.json",
+      "local": "evidence/historical/L56-edit-during-scan-valid.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.10/实机验证-v0.4.10/measurements/l52-reading-stop-v0410.json",
+      "local": "evidence/historical/l52-reading-stop-v0410.json",
+      "copied": true
+    },
+    {
+      "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.10/实机验证-v0.4.10/measurements/l54-restore-v0410.json",
+      "local": "evidence/historical/l54-restore-v0410.json",
+      "copied": true
+    }
+  ]
+}

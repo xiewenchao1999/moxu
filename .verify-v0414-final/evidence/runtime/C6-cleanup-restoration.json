@@ -1,0 +1,42 @@
+{
+  "startedAt": "2026-12-17T02:16:49.648Z",
+  "before": {
+    "count": 23,
+    "combined": "eb9edc66b2d4d5797a5644ce856ea54da195d41597920c0c0e21d729ec23cfa9"
+  },
+  "deleted": [],
+  "result": [
+    "雾港/正文/C6批测章01.md",
+    "雾港/正文/C6批测章02.md",
+    "雾港/正文/C6批测章03.md",
+    "雾港/正文/C6批测章04.md",
+    "雾港/正文/C6批测章05.md"
+  ],
+  "after": {
+    "count": 18,
+    "combined": "d6790cd82e356c3aaa537957e1b4b2dcc6350db26bae5a6a5fbcee13d4c93880"
+  },
+  "diff": {
+    "changed": [],
+    "missing": [
+      "雾港/正文/C6批测章01.md",
+      "雾港/正文/C6批测章02.md",
+      "雾港/正文/C6批测章03.md",
+      "雾港/正文/C6批测章04.md",
+      "雾港/正文/C6批测章05.md"
+    ],
+    "added": [],
+    "countBefore": 23,
+    "countAfter": 18,
+    "combinedBefore": "eb9edc66b2d4d5797a5644ce856ea54da195d41597920c0c0e21d729ec23cfa9",
+    "combinedAfter": "d6790cd82e356c3aaa537957e1b4b2dcc6350db26bae5a6a5fbcee13d4c93880",
+    "zeroDiff": false
+  },
+  "originalComparison": {
+    "missing": [],
+    "added": [],
+    "changed": []
+  },
+  "restored": true,
+  "finishedAt": "2026-12-17T02:16:50.803Z"
+}

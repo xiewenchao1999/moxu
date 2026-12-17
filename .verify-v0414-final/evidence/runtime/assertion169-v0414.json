@@ -1,0 +1,2727 @@
+{
+  "schema": "moxu-v0414-assertion169-final/v1",
+  "generatedAt": "2026-12-17T02:23:38.044584+00:00",
+  "total": 169,
+  "uniqueIds": 169,
+  "counts": {
+    "CARRY_HISTORICAL_STATUS": 99,
+    "CLOSED_TEST_PASS_REQ_R_PENDING": 1,
+    "CLOSED_TEST_PASS_UI_SIGN_PENDING": 1,
+    "D-R_ACCEPTED_UNVERIFIED_NOT_PASS": 43,
+    "FAIL_KNOWN_P3_RESIDUE": 1,
+    "FAIL_NEW_P2": 2,
+    "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1,
+    "KNOWN_DEVIATION_LIMITED_EXEMPTION": 1,
+    "PARTIAL_NEW_P2_SCOPE": 1,
+    "R_SIGNED_CLOSED_WITH_L4": 1,
+    "R_SIGNED_HISTORICAL_LIMIT": 2,
+    "R_SIGNED_WITH_LIMITS": 10,
+    "SPECIFIED_PASS_OTHERS_DE_P3": 2,
+    "SPECIFIED_PASS_RECOVERY_LIMIT": 1,
+    "SPECIFIED_PASS_UI_SIGNED": 1,
+    "SPECIFIED_PASS_UI_SIGN_PENDING": 2
+  },
+  "note": "最终处置不是169项全部测试通过。R=限定需求签署；SPECIFIED_PASS=指定样本；D-R=已接受未验证残留；CARRY_HISTORICAL_STATUS须结合v0.4.12原状态与UI/需求接受，不得解释为通过。",
+  "D_R43": {
+    "ids": [
+      "A6",
+      "A7",
+      "A12",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B9",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C11",
+      "D1",
+      "D3",
+      "D5",
+      "D6",
+      "E1",
+      "E2",
+      "E5",
+      "E6",
+      "E10",
+      "E14",
+      "F1",
+      "F2",
+      "F4",
+      "F7",
+      "F9",
+      "F10",
+      "F11",
+      "G4",
+      "G5",
+      "G6",
+      "G7",
+      "I2",
+      "I6",
+      "I8",
+      "I9",
+      "J2",
+      "J3",
+      "J4",
+      "J5"
+    ],
+    "count": 43,
+    "status": "accepted-unverified-not-pass"
+  },
+  "D_E49": {
+    "historicalIds": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A8",
+      "A11",
+      "B1",
+      "B2",
+      "B10",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "D2",
+      "D7",
+      "E7",
+      "E9",
+      "E11",
+      "E12",
+      "E13",
+      "F3",
+      "F8",
+      "G1",
+      "G2",
+      "G3",
+      "H1",
+      "H6",
+      "H7",
+      "I1",
+      "I3",
+      "I4",
+      "I5",
+      "J1",
+      "K2",
+      "K3",
+      "K4",
+      "K5",
+      "K6",
+      "K8",
+      "K9",
+      "K10",
+      "K11",
+      "K12",
+      "K13",
+      "K14",
+      "K16",
+      "K17"
+    ],
+    "touchedThisRound": [
+      "A4",
+      "B2",
+      "C5",
+      "C6",
+      "C8",
+      "C9",
+      "G3",
+      "I3",
+      "I5",
+      "K2",
+      "K5"
+    ],
+    "remainingNote": "49是历史分类总数，不是最终未关闭数；A4/C9仅指定子项，B2/G3/C8有新反例，C6/I5测试关闭，其余按UI逐项P3或D-E。"
+  },
+  "core37": {
+    "total": 37,
+    "counts": {
+      "R_SIGNED_WITH_LIMITS": 7,
+      "CARRY_HISTORICAL_STATUS": 26,
+      "R_SIGNED_CLOSED_WITH_L4": 1,
+      "R_SIGNED_HISTORICAL_LIMIT": 2,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    },
+    "ids": [
+      "L9",
+      "L10",
+      "L11",
+      "L12",
+      "L13",
+      "L14",
+      "L15",
+      "L16",
+      "L17",
+      "L18",
+      "L19",
+      "L20",
+      "L21",
+      "L22",
+      "L23",
+      "L24",
+      "L30",
+      "L31",
+      "L32",
+      "L33",
+      "L35",
+      "L38",
+      "L39",
+      "L40",
+      "L41",
+      "L44",
+      "L45",
+      "L46",
+      "L48",
+      "L49",
+      "L50",
+      "L51",
+      "L52",
+      "L53",
+      "L54",
+      "L55",
+      "L56"
+    ]
+  },
+  "rows": [
+    {
+      "id": "A1",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A2",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A3",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A4",
+      "v0412Status": "D-E",
+      "v0412Note": "设定引用→提及→设定子项新增真实通过证据；规划/线索全部筛选、卷、子视图、密度往返仍未完成，保持需补证。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "证据齐备或历史映射，待R/限定",
+        "v0413Note": "设定引用→提及→设定与地点批次返回通过；规划行内/右详情、出场表、看板/列表未覆盖。"
+      },
+      "v0414Disposition": "SPECIFIED_PASS_OTHERS_DE_P3",
+      "v0414Note": "规划卷筛选+详情+180px滚动跨页保持；线索伏笔/变化筛选与子视图往返通过；设定既有D03/D04子项继续。其他规划行内/右详情、设定搜索、完整密度与部分线索形态未覆盖，按UI P3清单。",
+      "evidence": "evidence/runtime/A4-C9-plan-first.json；A4-C9-threads.json；D04-real-clean3.json；设计验收-v0.4.14.md §2.6",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A5",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A6",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "A7",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "A8",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A9",
+      "v0412Status": "existingPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "existingPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A10",
+      "v0412Status": "existingPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "existingPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A11",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "A12",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "B1",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "B2",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "本轮未覆盖",
+        "v0413Note": "回到光标真实CodeMirror获焦未在本轮执行；不得转通过。"
+      },
+      "v0414Disposition": "FAIL_NEW_P2",
+      "v0414Note": "V0414-B2G3-CURSOR：写作伴侣真实点击“回到光标”后按钮仍持焦，可见Markdown editorHasFocus=false，0/30/120/800ms未回编辑器。非正文→打开正文→回到光标文案与双向切换本身通过。",
+      "evidence": "evidence/runtime/B2-G3-companion-real.json；B2-G3-companion-1.png",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "B3",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "B4",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "B5",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "B6",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "B7",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "B8",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "B9",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "B10",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "C1",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "C2",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "C3",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "C4",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "C5",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "筛选5行无draggable、禁用原因正确、dragstart=0、无预览；批量范围“已选5章（已筛选，仅影响已选5章）”。"
+      },
+      "v0414Disposition": "SPECIFIED_PASS_UI_SIGNED",
+      "v0414Note": "筛选5行禁拖、dragStarts=0、批量范围正确；UI指定样本可签。",
+      "evidence": "build-v0.4.13/C5-C6-I5证据.md；设计验收-v0.4.14.md §0.1",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "C6",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "失败",
+        "v0413Note": "第3次updateProperty注入失败，前两次真实写入批测章04/05；MD changed=2，非整体不写。行点击只切换勾选、5行预览、Esc取消历史沿用。"
+      },
+      "v0414Disposition": "CLOSED_TEST_PASS_REQ_R_PENDING",
+      "v0414Note": "P1 V0413-C6-ATOMIC：真实Obsidian第1/3/5次、写后异常、只读、坏YAML、并发均按事务语义出证；完整回滚零MD差异，回滚失败/外部修改明确未恢复。需求需作最终R确认。",
+      "evidence": "evidence/runtime/C6-I5-reconstructed.json；C6-third-after-write截图；C6-readonly；C6-concurrent；C6-bad-yaml-real-repository；C6-cleanup-restoration.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "C7",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "C8",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "本轮未覆盖",
+        "v0413Note": "三档密度32/44/56及切页保持未在本轮执行；data/MD零写入不能替代行高测量。"
+      },
+      "v0414Disposition": "PARTIAL_NEW_P2_SCOPE",
+      "v0414Note": "规划行实测32/44/56与三页往返保持、MD零写入；但UI已确认密度只作用规划，设定/线索/作品及≤430入口未满足签署范围。V0414-UI-C8-SCOPE P2开放。",
+      "evidence": "evidence/runtime/C8-A4-C9-real.json；设计验收-v0.4.14.md §2.5",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "C9",
+      "v0412Status": "D-E",
+      "v0412Note": "设定人物主从与地点折叠卡返回子项通过（后者仅3条无后续批次）；规划行内/右详情、出场表、看板/列表仍未全部往返。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "证据齐备或历史映射，待R/限定",
+        "v0413Note": "设定cards引用返回通过；规划详情、出场表、看板/列表切换未覆盖。"
+      },
+      "v0414Disposition": "SPECIFIED_PASS_OTHERS_DE_P3",
+      "v0414Note": "规划代表与伏笔看板/列表、变化筛选往返通过；伏笔内容不足无非零滚动，滚动子项N/A。设定cards R52/人物返回通过；出场表、规划其他详情、看板选中/反向切换等仍为UI P3。",
+      "evidence": "evidence/runtime/D03-C-location-R52-v0414.json；A4-C9-threads.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "C10",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "C11",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "D1",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "D2",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "D3",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "D4",
+      "v0412Status": "existingPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "existingPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "D5",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "D6",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "D7",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E1",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "E2",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "E3",
+      "v0412Status": "existingPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "existingPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E4",
+      "v0412Status": "existingPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "existingPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E5",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "E6",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "E7",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E8",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E9",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E10",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "E11",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E12",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E13",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "E14",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "F1",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "F2",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "F3",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "F4",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "F7",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "F8",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "F9",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "F10",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "F11",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "G1",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "G2",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "G3",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "本轮写作人物路径与编辑取消执行；非正文“打开正文↔回到光标”完整切换未测。"
+      },
+      "v0414Disposition": "FAIL_NEW_P2",
+      "v0414Note": "与B2同一“回到光标”反例；非正文/正文CTA切换通过，主区与侧栏均需修复后复测，不整项关闭。",
+      "evidence": "evidence/runtime/B2-G3-companion-real.json；B2-G3-real.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "G4",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "G5",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "G6",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "G7",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "H1",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "H2",
+      "v0412Status": "fail",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "fail",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "FAIL_KNOWN_P3_RESIDUE",
+      "v0414Note": "footer反例修复与已测对比度保留；整条因20处抽样/混合背景/旧组件审计不足不通过。",
+      "evidence": "设计验收-v0.4.14.md §4 H2",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "H3",
+      "v0412Status": "knownDeviation",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "knownDeviation",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "KNOWN_DEVIATION_LIMITED_EXEMPTION",
+      "v0414Note": "仅主区页签装饰计数豁免；侧栏/线索/引用/覆盖等信息性faint不自动豁免。",
+      "evidence": "设计验收-v0.4.14.md §4 H3",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "H4",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "H5",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "H6",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "H7",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "H8",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "I1",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "I2",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "I3",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "本轮未覆盖",
+        "v0413Note": "脏属性草稿X/遮罩/取消/Esc恢复未在本轮执行。"
+      },
+      "v0414Disposition": "SPECIFIED_PASS_RECOVERY_LIMIT",
+      "v0414Note": "真实Obsidian脏属性表单X/遮罩/取消/Esc均出确认条；继续编辑保留，放弃关闭后无恢复，MD零写入。未构造“未放弃却关闭后重开”的正常用户路径，该恢复子句由既有集成机制承接/待UI界定。",
+      "evidence": "evidence/runtime/B2-G3-I3-real.json；I3-*.png；tests/draft-guard.test.ts",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "I4",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "I5",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "失败",
+        "v0413Note": "失败原因与已写入2章可见，选择5章保留；确认/取消顺序与宽度正确，但弹窗关闭后30/120/800ms活动元素BODY，提示为普通notice且无role=alert。"
+      },
+      "v0414Disposition": "CLOSED_TEST_PASS_UI_SIGN_PENDING",
+      "v0414Note": "P2 V0413-I5-FOCUS：5行/5选择/目标值/按钮顺序保持，role=alert+assertive，失败与Esc/X/遮罩/取消/异步重绘四时点有效；成功路径仅status。UI需确认焦点环/长列表。",
+      "evidence": "evidence/runtime/C6-I5-reconstructed.json；I5-close-*截图；I5-redraw-pass-raw.json；I5-longlist-geometry.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "I6",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "I7",
+      "v0412Status": "existingPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "existingPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "I8",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "I9",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "J1",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "J2",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "J3",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "J4",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "J5",
+      "v0412Status": "D-R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "D-R_ACCEPTED_UNVERIFIED_NOT_PASS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": true
+    },
+    {
+      "id": "K1",
+      "v0412Status": "partial",
+      "v0412Note": "本轮真实56组窗口测量：S3 1364×962外/1320×884，S0 1600×1000/1556×922，S1 682×1024/638×946，S2 682×512/638×435，1100/700/380/316；溢出0。真实系统Snap、2560×1440、280–315、完整侧栏/写作/Modal矩阵仍未覆盖；F11仅记录宿主尺寸变化而非Fullscreen API。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K2",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "本轮未覆盖",
+        "v0413Note": "四组断点两向切换未完成；本轮窗口脚本有无效/零宽样本，v0.4.12历史测量不替代指定两向探针。"
+      },
+      "v0414Disposition": "SPECIFIED_PASS_UI_SIGN_PENDING",
+      "v0414Note": "真实主面板四组双向700↔701/560↔561/430↔431/360↔361均到达（360组实测359/360），S1/S2同宽638且结构一致；430/431与360/361结构未变是当前CSS事实，非未执行。",
+      "evidence": "evidence/runtime/K2-K5-exact.json；window-k2-k5.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K3",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K4",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K5",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "本轮仅观察700外窗/56面板宽五图标+aria/title；完整四档标签策略未测。"
+      },
+      "v0414Disposition": "SPECIFIED_PASS_UI_SIGN_PENDING",
+      "v0414Note": "五档真实面板宽、标签/图标/计数display、aria-label/title已记录；≥701全标签、561–700非活动仅图标、431–560图标+标签、361–430两字、≤360无图标。真实无障碍树/视觉裁剪仍由UI验收。",
+      "evidence": "evidence/runtime/K2-K5-exact.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K6",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K7",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K8",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K9",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K10",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K11",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K12",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K13",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K14",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K15",
+      "v0412Status": "existingPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "existingPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K16",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "K17",
+      "v0412Status": "D-E",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "D-E",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L1",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L2",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L3",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L4",
+      "v0412Status": "partial",
+      "v0412Note": "本轮7组导航/筛选/页面动作前后819 MD组合哈希相同；D03往返亦相同。未覆盖复核签发/清除、忽略、所有跳转/分页与“全动作”正式R，故仍为部分待R。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "证据齐备或历史映射，待R/限定",
+        "v0413Note": "八类有限动作均有最终候选或指定历史代表；本轮6个有效组MD零差异，历史回链/忽略/清除含count/changed/missing/added。需求R未由测试代签。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "需求R已签八类有限动作；v0.4.14复用v0.4.13分组哈希与历史回链/忽略证据，本轮D04/D03/C6只读/失败路径另证。不是所有筛选/实体/组合。",
+      "evidence": "需求R签署-v0.4.14.md §2；build-v0.4.13/L4动作矩阵.md",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L5",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L6",
+      "v0412Status": "partial",
+      "v0412Note": "v0.4.12：引用正文行100挂载/520px、变化原笔记400/900/500条、核对提及/文本/敏感均恢复同记录焦点与状态；变化顺序失效回顶并聚焦标题。扫描 stale 已提示待重扫且安全打开，但旧滚动300保留；是否属“误套旧滚动”待需求裁定，故L6不整项通过。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "本轮sameSessionAndOrder成立；历史三条返回与order-invalid证据复用。新结果替换/顺序变化分支沿用D02 order-invalid，未发生旧滚动误套新结果。需求R待签。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "同session/order stale原位保留、三条返回与order-invalid历史证据有效；新结果/顺序变化不得套旧滚动。本轮D04/D03返回另证。",
+      "evidence": "需求R签署-v0.4.14.md L6；build-v0.4.13/L6-sameSessionAndOrder.md",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L7",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L8",
+      "v0412Status": "partial",
+      "v0412Note": "三条核对与D02/D03同记录焦点已恢复；键盘D03页签及随后Tab焦点环2px可见。完整控件链、所有Modal与指针/键盘全矩阵仍未覆盖。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L9",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "真实写作人物展开→设定同一实体引用区；写作详情无新增引用面板；伏笔/卷/prior无新增面板。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "写作人物展开→同一实体引用区与无新增面板已签；非人物写作入口未穷举。",
+      "evidence": "需求R签署-v0.4.14.md L9",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L10",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L11",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L12",
+      "v0412Status": "partial",
+      "v0412Note": "D03-B人物主从与地点折叠卡鼠标往返恢复实体/展开/筛选/R/顺序/滚动/入口焦点；键盘方向键按UI新口径回活动设定页签，随后Tab有可见焦点环。普通实体无独立来源章上下文仍onlyChapter=true并带第1章，与UI§4.6.2“否则不带章”存在待裁定偏差；非人物仅R=3、未覆盖后续批次，故L12不整项通过。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "限定通过/映射",
+        "v0413Note": "普通人物/地点无来源章真机/组件通过，显式来源章由真实MoxuView集成调用契约覆盖（当前无真实UI传sourceChapterPath）；非人物灯塔R=52后续批次往返通过。别名/R历史映射。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "D04/C-chapter指定范围与C-batch灯塔R52已签；别名/R历史映射，其他实体×reason仍D-R。",
+      "evidence": "需求R签署-v0.4.14.md L12；D03证据",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L13",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L14",
+      "v0412Status": "partial",
+      "v0412Note": "引用正文链接、变化原笔记/来源章、编辑弹窗历史证据与字段动作沿用；原笔记400/900/500条及顺序失效已通过。L14还包含pov/characters/location字段动作等历史限定子句，本轮未全部重跑；且L6 stale口径未闭合，故只关闭V0411-D02指定缺陷，不签L14整项。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "证据齐备或历史映射，待R/限定",
+        "v0413Note": "历史正文链接、变化原笔记/来源章、编辑取消和字段动作未受D04最小差异影响；本轮FR27编辑取消复核。需求R待签。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "历史正文链接、原笔记/来源章、编辑取消和字段动作映射；共享打开/返回若变更需回归。",
+      "evidence": "需求R签署-v0.4.14.md L14",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L15",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L16",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L17",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L18",
+      "v0412Status": "partial",
+      "v0412Note": "本轮补齐all/chapter/change×all/pov/characters/location/body-link/change-character 18组合：700/200/500，pov66/characters200/body-link120/change500，零组合空态正确；分页与R=700通过。全量组合仍限人物001，异步索引窗口沿用同步实现N/A，故保留限定/部分而非全场景整项。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "证据齐备或历史映射，待R/限定",
+        "v0413Note": "历史18组合与当前引用/搜索分页自动化仍执行；本轮地点50→52唯一样本。任意实体×原因穷举仍D-R。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "人物001 18组合/R700历史+地点52；同步索引下异步窗口N/A，其他组合D-R。",
+      "evidence": "需求R签署-v0.4.14.md L18",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L19",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L20",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L21",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L22",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L23",
+      "v0412Status": "conditional",
+      "v0412Note": "仍待L4正式全动作清单与R；本轮零写入子集不解除条件。",
+      "v0413": {
+        "v0413Status": "conditional",
+        "v0413Disposition": "证据齐备或历史映射，待R/限定",
+        "v0413Note": "历史诊断/打开/零写入R有效；L4测试矩阵已齐，待需求签署后解除条件。"
+      },
+      "v0414Disposition": "R_SIGNED_CLOSED_WITH_L4",
+      "v0414Note": "L4条件已由需求解除；诊断/打开/零写入历史R继续。",
+      "evidence": "需求R签署-v0.4.14.md L23",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L24",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L25",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L26",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L27",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L28",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L29",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L30",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L31",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L32",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L33",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L34",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L35",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L36",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L37",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L38",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L39",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L40",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L41",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L42",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L43",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L44",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "6/6扫描故障包；渲染下一批I/O失败N/A（MAX_SAFE_INTEGER、无after），规则失败/重试与pending继续通过。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "53断言/2 runs；渲染计算下一批I/O失败N/A（MAX_SAFE_INTEGER、无after），规则/章节失败与重试通过。",
+      "evidence": "build-v0.4.13/evidence/runtime/controller-failures.json；当前全量测试",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L45",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L46",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L47",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "读取失败+规则失败+成功+pending；N=4、done1/4、failed2/pending1、未知总数、当前章complete而全作品partial。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "27断言；N=4/done1/4/failed2/pending1/未知总数/current complete≠project complete。",
+      "evidence": "同上",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L48",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L49",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "A→B→C真实workspace事件链，A/B迟到success/reject不回填C；全作品不随活动章改变。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "46断言/2组；真实workspace A→B→C，迟到success/reject不回填，全作品选择保持。",
+      "evidence": "同上",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L50",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L51",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L52",
+      "v0412Status": "pendingR",
+      "v0412Note": "v0.4.10原始l52-reading-stop-v0410.json等已找到，v0.4.11指定停止/继续/重试证据仍有效；附件缺失勘误，整项仍待需求R。",
+      "v0413": {
+        "v0413Status": "pendingR",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "裁定已正式R；登记v0.4.10/v0.4.11原始停止/继续/重试与当前750项代次测试。未重做200章本轮实机。"
+      },
+      "v0414Disposition": "R_SIGNED_HISTORICAL_LIMIT",
+      "v0414Note": "历史200章停止/继续/重试R有效，当前取消/代次自动化保持；v0.4.14未重做200章实机。",
+      "evidence": "需求R签署-v0.4.14.md L52",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L53",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "旧结果在提交前保留，新集合提交后替换；旧行0、scannedAt/context更新；跨范围历史reject映射。"
+      },
+      "v0414Disposition": "R_SIGNED_WITH_LIMITS",
+      "v0414Note": "27断言原子替换+历史输入/手动重扫；旧行0、scannedAt/context更新。",
+      "evidence": "controller-failures.json；v0411-L53-input-manual-rescan.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L54",
+      "v0412Status": "pendingR",
+      "v0412Note": "v0.4.10原始l54-restore-v0410.json已找到：第199章旧缺位置键不伪造行号、第200章敏感键恢复，loadedChapters=0、mdSame=true。附件缺失勘误；本轮未重跑，整项仍待需求R。",
+      "v0413": {
+        "v0413Status": "pendingR",
+        "v0413Disposition": "指定样本通过",
+        "v0413Note": "裁定已正式R；原始第199/200章缺位置与loadedChapters=0恢复证据已核对，当前回归保留。"
+      },
+      "v0414Disposition": "R_SIGNED_HISTORICAL_LIMIT",
+      "v0414Note": "第199/200章旧缺位置与loadedChapters=0恢复历史R有效；当前分页/恢复自动化保持。",
+      "evidence": "需求R签署-v0.4.14.md L54",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L55",
+      "v0412Status": "R",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "R",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L56",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "本轮未覆盖",
+        "v0413Note": "历史200章200唯一读/0重复、加载更多0正文read、输入成功；本轮59章扫描和22MD零写入。60万字≤3s/全开/ABAB/主线程预算未认证。"
+      },
+      "v0414Disposition": "FUNCTIONAL_R_PERFORMANCE_DEFERRED",
+      "v0414Note": "功能读取/分页零重读/输入/MD零写入R；60万字≤3s全开、ABAB、主线程/帧率未认证并延期v0.5/性能专项。",
+      "evidence": "需求R签署-v0.4.14.md §2.1/2.2；不得写性能通过",
+      "core37": true,
+      "D-R43": false
+    },
+    {
+      "id": "L57",
+      "v0412Status": "specifiedOrLimitedPass",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "specifiedOrLimitedPass",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L58",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L59",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    },
+    {
+      "id": "L60",
+      "v0412Status": "partial",
+      "v0412Note": "沿用v0.4.11状态与证据边界；本轮无足以整项升级的新证据。",
+      "v0413": {
+        "v0413Status": "partial",
+        "v0413Disposition": "沿用历史状态/未新测",
+        "v0413Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。"
+      },
+      "v0414Disposition": "CARRY_HISTORICAL_STATUS",
+      "v0414Note": "沿用v0.4.12历史状态；本报告不把历史D类、部分或限定项改写为通过。",
+      "evidence": "build-v0.4.13/断言覆盖表.md；build-v0.4.12/evidence/measurements/assertion169-v0412.json",
+      "core37": false,
+      "D-R43": false
+    }
+  ]
+}

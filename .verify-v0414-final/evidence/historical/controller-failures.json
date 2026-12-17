@@ -1,0 +1,382 @@
+{
+  "generatedAt": "2026-12-16T22:57:16.742Z",
+  "baseline": "45092138aa08d58da7da688e63cfeecf10213e71fb3e40c7de6b46f5eee6285a",
+  "testFile": "tests/v0413-final-evidence.test.ts",
+  "totals": {
+    "tests": 6,
+    "passed": 6,
+    "failed": 0,
+    "assertions": 153
+  },
+  "items": {
+    "L44": {
+      "status": "PASS",
+      "assertions": 53,
+      "runs": 2,
+      "attempts": [
+        {
+          "item": "L44",
+          "status": "PASS",
+          "assertions": 36,
+          "evidence": {
+            "retry-failed": {
+              "completed": [
+                "书/正文/B.md"
+              ],
+              "failed": [
+                "书/正文/A.md"
+              ],
+              "pending": [],
+              "incompleteBatches": [
+                {
+                  "path": "书/正文/A.md",
+                  "rule": "mentions",
+                  "message": "注入提及规则失败:书/正文/A.md"
+                }
+              ],
+              "failures": [
+                {
+                  "path": "书/正文/A.md",
+                  "rule": "mentions",
+                  "code": "batch-error",
+                  "message": "注入提及规则失败:书/正文/A.md"
+                }
+              ],
+              "proofRows": 2,
+              "mentionRows": 1,
+              "mentionCount": "已取得 1 条 · 当前可见 1 条；未完成章节/规则的总数尚不可知 · 已显示 L=1 条 · 剩余 0 条",
+              "calls": [
+                {
+                  "path": "书/正文/A.md",
+                  "phase": "initial",
+                  "limit": 9007199254740991,
+                  "hasAfter": false
+                },
+                {
+                  "path": "书/正文/B.md",
+                  "phase": "initial",
+                  "limit": 9007199254740991,
+                  "hasAfter": false
+                }
+              ]
+            },
+            "retry-recovered": {
+              "recomputed": [
+                "书/正文/A.md"
+              ],
+              "status": "complete",
+              "completed": [
+                "书/正文/A.md",
+                "书/正文/B.md"
+              ],
+              "proofRows": 2,
+              "mentionRows": 2,
+              "uniqueKeys": 4,
+              "scannedAt": "2026-12-16T22:57:16.212Z"
+            }
+          }
+        },
+        {
+          "item": "L44",
+          "status": "PASS",
+          "assertions": 17,
+          "evidence": {
+            "continue-pending": {
+              "initialPaths": [
+                "书/正文/ContinueA.md",
+                "书/正文/ContinueB.md"
+              ],
+              "stoppedCompleted": [
+                "书/正文/ContinueA.md",
+                "书/正文/ContinueB.md"
+              ],
+              "stoppedPending": [
+                "书/正文/ContinueC.md",
+                "书/正文/ContinueC.md"
+              ],
+              "recomputed": [
+                "书/正文/ContinueC.md"
+              ],
+              "finalStatus": "complete",
+              "proofRows": 3
+            }
+          }
+        }
+      ]
+    },
+    "L47": {
+      "status": "PASS",
+      "assertions": 27,
+      "runs": 1,
+      "attempts": [
+        {
+          "item": "L47",
+          "status": "PASS",
+          "assertions": 27,
+          "evidence": {
+            "current-complete-project-partial": {
+              "scope": "current-chapter",
+              "statusByScope": {
+                "declared": "complete",
+                "project": "partial"
+              },
+              "completed": [
+                "书/正文/Good.md"
+              ]
+            },
+            "project-failure-matrix": {
+              "N": 4,
+              "doneText": "1/4",
+              "completed": [
+                "书/正文/Good.md"
+              ],
+              "failed": [
+                "书/正文/Bad.md",
+                "书/正文/RuleBad.md"
+              ],
+              "pending": [
+                "书/正文/Pending.md"
+              ],
+              "pendingRules": [
+                {
+                  "path": "书/正文/Pending.md",
+                  "rules": [
+                    "proofread",
+                    "mentions"
+                  ]
+                }
+              ],
+              "readFailureRecordCount": 2,
+              "failures": [
+                {
+                  "code": "read-error",
+                  "path": "书/正文/Bad.md",
+                  "message": "磁盘拒绝读取 Bad"
+                },
+                {
+                  "code": "read-error",
+                  "path": "书/正文/Bad.md",
+                  "message": "磁盘拒绝读取 Bad"
+                },
+                {
+                  "code": "batch-error",
+                  "path": "书/正文/RuleBad.md",
+                  "rule": "mentions",
+                  "message": "注入提及规则失败:书/正文/RuleBad.md"
+                }
+              ],
+              "mentionCount": "已取得 1 条 · 当前可见 1 条；未完成章节/规则的总数尚不可知 · 已显示 L=1 条 · 剩余 0 条",
+              "statusByScope": {
+                "declared": "partial",
+                "project": "partial"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "L49": {
+      "status": "PASS",
+      "assertions": 46,
+      "runs": 2,
+      "attempts": [
+        {
+          "item": "L49",
+          "status": "PASS",
+          "assertions": 23,
+          "evidence": {
+            "B-resolve": {
+              "generations": [
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/A.md"
+                },
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/B.md"
+                },
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/C.md"
+                }
+              ],
+              "aborted": [
+                true,
+                true,
+                false
+              ],
+              "cSession": {
+                "path": "书/正文/C.md",
+                "chapters": [
+                  "书/正文/C.md"
+                ],
+                "status": "complete"
+              },
+              "lateOutcome": "resolve",
+              "fatal": false
+            },
+            "project-debug-resolve": {
+              "status": "complete",
+              "completed": [
+                "书/正文/A.md",
+                "书/正文/B.md",
+                "书/正文/C.md"
+              ],
+              "failed": [],
+              "pending": [],
+              "failures": [],
+              "chapters": [
+                "书/正文/A.md",
+                "书/正文/B.md",
+                "书/正文/C.md"
+              ],
+              "scanCalls": [
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/A.md"
+                },
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/B.md"
+                },
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/C.md"
+                },
+                {
+                  "scope": "project",
+                  "path": "书/正文/C.md"
+                }
+              ]
+            },
+            "project-after-B-resolve": {
+              "scope": "project",
+              "currentChapterPathAtScan": "书/正文/C.md",
+              "activeAfterSwitch": "书/正文/B.md",
+              "chapters": 3,
+              "status": "complete",
+              "readAbortedOnActiveChange": false
+            }
+          }
+        },
+        {
+          "item": "L49",
+          "status": "PASS",
+          "assertions": 23,
+          "evidence": {
+            "B-reject": {
+              "generations": [
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/A.md"
+                },
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/B.md"
+                },
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/C.md"
+                }
+              ],
+              "aborted": [
+                true,
+                true,
+                false
+              ],
+              "cSession": {
+                "path": "书/正文/C.md",
+                "chapters": [
+                  "书/正文/C.md"
+                ],
+                "status": "complete"
+              },
+              "lateOutcome": "reject",
+              "fatal": false
+            },
+            "project-debug-reject": {
+              "status": "complete",
+              "completed": [
+                "书/正文/A.md",
+                "书/正文/B.md",
+                "书/正文/C.md"
+              ],
+              "failed": [],
+              "pending": [],
+              "failures": [],
+              "chapters": [
+                "书/正文/A.md",
+                "书/正文/B.md",
+                "书/正文/C.md"
+              ],
+              "scanCalls": [
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/A.md"
+                },
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/B.md"
+                },
+                {
+                  "scope": "current-chapter",
+                  "path": "书/正文/C.md"
+                },
+                {
+                  "scope": "project",
+                  "path": "书/正文/C.md"
+                }
+              ]
+            },
+            "project-after-B-reject": {
+              "scope": "project",
+              "currentChapterPathAtScan": "书/正文/C.md",
+              "activeAfterSwitch": "书/正文/B.md",
+              "chapters": 3,
+              "status": "complete",
+              "readAbortedOnActiveChange": false
+            }
+          }
+        }
+      ]
+    },
+    "L53": {
+      "status": "PASS",
+      "assertions": 27,
+      "runs": 1,
+      "attempts": [
+        {
+          "item": "L53",
+          "status": "PASS",
+          "assertions": 27,
+          "evidence": {
+            "atomic-replacement": {
+              "oldChapters": [
+                "书/正文/OldA.md",
+                "书/正文/OldB.md"
+              ],
+              "newChapters": [
+                "书/正文/NewA.md",
+                "书/正文/NewC.md"
+              ],
+              "oldScannedAt": "2026-12-16T22:57:16.680Z",
+              "newScannedAt": "2026-12-16T22:57:16.725Z",
+              "contextKey": "{\"project\":\"书/书.md\",\"scope\":\"project\",\"chapter\":\"\",\"text\":true,\"frequency\":[],\"mentions\":true,\"sensitive\":false,\"vocabulary\":\"\"}",
+              "precommitPaintsAfterFirstComputed": 3,
+              "precommitOldRows": [
+                2
+              ],
+              "precommitNewRows": [
+                0
+              ],
+              "finalProofRows": 3,
+              "oldDomRows": 0,
+              "status": "complete"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "failures": []
+}

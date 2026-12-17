@@ -1,0 +1,4185 @@
+{
+  "schema": "moxu-v0414-k2-k5-exact/v1",
+  "startedAt": "2026-12-17T02:09:43.222Z",
+  "offsetObserved": 44,
+  "probes": [
+    {
+      "pair": "700↔701",
+      "direction": "forward",
+      "requestedOuter": 744,
+      "actualViewWidth": 700,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "744",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 700,
+      "height": 822,
+      "outer": [
+        744,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 60,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 52,
+            "y": 151.3125,
+            "width": 30,
+            "height": 30
+          },
+          "buttonScrollWidth": 30,
+          "buttonClientWidth": 30
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 111,
+            "y": 157.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 91,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "8",
+          "countRect": {
+            "x": 141.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 83,
+            "y": 151.3125,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 173.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "5",
+          "countRect": {
+            "x": 193.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 165.015625,
+            "y": 151.3125,
+            "width": 51,
+            "height": 30
+          },
+          "buttonScrollWidth": 51,
+          "buttonClientWidth": 51
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 225.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "2",
+          "countRect": {
+            "x": 245.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 217.015625,
+            "y": 151.3125,
+            "width": 51,
+            "height": 30
+          },
+          "buttonScrollWidth": 51,
+          "buttonClientWidth": 51
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 277.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 269.015625,
+            "y": 151.3125,
+            "width": 30,
+            "height": 30
+          },
+          "buttonScrollWidth": 30,
+          "buttonClientWidth": 30
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "none",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "block",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "none",
+          "flex",
+          "block",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "none",
+          "flex",
+          "block",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "none",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 700,
+      "hit": true
+    },
+    {
+      "pair": "700↔701",
+      "direction": "forward",
+      "requestedOuter": 745,
+      "actualViewWidth": 701,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "745",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 701,
+      "height": 822,
+      "outer": [
+        745,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 80,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 60,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 52,
+            "y": 134.265625,
+            "width": 60.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 60,
+          "buttonClientWidth": 60
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 141.015625,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 121.015625,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "8",
+          "countRect": {
+            "x": 171.03125,
+            "y": 141.265625,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 113.015625,
+            "y": 134.265625,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 223.03125,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 203.03125,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "5",
+          "countRect": {
+            "x": 253.046875,
+            "y": 141.265625,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 195.03125,
+            "y": 134.265625,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 305.046875,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 285.046875,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "2",
+          "countRect": {
+            "x": 335.0625,
+            "y": 141.265625,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 277.046875,
+            "y": 134.265625,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 387.0625,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 367.0625,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 359.0625,
+            "y": 134.265625,
+            "width": 60.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 60,
+          "buttonClientWidth": 60
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "block",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "flex",
+          "block",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "flex",
+          "block",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 701,
+      "hit": true
+    },
+    {
+      "pair": "700↔701",
+      "direction": "reverse",
+      "requestedOuter": 744,
+      "actualViewWidth": 700,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "744",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 700,
+      "height": 822,
+      "outer": [
+        744,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 60,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 52,
+            "y": 151.3125,
+            "width": 30,
+            "height": 30
+          },
+          "buttonScrollWidth": 30,
+          "buttonClientWidth": 30
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 111,
+            "y": 157.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 91,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "8",
+          "countRect": {
+            "x": 141.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 83,
+            "y": 151.3125,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 173.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "5",
+          "countRect": {
+            "x": 193.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 165.015625,
+            "y": 151.3125,
+            "width": 51,
+            "height": 30
+          },
+          "buttonScrollWidth": 51,
+          "buttonClientWidth": 51
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 225.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "2",
+          "countRect": {
+            "x": 245.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 217.015625,
+            "y": 151.3125,
+            "width": 51,
+            "height": 30
+          },
+          "buttonScrollWidth": 51,
+          "buttonClientWidth": 51
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 277.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 269.015625,
+            "y": 151.3125,
+            "width": 30,
+            "height": 30
+          },
+          "buttonScrollWidth": 30,
+          "buttonClientWidth": 30
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "none",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "block",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "none",
+          "flex",
+          "block",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "none",
+          "flex",
+          "block",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "none",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 700,
+      "hit": true
+    },
+    {
+      "pair": "700↔701",
+      "direction": "reverse",
+      "requestedOuter": 745,
+      "actualViewWidth": 701,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "745",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 701,
+      "height": 822,
+      "outer": [
+        745,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 80,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 60,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 52,
+            "y": 134.265625,
+            "width": 60.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 60,
+          "buttonClientWidth": 60
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 141.015625,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 121.015625,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "8",
+          "countRect": {
+            "x": 171.03125,
+            "y": 141.265625,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 113.015625,
+            "y": 134.265625,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 223.03125,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 203.03125,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "5",
+          "countRect": {
+            "x": 253.046875,
+            "y": 141.265625,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 195.03125,
+            "y": 134.265625,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 305.046875,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 285.046875,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "2",
+          "countRect": {
+            "x": 335.0625,
+            "y": 141.265625,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 277.046875,
+            "y": 134.265625,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 387.0625,
+            "y": 140.765625,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 367.0625,
+            "y": 142.265625,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 359.0625,
+            "y": 134.265625,
+            "width": 60.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 60,
+          "buttonClientWidth": 60
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "block",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "flex",
+          "block",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "flex",
+          "block",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 701,
+      "hit": true
+    },
+    {
+      "pair": "560↔561",
+      "direction": "forward",
+      "requestedOuter": 604,
+      "actualViewWidth": 560,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "604",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 560,
+      "height": 822,
+      "outer": [
+        604,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 100.578125,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 82.578125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 107.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 210.78125,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 192.78125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 160.1875,
+            "y": 155.3125,
+            "width": 107.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 320.984375,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 302.984375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 270.390625,
+            "y": 155.3125,
+            "width": 107.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 431.1875,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 413.1875,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 380.59375,
+            "y": 155.3125,
+            "width": 107.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 541.375,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 523.375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 490.796875,
+            "y": 155.3125,
+            "width": 107.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "flex",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "flex",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 560,
+      "hit": true
+    },
+    {
+      "pair": "560↔561",
+      "direction": "forward",
+      "requestedOuter": 605,
+      "actualViewWidth": 561,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "605",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 561,
+      "height": 822,
+      "outer": [
+        605,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 60,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 52,
+            "y": 151.3125,
+            "width": 30,
+            "height": 30
+          },
+          "buttonScrollWidth": 30,
+          "buttonClientWidth": 30
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 111,
+            "y": 157.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 91,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "8",
+          "countRect": {
+            "x": 141.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 83,
+            "y": 151.3125,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 173.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "5",
+          "countRect": {
+            "x": 193.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 165.015625,
+            "y": 151.3125,
+            "width": 51,
+            "height": 30
+          },
+          "buttonScrollWidth": 51,
+          "buttonClientWidth": 51
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 225.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "2",
+          "countRect": {
+            "x": 245.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 217.015625,
+            "y": 151.3125,
+            "width": 51,
+            "height": 30
+          },
+          "buttonScrollWidth": 51,
+          "buttonClientWidth": 51
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 277.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 269.015625,
+            "y": 151.3125,
+            "width": 30,
+            "height": 30
+          },
+          "buttonScrollWidth": 30,
+          "buttonClientWidth": 30
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "none",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "block",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "none",
+          "flex",
+          "block",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "none",
+          "flex",
+          "block",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "none",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 561,
+      "hit": true
+    },
+    {
+      "pair": "560↔561",
+      "direction": "reverse",
+      "requestedOuter": 604,
+      "actualViewWidth": 560,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "604",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 560,
+      "height": 822,
+      "outer": [
+        604,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 100.578125,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 82.578125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 107.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 210.78125,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 192.78125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 160.1875,
+            "y": 155.3125,
+            "width": 107.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 320.984375,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 302.984375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 270.390625,
+            "y": 155.3125,
+            "width": 107.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 431.1875,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 413.1875,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 380.59375,
+            "y": 155.3125,
+            "width": 107.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 541.375,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 523.375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 490.796875,
+            "y": 155.3125,
+            "width": 107.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 107,
+          "buttonClientWidth": 107
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "flex",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "flex",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 560,
+      "hit": true
+    },
+    {
+      "pair": "560↔561",
+      "direction": "reverse",
+      "requestedOuter": 605,
+      "actualViewWidth": 561,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "605",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 561,
+      "height": 822,
+      "outer": [
+        605,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 60,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 52,
+            "y": 151.3125,
+            "width": 30,
+            "height": 30
+          },
+          "buttonScrollWidth": 30,
+          "buttonClientWidth": 30
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 111,
+            "y": 157.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 91,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "8",
+          "countRect": {
+            "x": 141.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 83,
+            "y": 151.3125,
+            "width": 81.015625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 173.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "5",
+          "countRect": {
+            "x": 193.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 165.015625,
+            "y": 151.3125,
+            "width": 51,
+            "height": 30
+          },
+          "buttonScrollWidth": 51,
+          "buttonClientWidth": 51
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 225.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "block",
+          "countText": "2",
+          "countRect": {
+            "x": 245.015625,
+            "y": 158.3125,
+            "width": 15,
+            "height": 16
+          },
+          "buttonRect": {
+            "x": 217.015625,
+            "y": 151.3125,
+            "width": 51,
+            "height": 30
+          },
+          "buttonScrollWidth": 51,
+          "buttonClientWidth": 51
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "none",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 277.015625,
+            "y": 159.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 269.015625,
+            "y": 151.3125,
+            "width": 30,
+            "height": 30
+          },
+          "buttonScrollWidth": 30,
+          "buttonClientWidth": 30
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "none",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "block",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "none",
+          "flex",
+          "block",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "none",
+          "flex",
+          "block",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "none",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 561,
+      "hit": true
+    },
+    {
+      "pair": "430↔431",
+      "direction": "forward",
+      "requestedOuter": 474,
+      "actualViewWidth": 430,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "474",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 430,
+      "height": 822,
+      "outer": [
+        474,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 88.59375,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 70.59375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 81.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 172.78125,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 154.78125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 134.1875,
+            "y": 155.3125,
+            "width": 81.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 256.984375,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 238.984375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 218.390625,
+            "y": 155.3125,
+            "width": 81.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 341.1875,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 323.1875,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 302.59375,
+            "y": 155.3125,
+            "width": 81.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 425.390625,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 407.390625,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 386.796875,
+            "y": 155.3125,
+            "width": 81.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "flex",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "flex",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 430,
+      "hit": true
+    },
+    {
+      "pair": "430↔431",
+      "direction": "forward",
+      "requestedOuter": 475,
+      "actualViewWidth": 431,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "475",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 431,
+      "height": 822,
+      "outer": [
+        475,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 87.6875,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 69.6875,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 81.390625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 172.078125,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 154.078125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 134.390625,
+            "y": 155.3125,
+            "width": 81.40625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 256.484375,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 238.484375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 218.796875,
+            "y": 155.3125,
+            "width": 81.390625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 340.875,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 322.875,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 303.1875,
+            "y": 155.3125,
+            "width": 81.40625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 425.28125,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 407.28125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 387.59375,
+            "y": 155.3125,
+            "width": 81.40625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "flex",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "flex",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 431,
+      "hit": true
+    },
+    {
+      "pair": "430↔431",
+      "direction": "reverse",
+      "requestedOuter": 474,
+      "actualViewWidth": 430,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "474",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 430,
+      "height": 822,
+      "outer": [
+        474,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 88.59375,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 70.59375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 81.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 172.78125,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 154.78125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 134.1875,
+            "y": 155.3125,
+            "width": 81.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 256.984375,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 238.984375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 218.390625,
+            "y": 155.3125,
+            "width": 81.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 341.1875,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 323.1875,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 302.59375,
+            "y": 155.3125,
+            "width": 81.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 425.390625,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 407.390625,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 386.796875,
+            "y": 155.3125,
+            "width": 81.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "flex",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "flex",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 430,
+      "hit": true
+    },
+    {
+      "pair": "430↔431",
+      "direction": "reverse",
+      "requestedOuter": 475,
+      "actualViewWidth": 431,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "475",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 431,
+      "height": 822,
+      "outer": [
+        475,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 87.6875,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 69.6875,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 81.390625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 172.078125,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 154.078125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 134.390625,
+            "y": 155.3125,
+            "width": 81.40625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 256.484375,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 238.484375,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 218.796875,
+            "y": 155.3125,
+            "width": 81.390625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 340.875,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 322.875,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 303.1875,
+            "y": 155.3125,
+            "width": 81.40625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 425.28125,
+            "y": 161.8125,
+            "width": 24.015625,
+            "height": 17
+          },
+          "iconDisplay": "flex",
+          "iconRect": {
+            "x": 407.28125,
+            "y": 163.3125,
+            "width": 14,
+            "height": 14
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 387.59375,
+            "y": 155.3125,
+            "width": 81.40625,
+            "height": 30
+          },
+          "buttonScrollWidth": 81,
+          "buttonClientWidth": 81
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "flex",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "flex",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "flex",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "flex",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "flex",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 431,
+      "hit": true
+    },
+    {
+      "pair": "360↔361",
+      "direction": "forward",
+      "requestedOuter": 403,
+      "actualViewWidth": 359,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "403",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 359,
+      "height": 822,
+      "outer": [
+        403,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 72.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 142.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 120,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 212.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 190,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 282.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 260,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 352.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 330,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "none",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "none",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "none",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "none",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "none",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 360,
+      "hit": true
+    },
+    {
+      "pair": "360↔361",
+      "direction": "forward",
+      "requestedOuter": 404,
+      "actualViewWidth": 360,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "404",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 360,
+      "height": 822,
+      "outer": [
+        404,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 72.59375,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 67.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 142.78125,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 120.1875,
+            "y": 155.3125,
+            "width": 67.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 212.984375,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 190.390625,
+            "y": 155.3125,
+            "width": 67.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 283.1875,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 260.59375,
+            "y": 155.3125,
+            "width": 67.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 353.390625,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 330.796875,
+            "y": 155.3125,
+            "width": 67.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "none",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "none",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "none",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "none",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "none",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 361,
+      "hit": true
+    },
+    {
+      "pair": "360↔361",
+      "direction": "reverse",
+      "requestedOuter": 403,
+      "actualViewWidth": 359,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "403",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 359,
+      "height": 822,
+      "outer": [
+        403,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 72.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 142.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 120,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 212.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 190,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 282.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 260,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 352.5,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 330,
+            "y": 155.3125,
+            "width": 67,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "none",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "none",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "none",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "none",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "none",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 360,
+      "hit": true
+    },
+    {
+      "pair": "360↔361",
+      "direction": "reverse",
+      "requestedOuter": 404,
+      "actualViewWidth": 360,
+      "window": {
+        "WINDOW": "31457284",
+        "X": "0",
+        "Y": "0",
+        "WIDTH": "404",
+        "HEIGHT": "900",
+        "SCREEN": "0"
+      },
+      "width": 360,
+      "height": 822,
+      "outer": [
+        404,
+        900
+      ],
+      "activeTab": "plan",
+      "mainScroll": 0,
+      "docOverflow": 0,
+      "tabs": [
+        {
+          "tab": "write",
+          "text": "写作",
+          "aria": "写作",
+          "title": "写作",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "写作",
+          "labelRect": {
+            "x": 72.59375,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 50,
+            "y": 155.3125,
+            "width": 67.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "plan",
+          "text": "规划8",
+          "aria": "规划，8",
+          "title": "规划",
+          "selected": "true",
+          "tabIndex": 0,
+          "labelDisplay": "block",
+          "labelText": "规划",
+          "labelRect": {
+            "x": 142.78125,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "8",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 120.1875,
+            "y": 155.3125,
+            "width": 67.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "bible",
+          "text": "设定5",
+          "aria": "设定，5",
+          "title": "设定",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "设定",
+          "labelRect": {
+            "x": 212.984375,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "5",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 190.390625,
+            "y": 155.3125,
+            "width": 67.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "threads",
+          "text": "线索2",
+          "aria": "线索，2",
+          "title": "线索",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "线索",
+          "labelRect": {
+            "x": 283.1875,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": "none",
+          "countText": "2",
+          "countRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "buttonRect": {
+            "x": 260.59375,
+            "y": 155.3125,
+            "width": 67.203125,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        },
+        {
+          "tab": "project",
+          "text": "作品",
+          "aria": "作品",
+          "title": "作品",
+          "selected": "false",
+          "tabIndex": -1,
+          "labelDisplay": "block",
+          "labelText": "作品",
+          "labelRect": {
+            "x": 353.390625,
+            "y": 162.3125,
+            "width": 22,
+            "height": 16
+          },
+          "iconDisplay": "none",
+          "iconRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "countDisplay": null,
+          "countText": null,
+          "countRect": null,
+          "buttonRect": {
+            "x": 330.796875,
+            "y": 155.3125,
+            "width": 67.1875,
+            "height": 30
+          },
+          "buttonScrollWidth": 67,
+          "buttonClientWidth": 67
+        }
+      ],
+      "structure": [
+        [
+          "write",
+          "block",
+          "none",
+          null,
+          "写作",
+          "写作"
+        ],
+        [
+          "plan",
+          "block",
+          "none",
+          "none",
+          "规划，8",
+          "规划"
+        ],
+        [
+          "bible",
+          "block",
+          "none",
+          "none",
+          "设定，5",
+          "设定"
+        ],
+        [
+          "threads",
+          "block",
+          "none",
+          "none",
+          "线索，2",
+          "线索"
+        ],
+        [
+          "project",
+          "block",
+          "none",
+          null,
+          "作品",
+          "作品"
+        ]
+      ],
+      "expectedTarget": 361,
+      "hit": true
+    }
+  ],
+  "k2": [
+    {
+      "pair": "700↔701",
+      "allHit": true,
+      "forwardBoth": true,
+      "reverseBoth": true,
+      "structureChangedAtLeastOnce": true,
+      "statePreserved": false,
+      "widths": [
+        700,
+        701,
+        700,
+        701
+      ]
+    },
+    {
+      "pair": "560↔561",
+      "allHit": true,
+      "forwardBoth": true,
+      "reverseBoth": true,
+      "structureChangedAtLeastOnce": true,
+      "statePreserved": false,
+      "widths": [
+        560,
+        561,
+        560,
+        561
+      ]
+    },
+    {
+      "pair": "430↔431",
+      "allHit": true,
+      "forwardBoth": true,
+      "reverseBoth": true,
+      "structureChangedAtLeastOnce": false,
+      "statePreserved": false,
+      "widths": [
+        430,
+        431,
+        430,
+        431
+      ]
+    },
+    {
+      "pair": "360↔361",
+      "allHit": true,
+      "forwardBoth": true,
+      "reverseBoth": true,
+      "structureChangedAtLeastOnce": false,
+      "statePreserved": false,
+      "widths": [
+        359,
+        360,
+        359,
+        360
+      ]
+    }
+  ],
+  "k5": [
+    {
+      "range": ">=701",
+      "covered": true,
+      "widths": [
+        701
+      ],
+      "sampleCount": 2,
+      "ariaTitlePresent": true,
+      "note": "实际DOM与accessible name原始记录；视觉完整验收由UI。"
+    },
+    {
+      "range": "561-700",
+      "covered": true,
+      "widths": [
+        700,
+        561
+      ],
+      "sampleCount": 4,
+      "ariaTitlePresent": true,
+      "note": "实际DOM与accessible name原始记录；视觉完整验收由UI。"
+    },
+    {
+      "range": "431-560",
+      "covered": true,
+      "widths": [
+        560,
+        431
+      ],
+      "sampleCount": 4,
+      "ariaTitlePresent": true,
+      "note": "实际DOM与accessible name原始记录；视觉完整验收由UI。"
+    },
+    {
+      "range": "361-430",
+      "covered": true,
+      "widths": [
+        430
+      ],
+      "sampleCount": 2,
+      "ariaTitlePresent": true,
+      "note": "实际DOM与accessible name原始记录；视觉完整验收由UI。"
+    },
+    {
+      "range": "<=360",
+      "covered": true,
+      "widths": [
+        359,
+        360
+      ],
+      "sampleCount": 4,
+      "ariaTitlePresent": true,
+      "note": "实际DOM与accessible name原始记录；视觉完整验收由UI。"
+    }
+  ],
+  "finishedAt": "2026-12-17T02:10:05.719Z"
+}

@@ -1,0 +1,203 @@
+{
+  "startedAt": "2026-12-16T22:37:11.533Z",
+  "case": "L4-limited-action-matrix",
+  "groups": [
+    {
+      "id": "L4-1",
+      "category": "引用列表：展开/类型原因/搜索替代/分批/覆盖",
+      "actions": [
+        "灯塔详情引用区展开",
+        "type=chapter",
+        "reason=location",
+        "加载更多",
+        "覆盖说明展开"
+      ],
+      "before": {
+        "count": 78,
+        "combined": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a"
+      },
+      "startedAt": "2026-12-16T22:37:12.565Z",
+      "observation": {
+        "state": {
+          "shown": 100,
+          "type": "chapter",
+          "reason": "location",
+          "coverageOpen": true
+        }
+      },
+      "diff": {
+        "countBefore": 78,
+        "countAfter": 78,
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "mdSame": true,
+        "combinedBefore": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a",
+        "combinedAfter": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a"
+      },
+      "dataJson": {
+        "same": true,
+        "beforeSha256": "708d753a4037fcd924e716b1f6d5e430cf4dc3a19fe8229de1dfd66ad7bc93be",
+        "afterSha256": "708d753a4037fcd924e716b1f6d5e430cf4dc3a19fe8229de1dfd66ad7bc93be"
+      },
+      "status": "MD_PASS"
+    },
+    {
+      "id": "L4-3",
+      "category": "变化检索：查询/字段/状态/人物/清空/分批",
+      "actions": [
+        "查询“旧册”",
+        "字段 choice",
+        "状态 actual",
+        "人物筛选入口如可用",
+        "清空",
+        "分批（若有）"
+      ],
+      "before": {
+        "count": 78,
+        "combined": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a"
+      },
+      "startedAt": "2026-12-16T22:37:17.759Z",
+      "observation": {
+        "query": "旧册",
+        "field": "choice",
+        "status": "actual",
+        "cards": 2
+      },
+      "diff": {
+        "countBefore": 78,
+        "countAfter": 78,
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "mdSame": true,
+        "combinedBefore": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a",
+        "combinedAfter": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a"
+      },
+      "dataJson": {
+        "same": true,
+        "beforeSha256": "708d753a4037fcd924e716b1f6d5e430cf4dc3a19fe8229de1dfd66ad7bc93be",
+        "afterSha256": "708d753a4037fcd924e716b1f6d5e430cf4dc3a19fe8229de1dfd66ad7bc93be"
+      },
+      "status": "MD_PASS"
+    },
+    {
+      "id": "L4-4",
+      "category": "核对扫描与浏览（补跑）",
+      "actions": [
+        "全作品扫描",
+        "仅本章切换后恢复",
+        "未忽略切换后恢复",
+        "提及分组展开/折叠",
+        "打开动作引用L6真机往返"
+      ],
+      "startedAt": "2026-12-16T22:38:57.036Z",
+      "evidence": [
+        {
+          "action": "scan",
+          "scope": "project",
+          "coverage": "complete",
+          "chapters": 59
+        },
+        {
+          "action": "onlyChapter-on",
+          "only": true
+        },
+        {
+          "action": "onlyChapter-off",
+          "only": false
+        }
+      ],
+      "status": "MD_PASS",
+      "diff": {
+        "countBefore": 78,
+        "countAfter": 78,
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "mdSame": true,
+        "combinedBefore": "31b8aac60e5cd2f83da0fdad8d19deca11521bb06edd7c2f3bb369995f22603b",
+        "combinedAfter": "31b8aac60e5cd2f83da0fdad8d19deca11521bb06edd7c2f3bb369995f22603b"
+      },
+      "finishedAt": "2026-12-16T22:39:03.761Z"
+    },
+    {
+      "id": "L4-5",
+      "category": "实体名称线索：进入/chip/清除/分组/逐处打开返回",
+      "actions": [
+        "灯塔普通入口进入",
+        "chip存在",
+        "清除chip",
+        "重新带实体进入",
+        "一处打开并返回（若有）"
+      ],
+      "before": {
+        "count": 78,
+        "combined": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a"
+      },
+      "startedAt": "2026-12-16T22:37:23.120Z",
+      "observation": {
+        "chipAfterEntry": "实体：灯塔 ×",
+        "entityAfterClear": null
+      },
+      "diff": {
+        "countBefore": 78,
+        "countAfter": 78,
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "mdSame": true,
+        "combinedBefore": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a",
+        "combinedAfter": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a"
+      },
+      "dataJson": {
+        "same": true,
+        "beforeSha256": "708d753a4037fcd924e716b1f6d5e430cf4dc3a19fe8229de1dfd66ad7bc93be",
+        "afterSha256": "708d753a4037fcd924e716b1f6d5e430cf4dc3a19fe8229de1dfd66ad7bc93be"
+      },
+      "status": "MD_PASS"
+    },
+    {
+      "id": "L4-8",
+      "category": "页面与设置入口：五页/必要子视图/作品设置取消",
+      "actions": [
+        "写作/规划/设定/线索/作品",
+        "线索 changes/checks",
+        "作品设置打开取消"
+      ],
+      "before": {
+        "count": 78,
+        "combined": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a"
+      },
+      "startedAt": "2026-12-16T22:37:27.683Z",
+      "observation": {
+        "tabs": [
+          "write",
+          "plan",
+          "bible",
+          "threads",
+          "project"
+        ],
+        "modalAfterEsc": false
+      },
+      "diff": {
+        "countBefore": 78,
+        "countAfter": 78,
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "mdSame": true,
+        "combinedBefore": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a",
+        "combinedAfter": "d6ea8155de679e480ff8c5192931d347ea8c42b813bb3652d5f50ce49a6a194a"
+      },
+      "dataJson": {
+        "same": true,
+        "beforeSha256": "708d753a4037fcd924e716b1f6d5e430cf4dc3a19fe8229de1dfd66ad7bc93be",
+        "afterSha256": "708d753a4037fcd924e716b1f6d5e430cf4dc3a19fe8229de1dfd66ad7bc93be"
+      },
+      "status": "MD_PASS"
+    }
+  ],
+  "finishedAt": "2026-12-16T22:37:33.963Z",
+  "note": "L4-4首次选择器错误记录见 evidence/logs/l4-matrix-first-error.json；以本补跑为有效组，首次ERROR不隐瞒。"
+}

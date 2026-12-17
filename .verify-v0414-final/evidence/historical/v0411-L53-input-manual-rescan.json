@@ -1,0 +1,17 @@
+{
+  "during": true,
+  "afterKeys": {
+    "hasText": true,
+    "scanCalls": 0,
+    "scanning": true
+  },
+  "manual": {
+    "disabled": false,
+    "manualStarted": true,
+    "scanning": false,
+    "session": true,
+    "chapter": "性能/正文/第82章.md"
+  },
+  "scanCalls": 0,
+  "restored": true
+}

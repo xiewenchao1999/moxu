@@ -1,0 +1,1014 @@
+{
+  "name": "L6-reference-body-link-100-520",
+  "target": {
+    "path": "第1章",
+    "text": "正文第 15 行",
+    "focus": "v1:reference-line%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC1%E7%AB%A0.md%3A15",
+    "scroll": 520
+  },
+  "before": {
+    "label": "reference-before",
+    "entity": "性能/人物/人物001.md",
+    "scroll": 520,
+    "tabScroll": 520,
+    "state": {
+      "open": true,
+      "type": "chapter",
+      "reason": "body-link",
+      "shown": 100,
+      "coverageOpen": false
+    },
+    "R": "显式引用\n700 条记录\n按来源记录去重",
+    "entries": [
+      {
+        "title": "第1章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC1%E7%AB%A0.md"
+      },
+      {
+        "title": "第2章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC2%E7%AB%A0.md"
+      },
+      {
+        "title": "第3章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC3%E7%AB%A0.md"
+      },
+      {
+        "title": "第4章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC4%E7%AB%A0.md"
+      },
+      {
+        "title": "第5章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC5%E7%AB%A0.md"
+      },
+      {
+        "title": "第6章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC6%E7%AB%A0.md"
+      },
+      {
+        "title": "第7章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC7%E7%AB%A0.md"
+      },
+      {
+        "title": "第8章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC8%E7%AB%A0.md"
+      },
+      {
+        "title": "第9章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC9%E7%AB%A0.md"
+      },
+      {
+        "title": "第10章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC10%E7%AB%A0.md"
+      },
+      {
+        "title": "第11章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC11%E7%AB%A0.md"
+      },
+      {
+        "title": "第12章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC12%E7%AB%A0.md"
+      },
+      {
+        "title": "第13章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC13%E7%AB%A0.md"
+      },
+      {
+        "title": "第14章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC14%E7%AB%A0.md"
+      },
+      {
+        "title": "第15章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC15%E7%AB%A0.md"
+      },
+      {
+        "title": "第16章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC16%E7%AB%A0.md"
+      },
+      {
+        "title": "第17章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC17%E7%AB%A0.md"
+      },
+      {
+        "title": "第18章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC18%E7%AB%A0.md"
+      },
+      {
+        "title": "第19章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC19%E7%AB%A0.md"
+      },
+      {
+        "title": "第20章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC20%E7%AB%A0.md"
+      },
+      {
+        "title": "第21章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC21%E7%AB%A0.md"
+      },
+      {
+        "title": "第22章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC22%E7%AB%A0.md"
+      },
+      {
+        "title": "第23章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC23%E7%AB%A0.md"
+      },
+      {
+        "title": "第24章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC24%E7%AB%A0.md"
+      },
+      {
+        "title": "第25章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC25%E7%AB%A0.md"
+      },
+      {
+        "title": "第26章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC26%E7%AB%A0.md"
+      },
+      {
+        "title": "第27章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC27%E7%AB%A0.md"
+      },
+      {
+        "title": "第28章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC28%E7%AB%A0.md"
+      },
+      {
+        "title": "第29章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC29%E7%AB%A0.md"
+      },
+      {
+        "title": "第30章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC30%E7%AB%A0.md"
+      },
+      {
+        "title": "第31章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC31%E7%AB%A0.md"
+      },
+      {
+        "title": "第32章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC32%E7%AB%A0.md"
+      },
+      {
+        "title": "第33章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC33%E7%AB%A0.md"
+      },
+      {
+        "title": "第34章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC34%E7%AB%A0.md"
+      },
+      {
+        "title": "第35章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC35%E7%AB%A0.md"
+      },
+      {
+        "title": "第36章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC36%E7%AB%A0.md"
+      },
+      {
+        "title": "第37章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC37%E7%AB%A0.md"
+      },
+      {
+        "title": "第38章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC38%E7%AB%A0.md"
+      },
+      {
+        "title": "第39章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC39%E7%AB%A0.md"
+      },
+      {
+        "title": "第40章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC40%E7%AB%A0.md"
+      },
+      {
+        "title": "第41章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC41%E7%AB%A0.md"
+      },
+      {
+        "title": "第42章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC42%E7%AB%A0.md"
+      },
+      {
+        "title": "第43章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC43%E7%AB%A0.md"
+      },
+      {
+        "title": "第44章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC44%E7%AB%A0.md"
+      },
+      {
+        "title": "第45章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC45%E7%AB%A0.md"
+      },
+      {
+        "title": "第46章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC46%E7%AB%A0.md"
+      },
+      {
+        "title": "第47章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC47%E7%AB%A0.md"
+      },
+      {
+        "title": "第48章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC48%E7%AB%A0.md"
+      },
+      {
+        "title": "第49章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC49%E7%AB%A0.md"
+      },
+      {
+        "title": "第50章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC50%E7%AB%A0.md"
+      },
+      {
+        "title": "第51章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC51%E7%AB%A0.md"
+      },
+      {
+        "title": "第52章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC52%E7%AB%A0.md"
+      },
+      {
+        "title": "第53章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC53%E7%AB%A0.md"
+      },
+      {
+        "title": "第54章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC54%E7%AB%A0.md"
+      },
+      {
+        "title": "第55章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC55%E7%AB%A0.md"
+      },
+      {
+        "title": "第56章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC56%E7%AB%A0.md"
+      },
+      {
+        "title": "第57章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC57%E7%AB%A0.md"
+      },
+      {
+        "title": "第58章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC58%E7%AB%A0.md"
+      },
+      {
+        "title": "第59章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC59%E7%AB%A0.md"
+      },
+      {
+        "title": "第60章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC60%E7%AB%A0.md"
+      },
+      {
+        "title": "第61章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC61%E7%AB%A0.md"
+      },
+      {
+        "title": "第62章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC62%E7%AB%A0.md"
+      },
+      {
+        "title": "第63章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC63%E7%AB%A0.md"
+      },
+      {
+        "title": "第64章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC64%E7%AB%A0.md"
+      },
+      {
+        "title": "第65章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC65%E7%AB%A0.md"
+      },
+      {
+        "title": "第66章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC66%E7%AB%A0.md"
+      },
+      {
+        "title": "第67章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC67%E7%AB%A0.md"
+      },
+      {
+        "title": "第68章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC68%E7%AB%A0.md"
+      },
+      {
+        "title": "第69章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC69%E7%AB%A0.md"
+      },
+      {
+        "title": "第70章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC70%E7%AB%A0.md"
+      },
+      {
+        "title": "第71章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC71%E7%AB%A0.md"
+      },
+      {
+        "title": "第72章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC72%E7%AB%A0.md"
+      },
+      {
+        "title": "第73章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC73%E7%AB%A0.md"
+      },
+      {
+        "title": "第74章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC74%E7%AB%A0.md"
+      },
+      {
+        "title": "第75章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC75%E7%AB%A0.md"
+      },
+      {
+        "title": "第76章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC76%E7%AB%A0.md"
+      },
+      {
+        "title": "第77章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC77%E7%AB%A0.md"
+      },
+      {
+        "title": "第78章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC78%E7%AB%A0.md"
+      },
+      {
+        "title": "第79章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC79%E7%AB%A0.md"
+      },
+      {
+        "title": "第80章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC80%E7%AB%A0.md"
+      },
+      {
+        "title": "第81章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC81%E7%AB%A0.md"
+      },
+      {
+        "title": "第82章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC82%E7%AB%A0.md"
+      },
+      {
+        "title": "第83章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC83%E7%AB%A0.md"
+      },
+      {
+        "title": "第84章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC84%E7%AB%A0.md"
+      },
+      {
+        "title": "第85章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC85%E7%AB%A0.md"
+      },
+      {
+        "title": "第86章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC86%E7%AB%A0.md"
+      },
+      {
+        "title": "第87章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC87%E7%AB%A0.md"
+      },
+      {
+        "title": "第88章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC88%E7%AB%A0.md"
+      },
+      {
+        "title": "第89章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC89%E7%AB%A0.md"
+      },
+      {
+        "title": "第90章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC90%E7%AB%A0.md"
+      },
+      {
+        "title": "第91章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC91%E7%AB%A0.md"
+      },
+      {
+        "title": "第92章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC92%E7%AB%A0.md"
+      },
+      {
+        "title": "第93章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC93%E7%AB%A0.md"
+      },
+      {
+        "title": "第94章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC94%E7%AB%A0.md"
+      },
+      {
+        "title": "第95章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC95%E7%AB%A0.md"
+      },
+      {
+        "title": "第96章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC96%E7%AB%A0.md"
+      },
+      {
+        "title": "第97章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC97%E7%AB%A0.md"
+      },
+      {
+        "title": "第98章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC98%E7%AB%A0.md"
+      },
+      {
+        "title": "第99章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC99%E7%AB%A0.md"
+      },
+      {
+        "title": "第100章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC100%E7%AB%A0.md"
+      }
+    ],
+    "active": {
+      "tag": "BUTTON",
+      "id": "",
+      "className": "moxu-button",
+      "text": "继续显示剩余 20 条",
+      "returnFocus": null,
+      "decodedReturnFocus": "",
+      "returnFocusCodes": [],
+      "decodedReturnFocusCodes": [],
+      "focusVisible": false,
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "rgb(218, 218, 218)",
+      "outlineOffset": "0px",
+      "rect": {
+        "x": 643.671875,
+        "y": 17982.390625,
+        "width": 116,
+        "height": 30
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "width": 980
+  },
+  "afterOpen": {
+    "file": "性能/正文/第1章.md",
+    "type": "markdown"
+  },
+  "after": {
+    "label": "reference-after",
+    "entity": "性能/人物/人物001.md",
+    "scroll": 520,
+    "tabScroll": 520,
+    "state": {
+      "open": true,
+      "type": "chapter",
+      "reason": "body-link",
+      "shown": 100,
+      "coverageOpen": false
+    },
+    "R": "显式引用\n700 条记录\n按来源记录去重",
+    "entries": [
+      {
+        "title": "第1章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC1%E7%AB%A0.md"
+      },
+      {
+        "title": "第2章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC2%E7%AB%A0.md"
+      },
+      {
+        "title": "第3章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC3%E7%AB%A0.md"
+      },
+      {
+        "title": "第4章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC4%E7%AB%A0.md"
+      },
+      {
+        "title": "第5章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC5%E7%AB%A0.md"
+      },
+      {
+        "title": "第6章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC6%E7%AB%A0.md"
+      },
+      {
+        "title": "第7章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC7%E7%AB%A0.md"
+      },
+      {
+        "title": "第8章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC8%E7%AB%A0.md"
+      },
+      {
+        "title": "第9章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC9%E7%AB%A0.md"
+      },
+      {
+        "title": "第10章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC10%E7%AB%A0.md"
+      },
+      {
+        "title": "第11章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC11%E7%AB%A0.md"
+      },
+      {
+        "title": "第12章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC12%E7%AB%A0.md"
+      },
+      {
+        "title": "第13章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC13%E7%AB%A0.md"
+      },
+      {
+        "title": "第14章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC14%E7%AB%A0.md"
+      },
+      {
+        "title": "第15章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC15%E7%AB%A0.md"
+      },
+      {
+        "title": "第16章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC16%E7%AB%A0.md"
+      },
+      {
+        "title": "第17章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC17%E7%AB%A0.md"
+      },
+      {
+        "title": "第18章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC18%E7%AB%A0.md"
+      },
+      {
+        "title": "第19章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC19%E7%AB%A0.md"
+      },
+      {
+        "title": "第20章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC20%E7%AB%A0.md"
+      },
+      {
+        "title": "第21章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC21%E7%AB%A0.md"
+      },
+      {
+        "title": "第22章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC22%E7%AB%A0.md"
+      },
+      {
+        "title": "第23章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC23%E7%AB%A0.md"
+      },
+      {
+        "title": "第24章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC24%E7%AB%A0.md"
+      },
+      {
+        "title": "第25章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC25%E7%AB%A0.md"
+      },
+      {
+        "title": "第26章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC26%E7%AB%A0.md"
+      },
+      {
+        "title": "第27章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC27%E7%AB%A0.md"
+      },
+      {
+        "title": "第28章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC28%E7%AB%A0.md"
+      },
+      {
+        "title": "第29章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC29%E7%AB%A0.md"
+      },
+      {
+        "title": "第30章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC30%E7%AB%A0.md"
+      },
+      {
+        "title": "第31章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC31%E7%AB%A0.md"
+      },
+      {
+        "title": "第32章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC32%E7%AB%A0.md"
+      },
+      {
+        "title": "第33章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC33%E7%AB%A0.md"
+      },
+      {
+        "title": "第34章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC34%E7%AB%A0.md"
+      },
+      {
+        "title": "第35章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC35%E7%AB%A0.md"
+      },
+      {
+        "title": "第36章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC36%E7%AB%A0.md"
+      },
+      {
+        "title": "第37章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC37%E7%AB%A0.md"
+      },
+      {
+        "title": "第38章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC38%E7%AB%A0.md"
+      },
+      {
+        "title": "第39章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC39%E7%AB%A0.md"
+      },
+      {
+        "title": "第40章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC40%E7%AB%A0.md"
+      },
+      {
+        "title": "第41章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC41%E7%AB%A0.md"
+      },
+      {
+        "title": "第42章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC42%E7%AB%A0.md"
+      },
+      {
+        "title": "第43章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC43%E7%AB%A0.md"
+      },
+      {
+        "title": "第44章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC44%E7%AB%A0.md"
+      },
+      {
+        "title": "第45章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC45%E7%AB%A0.md"
+      },
+      {
+        "title": "第46章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC46%E7%AB%A0.md"
+      },
+      {
+        "title": "第47章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC47%E7%AB%A0.md"
+      },
+      {
+        "title": "第48章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC48%E7%AB%A0.md"
+      },
+      {
+        "title": "第49章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC49%E7%AB%A0.md"
+      },
+      {
+        "title": "第50章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC50%E7%AB%A0.md"
+      },
+      {
+        "title": "第51章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC51%E7%AB%A0.md"
+      },
+      {
+        "title": "第52章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC52%E7%AB%A0.md"
+      },
+      {
+        "title": "第53章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC53%E7%AB%A0.md"
+      },
+      {
+        "title": "第54章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC54%E7%AB%A0.md"
+      },
+      {
+        "title": "第55章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC55%E7%AB%A0.md"
+      },
+      {
+        "title": "第56章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC56%E7%AB%A0.md"
+      },
+      {
+        "title": "第57章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC57%E7%AB%A0.md"
+      },
+      {
+        "title": "第58章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC58%E7%AB%A0.md"
+      },
+      {
+        "title": "第59章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC59%E7%AB%A0.md"
+      },
+      {
+        "title": "第60章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC60%E7%AB%A0.md"
+      },
+      {
+        "title": "第61章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC61%E7%AB%A0.md"
+      },
+      {
+        "title": "第62章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC62%E7%AB%A0.md"
+      },
+      {
+        "title": "第63章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC63%E7%AB%A0.md"
+      },
+      {
+        "title": "第64章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC64%E7%AB%A0.md"
+      },
+      {
+        "title": "第65章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC65%E7%AB%A0.md"
+      },
+      {
+        "title": "第66章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC66%E7%AB%A0.md"
+      },
+      {
+        "title": "第67章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC67%E7%AB%A0.md"
+      },
+      {
+        "title": "第68章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC68%E7%AB%A0.md"
+      },
+      {
+        "title": "第69章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC69%E7%AB%A0.md"
+      },
+      {
+        "title": "第70章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC70%E7%AB%A0.md"
+      },
+      {
+        "title": "第71章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC71%E7%AB%A0.md"
+      },
+      {
+        "title": "第72章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC72%E7%AB%A0.md"
+      },
+      {
+        "title": "第73章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC73%E7%AB%A0.md"
+      },
+      {
+        "title": "第74章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC74%E7%AB%A0.md"
+      },
+      {
+        "title": "第75章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC75%E7%AB%A0.md"
+      },
+      {
+        "title": "第76章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC76%E7%AB%A0.md"
+      },
+      {
+        "title": "第77章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC77%E7%AB%A0.md"
+      },
+      {
+        "title": "第78章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC78%E7%AB%A0.md"
+      },
+      {
+        "title": "第79章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC79%E7%AB%A0.md"
+      },
+      {
+        "title": "第80章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC80%E7%AB%A0.md"
+      },
+      {
+        "title": "第81章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC81%E7%AB%A0.md"
+      },
+      {
+        "title": "第82章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC82%E7%AB%A0.md"
+      },
+      {
+        "title": "第83章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC83%E7%AB%A0.md"
+      },
+      {
+        "title": "第84章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC84%E7%AB%A0.md"
+      },
+      {
+        "title": "第85章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC85%E7%AB%A0.md"
+      },
+      {
+        "title": "第86章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC86%E7%AB%A0.md"
+      },
+      {
+        "title": "第87章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC87%E7%AB%A0.md"
+      },
+      {
+        "title": "第88章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC88%E7%AB%A0.md"
+      },
+      {
+        "title": "第89章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC89%E7%AB%A0.md"
+      },
+      {
+        "title": "第90章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC90%E7%AB%A0.md"
+      },
+      {
+        "title": "第91章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC91%E7%AB%A0.md"
+      },
+      {
+        "title": "第92章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC92%E7%AB%A0.md"
+      },
+      {
+        "title": "第93章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC93%E7%AB%A0.md"
+      },
+      {
+        "title": "第94章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC94%E7%AB%A0.md"
+      },
+      {
+        "title": "第95章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC95%E7%AB%A0.md"
+      },
+      {
+        "title": "第96章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC96%E7%AB%A0.md"
+      },
+      {
+        "title": "第97章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC97%E7%AB%A0.md"
+      },
+      {
+        "title": "第98章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC98%E7%AB%A0.md"
+      },
+      {
+        "title": "第99章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC99%E7%AB%A0.md"
+      },
+      {
+        "title": "第100章",
+        "focus": "v1:reference-chapter%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC100%E7%AB%A0.md"
+      }
+    ],
+    "active": {
+      "tag": "BUTTON",
+      "id": "",
+      "className": "moxu-link",
+      "text": "正文第 15 行",
+      "returnFocus": "v1:reference-line%3A%E6%80%A7%E8%83%BD%2F%E6%AD%A3%E6%96%87%2F%E7%AC%AC1%E7%AB%A0.md%3A15",
+      "decodedReturnFocus": "reference-line:性能/正文/第1章.md:15",
+      "returnFocusCodes": [
+        118,
+        49,
+        58,
+        114,
+        101,
+        102,
+        101,
+        114,
+        101,
+        110,
+        99,
+        101,
+        45,
+        108,
+        105,
+        110,
+        101,
+        37,
+        51,
+        65,
+        37,
+        69,
+        54,
+        37,
+        56,
+        48,
+        37,
+        65,
+        55,
+        37,
+        69,
+        56,
+        37,
+        56,
+        51,
+        37,
+        66,
+        68,
+        37,
+        50,
+        70,
+        37,
+        69,
+        54,
+        37,
+        65,
+        68,
+        37,
+        65,
+        51,
+        37,
+        69,
+        54,
+        37,
+        57,
+        54,
+        37,
+        56,
+        55,
+        37,
+        50,
+        70,
+        37,
+        69,
+        55,
+        37,
+        65,
+        67,
+        37,
+        65,
+        67,
+        49,
+        37,
+        69,
+        55,
+        37,
+        65,
+        66,
+        37,
+        65,
+        48,
+        46,
+        109,
+        100,
+        37,
+        51,
+        65,
+        49,
+        53
+      ],
+      "decodedReturnFocusCodes": [
+        114,
+        101,
+        102,
+        101,
+        114,
+        101,
+        110,
+        99,
+        101,
+        45,
+        108,
+        105,
+        110,
+        101,
+        58,
+        24615,
+        33021,
+        47,
+        27491,
+        25991,
+        47,
+        31532,
+        49,
+        31456,
+        46,
+        109,
+        100,
+        58,
+        49,
+        53
+      ],
+      "focusVisible": false,
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "color(srgb 0.691652 0.605123 0.951238)",
+      "outlineOffset": "0px",
+      "rect": {
+        "x": 582.21875,
+        "y": 671.234375,
+        "width": 80.8125,
+        "height": 30
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "width": 980
+  }
+}

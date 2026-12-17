@@ -1,0 +1,62 @@
+{
+  "startedAt": "2026-12-16T22:40:46.259Z",
+  "writingRows": [
+    {
+      "kind": "moxu-ref kind-character",
+      "name": "林澈视角",
+      "expanded": "false"
+    },
+    {
+      "kind": "moxu-ref kind-character",
+      "name": "阿照",
+      "expanded": "false"
+    },
+    {
+      "kind": "moxu-ref kind-location",
+      "name": "灯塔地点",
+      "expanded": "false"
+    }
+  ],
+  "afterExpand": {
+    "expanded": "true",
+    "referenceJump": "显式引用 5",
+    "hasOwnReferencePanel": false,
+    "otherPanels": {
+      "foreshadow": false,
+      "arc": false,
+      "prior": false
+    }
+  },
+  "afterJump": {
+    "tab": "bible",
+    "sub": "cards",
+    "entity": "雾港/人物/林澈.md",
+    "kind": "",
+    "reference": "显式引用\n52 条记录\n按来源记录去重",
+    "mentionEntry": true,
+    "excludedPanels": {
+      "foreshadow": false,
+      "arc": false,
+      "prior": true
+    }
+  },
+  "fr26": {
+    "r": "显式引用\n52 条记录\n按来源记录去重",
+    "entries": 52
+  },
+  "fr27": {
+    "cards": 3,
+    "target": "林澈决定查阅旧册",
+    "editOpened": true,
+    "query": "",
+    "escClosed": true
+  },
+  "fr28": {
+    "scope": "project",
+    "coverage": "complete",
+    "chapters": 59,
+    "countLine": "共 T=0 条 · 当前筛选 V=0 条 · 已显示 L=0 条 · 剩余 0 条",
+    "mentions": 7
+  },
+  "finishedAt": "2026-12-16T22:41:20.108Z"
+}

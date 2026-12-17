@@ -1,0 +1,95 @@
+{
+  "schema": "moxu-v0414-c6-i5-real/v1",
+  "startedAt": "2026-12-17T01:48:04.118Z",
+  "vault": "/tmp/moxu-v0414-final/vault",
+  "only": "",
+  "cases": [
+    {
+      "name": "C6-third-before-write",
+      "config": {
+        "failCall": 3,
+        "afterWrite": false
+      },
+      "startedAt": "2026-12-17T01:48:05.533Z",
+      "assertions": [],
+      "selectionBefore": {
+        "selected": [
+          "雾港/正文/C6批测章01.md",
+          "雾港/正文/C6批测章02.md",
+          "雾港/正文/C6批测章03.md",
+          "雾港/正文/C6批测章04.md",
+          "雾港/正文/C6批测章05.md"
+        ],
+        "size": 5,
+        "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+        "filtered": "C6批测章",
+        "rows": 5
+      },
+      "error": "Error: eval failed: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":7,\"columnNumber\":12,\"scriptId\":\"226\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"226\",\"url\":\"\",\"lineNumber\":7,\"columnNumber\":12},{\"functionName\":\"\",\"scriptId\":\"226\",\"url\":\"\",\"lineNumber\":15,\"columnNumber\":4}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"ReferenceError\",\"description\":\"ReferenceError: label is not defined\\n    at <anonymous>:8:13\\n    at <anonymous>:16:5\",\"objectId\":\"-3422291824807815717.1.2\"}}\n(() => {\n    const modal=document.querySelector('.moxu-batch-confirm-modal'); const v=(() => [...app.workspace.getLeavesOfType('moxu-writing-view')].map(l=>l.view)\n .filter(v=>v && v.contentEl && v.contentEl.clientWidth>0 && v.contentEl.querySelector('.moxu-tab'))\n .sort((a,b)=>b.contentEl.clientWidth-a.contentEl.clientWidth)[0])();\n    const active=document.activeElement;\n    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};\n    const buttons=[...(modal?.querySelectorAll('.modal-button-container button')??[])].map(b=>({text:b.textContent.trim(),cls:b.className,disabled:b.disabled,...rect(b)}));\n    return {label,at:new Date().toISOString(), exists:!!modal,title:modal?.querySelector('.modal-title')?.textContent,\n      text:modal?.innerText, rows:modal?.querySelectorAll('.moxu-batch-table tbody tr').length,\n      rowText:[...(modal?.querySelectorAll('.moxu-batch-table tbody tr')??[])].map(r=>r.innerText.replace(/\\s+/g,' ').trim()),\n      buttons, alert:modal?.querySelector('[role=alert].moxu-batch-error')?{display:getComputedStyle(modal.querySelector('[role=alert].moxu-batch-error')).display,text:modal.querySelector('[role=alert].moxu-batch-error').innerText,role:modal.querySelector('[role=alert].moxu-batch-error').getAttribute('role'),live:modal.querySelector('[role=alert].moxu-batch-error').getAttribute('aria-live'),tabindex:modal.querySelector('[role=alert].moxu-batch-error').tabIndex}:null,\n      selection:v?{selected:[...v.selectedPaths],size:v.selectedPaths.size,multi:v.multiSelect,query:v.outlineQuery,arcFilter:v.outlineArcFilter,status:v.batchStatusValue,arc:v.batchArcValue,summary:v.contentEl.querySelector('.moxu-batch-summary')?.textContent}:null,\n      active:{tag:active?.tagName,text:(active?.getAttribute?.('aria-label')||active?.textContent||'').replace(/\\s+/g,' ').trim().slice(0,180),cls:active?.className,insideModal:!!active?.closest?.('.modal-container'),connected:active?.isConnected,...(active?rect(active):{})},\n      viewWidth:v?.contentEl.clientWidth, documentHasFocus:document.hasFocus()\n    };\n  })()\n    at CDP.eval (file:///tmp/moxu-v0414-final/scripts/cdp.mjs:54:13)\n    at async runFailureCase (file:///tmp/moxu-v0414-final/scripts/c6-i5-real.mjs:179:26)\n    at async file:///tmp/moxu-v0414-final/scripts/c6-i5-real.mjs:289:3",
+      "passed": false
+    },
+    {
+      "name": "C6-failure-1",
+      "config": {
+        "failCall": 1,
+        "afterWrite": false
+      },
+      "startedAt": "2026-12-17T01:48:08.238Z",
+      "assertions": [],
+      "selectionBefore": {
+        "selected": [
+          "雾港/正文/C6批测章01.md",
+          "雾港/正文/C6批测章02.md",
+          "雾港/正文/C6批测章03.md",
+          "雾港/正文/C6批测章04.md",
+          "雾港/正文/C6批测章05.md"
+        ],
+        "size": 5,
+        "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+        "filtered": "C6批测章",
+        "rows": 5
+      },
+      "error": "Error: waitFor timeout: document.querySelector('.moxu-batch-confirm-modal'); last=null\n    at CDP.waitFor (file:///tmp/moxu-v0414-final/scripts/cdp.mjs:67:11)\n    at async openBatchModal (file:///tmp/moxu-v0414-final/scripts/c6-i5-real.mjs:80:3)\n    at async runFailureCase (file:///tmp/moxu-v0414-final/scripts/c6-i5-real.mjs:179:26)\n    at async file:///tmp/moxu-v0414-final/scripts/c6-i5-real.mjs:299:5",
+      "passed": false
+    },
+    {
+      "name": "C6-failure-5",
+      "config": {
+        "failCall": 5,
+        "afterWrite": false
+      },
+      "startedAt": "2026-12-17T01:48:25.347Z",
+      "assertions": [],
+      "selectionBefore": {
+        "selected": [
+          "雾港/正文/C6批测章01.md",
+          "雾港/正文/C6批测章02.md",
+          "雾港/正文/C6批测章03.md",
+          "雾港/正文/C6批测章04.md",
+          "雾港/正文/C6批测章05.md"
+        ],
+        "size": 5,
+        "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+        "filtered": "C6批测章",
+        "rows": 5
+      },
+      "error": "Error: eval failed: {\"exceptionId\":4,\"text\":\"Uncaught\",\"lineNumber\":7,\"columnNumber\":12,\"scriptId\":\"226\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"226\",\"url\":\"\",\"lineNumber\":7,\"columnNumber\":12},{\"functionName\":\"\",\"scriptId\":\"226\",\"url\":\"\",\"lineNumber\":15,\"columnNumber\":4}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"ReferenceError\",\"description\":\"ReferenceError: label is not defined\\n    at <anonymous>:8:13\\n    at <anonymous>:16:5\",\"objectId\":\"-3422291824807815717.1.8\"}}\n(() => {\n    const modal=document.querySelector('.moxu-batch-confirm-modal'); const v=(() => [...app.workspace.getLeavesOfType('moxu-writing-view')].map(l=>l.view)\n .filter(v=>v && v.contentEl && v.contentEl.clientWidth>0 && v.contentEl.querySelector('.moxu-tab'))\n .sort((a,b)=>b.contentEl.clientWidth-a.contentEl.clientWidth)[0])();\n    const active=document.activeElement;\n    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};\n    const buttons=[...(modal?.querySelectorAll('.modal-button-container button')??[])].map(b=>({text:b.textContent.trim(),cls:b.className,disabled:b.disabled,...rect(b)}));\n    return {label,at:new Date().toISOString(), exists:!!modal,title:modal?.querySelector('.modal-title')?.textContent,\n      text:modal?.innerText, rows:modal?.querySelectorAll('.moxu-batch-table tbody tr').length,\n      rowText:[...(modal?.querySelectorAll('.moxu-batch-table tbody tr')??[])].map(r=>r.innerText.replace(/\\s+/g,' ').trim()),\n      buttons, alert:modal?.querySelector('[role=alert].moxu-batch-error')?{display:getComputedStyle(modal.querySelector('[role=alert].moxu-batch-error')).display,text:modal.querySelector('[role=alert].moxu-batch-error').innerText,role:modal.querySelector('[role=alert].moxu-batch-error').getAttribute('role'),live:modal.querySelector('[role=alert].moxu-batch-error').getAttribute('aria-live'),tabindex:modal.querySelector('[role=alert].moxu-batch-error').tabIndex}:null,\n      selection:v?{selected:[...v.selectedPaths],size:v.selectedPaths.size,multi:v.multiSelect,query:v.outlineQuery,arcFilter:v.outlineArcFilter,status:v.batchStatusValue,arc:v.batchArcValue,summary:v.contentEl.querySelector('.moxu-batch-summary')?.textContent}:null,\n      active:{tag:active?.tagName,text:(active?.getAttribute?.('aria-label')||active?.textContent||'').replace(/\\s+/g,' ').trim().slice(0,180),cls:active?.className,insideModal:!!active?.closest?.('.modal-container'),connected:active?.isConnected,...(active?rect(active):{})},\n      viewWidth:v?.contentEl.clientWidth, documentHasFocus:document.hasFocus()\n    };\n  })()\n    at CDP.eval (file:///tmp/moxu-v0414-final/scripts/cdp.mjs:54:13)\n    at async runFailureCase (file:///tmp/moxu-v0414-final/scripts/c6-i5-real.mjs:179:26)\n    at async file:///tmp/moxu-v0414-final/scripts/c6-i5-real.mjs:299:5",
+      "passed": false
+    }
+  ],
+  "layout": {
+    "before": {
+      "width": 720,
+      "left": true,
+      "right": true
+    },
+    "after": {
+      "width": 1320,
+      "height": 946,
+      "outer": [
+        1364,
+        1024
+      ]
+    }
+  }
+}

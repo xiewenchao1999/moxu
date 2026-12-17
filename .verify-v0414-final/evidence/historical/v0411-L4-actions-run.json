@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-16T18:35:00.415Z",
+  "actions": [
+    {
+      "name": "引用_实体选中与类型筛选",
+      "ok": true,
+      "detail": {
+        "entries": 100
+      }
+    },
+    {
+      "name": "引用_正文行打开并返回",
+      "ok": true,
+      "detail": {
+        "file": "性能/正文/第1章.md",
+        "entries": 120
+      }
+    },
+    {
+      "name": "变化_查询状态批次与来源返回",
+      "ok": true,
+      "detail": {
+        "cards": 150,
+        "scroll": 900
+      }
+    },
+    {
+      "name": "变化_编辑弹窗打开后取消",
+      "ok": true,
+      "detail": {
+        "modalGone": true
+      }
+    },
+    {
+      "name": "核对_全作品扫描与加载更多",
+      "ok": true,
+      "detail": {
+        "coverage": "complete",
+        "completed": 200,
+        "rows": 400,
+        "more": true
+      }
+    },
+    {
+      "name": "核对_提及定位打开并返回",
+      "ok": true,
+      "detail": {
+        "file": "性能/正文/第9章.md",
+        "session": true
+      }
+    },
+    {
+      "name": "页面_规划设定线索作品切换",
+      "ok": true,
+      "detail": {
+        "final": "write"
+      }
+    },
+    {
+      "name": "作品设置_打开后取消",
+      "ok": true,
+      "detail": {
+        "modalGone": true
+      }
+    }
+  ]
+}

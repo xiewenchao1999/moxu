@@ -1,0 +1,307 @@
+{
+  "R": "显式引用\n700 条记录\n按来源记录去重",
+  "reasons": [
+    {
+      "value": "all",
+      "text": "全部关系",
+      "disabled": false
+    },
+    {
+      "value": "pov",
+      "text": "视角 pov 66",
+      "disabled": false
+    },
+    {
+      "value": "characters",
+      "text": "在场 characters 200",
+      "disabled": false
+    },
+    {
+      "value": "location",
+      "text": "地点 location 0",
+      "disabled": true
+    },
+    {
+      "value": "body-link",
+      "text": "正文链接 120",
+      "disabled": false
+    },
+    {
+      "value": "change-character",
+      "text": "变化人物 characters 500",
+      "disabled": false
+    }
+  ],
+  "rows": [
+    {
+      "type": "all",
+      "reason": "all",
+      "typeText": "全部 700",
+      "reasonText": "全部关系",
+      "state": {
+        "type": "all",
+        "reason": "all",
+        "shown": 1000
+      },
+      "entries": 700,
+      "pager": "已显示 700 / 共 700 条筛选记录\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "all",
+      "reason": "pov",
+      "typeText": "全部 700",
+      "reasonText": "视角 pov 66",
+      "state": {
+        "type": "all",
+        "reason": "pov",
+        "shown": 1000
+      },
+      "entries": 66,
+      "pager": "已显示 66 / 共 66 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "all",
+      "reason": "characters",
+      "typeText": "全部 700",
+      "reasonText": "在场 characters 200",
+      "state": {
+        "type": "all",
+        "reason": "characters",
+        "shown": 1000
+      },
+      "entries": 200,
+      "pager": "已显示 200 / 共 200 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "all",
+      "reason": "location",
+      "typeText": "全部 700",
+      "reasonText": "地点 location 0",
+      "state": {
+        "type": "all",
+        "reason": "location",
+        "shown": 1000
+      },
+      "entries": 0,
+      "pager": null,
+      "empty": "当前筛选没有显式引用\n\n清除筛选",
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "all",
+      "reason": "body-link",
+      "typeText": "全部 700",
+      "reasonText": "正文链接 120",
+      "state": {
+        "type": "all",
+        "reason": "body-link",
+        "shown": 1000
+      },
+      "entries": 120,
+      "pager": "已显示 120 / 共 120 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "all",
+      "reason": "change-character",
+      "typeText": "全部 700",
+      "reasonText": "变化人物 characters 500",
+      "state": {
+        "type": "all",
+        "reason": "change-character",
+        "shown": 1000
+      },
+      "entries": 500,
+      "pager": "已显示 500 / 共 500 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "chapter",
+      "reason": "all",
+      "typeText": "章节 200",
+      "reasonText": "全部关系",
+      "state": {
+        "type": "chapter",
+        "reason": "all",
+        "shown": 1000
+      },
+      "entries": 200,
+      "pager": "已显示 200 / 共 200 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "chapter",
+      "reason": "pov",
+      "typeText": "章节 200",
+      "reasonText": "视角 pov 66",
+      "state": {
+        "type": "chapter",
+        "reason": "pov",
+        "shown": 1000
+      },
+      "entries": 66,
+      "pager": "已显示 66 / 共 66 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "chapter",
+      "reason": "characters",
+      "typeText": "章节 200",
+      "reasonText": "在场 characters 200",
+      "state": {
+        "type": "chapter",
+        "reason": "characters",
+        "shown": 1000
+      },
+      "entries": 200,
+      "pager": "已显示 200 / 共 200 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "chapter",
+      "reason": "location",
+      "typeText": "章节 200",
+      "reasonText": "地点 location 0",
+      "state": {
+        "type": "chapter",
+        "reason": "location",
+        "shown": 1000
+      },
+      "entries": 0,
+      "pager": null,
+      "empty": "当前筛选没有显式引用\n\n清除筛选",
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "chapter",
+      "reason": "body-link",
+      "typeText": "章节 200",
+      "reasonText": "正文链接 120",
+      "state": {
+        "type": "chapter",
+        "reason": "body-link",
+        "shown": 1000
+      },
+      "entries": 120,
+      "pager": "已显示 120 / 共 120 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "chapter",
+      "reason": "change-character",
+      "typeText": "章节 200",
+      "reasonText": "变化人物 characters 500",
+      "state": {
+        "type": "chapter",
+        "reason": "change-character",
+        "shown": 1000
+      },
+      "entries": 0,
+      "pager": null,
+      "empty": "当前筛选没有显式引用\n\n清除筛选",
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "change",
+      "reason": "all",
+      "typeText": "变化 500",
+      "reasonText": "全部关系",
+      "state": {
+        "type": "change",
+        "reason": "all",
+        "shown": 1000
+      },
+      "entries": 500,
+      "pager": "已显示 500 / 共 500 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "change",
+      "reason": "pov",
+      "typeText": "变化 500",
+      "reasonText": "视角 pov 66",
+      "state": {
+        "type": "change",
+        "reason": "pov",
+        "shown": 1000
+      },
+      "entries": 0,
+      "pager": null,
+      "empty": "当前筛选没有显式引用\n\n清除筛选",
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "change",
+      "reason": "characters",
+      "typeText": "变化 500",
+      "reasonText": "在场 characters 200",
+      "state": {
+        "type": "change",
+        "reason": "characters",
+        "shown": 1000
+      },
+      "entries": 0,
+      "pager": null,
+      "empty": "当前筛选没有显式引用\n\n清除筛选",
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "change",
+      "reason": "location",
+      "typeText": "变化 500",
+      "reasonText": "地点 location 0",
+      "state": {
+        "type": "change",
+        "reason": "location",
+        "shown": 1000
+      },
+      "entries": 0,
+      "pager": null,
+      "empty": "当前筛选没有显式引用\n\n清除筛选",
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "change",
+      "reason": "body-link",
+      "typeText": "变化 500",
+      "reasonText": "正文链接 120",
+      "state": {
+        "type": "change",
+        "reason": "body-link",
+        "shown": 1000
+      },
+      "entries": 0,
+      "pager": null,
+      "empty": "当前筛选没有显式引用\n\n清除筛选",
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    },
+    {
+      "type": "change",
+      "reason": "change-character",
+      "typeText": "变化 500",
+      "reasonText": "变化人物 characters 500",
+      "state": {
+        "type": "change",
+        "reason": "change-character",
+        "shown": 1000
+      },
+      "entries": 500,
+      "pager": "已显示 500 / 共 500 条筛选记录（全部 700）\n已显示当前筛选的全部记录",
+      "empty": null,
+      "R": "显式引用\n700 条记录\n按来源记录去重"
+    }
+  ]
+}

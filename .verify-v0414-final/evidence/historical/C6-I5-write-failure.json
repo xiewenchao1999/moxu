@@ -1,0 +1,1074 @@
+{
+  "startedAt": "2026-12-16T22:25:13.936Z",
+  "case": "C6-I5-five-chapter-third-write-failure",
+  "fixture": [
+    "雾港/正文/批测章01.md",
+    "雾港/正文/批测章02.md",
+    "雾港/正文/批测章03.md",
+    "雾港/正文/批测章04.md",
+    "雾港/正文/批测章05.md"
+  ],
+  "beforeFixture": {
+    "count": 27,
+    "combined": "f8477a92599b57f6ec64681fc6a6587024d25b4045f6c2cd0e078fa43aae42cb",
+    "map": {
+      "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+      "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+      "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+      "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+      "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+      "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+      "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+      "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+      "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+      "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+      "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+      "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+      "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+      "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+      "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730",
+      "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+      "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+      "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+      "雾港/正文/批测章01.md": "4693e7e1cd952b85295f53a2a81bb702d5b3a209b00277777b747a0844bf920b",
+      "雾港/正文/批测章02.md": "d772ee774a6da309f70750fc2717ad0cba55f846d04a21d7903fa62efa1d30b4",
+      "雾港/正文/批测章03.md": "354da95b1c93f22be507960770172222308335b9c5934682494287941067aa01",
+      "雾港/正文/批测章04.md": "2b178ca1193e4e7db401bf96eb61c662e82f5bf1b62bae4df74b198f29b155ab",
+      "雾港/正文/批测章05.md": "89f312ea25816524871d788e13a83f997ad9095e1e504947b472ff29cc2b66a0",
+      "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+      "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+      "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+      "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e"
+    },
+    "rowCount": 27
+  },
+  "filtered": {
+    "label": "filtered",
+    "at": "2026-12-16T22:25:17.073Z",
+    "tab": "plan",
+    "multiSelect": true,
+    "selected": [
+      "雾港/正文/批测章02.md",
+      "雾港/正文/批测章03.md",
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md",
+      "雾港/正文/批测章01.md"
+    ],
+    "selectedSize": 5,
+    "outlineQuery": "批测章",
+    "planDetailOpen": false,
+    "rows": [
+      {
+        "path": "雾港/正文/批测章01.md",
+        "label": "批测章01，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章02.md",
+        "label": "批测章02，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章03.md",
+        "label": "批测章03，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章04.md",
+        "label": "批测章04，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章05.md",
+        "label": "批测章05，已选择",
+        "checked": true
+      }
+    ],
+    "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+    "modal": null,
+    "notices": [],
+    "active": {
+      "tag": "INPUT",
+      "id": "",
+      "className": "moxu-input moxu-search",
+      "text": "搜索章节",
+      "returnFocus": null,
+      "decodedReturnFocus": "",
+      "returnFocusCodes": [],
+      "decodedReturnFocusCodes": [],
+      "focusVisible": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(85, 85, 85)",
+      "outlineOffset": "1px",
+      "rect": {
+        "x": 390.015625,
+        "y": 184.4375,
+        "width": 280,
+        "height": 28
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "activeLeaf": "moxu-writing-view",
+    "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+  },
+  "selected": {
+    "label": "selected",
+    "at": "2026-12-16T22:25:17.544Z",
+    "tab": "plan",
+    "multiSelect": true,
+    "selected": [
+      "雾港/正文/批测章02.md",
+      "雾港/正文/批测章03.md",
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md",
+      "雾港/正文/批测章01.md"
+    ],
+    "selectedSize": 5,
+    "outlineQuery": "批测章",
+    "planDetailOpen": false,
+    "rows": [
+      {
+        "path": "雾港/正文/批测章01.md",
+        "label": "批测章01，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章02.md",
+        "label": "批测章02，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章03.md",
+        "label": "批测章03，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章04.md",
+        "label": "批测章04，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章05.md",
+        "label": "批测章05，已选择",
+        "checked": true
+      }
+    ],
+    "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+    "modal": null,
+    "notices": [],
+    "active": {
+      "tag": "BODY",
+      "id": "",
+      "className": "theme-dark mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused",
+      "text": "墨序写作台 - moxu-v0413-vault - Obsidian 1.15.1 (function () { var started = false; // Whether the snapshot may still arrive var pending = false; var waiting = false; var waitStart = 0; var frame = null; function start() { if (started) return; started = true; performance.measure('startup-snapshot-wait', ",
+      "returnFocus": null,
+      "decodedReturnFocus": "",
+      "returnFocusCodes": [],
+      "decodedReturnFocusCodes": [],
+      "focusVisible": false,
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "rgb(218, 218, 218)",
+      "outlineOffset": "0px",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1600,
+        "height": 1000
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "activeLeaf": "moxu-writing-view",
+    "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+  },
+  "afterRowClick": {
+    "label": "after-row-click",
+    "at": "2026-12-16T22:25:18.268Z",
+    "tab": "plan",
+    "multiSelect": true,
+    "selected": [
+      "雾港/正文/批测章02.md",
+      "雾港/正文/批测章03.md",
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md"
+    ],
+    "selectedSize": 4,
+    "outlineQuery": "批测章",
+    "planDetailOpen": false,
+    "rows": [
+      {
+        "path": "雾港/正文/批测章01.md",
+        "label": "批测章01，已未选择",
+        "checked": false
+      },
+      {
+        "path": "雾港/正文/批测章02.md",
+        "label": "批测章02，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章03.md",
+        "label": "批测章03，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章04.md",
+        "label": "批测章04，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章05.md",
+        "label": "批测章05，已选择",
+        "checked": true
+      }
+    ],
+    "summary": "已选 4 章（已筛选，仅影响已选 4 章）",
+    "modal": null,
+    "notices": [],
+    "active": {
+      "tag": "BODY",
+      "id": "",
+      "className": "theme-dark mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused",
+      "text": "墨序写作台 - moxu-v0413-vault - Obsidian 1.15.1 (function () { var started = false; // Whether the snapshot may still arrive var pending = false; var waiting = false; var waitStart = 0; var frame = null; function start() { if (started) return; started = true; performance.measure('startup-snapshot-wait', ",
+      "returnFocus": null,
+      "decodedReturnFocus": "",
+      "returnFocusCodes": [],
+      "decodedReturnFocusCodes": [],
+      "focusVisible": false,
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "rgb(218, 218, 218)",
+      "outlineOffset": "0px",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1600,
+        "height": 1000
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "activeLeaf": "moxu-writing-view",
+    "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+  },
+  "modal": {
+    "label": "modal-0",
+    "at": "2026-12-16T22:25:19.915Z",
+    "tab": "plan",
+    "multiSelect": true,
+    "selected": [
+      "雾港/正文/批测章02.md",
+      "雾港/正文/批测章03.md",
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md",
+      "雾港/正文/批测章01.md"
+    ],
+    "selectedSize": 5,
+    "outlineQuery": "批测章",
+    "planDetailOpen": false,
+    "rows": [
+      {
+        "path": "雾港/正文/批测章01.md",
+        "label": "批测章01，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章02.md",
+        "label": "批测章02，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章03.md",
+        "label": "批测章03，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章04.md",
+        "label": "批测章04，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章05.md",
+        "label": "批测章05，已选择",
+        "checked": true
+      }
+    ],
+    "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+    "modal": {
+      "title": "批量修改 5 章",
+      "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\n批测章01\t状态\tdraft → final\n批测章02\t状态\tdraft → final\n批测章03\t状态\tdraft → final\n批测章04\t状态\tdraft → final\n批测章05\t状态\tdraft → final\n取消\n确认写入",
+      "rows": 5,
+      "buttons": [
+        {
+          "text": "取消",
+          "cls": "",
+          "disabled": false,
+          "x": 928.96875,
+          "y": 597.71875,
+          "width": 50.015625,
+          "height": 30
+        },
+        {
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "disabled": false,
+          "x": 986.984375,
+          "y": 597.71875,
+          "width": 76.015625,
+          "height": 30
+        }
+      ]
+    },
+    "notices": [],
+    "active": {
+      "tag": "BUTTON",
+      "id": "",
+      "className": "mod-cta",
+      "text": "确认写入",
+      "returnFocus": null,
+      "decodedReturnFocus": "",
+      "returnFocusCodes": [],
+      "decodedReturnFocusCodes": [],
+      "focusVisible": false,
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "rgb(255, 255, 255)",
+      "outlineOffset": "0px",
+      "rect": {
+        "x": 986.984375,
+        "y": 597.71875,
+        "width": 76.015625,
+        "height": 30
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "activeLeaf": "moxu-writing-view",
+    "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+  },
+  "focusSamples": [
+    {
+      "label": "modal-0",
+      "at": "2026-12-16T22:25:19.917Z",
+      "tab": "plan",
+      "multiSelect": true,
+      "selected": [
+        "雾港/正文/批测章02.md",
+        "雾港/正文/批测章03.md",
+        "雾港/正文/批测章04.md",
+        "雾港/正文/批测章05.md",
+        "雾港/正文/批测章01.md"
+      ],
+      "selectedSize": 5,
+      "outlineQuery": "批测章",
+      "planDetailOpen": false,
+      "rows": [
+        {
+          "path": "雾港/正文/批测章01.md",
+          "label": "批测章01，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章02.md",
+          "label": "批测章02，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章03.md",
+          "label": "批测章03，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章04.md",
+          "label": "批测章04，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章05.md",
+          "label": "批测章05，已选择",
+          "checked": true
+        }
+      ],
+      "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+      "modal": {
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\n批测章01\t状态\tdraft → final\n批测章02\t状态\tdraft → final\n批测章03\t状态\tdraft → final\n批测章04\t状态\tdraft → final\n批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 928.96875,
+            "y": 597.71875,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 986.984375,
+            "y": 597.71875,
+            "width": 76.015625,
+            "height": 30
+          }
+        ]
+      },
+      "notices": [],
+      "active": {
+        "tag": "BUTTON",
+        "id": "",
+        "className": "mod-cta",
+        "text": "确认写入",
+        "returnFocus": null,
+        "decodedReturnFocus": "",
+        "returnFocusCodes": [],
+        "decodedReturnFocusCodes": [],
+        "focusVisible": false,
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "outlineOffset": "0px",
+        "rect": {
+          "x": 986.984375,
+          "y": 597.71875,
+          "width": 76.015625,
+          "height": 30
+        },
+        "visible": true,
+        "isConnected": true
+      },
+      "activeLeaf": "moxu-writing-view",
+      "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+    },
+    {
+      "label": "modal-30",
+      "at": "2026-12-16T22:25:19.949Z",
+      "tab": "plan",
+      "multiSelect": true,
+      "selected": [
+        "雾港/正文/批测章02.md",
+        "雾港/正文/批测章03.md",
+        "雾港/正文/批测章04.md",
+        "雾港/正文/批测章05.md",
+        "雾港/正文/批测章01.md"
+      ],
+      "selectedSize": 5,
+      "outlineQuery": "批测章",
+      "planDetailOpen": false,
+      "rows": [
+        {
+          "path": "雾港/正文/批测章01.md",
+          "label": "批测章01，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章02.md",
+          "label": "批测章02，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章03.md",
+          "label": "批测章03，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章04.md",
+          "label": "批测章04，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章05.md",
+          "label": "批测章05，已选择",
+          "checked": true
+        }
+      ],
+      "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+      "modal": {
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\n批测章01\t状态\tdraft → final\n批测章02\t状态\tdraft → final\n批测章03\t状态\tdraft → final\n批测章04\t状态\tdraft → final\n批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 928.96875,
+            "y": 597.71875,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 986.984375,
+            "y": 597.71875,
+            "width": 76.015625,
+            "height": 30
+          }
+        ]
+      },
+      "notices": [],
+      "active": {
+        "tag": "BUTTON",
+        "id": "",
+        "className": "mod-cta",
+        "text": "确认写入",
+        "returnFocus": null,
+        "decodedReturnFocus": "",
+        "returnFocusCodes": [],
+        "decodedReturnFocusCodes": [],
+        "focusVisible": false,
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "outlineOffset": "0px",
+        "rect": {
+          "x": 986.984375,
+          "y": 597.71875,
+          "width": 76.015625,
+          "height": 30
+        },
+        "visible": true,
+        "isConnected": true
+      },
+      "activeLeaf": "moxu-writing-view",
+      "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+    },
+    {
+      "label": "modal-120",
+      "at": "2026-12-16T22:25:20.041Z",
+      "tab": "plan",
+      "multiSelect": true,
+      "selected": [
+        "雾港/正文/批测章02.md",
+        "雾港/正文/批测章03.md",
+        "雾港/正文/批测章04.md",
+        "雾港/正文/批测章05.md",
+        "雾港/正文/批测章01.md"
+      ],
+      "selectedSize": 5,
+      "outlineQuery": "批测章",
+      "planDetailOpen": false,
+      "rows": [
+        {
+          "path": "雾港/正文/批测章01.md",
+          "label": "批测章01，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章02.md",
+          "label": "批测章02，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章03.md",
+          "label": "批测章03，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章04.md",
+          "label": "批测章04，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章05.md",
+          "label": "批测章05，已选择",
+          "checked": true
+        }
+      ],
+      "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+      "modal": {
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\n批测章01\t状态\tdraft → final\n批测章02\t状态\tdraft → final\n批测章03\t状态\tdraft → final\n批测章04\t状态\tdraft → final\n批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 928.96875,
+            "y": 597.71875,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 986.984375,
+            "y": 597.71875,
+            "width": 76.015625,
+            "height": 30
+          }
+        ]
+      },
+      "notices": [],
+      "active": {
+        "tag": "BUTTON",
+        "id": "",
+        "className": "mod-cta",
+        "text": "确认写入",
+        "returnFocus": null,
+        "decodedReturnFocus": "",
+        "returnFocusCodes": [],
+        "decodedReturnFocusCodes": [],
+        "focusVisible": false,
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "outlineOffset": "0px",
+        "rect": {
+          "x": 986.984375,
+          "y": 597.71875,
+          "width": 76.015625,
+          "height": 30
+        },
+        "visible": true,
+        "isConnected": true
+      },
+      "activeLeaf": "moxu-writing-view",
+      "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+    },
+    {
+      "label": "modal-800",
+      "at": "2026-12-16T22:25:20.724Z",
+      "tab": "plan",
+      "multiSelect": true,
+      "selected": [
+        "雾港/正文/批测章02.md",
+        "雾港/正文/批测章03.md",
+        "雾港/正文/批测章04.md",
+        "雾港/正文/批测章05.md",
+        "雾港/正文/批测章01.md"
+      ],
+      "selectedSize": 5,
+      "outlineQuery": "批测章",
+      "planDetailOpen": false,
+      "rows": [
+        {
+          "path": "雾港/正文/批测章01.md",
+          "label": "批测章01，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章02.md",
+          "label": "批测章02，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章03.md",
+          "label": "批测章03，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章04.md",
+          "label": "批测章04，已选择",
+          "checked": true
+        },
+        {
+          "path": "雾港/正文/批测章05.md",
+          "label": "批测章05，已选择",
+          "checked": true
+        }
+      ],
+      "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+      "modal": {
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\n批测章01\t状态\tdraft → final\n批测章02\t状态\tdraft → final\n批测章03\t状态\tdraft → final\n批测章04\t状态\tdraft → final\n批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 928.96875,
+            "y": 597.71875,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 986.984375,
+            "y": 597.71875,
+            "width": 76.015625,
+            "height": 30
+          }
+        ]
+      },
+      "notices": [],
+      "active": {
+        "tag": "BUTTON",
+        "id": "",
+        "className": "mod-cta",
+        "text": "确认写入",
+        "returnFocus": null,
+        "decodedReturnFocus": "",
+        "returnFocusCodes": [],
+        "decodedReturnFocusCodes": [],
+        "focusVisible": false,
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "outlineOffset": "0px",
+        "rect": {
+          "x": 986.984375,
+          "y": 597.71875,
+          "width": 76.015625,
+          "height": 30
+        },
+        "visible": true,
+        "isConnected": true
+      },
+      "activeLeaf": "moxu-writing-view",
+      "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+    }
+  ],
+  "beforeWrite": {
+    "count": 27,
+    "combined": "f8477a92599b57f6ec64681fc6a6587024d25b4045f6c2cd0e078fa43aae42cb",
+    "map": {
+      "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+      "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+      "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+      "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+      "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+      "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+      "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+      "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+      "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+      "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+      "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+      "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+      "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+      "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+      "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730",
+      "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+      "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+      "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+      "雾港/正文/批测章01.md": "4693e7e1cd952b85295f53a2a81bb702d5b3a209b00277777b747a0844bf920b",
+      "雾港/正文/批测章02.md": "d772ee774a6da309f70750fc2717ad0cba55f846d04a21d7903fa62efa1d30b4",
+      "雾港/正文/批测章03.md": "354da95b1c93f22be507960770172222308335b9c5934682494287941067aa01",
+      "雾港/正文/批测章04.md": "2b178ca1193e4e7db401bf96eb61c662e82f5bf1b62bae4df74b198f29b155ab",
+      "雾港/正文/批测章05.md": "89f312ea25816524871d788e13a83f997ad9095e1e504947b472ff29cc2b66a0",
+      "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+      "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+      "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+      "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e"
+    },
+    "rowCount": 27
+  },
+  "injection": {
+    "paths": [
+      "雾港/正文/批测章02.md",
+      "雾港/正文/批测章03.md",
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md",
+      "雾港/正文/批测章01.md"
+    ],
+    "armed": true
+  },
+  "afterFailure30": {
+    "label": "failure-30",
+    "at": "2026-12-16T22:25:21.495Z",
+    "tab": "plan",
+    "multiSelect": true,
+    "selected": [
+      "雾港/正文/批测章02.md",
+      "雾港/正文/批测章03.md",
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md",
+      "雾港/正文/批测章01.md"
+    ],
+    "selectedSize": 5,
+    "outlineQuery": "批测章",
+    "planDetailOpen": false,
+    "rows": [
+      {
+        "path": "雾港/正文/批测章01.md",
+        "label": "批测章01，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章02.md",
+        "label": "批测章02，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章03.md",
+        "label": "批测章03，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章04.md",
+        "label": "批测章04，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章05.md",
+        "label": "批测章05，已选择",
+        "checked": true
+      }
+    ],
+    "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+    "modal": null,
+    "notices": [
+      {
+        "text": "已写入 2 章，失败 1 章：批测章03（注入：第3章模拟只读/写入失败）",
+        "role": null,
+        "cls": "notice"
+      }
+    ],
+    "active": {
+      "tag": "BODY",
+      "id": "",
+      "className": "theme-dark mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused",
+      "text": "墨序写作台 - moxu-v0413-vault - Obsidian 1.15.1 (function () { var started = false; // Whether the snapshot may still arrive var pending = false; var waiting = false; var waitStart = 0; var frame = null; function start() { if (started) return; started = true; performance.measure('startup-snapshot-wait', ",
+      "returnFocus": null,
+      "decodedReturnFocus": "",
+      "returnFocusCodes": [],
+      "decodedReturnFocusCodes": [],
+      "focusVisible": false,
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "rgb(218, 218, 218)",
+      "outlineOffset": "0px",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1600,
+        "height": 1000
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "activeLeaf": "moxu-writing-view",
+    "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+  },
+  "afterFailure120": {
+    "label": "failure-120",
+    "at": "2026-12-16T22:25:22.399Z",
+    "tab": "plan",
+    "multiSelect": true,
+    "selected": [
+      "雾港/正文/批测章02.md",
+      "雾港/正文/批测章03.md",
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md",
+      "雾港/正文/批测章01.md"
+    ],
+    "selectedSize": 5,
+    "outlineQuery": "批测章",
+    "planDetailOpen": false,
+    "rows": [
+      {
+        "path": "雾港/正文/批测章01.md",
+        "label": "批测章01，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章02.md",
+        "label": "批测章02，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章03.md",
+        "label": "批测章03，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章04.md",
+        "label": "批测章04，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章05.md",
+        "label": "批测章05，已选择",
+        "checked": true
+      }
+    ],
+    "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+    "modal": null,
+    "notices": [
+      {
+        "text": "已写入 2 章，失败 1 章：批测章03（注入：第3章模拟只读/写入失败）",
+        "role": null,
+        "cls": "notice"
+      }
+    ],
+    "active": {
+      "tag": "BODY",
+      "id": "",
+      "className": "theme-dark mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused",
+      "text": "墨序写作台 - moxu-v0413-vault - Obsidian 1.15.1 (function () { var started = false; // Whether the snapshot may still arrive var pending = false; var waiting = false; var waitStart = 0; var frame = null; function start() { if (started) return; started = true; performance.measure('startup-snapshot-wait', ",
+      "returnFocus": null,
+      "decodedReturnFocus": "",
+      "returnFocusCodes": [],
+      "decodedReturnFocusCodes": [],
+      "focusVisible": false,
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "rgb(218, 218, 218)",
+      "outlineOffset": "0px",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1600,
+        "height": 1000
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "activeLeaf": "moxu-writing-view",
+    "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+  },
+  "afterFailure800": {
+    "label": "failure-800",
+    "at": "2026-12-16T22:25:23.083Z",
+    "tab": "plan",
+    "multiSelect": true,
+    "selected": [
+      "雾港/正文/批测章02.md",
+      "雾港/正文/批测章03.md",
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md",
+      "雾港/正文/批测章01.md"
+    ],
+    "selectedSize": 5,
+    "outlineQuery": "批测章",
+    "planDetailOpen": false,
+    "rows": [
+      {
+        "path": "雾港/正文/批测章01.md",
+        "label": "批测章01，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章02.md",
+        "label": "批测章02，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章03.md",
+        "label": "批测章03，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章04.md",
+        "label": "批测章04，已选择",
+        "checked": true
+      },
+      {
+        "path": "雾港/正文/批测章05.md",
+        "label": "批测章05，已选择",
+        "checked": true
+      }
+    ],
+    "summary": "已选 5 章（已筛选，仅影响已选 5 章）",
+    "modal": null,
+    "notices": [
+      {
+        "text": "已写入 2 章，失败 1 章：批测章03（注入：第3章模拟只读/写入失败）",
+        "role": null,
+        "cls": "notice"
+      }
+    ],
+    "active": {
+      "tag": "BODY",
+      "id": "",
+      "className": "theme-dark mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused",
+      "text": "墨序写作台 - moxu-v0413-vault - Obsidian 1.15.1 (function () { var started = false; // Whether the snapshot may still arrive var pending = false; var waiting = false; var waitStart = 0; var frame = null; function start() { if (started) return; started = true; performance.measure('startup-snapshot-wait', ",
+      "returnFocus": null,
+      "decodedReturnFocus": "",
+      "returnFocusCodes": [],
+      "decodedReturnFocusCodes": [],
+      "focusVisible": false,
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "rgb(218, 218, 218)",
+      "outlineOffset": "0px",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1600,
+        "height": 1000
+      },
+      "visible": true,
+      "isConnected": true
+    },
+    "activeLeaf": "moxu-writing-view",
+    "activeFile": "雾港/变化/林澈决定查阅旧册.md"
+  },
+  "calls": [
+    {
+      "path": "雾港/正文/批测章05.md",
+      "key": "status",
+      "value": "final",
+      "call": 1
+    },
+    {
+      "path": "雾港/正文/批测章04.md",
+      "key": "status",
+      "value": "final",
+      "call": 2
+    },
+    {
+      "path": "雾港/正文/批测章03.md",
+      "key": "status",
+      "value": "final",
+      "call": 3
+    }
+  ],
+  "afterWrite": {
+    "count": 27,
+    "combined": "a1fdddb6982d4aca0800880b0fe29d908a81d52c3f6797b24cebd88b0fe4f463",
+    "map": {
+      "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+      "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+      "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+      "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+      "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+      "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+      "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+      "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+      "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+      "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+      "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+      "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+      "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+      "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+      "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730",
+      "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+      "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+      "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+      "雾港/正文/批测章01.md": "4693e7e1cd952b85295f53a2a81bb702d5b3a209b00277777b747a0844bf920b",
+      "雾港/正文/批测章02.md": "d772ee774a6da309f70750fc2717ad0cba55f846d04a21d7903fa62efa1d30b4",
+      "雾港/正文/批测章03.md": "354da95b1c93f22be507960770172222308335b9c5934682494287941067aa01",
+      "雾港/正文/批测章04.md": "3b70aff3af3e32770c1f31d7dace435184318f59ba6000c9b47f92b27393909e",
+      "雾港/正文/批测章05.md": "e01c26de4e5236a3cd900cba15ee8e4970014587cb4dfb27da4635c0eb636f38",
+      "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+      "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+      "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+      "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e"
+    },
+    "rowCount": 27
+  },
+  "mdDiff": {
+    "changed": [
+      "雾港/正文/批测章04.md",
+      "雾港/正文/批测章05.md"
+    ],
+    "missing": [],
+    "added": [],
+    "countBefore": 27,
+    "countAfter": 27
+  },
+  "finishedAt": "2026-12-16T22:25:23.192Z"
+}

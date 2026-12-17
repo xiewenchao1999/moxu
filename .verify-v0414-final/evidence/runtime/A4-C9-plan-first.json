@@ -1,0 +1,130 @@
+{
+  "schema": "moxu-v0414-a4c9-focused/v1",
+  "startedAt": "2026-12-17T02:11:16.507Z",
+  "cases": [
+    {
+      "id": "A4-C9-plan-representative",
+      "before": {
+        "label": "plan-before",
+        "tab": "plan",
+        "sub": "checks",
+        "threadView": "board",
+        "threadFilter": "all",
+        "changeQuery": "",
+        "changeStatus": "",
+        "selectedThread": null,
+        "planQuery": "",
+        "planArc": "雾港/卷弧/第一卷 潮起.md",
+        "selectedChapter": "雾港/正文/第1章 雨夜归港.md",
+        "planDetail": true,
+        "tabScroll": {
+          "main:plan": 180,
+          "main:write": 0,
+          "main:bible:cards": 560,
+          "main:threads:checks": 0,
+          "main:project": 0,
+          "main:threads:board": 0,
+          "main:bible:master": 560
+        },
+        "candidates": [
+          {
+            "cls": "moxu-main",
+            "scrollTop": 180,
+            "scrollHeight": 1159,
+            "clientHeight": 682,
+            "scrollWidth": 350,
+            "clientWidth": 350
+          },
+          {
+            "cls": "moxu-page  is-list-page",
+            "scrollTop": 0,
+            "scrollHeight": 1147,
+            "clientHeight": 1147,
+            "scrollWidth": 326,
+            "clientWidth": 326
+          }
+        ],
+        "scrollable": {
+          "cls": "moxu-main",
+          "scrollTop": 180,
+          "scrollHeight": 1159,
+          "clientHeight": 682,
+          "scrollWidth": 350,
+          "clientWidth": 350
+        },
+        "cards": [],
+        "changes": [],
+        "text": "雾港\n零属性旧稿\n284 字\n8 章\n今日 81/500\n写作\n规划\n设定\n线索\n作品\n规划\n全部卷\n第一卷 潮起\n多选\n新建章节\n故事前提\n一个习惯核实真相的女儿，回到被潮水与谎言封住的故乡；她必须查明父亲迟来三年的死亡记录，并决定真相是否值得以关系为代价。\n拖动左侧手柄或按 Alt 加上下方向键可移动本章顺序，移动前会给出预览并等待确认。\n\n显示 3 / 8 章；搜索与筛选不改变计划本身。\n\n第一卷 潮起\n3 章 · 259 字 · 未设目标 · 3 章未设目标\n10\n雨夜归港\n109 字 · 未设目标\n第一卷 潮起\n定稿\n雨夜归港\n第 10 章\n定稿\n视角 林澈\n第一卷 潮起\n实际 109 字 · 未设目标\n章纲\n\n林澈带信回港，在码头被阿照拦住；她改用灯塔旧册作为突破口，成功进入灯塔，却发现信中缺页。\n\n目标\n\n在涨潮前查清信上的灯塔标记。\n\n冲突\n\n码头封闭，阿照不愿谈三年前的事。\n\n反转 / 结果\n\n她拿到钥匙，却发现信封里少了一页。\n\n钩子\n\n缺失的那页为何盖着灯塔旧印？\n\n实际摘要\n\n林澈带着一封没有署名的信回到雾港，阿照在码头等她。\n\n新信息\n\n林澈知道旧印属于灯塔；阿照知道她回来的真正原因，但双方都没有说破。\n\n本章人物变化 1\n\n她不直接逼问阿照，而是转向灯塔旧册。 · 她拿到进入灯塔的机会，并发现信封缺页。 · 她与阿照的争执加深，也让追查不再只停留在信件本身。\n\n关联伏笔 1\n\n埋设 · 缺失的一页\n\n打开正文\n编辑章纲与目标\n记录人物变化\n收起\n20\n空白的一页\n100 字 · 未设目标\n第一卷 潮起\n修订\n40\n潮声之外\n50 字 · 未设目标\n第一卷 潮起\n初稿\n作品设置",
+        "active": {
+          "tag": "BODY",
+          "text": "墨序写作台 - vault - Obsidian 1.15.1 \n\n(function () {\n\tvar started = false;\n\t// Whether the snapshot may "
+        },
+        "scrollSet": {
+          "set": true,
+          "cls": "moxu-main",
+          "scrollTop": 180
+        }
+      },
+      "after": {
+        "label": "plan-after",
+        "tab": "plan",
+        "sub": "checks",
+        "threadView": "board",
+        "threadFilter": "all",
+        "changeQuery": "",
+        "changeStatus": "",
+        "selectedThread": null,
+        "planQuery": "",
+        "planArc": "雾港/卷弧/第一卷 潮起.md",
+        "selectedChapter": "雾港/正文/第1章 雨夜归港.md",
+        "planDetail": true,
+        "tabScroll": {
+          "main:plan": 180,
+          "main:write": 0,
+          "main:bible:cards": 560,
+          "main:threads:checks": 0,
+          "main:project": 0,
+          "main:threads:board": 0,
+          "main:bible:master": 560
+        },
+        "candidates": [
+          {
+            "cls": "moxu-main",
+            "scrollTop": 180,
+            "scrollHeight": 1159,
+            "clientHeight": 682,
+            "scrollWidth": 350,
+            "clientWidth": 350
+          },
+          {
+            "cls": "moxu-page  is-list-page",
+            "scrollTop": 0,
+            "scrollHeight": 1147,
+            "clientHeight": 1147,
+            "scrollWidth": 326,
+            "clientWidth": 326
+          }
+        ],
+        "scrollable": {
+          "cls": "moxu-main",
+          "scrollTop": 180,
+          "scrollHeight": 1159,
+          "clientHeight": 682,
+          "scrollWidth": 350,
+          "clientWidth": 350
+        },
+        "cards": [],
+        "changes": [],
+        "text": "雾港\n零属性旧稿\n284 字\n8 章\n今日 81/500\n写作\n规划\n设定\n线索\n作品\n规划\n全部卷\n第一卷 潮起\n多选\n新建章节\n故事前提\n一个习惯核实真相的女儿，回到被潮水与谎言封住的故乡；她必须查明父亲迟来三年的死亡记录，并决定真相是否值得以关系为代价。\n拖动左侧手柄或按 Alt 加上下方向键可移动本章顺序，移动前会给出预览并等待确认。\n\n显示 3 / 8 章；搜索与筛选不改变计划本身。\n\n第一卷 潮起\n3 章 · 259 字 · 未设目标 · 3 章未设目标\n10\n雨夜归港\n109 字 · 未设目标\n第一卷 潮起\n定稿\n雨夜归港\n第 10 章\n定稿\n视角 林澈\n第一卷 潮起\n实际 109 字 · 未设目标\n章纲\n\n林澈带信回港，在码头被阿照拦住；她改用灯塔旧册作为突破口，成功进入灯塔，却发现信中缺页。\n\n目标\n\n在涨潮前查清信上的灯塔标记。\n\n冲突\n\n码头封闭，阿照不愿谈三年前的事。\n\n反转 / 结果\n\n她拿到钥匙，却发现信封里少了一页。\n\n钩子\n\n缺失的那页为何盖着灯塔旧印？\n\n实际摘要\n\n林澈带着一封没有署名的信回到雾港，阿照在码头等她。\n\n新信息\n\n林澈知道旧印属于灯塔；阿照知道她回来的真正原因，但双方都没有说破。\n\n本章人物变化 1\n\n她不直接逼问阿照，而是转向灯塔旧册。 · 她拿到进入灯塔的机会，并发现信封缺页。 · 她与阿照的争执加深，也让追查不再只停留在信件本身。\n\n关联伏笔 1\n\n埋设 · 缺失的一页\n\n打开正文\n编辑章纲与目标\n记录人物变化\n收起\n20\n空白的一页\n100 字 · 未设目标\n第一卷 潮起\n修订\n40\n潮声之外\n50 字 · 未设目标\n第一卷 潮起\n初稿\n作品设置",
+        "active": {
+          "tag": "BODY",
+          "text": "墨序写作台 - vault - Obsidian 1.15.1 \n\n(function () {\n\tvar started = false;\n\t// Whether the snapshot may "
+        }
+      },
+      "pass": true,
+      "scrollVerified": true
+    }
+  ],
+  "error": "Error: click target not visible: foreshadow subview null\n    at CDP.click (file:///tmp/moxu-v0414-final/scripts/cdp.mjs:81:68)\n    at async file:///tmp/moxu-v0414-final/scripts/a4c9-focused.mjs:24:2",
+  "finishedAt": "2026-12-17T02:11:20.401Z"
+}
