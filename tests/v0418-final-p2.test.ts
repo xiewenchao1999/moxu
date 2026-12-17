@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** v0.4.17 终验两项 P2 + C8 有效焦点补证：I5 提交接焦、dense 伏笔摘要、430 焦点迁移。 */
+/** I5 提交接焦、dense 伏笔摘要、430 焦点迁移与 v0.4.20 密度选择回焦回归。 */
 import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { Window } from "happy-dom";
 import { readFileSync } from "node:fs";
@@ -10,6 +10,7 @@ import { BatchConfirmModal } from "../src/ui/modals";
 import { defaultVocabulary } from "../src/knowledge/vocabulary";
 import type { BatchPlan, BatchWriteResult } from "../src/domain/batch";
 import type { ChapterRecord, ForeshadowRecord, ProjectRecord } from "../src/domain/types";
+import type { Density } from "../src/ui/interaction-model";
 import type { VaultSnapshot } from "../src/vault/repository";
 
 const modalHost = vi.hoisted(() => {
@@ -141,7 +142,7 @@ function viewHarness() {
   (view as unknown as { contentWidth: () => number }).contentWidth = () => width;
   view.render();
   return {
-    view, content,
+    view, content, plugin,
     setWidth(next: number) {
       width = next;
       (view as unknown as { syncWidth: () => void }).syncWidth();
@@ -380,5 +381,159 @@ describe("V0417-C8-DENSE-THREAD-SUMMARY：dense 保留一行，其他 meta 继�
     expect(document.activeElement).toBe(other);
     h.setWidth(700);
     expect(document.activeElement).toBe(other);
+  });
+});
+
+/** 浏览器移除持焦节点后焦点落 BODY；happy-dom 本身仍可能保留已断开节点，需要显式补齐。 */
+function installBodyFocusOnDisconnect(): void {
+  const originalReplaceChildren = HTMLElement.prototype.replaceChildren;
+  vi.spyOn(HTMLElement.prototype, "replaceChildren").mockImplementation(function (
+    this: HTMLElement,
+    ...nodes: Array<Node | string>
+  ) {
+    const active = document.activeElement;
+    const losesFocus = active instanceof HTMLElement && active !== document.body
+      && active !== document.documentElement && this.contains(active);
+    const result = originalReplaceChildren.apply(this, nodes);
+    if (losesFocus && !active.isConnected) {
+      active.blur();
+      document.body.tabIndex = -1;
+      document.body.focus();
+    }
+    return result;
+  });
+}
+
+const FOCUSABLE_SELECTOR = [
+  "button:not([disabled])", "input:not([disabled])", "select:not([disabled])",
+  "textarea:not([disabled])", "a[href]", "summary", "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
+function tabStops(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)]
+    .filter((element) => !element.hasAttribute("hidden") && !element.closest("[hidden], [inert]")
+      && element.tabIndex >= 0);
+}
+
+/** happy-dom 不执行原生 Tab；未被拦截时按 DOM 顺序移动到相邻 tab stop。 */
+function pressTab(root: HTMLElement, shift = false): HTMLElement {
+  const event = new KeyboardEvent("keydown", { key: "Tab", shiftKey: shift, bubbles: true, cancelable: true });
+  document.activeElement?.dispatchEvent(event);
+  if (!event.defaultPrevented) {
+    const stops = tabStops(root);
+    const index = stops.indexOf(document.activeElement as HTMLElement);
+    const next = stops[index + (shift ? -1 : 1)] ?? stops[0];
+    next?.focus();
+    return next;
+  }
+  return document.activeElement as HTMLElement;
+}
+
+describe("V0419-C8-DENSITY-SELECTION-FOCUS-BODY：选择后新同档按钮持续持焦", () => {
+  it.each([
+    ["plan", "dark", 700, "mouse"], ["plan", "dark", 700, "enter"],
+    ["plan", "dark", 380, "mouse"], ["plan", "dark", 380, "enter"],
+    ["plan", "light", 700, "mouse"], ["plan", "light", 700, "enter"],
+    ["plan", "light", 380, "mouse"], ["plan", "light", 380, "enter"],
+    ["bible", "dark", 700, "mouse"], ["bible", "dark", 700, "enter"],
+    ["bible", "dark", 380, "mouse"], ["bible", "dark", 380, "enter"],
+    ["bible", "light", 700, "mouse"], ["bible", "light", 700, "enter"],
+    ["bible", "light", 380, "mouse"], ["bible", "light", 380, "enter"],
+    ["threads", "dark", 700, "mouse"], ["threads", "dark", 700, "enter"],
+    ["threads", "dark", 380, "mouse"], ["threads", "dark", 380, "enter"],
+    ["threads", "light", 700, "mouse"], ["threads", "light", 700, "enter"],
+    ["threads", "light", 380, "mouse"], ["threads", "light", 380, "enter"],
+    ["project", "dark", 700, "mouse"], ["project", "dark", 700, "enter"],
+    ["project", "dark", 380, "mouse"], ["project", "dark", 380, "enter"],
+    ["project", "light", 700, "mouse"], ["project", "light", 700, "enter"],
+    ["project", "light", 380, "mouse"], ["project", "light", 380, "enter"],
+  ] as const)("%s/%s/%ipx/%s：0/30/120/800ms 不落 BODY，Tab/Shift+Tab 相邻顺序合理", async (tab, theme, width, mode) => {
+    document.body.classList.toggle("theme-dark", theme === "dark");
+    document.body.classList.toggle("theme-light", theme === "light");
+    const h = viewHarness();
+    Object.defineProperty(h.content, "clientWidth", { configurable: true, get: () => width });
+    (h.view as unknown as { contentWidth: () => number }).contentWidth = () => width;
+    h.render(tab);
+    const from = width <= 430 ? "standard" : "dense";
+    const to = width <= 430 ? "comfy" : "standard";
+    (h.view as unknown as { density: Density }).density = from;
+    h.render(tab);
+    installBodyFocusOnDisconnect();
+
+    const before = h.content.querySelector<HTMLButtonElement>(`.moxu-density [data-density="${to}"]`)!;
+    expect(before.disabled).toBe(false);
+    before.focus();
+    expect(document.activeElement).toBe(before);
+    before.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    if (mode === "mouse") {
+      before.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true }));
+      before.click();
+    } else {
+      before.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      // happy-dom 不执行按钮的原生 Enter 激活；只模拟浏览器随后产生的 click。
+      before.click();
+    }
+    const after = h.content.querySelector<HTMLButtonElement>(`.moxu-density [data-density="${to}"]`)!;
+    expect(after).toBeTruthy();
+    expect(after).not.toBe(before);
+    expect(after.getAttribute("aria-pressed")).toBe("true");
+    expect(h.content.querySelector<HTMLElement>(".moxu-page")?.dataset.density).toBe(to);
+
+    let elapsed = 0;
+    for (const delay of [0, 30, 120, 800]) {
+      if (delay > elapsed) {
+        await vi.advanceTimersByTimeAsync(delay - elapsed);
+        elapsed = delay;
+      }
+      expect(document.activeElement, `${tab}/${theme}/${width}/${mode} ${delay}ms`).toBe(after);
+      expect(document.activeElement?.tagName).not.toBe("BODY");
+    }
+
+    const stops = tabStops(h.content);
+    const index = stops.indexOf(after);
+    expect(index).toBeGreaterThanOrEqual(0);
+    const at = (offset: number) => stops[(index + offset + stops.length) % stops.length];
+    const forward1 = pressTab(h.content);
+    expect(forward1).toBe(at(1));
+    const forward2 = pressTab(h.content);
+    expect(forward2).toBe(at(2));
+    const backward1 = pressTab(h.content, true);
+    expect(backward1).toBe(forward1);
+    const backward2 = pressTab(h.content, true);
+    expect(backward2).toBe(after);
+    for (const current of [forward1, forward2, backward1, backward2]) {
+      expect(current.tagName).not.toBe("BODY");
+      expect(current.isConnected).toBe(true);
+    }
+    expect(h.plugin.setViewPrefs).toHaveBeenCalledWith({ listDensity: to });
+    expect(h.content.querySelectorAll(".moxu-density")).toHaveLength(1);
+  });
+
+  it("搜索框持焦时程序化选择密度，由既有输入恢复接焦，不抢回密度组", () => {
+    const h = viewHarness();
+    h.render("plan");
+    installBodyFocusOnDisconnect();
+    const search = h.content.querySelector<HTMLInputElement>(".moxu-search")!;
+    search.focus();
+    expect(document.activeElement).toBe(search);
+    // 程序化 click 不改变当前焦点，用于验证 hadFocus=false 时不无条件抢回密度组。
+    h.content.querySelector<HTMLButtonElement>('.moxu-density [data-density="comfy"]')!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    const nextSearch = h.content.querySelector<HTMLInputElement>(".moxu-search")!;
+    expect(nextSearch).not.toBe(search);
+    expect(h.content.querySelector<HTMLElement>(".moxu-page")?.dataset.density).toBe("comfy");
+    expect(document.activeElement).toBe(nextSearch);
+  });
+
+  it("搜索框输入重绘后仍由既有搜索恢复逻辑接焦", async () => {
+    const h = viewHarness();
+    h.render("plan");
+    const search = h.content.querySelector<HTMLInputElement>(".moxu-search")!;
+    search.focus();
+    search.dispatchEvent(new InputEvent("input", { bubbles: true, data: "第", inputType: "insertText" }));
+    const next = h.content.querySelector<HTMLInputElement>(".moxu-search")!;
+    await Promise.resolve();
+    expect(document.activeElement).toBe(next);
+    expect(next).not.toBe(search);
   });
 });

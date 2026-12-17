@@ -1525,10 +1525,15 @@ export class MoxuView extends ItemView {
       button.addEventListener("click", () => {
         // 跨 430 只更新 button.disabled，不重建节点；不能继续使用渲染时的旧闭包值。
         if (button.disabled) return;
+        // 整页 render 会移除持焦按钮并使焦点落到 BODY；只恢复本次按钮自己的焦点。
+        const hadFocus = document.activeElement === button;
         this.density = id;
         this.renderedDensity = id;
         void this.plugin.setViewPrefs({ listDensity: id });
         this.render();
+        if (!hadFocus || button.isConnected) return;
+        const next = this.contentEl.querySelector<HTMLButtonElement>(`.moxu-density [data-density="${id}"]`);
+        if (next && !next.disabled) next.focus({ preventScroll: true });
       });
     }
     return density;
