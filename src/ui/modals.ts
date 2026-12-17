@@ -721,6 +721,11 @@ export class BatchConfirmModal extends Modal {
     if (this.saving || !this.okButton || this.okButton.disabled) return;
     this.saving = true;
     this.failed = false;
+    // Chrome 禁用当前持焦按钮时会把焦点降为 BODY；必须先把真实焦点交给仍可用的取消。
+    // 指针/Enter 首次与重试都经过这里；若焦点已在表格等其他控件，则不抢焦。
+    if (document.activeElement === this.okButton && this.cancelButton?.isConnected) {
+      this.cancelButton.focus({ preventScroll: true });
+    }
     this.okButton.disabled = true;
     try {
       const result = await this.onConfirm();

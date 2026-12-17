@@ -6357,6 +6357,7 @@ body,
 }
 
 .moxu-view .moxu-page[data-density="dense"] .moxu-entity-card > p,
+.moxu-view .moxu-page[data-density="dense"] .moxu-thread-summary,
 .moxu-view .moxu-page[data-density="dense"] .moxu-change-detail p {
   display: -webkit-box;
   overflow: hidden;
@@ -6370,7 +6371,6 @@ body,
 .moxu-view .moxu-page[data-density="dense"] .moxu-change-prior,
 .moxu-view .moxu-page[data-density="dense"] .moxu-change-search-matches,
 .moxu-view .moxu-page[data-density="dense"] .moxu-thread-card-meta,
-.moxu-view .moxu-page[data-density="dense"] .moxu-thread-summary,
 .moxu-view .moxu-page[data-density="dense"] .moxu-thread-chain,
 .moxu-view .moxu-page[data-density="dense"] .moxu-entity-constraints {
   display: none;

@@ -1,0 +1,336 @@
+// @vitest-environment happy-dom
+/** v0.4.17 终验两项 P2 + C8 有效焦点补证：I5 提交接焦、dense 伏笔摘要、430 焦点迁移。 */
+import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { Window } from "happy-dom";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import MoxuPlugin from "../main";
+import { MoxuView } from "../src/ui/view";
+import { BatchConfirmModal } from "../src/ui/modals";
+import { defaultVocabulary } from "../src/knowledge/vocabulary";
+import type { BatchPlan, BatchWriteResult } from "../src/domain/batch";
+import type { ChapterRecord, ForeshadowRecord, ProjectRecord } from "../src/domain/types";
+import type { VaultSnapshot } from "../src/vault/repository";
+
+const modalHost = vi.hoisted(() => {
+  class DomModal {
+    app: unknown;
+    containerEl: HTMLElement;
+    modalEl: HTMLElement;
+    contentEl: HTMLElement;
+    titleEl: HTMLElement;
+    scope = {};
+    onHistoryBack?: () => void;
+    private isOpen = false;
+    constructor(app?: unknown) {
+      this.app = app;
+      this.containerEl = document.createElement("div");
+      this.containerEl.className = "modal-container";
+      this.modalEl = this.containerEl.createDiv({ cls: "modal" });
+      this.contentEl = this.modalEl.createDiv({ cls: "modal-content" });
+      this.titleEl = this.modalEl.createDiv({ cls: "modal-title" });
+      this.modalEl.tabIndex = -1;
+      document.body.append(this.containerEl);
+    }
+    open() { if (!this.isOpen) { this.isOpen = true; this.onOpen(); } }
+    close() {
+      if (!this.isOpen) return;
+      this.isOpen = false;
+      this.onClose();
+      this.containerEl.remove();
+    }
+    onOpen() {}
+    onClose() {}
+  }
+  return { DomModal };
+});
+
+vi.mock("obsidian", async (original) => ({
+  ...(await original<typeof import("obsidian")>()),
+  Modal: modalHost.DomModal,
+  Notice: vi.fn(),
+}));
+
+beforeAll(() => {
+  const win = new Window();
+  for (const key of [
+    "document", "HTMLElement", "HTMLInputElement", "HTMLTextAreaElement", "HTMLButtonElement",
+    "HTMLSelectElement", "Event", "MouseEvent", "KeyboardEvent", "InputEvent", "Node",
+    "requestAnimationFrame", "window", "MutationObserver",
+  ] as const) Object.assign(globalThis, { [key]: win[key as keyof Window] });
+  (globalThis as { CSS?: { escape(value: string): string } }).CSS = { escape: (v) => v.replace(/["\\]/g, "\\$&") };
+  const proto = win.HTMLElement.prototype as unknown as Record<string, unknown>;
+  proto.empty = function (this: HTMLElement) { this.replaceChildren(); };
+  proto.addClass = function (this: HTMLElement, ...names: string[]) { this.classList.add(...names); };
+  proto.removeClass = function (this: HTMLElement, ...names: string[]) { this.classList.remove(...names); };
+  proto.toggleClass = function (this: HTMLElement, name: string, force?: boolean) { this.classList.toggle(name, force); };
+  proto.setText = function (this: HTMLElement, text: string) { this.textContent = text; };
+  proto.createDiv = function (this: HTMLElement, options?: Options) { return make(this, "div", options); };
+  proto.createSpan = function (this: HTMLElement, options?: Options) { return make(this, "span", options); };
+  proto.createEl = function (this: HTMLElement, tag: string, options?: Options) { return make(this, tag, options); };
+  proto.scrollIntoView = function () {};
+  interface Options { cls?: string; text?: string; attr?: Record<string, string> }
+  function make(parent: HTMLElement, tag: string, options?: Options) {
+    const el = parent.ownerDocument.createElement(tag);
+    if (options?.cls) el.className = options.cls;
+    if (options?.text !== undefined) el.textContent = options.text;
+    for (const [key, value] of Object.entries(options?.attr ?? {})) el.setAttribute(key, value);
+    parent.append(el);
+    return el;
+  }
+});
+
+beforeEach(() => {
+  document.body.replaceChildren();
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.runOnlyPendingTimers();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const PROJECT: ProjectRecord = { path: "书/书.md", folder: "书", chapterFolder: "书/正文", title: "终验 P2", dailyGoal: 1000 };
+function chapter(i: number): ChapterRecord {
+  const id = String(i).padStart(2, "0");
+  return {
+    path: `书/正文/第${id}章.md`, title: `第${id}章`, order: i * 10, status: "draft",
+    characters: [], links: [], linkedPaths: [], unresolvedLinks: [], wordCount: 100,
+    body: `---\norder: ${i * 10}\n---`, mtime: i, size: 100,
+    contentSha256: `c${id}`, metadataSha256: `m${id}`, summary: "摘要", outline: "章纲",
+  };
+}
+const longSummary = "伏笔很长的摘要。".repeat(60);
+function makeSnapshot(): VaultSnapshot {
+  return {
+    project: PROJECT, chapters: [chapter(1), chapter(2)],
+    entities: [], arcs: [], changes: [], invalid: [],
+    threads: [{ path: "书/伏笔/旧印.md", title: "旧印", status: "open", links: [], mtime: 1, summary: longSummary } as ForeshadowRecord],
+  };
+}
+
+function viewHarness() {
+  let width = 700;
+  const leaf = { getRoot: () => ({}) };
+  const workspace = { rootSplit: {}, on: vi.fn(() => ({})), getActiveFile: () => null, getMostRecentLeaf: () => undefined, activeLeaf: leaf };
+  const app = { workspace, vault: { on: vi.fn(() => ({})), getMarkdownFiles: () => [] } };
+  const plugin = {
+    app, snapshot: makeSnapshot(), currentProject: PROJECT, projects: [PROJECT],
+    settings: { overdueThreshold: 8, viewPrefs: { listDensity: "dense", showSessionGoal: true, sidebarTab: "write" }, templates: {}, followActiveNote: true },
+    pluginData: { isBlocked: false }, reviewReceiptData: {}, knowledgeVocabulary: defaultVocabulary(),
+    proofreadIgnores: new Set(), sensitiveIgnored: new Set(), repo: { displayTitle: (p: string) => p },
+    todayWords: () => 0, sessionWriting: () => 0, recentWriting: () => [], todayStats: {},
+    onProjectChanged: vi.fn(() => () => undefined), onWordsChanged: vi.fn(() => () => undefined),
+    reloadSnapshot: vi.fn(async () => makeSnapshot()), setViewPrefs: vi.fn(async () => undefined),
+    openChapter: vi.fn(async () => true), reportError: vi.fn(), freshScan: {},
+    templatePreview: () => ({ empty: true, fields: [], ignoredKeys: [] }),
+    averageRecordedWriting: () => ({ average: 0, recordedDays: 0 }), writingStreakDays: () => 0,
+    sessionWritingSpeed: () => ({ words: 0, elapsedMinutes: 0, wordsPerMinute: 0 }),
+  } as unknown as MoxuPlugin;
+  const view = new MoxuView(leaf as never, plugin);
+  const content = document.createElement("main");
+  content.className = "moxu-view";
+  document.body.append(content);
+  Object.defineProperty(content, "clientWidth", { configurable: true, get: () => width });
+  Object.assign(view, {
+    contentEl: content, app, leaf, tab: "threads", tabTouched: true, closed: false,
+    density: "dense", renderedDensity: "dense", threadSubview: "foreshadow", threadView: "list",
+  });
+  (view as unknown as { isSidebarView: () => boolean }).isSidebarView = () => false;
+  (view as unknown as { contentWidth: () => number }).contentWidth = () => width;
+  view.render();
+  return {
+    view, content,
+    setWidth(next: number) {
+      width = next;
+      (view as unknown as { syncWidth: () => void }).syncWidth();
+    },
+    render(tab: "plan" | "bible" | "threads" | "project") {
+      Object.assign(view, { tab, bibleKind: "", threadSubview: "foreshadow", threadView: "list" });
+      view.render();
+    },
+  };
+}
+
+function plan(count: number): BatchPlan {
+  const rows = Array.from({ length: count }, (_, i) => ({
+    path: `书/正文/第${i + 1}章.md`, title: `第${i + 1}章`, field: "status" as const,
+    from: "draft", to: "final", fromLabel: "初稿", toLabel: "定稿", changed: true,
+  }));
+  return {
+    ok: true, field: "status", value: "final", rows,
+    updates: rows.map((r) => ({ path: r.path, value: r.to })), unchanged: 0,
+    errors: [], filtered: false, summary: `${count} 章`,
+  };
+}
+type ActiveSnapshot = { at: number; tag: string; text: string; inModal: boolean; visible: boolean; disabled: boolean };
+
+/** 模拟 Chrome：禁用当前持焦按钮会使其立即失焦到 BODY。 */
+function installChromeDisabledBlur(ok: HTMLButtonElement): void {
+  const nativeFocus = ok.focus.bind(ok);
+  vi.spyOn(ok, "focus").mockImplementation((options?: FocusOptions) => nativeFocus(options));
+  const originalDisabled = Object.getOwnPropertyDescriptor(HTMLButtonElement.prototype, "disabled")!;
+  vi.spyOn(ok, "disabled", "set").mockImplementation((value: boolean) => {
+    originalDisabled.set!.call(ok, value);
+    if (value && document.activeElement === ok) ok.blur();
+  });
+}
+
+function activeAt(at: number): ActiveSnapshot {
+  const active = document.activeElement as HTMLElement | null;
+  const rect = active?.getBoundingClientRect();
+  return {
+    at,
+    tag: active?.tagName ?? "NONE",
+    text: active?.textContent?.trim().slice(0, 24) ?? "",
+    inModal: !!active?.closest(".moxu-batch-confirm-modal"),
+    visible: !!active?.isConnected && active !== document.body && rect!.width >= 0 && rect!.height >= 0,
+    disabled: active instanceof HTMLButtonElement && active.disabled,
+  };
+}
+
+describe.each([9, 20, 50])("V0417-I5-SAVING-FOCUS-BODY：%i 行", (count) => {
+  it.each(["pointer", "enter"] as const)("%s 首次与失败重试在 0/5/30/120/800ms 均保持 Modal 内有效焦点", async (mode) => {
+    let attempts = 0;
+    let rejectWrite!: (error: Error) => void;
+    const pendingWrites: Array<{ reject: (error: Error) => void }> = [];
+    const modal = new BatchConfirmModal({} as never, plan(count), () => {
+      attempts += 1;
+      return new Promise<BatchWriteResult>((_resolve, reject) => {
+        rejectWrite = reject;
+        pendingWrites.push({ reject });
+      });
+    });
+    modal.open();
+    await vi.advanceTimersByTimeAsync(850);
+    const buttons = [...modal.contentEl.querySelectorAll("button")];
+    const cancel = buttons.find((b) => b.textContent === "取消")!;
+    const ok = buttons.find((b) => b.textContent === "确认写入")!;
+    const error = modal.contentEl.querySelector<HTMLElement>(".moxu-batch-error")!;
+
+    installChromeDisabledBlur(ok);
+    const buttonOrder = [...modal.contentEl.querySelectorAll(".modal-button-container button")]
+      .map((button) => button.textContent?.trim());
+    expect(buttonOrder).toEqual(["取消", "确认写入"]);
+    expect(modal.contentEl.querySelectorAll(".moxu-batch-table tbody tr")).toHaveLength(count);
+
+    const activate = async () => {
+      ok.focus();
+      if (mode === "pointer") ok.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      else {
+        ok.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+        // happy-dom 不执行按钮的原生 Enter 激活；仅在未取消时模拟浏览器 click。
+        ok.click();
+      }
+      await Promise.resolve();
+    };
+    const sampleWhilePending = async () => {
+      const samples: ActiveSnapshot[] = [];
+      let elapsed = 0;
+      for (const at of [0, 5, 30, 120, 800]) {
+        if (at > elapsed) {
+          await vi.advanceTimersByTimeAsync(at - elapsed);
+          elapsed = at;
+        }
+        samples.push(activeAt(at));
+      }
+      return samples;
+    };
+
+    await activate();
+    const first = await sampleWhilePending();
+    expect(first.every((s) => s.inModal && !s.disabled && s.tag !== "BODY"), JSON.stringify(first)).toBe(true);
+    expect(first.at(-1)?.text).toBe("取消");
+    rejectWrite(new Error("首次慢写入失败"));
+    await vi.waitFor(() => expect(error.style.display).not.toBe("none"));
+    await vi.advanceTimersByTimeAsync(850);
+    expect(document.activeElement).toBe(cancel);
+
+    // 失败后真实鼠标/Enter 重试：先让 ok 重新持焦，再走同一激活路径。
+    await activate();
+    const retry = await sampleWhilePending();
+    expect(retry.every((s) => s.inModal && !s.disabled && s.tag !== "BODY"), JSON.stringify(retry)).toBe(true);
+    expect(retry.at(-1)?.text).toBe("取消");
+    rejectWrite(new Error("重试慢写入失败"));
+    await vi.waitFor(() => expect(error.textContent).toContain("重试慢写入失败"));
+    expect(attempts).toBe(2);
+    expect(document.activeElement).toBe(cancel);
+    expect([...modal.contentEl.querySelectorAll(".modal-button-container button")]
+      .map((button) => button.textContent?.trim())).toEqual(buttonOrder);
+    expect(modal.contentEl.querySelectorAll(".moxu-batch-table tbody tr")).toHaveLength(count);
+    modal.close();
+  });
+
+  it("慢写入成功返回后关闭并回到有效触发入口，等待期焦点保持取消", async () => {
+    const trigger = document.createElement("button");
+    trigger.textContent = "多选";
+    document.body.append(trigger);
+    const modal = new BatchConfirmModal({} as never, plan(count), async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 800));
+      return { updated: count, failed: [] };
+    }, { triggerElement: trigger });
+    modal.open();
+    const ok = [...modal.contentEl.querySelectorAll("button")].find((b) => b.textContent === "确认写入")!;
+    installChromeDisabledBlur(ok);
+    ok.focus();
+    ok.click();
+    await vi.advanceTimersByTimeAsync(120);
+    expect(document.activeElement?.textContent?.trim()).toBe("取消");
+    await vi.advanceTimersByTimeAsync(680);
+    await vi.waitFor(() => expect(modal.modalEl.isConnected).toBe(false));
+    expect(document.activeElement).toBe(trigger);
+  });
+});
+
+describe("V0417-C8-DENSE-THREAD-SUMMARY：dense 保留一行，其他 meta 继续隐藏", () => {
+  it("列表与看板选择器均从隐藏组移出并进入单行规则；standard/comfy 保持两行", () => {
+    const css = readFileSync(resolve(process.cwd(), "styles.css"), "utf8");
+    const denseSummary = ".moxu-view .moxu-page[data-density=\"dense\"] .moxu-thread-summary";
+    const start = css.indexOf(denseSummary);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const open = css.indexOf("{", start);
+    const body = css.slice(open + 1, css.indexOf("}", open));
+    expect(body).toContain("-webkit-line-clamp: 1");
+    expect(body).toContain("display: -webkit-box");
+    const hiddenGroupStart = css.indexOf('.moxu-view .moxu-page[data-density="dense"] .moxu-change-source');
+    const hiddenGroupEnd = css.indexOf("}", hiddenGroupStart);
+    const hiddenGroup = css.slice(hiddenGroupStart, hiddenGroupEnd);
+    expect(hiddenGroup).not.toContain(".moxu-thread-summary");
+    expect(hiddenGroup).toContain(".moxu-thread-card-meta");
+    expect(hiddenGroup).toContain(".moxu-thread-chain");
+    for (const density of ["standard", "comfy"]) {
+      const selector = `.moxu-view .moxu-page[data-density="${density}"] .moxu-thread-summary`;
+      const at = css.indexOf(selector);
+      const b = css.slice(css.indexOf("{", at) + 1, css.indexOf("}", at));
+      expect(b).toContain("-webkit-line-clamp: 2");
+    }
+  });
+
+  it("四页 700→380→700 不整页重绘；有效 dense 焦点迁到 standard，回宽后不丢焦", () => {
+    const h = viewHarness();
+    for (const tab of ["plan", "bible", "threads", "project"] as const) {
+      h.render(tab);
+      const page = h.content.querySelector(".moxu-page")!;
+      const dense = h.content.querySelector<HTMLButtonElement>('.moxu-density [data-density="dense"]')!;
+      const standard = h.content.querySelector<HTMLButtonElement>('.moxu-density [data-density="standard"]')!;
+      dense.focus();
+      expect(document.activeElement).toBe(dense);
+      h.setWidth(380);
+      expect(h.content.querySelector(".moxu-page")).toBe(page);
+      expect(page.getAttribute("data-density")).toBe("standard");
+      expect((page as HTMLElement).style.getPropertyValue("--moxu-row-height").trim()).toBe("44px");
+      expect(dense.disabled).toBe(true);
+      expect(document.activeElement).toBe(standard);
+      h.setWidth(430);
+      expect(dense.disabled).toBe(true);
+      h.setWidth(431);
+      expect(dense.disabled).toBe(false);
+      h.setWidth(700);
+      expect(h.content.querySelector(".moxu-page")).toBe(page);
+      expect(page.getAttribute("data-density")).toBe("dense");
+      expect((page as HTMLElement).style.getPropertyValue("--moxu-row-height").trim()).toBe("32px");
+      expect(document.activeElement).toBe(standard);
+    }
+  });
+});
