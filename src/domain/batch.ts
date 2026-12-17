@@ -43,6 +43,20 @@ export interface BatchPlan {
   summary: string;
 }
 
+export interface BatchWriteFailure {
+  /** vault 相对路径；主失败与回滚失败都据此让作者定位文件。 */
+  path: string;
+  title: string;
+  reason: string;
+}
+
+export interface BatchWriteResult {
+  updated: number;
+  failed: BatchWriteFailure[];
+  /** 仅在存在未确认恢复的文件时出现，保持既有普通结果结构兼容。 */
+  rollbackFailures?: BatchWriteFailure[];
+}
+
 export interface BatchPlanOptions {
   /** 已有卷；提供时校验目标卷存在。 */
   arcs?: readonly BatchTargetArc[];

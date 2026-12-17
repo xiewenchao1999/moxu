@@ -32,7 +32,7 @@ import {
   type SensitiveHit,
 } from "./src/domain/sensitive";
 import { previewTemplate, type TemplateKind } from "./src/domain/templates";
-import type { BatchField } from "./src/domain/batch";
+import type { BatchField, BatchWriteResult } from "./src/domain/batch";
 import { SnapshotGate } from "./src/vault/snapshot-gate";
 import { MoxuView, VIEW_TYPE_MOXU } from "./src/ui/view";
 import { MoxuSettingTab } from "./src/ui/settings";
@@ -483,16 +483,24 @@ export default class MoxuPlugin extends Plugin {
     paths: readonly string[],
     field: BatchField,
     value: string,
-  ): Promise<{ updated: number; failed: Array<{ title: string; reason: string }> }> {
+  ): Promise<BatchWriteResult> {
     const project = this.requireProject();
     const snapshot = await this.reloadSnapshot(true);
     if (!snapshot || this.currentProject?.path !== project.path) {
-      return { updated: 0, failed: [{ title: "当前作品", reason: "作品已切换或刷新过期，请重试。" }] };
+      return {
+        updated: 0,
+        failed: [{ path: project.path, title: "当前作品", reason: "作品已切换或刷新过期，请重试。" }],
+        rollbackFailures: [],
+      };
     }
     const targets = snapshot.chapters.filter((chapter) => paths.includes(chapter.path));
     const missing = paths.filter((path) => !targets.some((chapter) => chapter.path === path));
     if (missing.length) {
-      return { updated: 0, failed: missing.map((path) => ({ title: this.repo.displayTitle(path), reason: "章节已不在当前作品中。" })) };
+      return {
+        updated: 0,
+        failed: missing.map((path) => ({ path, title: this.repo.displayTitle(path), reason: "章节已不在当前作品中。" })),
+        rollbackFailures: [],
+      };
     }
     const result = await this.repo.updatePropertiesAtomically(
       targets.map((chapter) => ({
@@ -508,11 +516,14 @@ export default class MoxuPlugin extends Plugin {
     );
     await this.reloadSnapshot();
     // 失败且完整回滚时也刷新内存缓存，但不发送“项目已变更”通知，避免把失败
-    // 当成成功写入；回滚失败信息已包含在返回值中，由现有通知文案展示。
+    // 当成成功写入；回滚失败信息已包含在返回值中，由批量错误区展示。
     if (!result.failed.length) this.notifyProjectChanged();
     return {
       updated: result.updated,
-      failed: result.failed.map((item) => ({ title: item.title, reason: item.reason })),
+      failed: result.failed.map(({ path, title, reason }) => ({ path, title, reason })),
+      ...(result.rollbackFailures.length
+        ? { rollbackFailures: result.rollbackFailures.map(({ path, title, reason }) => ({ path, title, reason })) }
+        : {}),
     };
   }
 

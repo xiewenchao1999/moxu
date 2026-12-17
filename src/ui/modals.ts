@@ -2,9 +2,9 @@ import { App, FuzzySuggestModal, Modal, Notice, Setting, type TextComponent } fr
 import type { ChapterRecord, ForeshadowRecord } from "../domain/types";
 import type { NovelRepository } from "../vault/repository";
 import { rankChapterFolders } from "../domain/planning";
-import type { BatchPlan } from "../domain/batch";
+import type { BatchPlan, BatchWriteResult } from "../domain/batch";
 import type { ReaderPrefs } from "../domain/settings";
-import { guardDraftClose, requestModalClose } from "./draft-guard";
+import { guardDraftClose, requestModalClose, trapModalFocus } from "./draft-guard";
 import { isImeComposing } from "./interaction-model";
 
 export interface PromptPreview {
@@ -458,13 +458,54 @@ export class InfoModal extends Modal {
   }
 }
 
+export interface BatchConfirmModalOptions {
+  /** 打开弹窗前的实际触发按钮；视图重绘后可能已断开。 */
+  triggerElement?: HTMLElement;
+  /** 每次关闭时重新查找批量条/选择区，避免回到已销毁节点。 */
+  getReturnFocus?: () => HTMLElement | null;
+  /** 关闭时开启宿主视图的短暂重绘接焦窗口，只执行一次。 */
+  onCloseFocus?: () => void;
+}
+
 /** FR-09 批量确认：逐行列出“章节 / 字段 / 旧值 → 新值”，确认前不写文件。 */
 export class BatchConfirmModal extends Modal {
-  constructor(app: App, private plan: BatchPlan, private onConfirm: () => Promise<void>) {
+  private returnFocus?: HTMLElement;
+  private getReturnFocus?: () => HTMLElement | null;
+  private batchFocusWindow?: () => void;
+  private errorBox?: HTMLElement;
+  private cancelButton?: HTMLButtonElement;
+  private okButton?: HTMLButtonElement;
+  private saving = false;
+  private failed = false;
+  private closed = false;
+  private cleanupFocusTrap?: () => void;
+
+  constructor(
+    app: App,
+    private plan: BatchPlan,
+    private onConfirm: () => Promise<BatchWriteResult | void>,
+    options: BatchConfirmModalOptions = {},
+  ) {
     super(app);
+    this.returnFocus = options.triggerElement?.isConnected ? options.triggerElement : undefined;
+    this.getReturnFocus = options.getReturnFocus;
+    this.batchFocusWindow = options.onCloseFocus;
+    const active = document.activeElement;
+    if (!this.returnFocus && active instanceof HTMLElement && active !== document.body
+      && active !== document.documentElement && !active.closest(".modal-container")) {
+      this.returnFocus = active;
+    }
   }
 
   override onOpen() {
+    if (!this.returnFocus) {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active !== document.body && active !== document.documentElement
+        && !active.closest(".modal-container")) this.returnFocus = active;
+    }
+    guardDraftClose(this, () => false, () => this.saving);
+    this.cleanupFocusTrap = trapModalFocus(this);
+    this.modalEl.addClass("moxu-batch-confirm-modal");
     const { contentEl, titleEl } = this;
     titleEl.setText(`批量修改 ${this.plan.rows.length} 章`);
     contentEl.createEl("p", {
@@ -475,6 +516,17 @@ export class BatchConfirmModal extends Modal {
       const alert = contentEl.createDiv({ cls: "moxu-banner is-warning", attr: { role: "alert" } });
       for (const error of this.plan.errors) alert.createEl("p", { text: error });
     }
+    this.errorBox = contentEl.createDiv({
+      cls: "moxu-batch-error",
+      attr: {
+        id: "moxu-batch-write-error",
+        role: "alert",
+        "aria-live": "assertive",
+        "aria-atomic": "false",
+        tabindex: "-1",
+      },
+    });
+    this.errorBox.style.display = "none";
     const wrap = contentEl.createDiv({ cls: "moxu-batch-table-wrap", attr: { tabindex: "0" } });
     const table = wrap.createEl("table", { cls: "moxu-batch-table" });
     const head = table.createEl("thead").createEl("tr");
@@ -490,23 +542,156 @@ export class BatchConfirmModal extends Modal {
       contentEl.createEl("p", { cls: "moxu-muted", text: `${this.plan.unchanged} 章已是目标值，不会重复写入。` });
     }
     const buttons = contentEl.createDiv({ cls: "modal-button-container" });
-    buttons.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
-    const ok = buttons.createEl("button", { cls: "mod-cta", text: "确认写入" });
-    ok.disabled = !this.plan.ok || (!this.plan.updates.length && this.plan.unchanged > 0);
-    ok.addEventListener("click", async () => {
-      ok.disabled = true;
-      try {
-        await this.onConfirm();
-        this.close();
-      } catch (error) {
-        new Notice(error instanceof Error ? error.message : String(error), 10000);
-        ok.disabled = false;
+    // I5：失败后仍保留同一组按钮及顺序，不通过改文字或增删按钮改变宽度。
+    this.cancelButton = buttons.createEl("button", { text: "取消" });
+    this.cancelButton.addEventListener("click", () => this.close());
+    this.okButton = buttons.createEl("button", { cls: "mod-cta", text: "确认写入" });
+    this.okButton.disabled = !this.plan.ok || (!this.plan.updates.length && this.plan.unchanged > 0);
+    this.okButton.setAttribute("aria-describedby", "moxu-batch-write-error");
+    this.okButton.addEventListener("click", () => void this.submit());
+    // I5 / R-13：无输入项，初始焦点落在弹窗内的主操作“确认写入”。
+    for (const delay of [0, 30, 120, 800]) {
+      window.setTimeout(() => {
+        if (this.closed || this.failed || this.saving) return;
+        const active = document.activeElement;
+        // 0ms 先固定主操作；之后若用户已自行切到取消/表格等内容区控件，则不抢焦。
+        if (delay > 0 && active instanceof HTMLElement && active !== this.okButton
+          && this.contentEl.contains(active)) return;
+        if (this.okButton?.isConnected && !this.okButton.disabled) this.okButton.focus({ preventScroll: true });
+      }, delay);
+    }
+  }
+
+  private async submit(): Promise<void> {
+    if (this.saving || !this.okButton || this.okButton.disabled) return;
+    this.saving = true;
+    this.failed = false;
+    this.okButton.disabled = true;
+    try {
+      const result = await this.onConfirm();
+      if (result?.failed.length) {
+        this.showWriteFailure(result);
+        return;
       }
+      // 成功后允许统一关闭守卫执行；否则 isSaving=true 会把本次 close 吞掉。
+      this.saving = false;
+      this.close();
+    } catch (error) {
+      this.showWriteFailure(error instanceof Error ? error.message : String(error));
+    } finally {
+      this.saving = false;
+      if (!this.closed && this.okButton?.isConnected) this.okButton.disabled = false;
+    }
+  }
+
+  private showWriteFailure(result: BatchWriteResult | string): void {
+    this.failed = true;
+    const box = this.errorBox;
+    if (!box) return;
+    box.empty();
+    box.style.display = "";
+    box.createEl("strong", {
+      text: typeof result !== "string" && !!result.rollbackFailures?.length
+        ? "批量写入失败，且部分文件未能确认恢复"
+        : "批量写入失败，未记为成功",
     });
-    // I5 / R-13：无输入项，焦点落在弹窗内的主操作“确认写入”。
-    setTimeout(() => {
-      if (ok.isConnected) ok.focus();
-    }, 30);
+    box.createEl("p", {
+      text: typeof result === "string"
+        ? result
+        : `已确认成功 ${result.updated} 章，失败 ${result.failed.length} 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。`,
+    });
+    if (typeof result !== "string" && result.rollbackFailures?.length) {
+      box.createEl("p", {
+        text: "updated=0 只表示没有确认成功的批量提交，不代表下列回滚失败文件已经恢复原状。",
+      });
+    }
+    if (typeof result !== "string") {
+      const failures = box.createEl("ul", { cls: "moxu-batch-failures" });
+      for (const item of result.failed) {
+        const row = failures.createEl("li");
+        row.createEl("strong", { text: `${item.title} · ${item.path}` });
+        row.createEl("span", { text: item.reason });
+      }
+      if (result.rollbackFailures?.length) {
+        box.createEl("p", {
+          text: "以下文件未能确认恢复，可能保留本批结果或外部新修改；插件已停止覆盖，请从备份/原文人工核对：",
+        });
+        const rollback = box.createEl("ul", { cls: "moxu-batch-failures is-rollback" });
+        for (const item of result.rollbackFailures) {
+          const row = rollback.createEl("li");
+          row.createEl("strong", { text: `${item.title} · ${item.path}` });
+          row.createEl("span", { text: item.reason });
+        }
+      }
+    }
+    // 先把焦点放到按钮区的第一个可操作项；role=alert 同时播报完整原因。
+    this.focusFailureAction();
+    for (const delay of [0, 30, 120, 800]) {
+      window.setTimeout(() => {
+        if (this.closed || !this.failed) return;
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== document.documentElement
+          && active.isConnected && this.contentEl.contains(active)) return;
+        this.focusFailureAction();
+      }, delay);
+    }
+  }
+
+  private focusFailureAction(): void {
+    if (this.cancelButton?.isConnected) this.cancelButton.focus({ preventScroll: true });
+    else this.errorBox?.focus({ preventScroll: true });
+  }
+
+  override onClose() {
+    this.closed = true;
+    this.cleanupFocusTrap?.();
+    this.batchFocusWindow?.();
+    this.restoreReturnFocus(true);
+    for (const delay of [0, 30, 120, 800]) {
+      window.setTimeout(() => {
+        if (!this.shouldReassertFocus()) return;
+        const active = document.activeElement as HTMLElement | null;
+        if (active && active !== document.body && active !== document.documentElement
+          && active.isConnected && !active.classList.contains("moxu-view")) return;
+        this.restoreReturnFocus(false);
+      }, delay);
+    }
+    super.onClose();
+    this.restoreReturnFocus(true);
+  }
+
+  /** draft-guard 在真正关闭的同一调用栈中调用，覆盖 Esc、X、遮罩与取消。 */
+  restoreMoxuReturnFocus(): void {
+    this.restoreReturnFocus(true);
+  }
+
+  private shouldReassertFocus(): boolean {
+    const otherModal = [...document.querySelectorAll<HTMLElement>(".modal-container .modal")]
+      .some((element) => element !== this.modalEl && element.isConnected);
+    return !otherModal;
+  }
+
+  private restoreReturnFocus(force: boolean): void {
+    if (!this.shouldReassertFocus()) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (!force && active && active !== document.body && active !== document.documentElement && active.isConnected) return;
+    const candidates: Array<HTMLElement | null | undefined> = [
+      this.getReturnFocus?.(),
+      this.returnFocus,
+      document.querySelector<HTMLElement>(".moxu-batch-apply"),
+      document.querySelector<HTMLElement>("[data-moxu-batch-toggle]"),
+      document.querySelector<HTMLElement>(".moxu-plan-item input[type='checkbox']"),
+      document.querySelector<HTMLElement>(".moxu-tab.is-active"),
+      document.querySelector<HTMLElement>(".moxu-view button:not([disabled]), .moxu-view select:not([disabled]), .moxu-view [tabindex='0']"),
+    ];
+    for (const candidate of candidates) {
+      if (!candidate?.isConnected || candidate.closest(".modal-container")) continue;
+      if (!candidate.hasAttribute("tabindex") && !/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|A)$/.test(candidate.tagName)) {
+        candidate.setAttribute("tabindex", "-1");
+      }
+      candidate.focus({ preventScroll: true });
+      if (document.activeElement === candidate) return;
+    }
   }
 }
 

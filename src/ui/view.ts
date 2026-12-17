@@ -206,6 +206,11 @@ export class MoxuView extends ItemView {
   private multiSelect = false;
   private selectedPaths = new Set<string>();
   private selectionAnchor?: string;
+  /** 批量失败重绘后保留已选目标值；不改变选择集与影响范围。 */
+  private batchStatusValue = "";
+  private batchArcValue = "";
+  /** 关闭失败弹窗后， vault 事件可能再次重绘；仅在该短窗口内接续批量按钮焦点。 */
+  private batchFocusRestoreUntil = 0;
   private projectAdvancedOpen = false;
   private expandSections = false;
   private tabTouched = false;
@@ -434,6 +439,8 @@ export class MoxuView extends ItemView {
         this.multiSelect = false;
         this.selectedPaths?.clear();
         this.selectionAnchor = undefined;
+        this.batchStatusValue = "";
+        this.batchArcValue = "";
         this.lookupExpanded?.clear();
         this.bibleKind = "";
         this.bibleSubview = "cards";
@@ -743,6 +750,10 @@ export class MoxuView extends ItemView {
       document.querySelectorAll(".moxu-lookup-preview").forEach((node) => node.remove());
     }
     const focus = this.captureFocus();
+    const activeBeforeRender = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+    const restoreBatchApply = this.batchFocusRestoreUntil > Date.now()
+      && (activeBeforeRender === document.body || activeBeforeRender === document.documentElement
+        || activeBeforeRender?.classList.contains("moxu-batch-apply"));
     const previousScroller = root.querySelector<HTMLElement>(".moxu-main");
     const previousKey = this.renderedScrollKey;
     if (this.navigationReturn && !this.viewVisibleForScroll()) this.navigationReturn.armed = true;
@@ -976,6 +987,9 @@ export class MoxuView extends ItemView {
       }
     }
     this.restoreFocus(focus);
+    if (restoreBatchApply) {
+      this.contentEl.querySelector<HTMLElement>(".moxu-batch-apply")?.focus({ preventScroll: true });
+    }
     this.restoreNavigationFocus();
     if (this.invalidNavigationFocus) {
       const invalid = this.invalidNavigationFocus;
@@ -1474,11 +1488,19 @@ export class MoxuView extends ItemView {
     const selectButton = toolbar.createEl("button", {
       cls: `moxu-button moxu-toggle ${this.multiSelect ? "is-active" : ""}`,
       text: this.multiSelect ? "退出多选" : "多选",
-      attr: { "aria-pressed": this.multiSelect ? "true" : "false", "aria-label": "多选批量修改" },
+      attr: {
+        "aria-pressed": this.multiSelect ? "true" : "false",
+        "aria-label": "多选批量修改",
+        "data-moxu-batch-toggle": "true",
+      },
     });
     selectButton.addEventListener("click", () => {
       this.multiSelect = !this.multiSelect;
-      if (!this.multiSelect) this.selectedPaths.clear();
+      if (!this.multiSelect) {
+        this.selectedPaths.clear();
+        this.batchStatusValue = "";
+        this.batchArcValue = "";
+      }
       this.selectionAnchor = undefined;
       this.render();
     });
@@ -1845,16 +1867,34 @@ export class MoxuView extends ItemView {
     for (const status of canonicalStatusValues(this.plugin.knowledgeVocabulary, "chapter")) {
       statusSelect.createEl("option", { value: status, text: this.statusLabel(status) });
     }
+    statusSelect.value = this.batchStatusValue;
     const arcSelect = bar.createEl("select", { cls: "moxu-select", attr: { "aria-label": "批量设置所属卷" } });
     arcSelect.createEl("option", { value: "", text: "所属卷…" });
     for (const arc of snapshot.arcs) arcSelect.createEl("option", { value: arc.path, text: arc.title });
-    const apply = bar.createEl("button", { cls: "mod-cta", text: "应用到已选" });
+    arcSelect.value = this.batchArcValue;
+    statusSelect.addEventListener("change", () => {
+      this.batchStatusValue = statusSelect.value;
+      if (statusSelect.value) {
+        this.batchArcValue = "";
+        arcSelect.value = "";
+      }
+    });
+    arcSelect.addEventListener("change", () => {
+      this.batchArcValue = arcSelect.value;
+      if (arcSelect.value) {
+        this.batchStatusValue = "";
+        statusSelect.value = "";
+      }
+    });
+    const apply = bar.createEl("button", { cls: "mod-cta moxu-batch-apply", text: "应用到已选" });
     const run = (field: BatchField, value: string) => {
+      if (field === "status") this.batchStatusValue = value;
+      else this.batchArcValue = value;
       const plan = planBatchPropertyChange(chapters, [...this.selectedPaths], field, value, {
         arcs: snapshot.arcs.map((arc) => ({ path: arc.path, title: arc.title })),
         filtered,
       });
-      new BatchConfirmModal(this.app, plan, async () => {
+      const modal = new BatchConfirmModal(this.app, plan, async () => {
         const paths = plan.updates.map((update) => update.path);
         if (!paths.length) {
           new Notice("所选章节已经是目标值，无需写入。");
@@ -1862,16 +1902,29 @@ export class MoxuView extends ItemView {
         }
         const result = await this.plugin.batchUpdateChapters(paths, field, value);
         if (result.failed.length) {
-          new Notice(`已写入 ${result.updated} 章，失败 ${result.failed.length} 章：${result.failed.map((item) => `${item.title}（${item.reason}）`).join("；")}`, 12000);
-          // 失败时保留选择，方便修正后重试；确认条由弹窗自行关闭。
+          // C6 已刷新真实快照；这里只重绘底层选择条，不能清空选择或把失败当成功。
+          // 焦点仍留在失败 Modal，关闭时由 getReturnFocus 找到新的批量操作按钮。
           this.render();
-          return;
+          return result;
         }
         new Notice(`已更新 ${result.updated} 章；正文与未选字段未改动。`);
         this.selectedPaths.clear();
         this.multiSelect = false;
+        this.batchStatusValue = "";
+        this.batchArcValue = "";
         this.render();
-      }).open();
+        return result;
+      }, {
+        triggerElement: apply,
+        getReturnFocus: () => this.contentEl.querySelector<HTMLElement>(".moxu-batch-apply")
+          ?? this.contentEl.querySelector<HTMLElement>("[data-moxu-batch-toggle]")
+          ?? this.contentEl.querySelector<HTMLElement>(".moxu-plan-item input[type='checkbox']"),
+        onCloseFocus: () => {
+          // 只在关闭时开启一次；覆盖 vault 修改事件在约 350ms 后触发的再次重绘。
+          this.batchFocusRestoreUntil = Date.now() + 1000;
+        },
+      });
+      modal.open();
     };
     apply.addEventListener("click", () => {
       if (statusSelect.value) run("status", statusSelect.value);
@@ -1885,6 +1938,8 @@ export class MoxuView extends ItemView {
     });
     bar.createEl("button", { cls: "moxu-link", text: "清空" }).addEventListener("click", () => {
       this.selectedPaths.clear();
+      this.batchStatusValue = "";
+      this.batchArcValue = "";
       this.render();
     });
   }
