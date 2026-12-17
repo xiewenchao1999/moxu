@@ -1,0 +1,1306 @@
+{
+  "source": "/trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.18/evidence-final/runtime/i5-focus-matrix-960-partial.json",
+  "startedAt": "2026-12-17T09:06:12.934Z",
+  "caseCount": 24,
+  "note": "真实Obsidian 960 partial；只汇总等待期与最终状态。failFirst的注入标志在准备阶段被消耗，故final成功不能作为失败重试收敛证据。",
+  "waitSamples": 120,
+  "bodyOrOutsideOrDisabled": [],
+  "cases": [
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 9,
+      "mode": "mouse",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 31,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 42,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 57,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 122,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 806,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 9,
+      "mode": "mouse",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 77,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 92,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 104,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 120,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 9,
+      "mode": "keyboard",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 116,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 126,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 136,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 146,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 9,
+      "mode": "keyboard",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 131,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 143,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 153,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 164,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 803,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 20,
+      "mode": "mouse",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 26,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 36,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 45,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 121,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 20,
+      "mode": "mouse",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 40,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 52,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 62,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 122,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 20,
+      "mode": "keyboard",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 120,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 136,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 146,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 156,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 804,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 20,
+      "mode": "keyboard",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 133,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 144,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 156,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 167,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 50,
+      "mode": "mouse",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 23,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 33,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 42,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 122,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 50,
+      "mode": "mouse",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 59,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 70,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 80,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 121,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 50,
+      "mode": "keyboard",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 116,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 127,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 136,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 145,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 804,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "obsidian",
+      "w": 960,
+      "count": 50,
+      "mode": "keyboard",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 150,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 161,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 174,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 183,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 803,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 9,
+      "mode": "mouse",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 55,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 67,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 77,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 121,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 9,
+      "mode": "mouse",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 72,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 86,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 98,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 120,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 9,
+      "mode": "keyboard",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 120,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 131,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 144,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 156,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 9,
+      "mode": "keyboard",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 130,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 141,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 151,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 162,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 20,
+      "mode": "mouse",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 25,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 40,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 49,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 121,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 20,
+      "mode": "mouse",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 43,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 56,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 65,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 121,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 801,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 20,
+      "mode": "keyboard",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 118,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 129,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 139,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 148,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 805,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 20,
+      "mode": "keyboard",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 133,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 144,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 152,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 162,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 50,
+      "mode": "mouse",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 24,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 33,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 44,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 130,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 50,
+      "mode": "mouse",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 33,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 43,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 51,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 121,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 50,
+      "mode": "keyboard",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 116,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 126,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 135,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 145,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    },
+    {
+      "theme": "moonstone",
+      "w": 960,
+      "count": 50,
+      "mode": "keyboard",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 129,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 140,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 150,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 160,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        },
+        {
+          "at": 802,
+          "isCancel": true,
+          "tag": "BUTTON",
+          "inModal": true,
+          "okDisabled": true
+        }
+      ],
+      "final": {
+        "modalCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选",
+          "inView": true
+        },
+        "selected": 0
+      }
+    }
+  ]
+}

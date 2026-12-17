@@ -1,0 +1,221 @@
+{
+  "schema": "moxu-v0418-final-archive-verdict/v1",
+  "generatedAt": "2026-12-17T09:26:42.199Z",
+  "version": "0.4.18",
+  "candidate": {
+    "branch": "v0.4.18-fix",
+    "head": "13d8407cdc6419d881b667058c3023bdf41369fe6b8b79c9486773f166c966f3",
+    "tree": "b5bf1a5e4be5c79d8206c49a48ed02d4193fee88d84102f76fb04aed89da92a6",
+    "baselineV0417": "ac833c3622ce9b71f42d9a90b93a1554ab8c72743c035fe52ce5c3ccf526a11d",
+    "obsidian": "1.15.1",
+    "mainJsSha256": "ccf078f4960df954390f016170d2ddd4c81b0fe9ea04be725614c2f0c9098abb",
+    "stylesSha256": "db08a2a10a0d4c454d6f40aa532fd9e703713a94f5c65c42f75e5c936eb08c24",
+    "manifestSha256": "79835a4dbc00838817696c125d0e744edbdb1ea905110b9c0e3cb70887582fc5"
+  },
+  "P0": 0,
+  "P1": 0,
+  "P2": 1,
+  "P2Scope": "本轮确认的C8动态430持焦P2；历史P3、环境覆盖、43 D-R和性能延期不混入。",
+  "previousTwoP2": {
+    "I5_SAVING_FOCUS_BODY": {
+      "status": "CLOSED_REAL_OBSIDIAN",
+      "closed": true,
+      "evidence": "runtime/i5-focus-matrix.json、i5-early-and-failure.json、i5-keyboard-regression.json"
+    },
+    "C8_DENSE_THREAD_SUMMARY": {
+      "status": "CLOSED_REAL_OBSIDIAN",
+      "closed": true,
+      "evidence": "runtime/c8-long-summary-real.json"
+    }
+  },
+  "C8_DYNAMIC_430_FOCUS": {
+    "status": "OPEN_CONFIRMED_P2",
+    "closed": false,
+    "passed": [
+      "四页同一.page保留，不切页/不整页重绘",
+      "700→380后standard/44px，dense disabled/aria正确",
+      "430/431/700密度与禁用恢复正确",
+      "主区无横向溢出"
+    ],
+    "failed": [
+      "四页均在document.hasFocus=true且dense为activeElement的有效前置下，700→380后activeElement=BODY，未迁到standard",
+      "430/431/700返回后仍BODY"
+    ],
+    "mechanism": "syncDensityWidth先设置button.disabled，再检查document.activeElement===button；Chrome禁用当前按钮会先失焦，导致移焦条件失效。与I5本轮修复前的机制相同。",
+    "evidence": [
+      "runtime/c8-focus-v0418.json",
+      "screenshots/c8-focus-*-380.png"
+    ],
+    "minimumAction": "在disabled前保存wasFocused并先迁焦standard，再禁用dense；补真实窗口/原生输入回归，出v0.4.19。"
+  },
+  "I5": {
+    "status": "SPECIFIED_CLOSED_REAL_MATRIX",
+    "scenarios": 48,
+    "passed": 48,
+    "details": [
+      "9/20/50×960×540/380×800×明暗×鼠标/Enter×首次/重试共48场景，0–800ms均保持取消，无BODY",
+      "页面内0/5/10ms仍确认，约24ms focusout→focusin取消，无BODY采样；120/800ms取消",
+      "持续失败保留Modal/9行/错误/按钮顺序，确认恢复，焦点回取消；成功与重试成功回多选",
+      "普通Tab/Shift+Tab六组、隐藏错误区、失败重试成功均通过"
+    ],
+    "limits": "未覆盖所有旧视口、六主题、读屏和完整焦点环。"
+  },
+  "C10": {
+    "status": "SPECIFIED_CLOSE_CHAIN_PASS_FOCUS_RETURN_LIMIT",
+    "details": [
+      "成功/失败重试/取消/Esc/遮罩/双击/慢写入通过",
+      "干净X：直接关闭、脏顺序放弃、第二层X回第一层通过",
+      "Notice遮挡X为P3；命令路径成功回焦未覆盖"
+    ],
+    "evidence": [
+      "runtime/c10-real.json",
+      "c10-x-clean.json"
+    ]
+  },
+  "C6": {
+    "status": "SPECIFIED_CLOSED_REQ_R_SIGNED_V0418_THIRD_REAL",
+    "thirdBeforeWrite": "PASS_MD_ZERO_DIFF_NO_NEW_DATA_KEYS",
+    "limit": "其他故障矩阵沿用v0.4.15限定R，未全部重做。",
+    "evidence": "runtime/C6-I5-real-v2.json"
+  },
+  "D04": {
+    "status": "SPECIFIED_CLOSED_V0418_REAL",
+    "T": 7,
+    "V": 1,
+    "L": 1,
+    "remaining": 0,
+    "coverage": "3/3 complete",
+    "returnFocus": "PASS",
+    "mdZeroDiff": true
+  },
+  "D03C": {
+    "status": "SPECIFIED_CLOSED_LOCATION_R52_V0418_REAL",
+    "R": 52,
+    "domBefore": 50,
+    "domAfter": 52,
+    "unique": 52,
+    "shown": 100,
+    "orderScrollFocus": "PASS",
+    "fixturesDeleted": 51
+  },
+  "FR26To28": {
+    "status": "REAL_CHAIN_PASS",
+    "FR26": "历史真实码头检索+本轮相关自动化承接",
+    "FR27": "真实人物state回执保存/当前状态，测试回执已清理",
+    "FR28": "complete，3/3 paths，无pending/failed/incompleteBatches，提及3条",
+    "mdZeroDiff": true
+  },
+  "B2G3": {
+    "status": "TWO_REPRESENTATIVES_PASS",
+    "cases": [
+      "main mouse dark",
+      "sidebar Enter light"
+    ],
+    "focus": "0/30/120/800ms .cm-content hasFocus=true",
+    "selectionScroll": "PRESERVED",
+    "limit": "完整G3、焦点环、隐藏叶/popout未覆盖"
+  },
+  "automation": {
+    "npmCi": "PASS",
+    "defaultParallel": "5/5 PASS; 83 files / 829 tests",
+    "serial": "PASS; 83/829",
+    "tsc": "PASS",
+    "build": "PASS_SHA_UNCHANGED",
+    "targeted": "7 files / 90 tests PASS",
+    "patches": "BOTH_APPLY_WRITE_TREE_MATCH",
+    "bundle": "VERIFY_CLONE_HEAD_TREE_MATCH",
+    "devSha256": "8/8 PASS"
+  },
+  "assertion169": {
+    "total": 169,
+    "uniqueIds": 169,
+    "D_R43": 43,
+    "machineLedger": "runtime/assertion169-v0418.json"
+  },
+  "core37": {
+    "total": 37,
+    "counts": {
+      "CARRY_HISTORICAL_STATUS": 26,
+      "R_SIGNED_WITH_LIMITS": 10,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    },
+    "note": "沿用历史分类，仅更新有证据的L4/L6/L12/L14/L56。"
+  },
+  "windowMatrix": {
+    "osRows": 44,
+    "widthRows": 40,
+    "mainWidths": [
+      336,
+      656,
+      1056,
+      1556
+    ],
+    "mainOverflow": 0,
+    "sidebarObservation": "侧栏代表主区169px，write页root scrollWidth-clientWidth=1px；列P3观察，不与主区矩阵混算",
+    "uncovered": [
+      "OS Snap",
+      "F11 Fullscreen API（按键后fullscreenElement=false）",
+      "2560x1440（当前X11模式不支持）",
+      "280–315 main panel",
+      "six-theme full-page",
+      "完整侧栏/五页/Modal/写作/popout笛卡尔",
+      "读屏/逐帧闪烁/完整console错误流"
+    ]
+  },
+  "performance": {
+    "L56Functional": "R_WITH_LIMITS",
+    "certified": false,
+    "deferred": true,
+    "target": "v0.5或性能专项"
+  },
+  "restoration": {
+    "mdCount": 22,
+    "matchesOriginalExampleVault": true,
+    "changed": [],
+    "added": [],
+    "missing": [],
+    "chapter10OrderRestored": "40"
+  },
+  "archiveAllowed": false,
+  "designAcceptanceReady": false,
+  "finalDesignSignoff": "ISSUED_CONDITIONAL_PASS：《设计验收-v0.4.18.md》结论为有条件通过，非同意立即归档；其定稿时C8真实有效持焦尚待补证。测试随后在hasFocus=true且dense持焦的四页真机序列中复现BODY，需UI据此复核并重新出具最终结论。",
+  "verdict": "NOT_ARCHIVABLE_ONE_C8_FOCUS_P2",
+  "remainingHardItems": [
+    {
+      "item": "V0418-C8-DYNAMIC-430-FOCUS",
+      "owner": "插件开发；测试复验；UI复核",
+      "minimumAction": "先保存wasFocused并迁焦standard，再禁用dense；四页700→380→430→431→700真实窗口验证，出v0.4.19。"
+    },
+    {
+      "item": "最终UI设计验收",
+      "owner": "UI设计师",
+      "minimumAction": "复核两项已关闭P2、新C8焦点P2、I5可见焦点环、C10 Notice/X与既有P3，正式出具通过或需调整。"
+    },
+    {
+      "item": "环境矩阵",
+      "owner": "测试+UI+团队助理",
+      "minimumAction": "Snap/F11/2560/280–315/六主题/完整笛卡尔/读屏逐项补测或书面接受，登记owner/日期/规避。"
+    },
+    {
+      "item": "性能延期",
+      "owner": "需求+团队助理+性能承接",
+      "minimumAction": "填实责任人、v0.5/专项日期与接受人；不得写性能通过。"
+    },
+    {
+      "item": "169/37/D-R/D-E差集",
+      "owner": "需求+UI+团队助理",
+      "minimumAction": "对齐43 D-R、49历史D-E当前差集及H2/H3/K12/D7/K13/F3/F-02等P3，逐项有未验证子句、风险、规避、owner、版本和接受人。"
+    }
+  ],
+  "reports": [
+    "实机验证报告.md",
+    "缺陷清单.md",
+    "断言覆盖表.md",
+    "累计收口表.md",
+    "M1-M3-37项收口表.md",
+    "I5-C8关闭证据.md",
+    "最终结论.json",
+    "SHA256SUMS"
+  ],
+  "evidenceDir": "evidence-final"
+}

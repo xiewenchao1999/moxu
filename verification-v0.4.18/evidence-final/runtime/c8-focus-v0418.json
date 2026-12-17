@@ -1,0 +1,1419 @@
+{
+  "schema": "moxu-v0418-c8-focus-real/v1",
+  "startedAt": "2026-12-17T09:13:36.037Z",
+  "cases": [
+    {
+      "tab": "plan",
+      "wid": "31457284",
+      "before": {
+        "tab": "plan",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "plan",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "tab": "bible",
+      "wid": "31457284",
+      "before": {
+        "tab": "bible",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "bible",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "tab": "threads",
+      "wid": "31457284",
+      "before": {
+        "tab": "threads",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "threads",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "tab": "project",
+      "wid": "31457284",
+      "before": {
+        "tab": "project",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "project",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0418-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    }
+  ],
+  "failures": [
+    "plan/380: {\"density\":\"standard\",\"var\":\"44px\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"same\":true,\"overflow\":{\"root\":0,\"main\":0}}",
+    "plan/430: {\"w\":430,\"density\":\"standard\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true}}",
+    "plan/431: {\"w\":431,\"density\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"dense\":{\"id\":\"dense\",\"disabled\":false,\"aria\":null,\"pressed\":\"true\",\"rect\":{\"width\":42,\"height\":30,\"top\":243.3125,\"bottom\":273.3125}}}",
+    "plan/700return: {\"w\":700,\"density\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"same\":true}",
+    "bible/380: {\"density\":\"standard\",\"var\":\"44px\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"same\":true,\"overflow\":{\"root\":0,\"main\":0}}",
+    "bible/430: {\"w\":430,\"density\":\"standard\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true}}",
+    "bible/431: {\"w\":431,\"density\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"dense\":{\"id\":\"dense\",\"disabled\":false,\"aria\":null,\"pressed\":\"true\",\"rect\":{\"width\":42,\"height\":30,\"top\":238.8125,\"bottom\":268.8125}}}",
+    "bible/700return: {\"w\":700,\"density\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"same\":true}",
+    "threads/380: {\"density\":\"standard\",\"var\":\"44px\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"same\":true,\"overflow\":{\"root\":0,\"main\":0}}",
+    "threads/430: {\"w\":430,\"density\":\"standard\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true}}",
+    "threads/431: {\"w\":431,\"density\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"dense\":{\"id\":\"dense\",\"disabled\":false,\"aria\":null,\"pressed\":\"true\",\"rect\":{\"width\":42,\"height\":30,\"top\":238.8125,\"bottom\":268.8125}}}",
+    "threads/700return: {\"w\":700,\"density\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"same\":true}",
+    "project/380: {\"density\":\"standard\",\"var\":\"44px\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"same\":true,\"overflow\":{\"root\":0,\"main\":0}}",
+    "project/430: {\"w\":430,\"density\":\"standard\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true}}",
+    "project/431: {\"w\":431,\"density\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"dense\":{\"id\":\"dense\",\"disabled\":false,\"aria\":null,\"pressed\":\"true\",\"rect\":{\"width\":42,\"height\":30,\"top\":238.8125,\"bottom\":268.8125}}}",
+    "project/700return: {\"w\":700,\"density\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0418-vault - Obsidian 1.15\",\"connected\":true},\"same\":true}"
+  ],
+  "invalid": [],
+  "passed": false,
+  "finishedAt": "2026-12-17T09:13:59.237Z"
+}
