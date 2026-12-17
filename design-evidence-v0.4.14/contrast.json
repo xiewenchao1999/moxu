@@ -1,0 +1,74 @@
+[
+  {
+    "theme": "light",
+    "box": {
+      "color": "rgb(181, 51, 47)",
+      "ratioOnErrorTint": 5.348,
+      "fontSize": "12px",
+      "fontWeight": "400"
+    },
+    "strong": {
+      "color": "rgb(181, 51, 47)",
+      "ratioOnErrorTint": 5.348,
+      "fontSize": "12px",
+      "fontWeight": "700"
+    },
+    "normal": {
+      "color": "rgb(46, 51, 56)",
+      "ratioOnErrorTint": 11.3,
+      "fontSize": "12px",
+      "fontWeight": "400"
+    },
+    "rollback": {
+      "color": "rgb(146, 92, 18)",
+      "ratioOnErrorTint": 4.947,
+      "fontSize": "12px",
+      "fontWeight": "700"
+    },
+    "cancelFocus": {
+      "outline": "rgb(16, 16, 16) auto 1px",
+      "outlineOffset": "0px",
+      "visible": true
+    },
+    "error": {
+      "background": "color(srgb 0.976784 0.936 0.934745)",
+      "border": "0px none rgb(181, 51, 47)"
+    }
+  },
+  {
+    "theme": "dark",
+    "box": {
+      "color": "rgb(240, 138, 132)",
+      "ratioOnErrorTint": 5.784,
+      "fontSize": "12px",
+      "fontWeight": "400"
+    },
+    "strong": {
+      "color": "rgb(240, 138, 132)",
+      "ratioOnErrorTint": 5.784,
+      "fontSize": "12px",
+      "fontWeight": "700"
+    },
+    "normal": {
+      "color": "rgb(220, 221, 222)",
+      "ratioOnErrorTint": 10.296,
+      "fontSize": "12px",
+      "fontWeight": "400"
+    },
+    "rollback": {
+      "color": "rgb(224, 179, 106)",
+      "ratioOnErrorTint": 7.219,
+      "fontSize": "12px",
+      "fontWeight": "700"
+    },
+    "cancelFocus": {
+      "outline": "rgb(16, 16, 16) auto 1px",
+      "outlineOffset": "0px",
+      "visible": true
+    },
+    "error": {
+      "background": "color(srgb 0.190745 0.165961 0.174902)",
+      "border": "0px none rgb(240, 138, 132)"
+    }
+  }
+]
