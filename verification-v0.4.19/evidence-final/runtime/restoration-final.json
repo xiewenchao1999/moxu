@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-17T10:41:10.215Z",
+  "baselineExampleVault": "/tmp/moxu-v0419-final/example-vault",
+  "currentVault": "/tmp/moxu-v0419-vault",
+  "originalCount": 22,
+  "currentCount": 22,
+  "changed": [],
+  "added": [],
+  "missing": [],
+  "matchesOriginalExampleVault": true,
+  "note": "最终密度选择矩阵后再次从磁盘逐文件比较；.obsidian/data.json 的既有偏好值变化不计入 MD 差异。"
+}

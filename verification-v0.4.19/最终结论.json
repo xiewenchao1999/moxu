@@ -1,0 +1,280 @@
+{
+  "schema": "moxu-v0419-final-archive-verdict/v1",
+  "generatedAt": "2026-12-17T10:50:17.158Z",
+  "version": "0.4.19",
+  "candidate": {
+    "branch": "v0.4.19-fix",
+    "head": "cbc9e9b368397247096a2ad315a1ef2c284d77e49af79bf37298f63ad912f891",
+    "tree": "0fff3293d8039628254a618087997c76ceff13c44ff52908b24fbe8f9bf36803",
+    "baselineV0418": "13d8407cdc6419d881b667058c3023bdf41369fe6b8b79c9486773f166c966f3",
+    "obsidian": "1.15.1",
+    "mainJsSha256": "288ced3dc5b44f598c6300025f7a0c48f9549fd7601c70313577664e9acead94",
+    "stylesSha256": "db08a2a10a0d4c454d6f40aa532fd9e703713a94f5c65c42f75e5c936eb08c24",
+    "manifestSha256": "36f0fb9fefaed50cf8ee808f85fde98f930e6ea557dd156ee8801d2e4bb377bd"
+  },
+  "P0": 0,
+  "P1": 0,
+  "P2": 1,
+  "openP2": [
+    "V0419-C8-DENSITY-SELECTION-FOCUS-BODY"
+  ],
+  "P2Scope": "新确认1个C8密度选择后焦点持续落BODY的P2；动态430迁焦、I5等待期与C8伏笔摘要的指定子项通过。历史P3、环境覆盖、43 D-R和性能延期不混入本计数。",
+  "C8_CLOSED": false,
+  "C8_DYNAMIC_430_CLOSED": true,
+  "I5_SPECIFIED_SCOPE_CLOSED": true,
+  "archiveSatisfied": false,
+  "finalDesignAcceptance": false,
+  "C8_DYNAMIC_430": {
+    "status": "CLOSED_SUBITEM_REAL_OBSIDIAN_24_COMBINATIONS; C8_ITEM_OPEN_DUE_TO_SELECTION_FOCUS_P2",
+    "closed": true,
+    "wholeC8Closed": false,
+    "dynamic430Closed": true,
+    "details": [
+      "四页×明暗×focus/enter 16组完整重跑 + pointer-focus 8组，共24组；document.hasFocus=true且before dense持焦",
+      "700→380→430→431→700：380/430 standard/44px并迁standard；431/700 dense/32px、解禁，焦点仍有效且不落BODY",
+      "focus-only同一page保持；Enter激活会按既有设计render，DOM基线在激活后重置，不冒充全程未重绘",
+      "四页实际行高32/44/44/56/32px、控件可见可点、root/main overflow=0、MD零差异；回宽后焦点留standard属于不抢回dense的预期",
+      "C8整项不关闭：主动选择密度触发既有render后另有稳定BODY反例，见DENSITY_SELECTION_FOCUS"
+    ],
+    "evidence": [
+      "runtime/c8-focus-matrix-v0419.json",
+      "runtime/c8-focus-independent-validation.json",
+      "runtime/c8-pointer-focus-v0419.json",
+      "runtime/c8-supplemental-geometry-summary.json",
+      "logs/c8-focus-matrix-v0419-full-rerun.log",
+      "runtime/c8-focus-matrix-marker-before-enter-invalid.json"
+    ]
+  },
+  "DENSITY_SELECTION_FOCUS": {
+    "defectId": "V0419-C8-DENSITY-SELECTION-FOCUS-BODY",
+    "status": "OPEN_CONFIRMED_P2",
+    "severity": "P2",
+    "cases": 32,
+    "bodyCases": 32,
+    "nativeCrossChecks": 2,
+    "matrix": "四页×明暗×700/380×鼠标/Enter；700 dense→standard，380 standard→comfy",
+    "actual": "选择后0/30/120/800ms均为BODY/HTML；document.hasFocus=true；密度与renderedDensity正确",
+    "expected": "render后焦点恢复到对应密度按钮或等价有效控件，连续Tab/Shift+Tab不丢失当前位置",
+    "recovery": "一次Tab可到筛选SELECT，不是键盘陷阱，但当前密度控件位置丢失",
+    "dataSafety": "MD零差异、无新增data.json键；既有viewPrefs.listDensity值按选择改变并已恢复standard",
+    "origin": "v0.4.18同一renderDensityControl点击/Enter处理已存在；v0.4.19仅改跨430禁用顺序，不是该render后失焦的引入点",
+    "minimumFix": "保存目标档位/控件身份并在render后恢复对应按钮焦点，或改为局部更新不重建工具栏；补鼠标/Enter回归",
+    "evidence": [
+      "runtime/c8-density-selection-focus.json",
+      "runtime/c8-density-selection-native-probe.json",
+      "logs/c8-density-selection-focus.log",
+      "logs/c8-density-selection-native.log",
+      "screenshots/c8-density-selection-body-plan700-native.png"
+    ]
+  },
+  "I5": {
+    "status": "CLOSED_SPECIFIED_REAL_MATRIX",
+    "closed": true,
+    "scenarios": 48,
+    "details": [
+      "9/20/50×960×540/380×800×明暗×鼠标/Enter×首次/重试，等待期均取消，无BODY",
+      "早期探针约21ms完成focusout→focusin取消，无BODY采样；持续失败保留Modal/9行/错误/按钮并回取消；成功/重试成功回多选",
+      "普通Tab/Shift+Tab六组及隐藏错误区通过"
+    ],
+    "limits": "旧682×512/1364×962组合、六主题、读屏、完整焦点环/对比度仍未全部覆盖。"
+  },
+  "C8_SUMMARY": {
+    "status": "CLOSED_REAL_OBSIDIAN",
+    "closed": true,
+    "dense": "18.140625px / 1 line / clamp1",
+    "standardComfy": "36.28125px / 2 lines / clamp2",
+    "meta": "thread-card-meta/chain等继续隐藏",
+    "evidence": "runtime/c8-long-summary-real.json"
+  },
+  "C10": {
+    "status": "SPECIFIED_CLOSE_CHAIN_PASS_EXISTING_P3_FOCUS_RETURN",
+    "details": [
+      "成功/失败重试/取消/Esc/遮罩/双击/慢写入的Modal关闭链通过；干净X三场景通过"
+    ],
+    "limits": [
+      "Notice遮挡X为P3",
+      "命令入口成功/重试成功关闭后activeElement=BODY且无trigger，归入已登记P3-C10-FOCUS-RETURN；真实trigger入口回焦未覆盖",
+      "原始c10-real另含Notice遮挡导致第二层X/放弃流程失败，清Notice后干净X通过"
+    ],
+    "evidence": [
+      "runtime/c10-real.json",
+      "runtime/c10-x-clean.json"
+    ]
+  },
+  "C6": {
+    "status": "SPECIFIED_CLOSED_REQ_R_SIGNED_V0419_THIRD_REAL",
+    "thirdBeforeWrite": "PASS_MD_ZERO_DIFF_NO_NEW_DATA_KEYS",
+    "limit": "其他故障矩阵沿用v0.4.15限定R。"
+  },
+  "D04": {
+    "status": "SPECIFIED_CLOSED_V0419_REAL",
+    "T": 7,
+    "V": 1,
+    "L": 1,
+    "remaining": 0,
+    "coverage": "3/3 complete"
+  },
+  "D03C": {
+    "status": "SPECIFIED_CLOSED_LOCATION_R52_V0419_REAL",
+    "R": 52,
+    "domBefore": 50,
+    "domAfter": 52,
+    "unique": 52,
+    "shown": 100,
+    "fixturesDeleted": 51
+  },
+  "FR26To28": {
+    "status": "REAL_CHAIN_PASS",
+    "FR27": "人物state回执保存/当前状态，测试回执清理",
+    "FR28": "complete，3/3 paths，无pending/failed/incompleteBatches，提及3条",
+    "FR26": "历史真实检索与相关自动化承接",
+    "mdZeroDiff": true
+  },
+  "B2G3": {
+    "status": "TWO_REPRESENTATIVES_PASS",
+    "cases": [
+      "main mouse dark",
+      "sidebar Enter light"
+    ],
+    "focus": "0/30/120/800ms .cm-content",
+    "selectionScroll": "PRESERVED",
+    "limit": "完整G3/焦点环/隐藏叶/popout未覆盖"
+  },
+  "automation": {
+    "npmCi": "PASS",
+    "defaultParallel": "5/5 PASS; 83 files / 833 tests",
+    "serial": "PASS; 83/833",
+    "tsc": "PASS",
+    "build": "PASS_SHA_UNCHANGED",
+    "targeted": "5 files / 72 tests PASS（开发新增15/15）",
+    "patches": "BOTH_APPLY_WRITE_TREE_MATCH",
+    "bundle": "VERIFY_CLONE_HEAD_TREE_MATCH",
+    "devSha256": "8/8 PASS"
+  },
+  "assertion169": {
+    "total": 169,
+    "uniqueIds": 169,
+    "D_R43": 43,
+    "machineLedger": "runtime/assertion169-v0419.json",
+    "note": "43 D-R不是通过；49为历史D-E总数。"
+  },
+  "core37": {
+    "total": 37,
+    "counts": {
+      "CARRY_HISTORICAL_STATUS": 26,
+      "R_SIGNED_WITH_LIMITS": 10,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    }
+  },
+  "signedR": [
+    "L4",
+    "L6",
+    "L44",
+    "L47",
+    "L49",
+    "L53"
+  ],
+  "signedRScope": "沿用既有需求限定R，并由本轮全量/定点与真实主链证据承接；不是所有故障矩阵、实体和入口全部通过。",
+  "windowMatrix": {
+    "osRows": 44,
+    "widthRows": 40,
+    "mainWidths": [
+      336,
+      656,
+      1056,
+      1556
+    ],
+    "mainOverflow": 0,
+    "sidebarObservation": "169px侧栏组合write页1px横溢保留P3",
+    "environmentNotes": [
+      "手动半屏/1/4屏只证明OS窗口四态，不等于OS Snap吸附通过",
+      "F11按键尝试后fullscreenElement=false，不签Fullscreen API通过",
+      "2560x1440在当前X11模式不可用，未取得该分辨率证据",
+      "280–315主面板与六主题全页未覆盖"
+    ],
+    "uncovered": [
+      "OS Snap",
+      "F11 Fullscreen API",
+      "2560x1440",
+      "280–315 main panel",
+      "six-theme full-page",
+      "完整侧栏/五页/Modal/写作/popout笛卡尔",
+      "读屏",
+      "逐帧闪烁"
+    ]
+  },
+  "performance": {
+    "L56Functional": "R_WITH_LIMITS",
+    "certified": false,
+    "deferred": true,
+    "target": "v0.5或性能专项",
+    "ownerDateAcceptance": "NOT_UPDATED"
+  },
+  "restoration": {
+    "mdCount": 22,
+    "matchesOriginalExampleVault": true,
+    "changed": [],
+    "added": [],
+    "missing": [],
+    "chapter10OrderRestored": "40",
+    "evidence": "runtime/restoration-final.json"
+  },
+  "testSignoff": "NOT_SIGNED_OPEN_P2",
+  "uiDesign": {
+    "status": "NEW_P2_UI_REVIEW_REQUIRED; PRIOR_CONDITIONAL_PASS_NOT_FINAL",
+    "source": "设计验收-v0.4.19.md",
+    "quote": "设计修复与指定代表验收通过，可进入最终归档核查；测试签署和G7书面接受完成后，UI同意转为通过并同意归档。",
+    "note": "该文件只覆盖动态430迁焦，未覆盖本轮新增的主动选择密度后render失焦；需UI对新P2复核并重新出具结论，不能当作最终设计验收。"
+  },
+  "g7ArchiveAcceptance": {
+    "present": false,
+    "ownerPlanDatesAcceptorsUpdated": false
+  },
+  "archiveAllowed": false,
+  "archiveGate": "ONE_OPEN_CONFIRMED_P2_PLUS_G7_AND_FINAL_UI_ARCHIVE_ACCEPTANCE_REMAIN",
+  "designAcceptanceReady": false,
+  "verdict": "NOT_ARCHIVABLE_ONE_OPEN_C8_DENSITY_SELECTION_FOCUS_P2",
+  "remainingHardItems": [
+    {
+      "item": "V0419-C8-DENSITY-SELECTION-FOCUS-BODY",
+      "owner": "插件开发；测试复验；UI复核；需求确认级别",
+      "minimumAction": "修复密度选择render后的焦点恢复或局部更新，四页×明暗×700/380×鼠标/Enter及连续Tab/Shift+Tab复验；随后重跑全量833测试、build和C8/I5定点。"
+    },
+    {
+      "item": "G7书面接受表/169-37-DR-DE差集",
+      "owner": "需求+UI+团队助理",
+      "minimumAction": "逐项写明未验证子句、风险、规避、级别、owner、计划版本/日期和接受人；保留43项D-R及49项历史D-E当前差集，不得改成通过。"
+    },
+    {
+      "item": "UI正式归档签字",
+      "owner": "UI设计师",
+      "minimumAction": "在P2关闭、测试签署与G7完成后，把有条件通过转为通过带P3/环境/性能/D-R残留并同意归档。"
+    },
+    {
+      "item": "环境矩阵",
+      "owner": "测试+UI+团队助理",
+      "minimumAction": "Snap/F11/2560×1440/280–315/六主题/完整笛卡尔/读屏/旧I5视口/焦点环逐项补测或书面接受。"
+    },
+    {
+      "item": "性能延期",
+      "owner": "需求+团队助理+性能承接",
+      "minimumAction": "填实责任人、v0.5/专项日期与接受人；不得写性能通过。"
+    },
+    {
+      "item": "P3与覆盖限制",
+      "owner": "对应开发/UI/需求",
+      "minimumAction": "H2/H3、K7/K12、D7/K13、F3/F-02、A4/C9、C10命令路径BODY/真实trigger回焦/Notice、侧栏1px等逐项保留去向。"
+    }
+  ],
+  "reports": [
+    "实机验证报告.md",
+    "缺陷清单.md",
+    "断言覆盖表.md",
+    "累计收口表.md",
+    "M1-M3-37项收口表.md",
+    "C8迁焦关闭证据.md",
+    "最终结论.json",
+    "SHA256SUMS"
+  ],
+  "evidenceDir": "evidence-final"
+}

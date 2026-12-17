@@ -1,0 +1,27 @@
+{
+  "enabled": {
+    "enabled": true,
+    "commands": 44
+  },
+  "installed": {
+    "version": "0.4.19",
+    "dir": ".obsidian/plugins/moxu-writing",
+    "main": "288ced3dc5b44f598c6300025f7a0c48f9549fd7601c70313577664e9acead94",
+    "styles": "db08a2a10a0d4c454d6f40aa532fd9e703713a94f5c65c42f75e5c936eb08c24",
+    "manifest": "36f0fb9fefaed50cf8ee808f85fde98f930e6ea557dd156ee8801d2e4bb377bd",
+    "vault": "moxu-v0419-vault",
+    "path": "/tmp/moxu-v0419-vault",
+    "files": 22
+  },
+  "state": {
+    "enabled": true,
+    "view": {
+      "tab": "plan",
+      "width": 380,
+      "height": 722,
+      "project": "雾港",
+      "chapters": 3
+    },
+    "leaves": 2
+  }
+}

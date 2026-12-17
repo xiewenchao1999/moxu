@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T10:44:30.790Z",
+  "source": "runtime/c8-focus-matrix-v0419.json",
+  "method": "测试脚本之外的独立Node逐条重算；不修改原始样本",
+  "cases": 16,
+  "uniqueLabels": 16,
+  "sequenceSamples": 80,
+  "sourcePassed": true,
+  "sourceFailures": 0,
+  "sourceInvalid": 0,
+  "independentErrors": [],
+  "passed": true,
+  "labels": [
+    "obsidian/plan/focus",
+    "obsidian/plan/enter",
+    "obsidian/bible/focus",
+    "obsidian/bible/enter",
+    "obsidian/threads/focus",
+    "obsidian/threads/enter",
+    "obsidian/project/focus",
+    "obsidian/project/enter",
+    "moonstone/plan/focus",
+    "moonstone/plan/enter",
+    "moonstone/bible/focus",
+    "moonstone/bible/enter",
+    "moonstone/threads/focus",
+    "moonstone/threads/enter",
+    "moonstone/project/focus",
+    "moonstone/project/enter"
+  ]
+}

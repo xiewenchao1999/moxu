@@ -1,0 +1,237 @@
+{
+  "startedAt": "2026-12-17T10:42:37.922Z",
+  "cases": [
+    {
+      "label": "plan/700/native-xdotool-mouse",
+      "tab": "plan",
+      "theme": "obsidian",
+      "target": 700,
+      "from": "dense",
+      "to": "standard",
+      "actualWidth": 700,
+      "input": {
+        "X": 566,
+        "Y": 214,
+        "topChrome": 0,
+        "rect": {
+          "left": 544.59375,
+          "top": 199,
+          "width": 42,
+          "height": 30,
+          "disabled": false
+        },
+        "screen": {
+          "x": 0,
+          "y": 0,
+          "outerW": 682,
+          "outerH": 512,
+          "innerW": 744,
+          "innerH": 512
+        }
+      },
+      "samples": [
+        {
+          "phase": "after-native-click-0ms",
+          "hasFocus": true,
+          "width": 700,
+          "density": "standard",
+          "renderedDensity": "standard",
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "outerW": 682,
+            "outerH": 512,
+            "innerW": 744,
+            "innerH": 512
+          },
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "connected": true
+          }
+        },
+        {
+          "phase": "after-30ms",
+          "hasFocus": true,
+          "width": 700,
+          "density": "standard",
+          "renderedDensity": "standard",
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "outerW": 682,
+            "outerH": 512,
+            "innerW": 744,
+            "innerH": 512
+          },
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "connected": true
+          }
+        },
+        {
+          "phase": "after-120ms",
+          "hasFocus": true,
+          "width": 700,
+          "density": "standard",
+          "renderedDensity": "standard",
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "outerW": 682,
+            "outerH": 512,
+            "innerW": 744,
+            "innerH": 512
+          },
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "connected": true
+          }
+        },
+        {
+          "phase": "after-800ms",
+          "hasFocus": true,
+          "width": 700,
+          "density": "standard",
+          "renderedDensity": "standard",
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "outerW": 682,
+            "outerH": 512,
+            "innerW": 744,
+            "innerH": 512
+          },
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "connected": true
+          }
+        }
+      ]
+    },
+    {
+      "label": "threads/700/native-xdotool-enter",
+      "tab": "threads",
+      "theme": "moonstone",
+      "target": 700,
+      "from": "standard",
+      "to": "dense",
+      "actualWidth": 700,
+      "before": {
+        "phase": "before-native-enter",
+        "hasFocus": true,
+        "width": 700,
+        "density": "standard",
+        "renderedDensity": "standard",
+        "screen": {
+          "x": 0,
+          "y": 0,
+          "outerW": 682,
+          "outerH": 512,
+          "innerW": 744,
+          "innerH": 512
+        },
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        }
+      },
+      "samples": [
+        {
+          "phase": "after-native-enter-0ms",
+          "hasFocus": true,
+          "width": 700,
+          "density": "dense",
+          "renderedDensity": "dense",
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "outerW": 682,
+            "outerH": 512,
+            "innerW": 744,
+            "innerH": 512
+          },
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "connected": true
+          }
+        },
+        {
+          "phase": "after-30ms",
+          "hasFocus": true,
+          "width": 700,
+          "density": "dense",
+          "renderedDensity": "dense",
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "outerW": 682,
+            "outerH": 512,
+            "innerW": 744,
+            "innerH": 512
+          },
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "connected": true
+          }
+        },
+        {
+          "phase": "after-120ms",
+          "hasFocus": true,
+          "width": 700,
+          "density": "dense",
+          "renderedDensity": "dense",
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "outerW": 682,
+            "outerH": 512,
+            "innerW": 744,
+            "innerH": 512
+          },
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "connected": true
+          }
+        },
+        {
+          "phase": "after-800ms",
+          "hasFocus": true,
+          "width": 700,
+          "density": "dense",
+          "renderedDensity": "dense",
+          "screen": {
+            "x": 0,
+            "y": 0,
+            "outerW": 682,
+            "outerH": 512,
+            "innerW": 744,
+            "innerH": 512
+          },
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "connected": true
+          }
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-17T10:42:59.216Z"
+}

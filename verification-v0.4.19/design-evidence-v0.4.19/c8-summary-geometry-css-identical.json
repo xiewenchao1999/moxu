@@ -1,0 +1,3557 @@
+{
+  "results": [
+    {
+      "key": "plan-dense-700",
+      "tab": "plan",
+      "density": "dense",
+      "width": 700,
+      "pageDensity": "dense",
+      "varHeight": "32px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 76,
+        "w": 676,
+        "top": 119,
+        "bottom": 195,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [
+        {
+          "selector": ".moxu-plan-item",
+          "h": 32,
+          "w": 674,
+          "top": 386.3,
+          "bottom": 418.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-plan-item",
+          "h": 32,
+          "w": 674,
+          "top": 418.3,
+          "bottom": 450.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        }
+      ],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "bible-dense-700",
+      "tab": "bible",
+      "density": "dense",
+      "width": 700,
+      "pageDensity": "dense",
+      "varHeight": "32px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 676,
+        "top": 119,
+        "bottom": 155,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-list-dense-700",
+      "tab": "thread-list",
+      "density": "dense",
+      "width": 700,
+      "pageDensity": "dense",
+      "varHeight": "32px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [
+        {
+          "selector": ".moxu-thread",
+          "h": 78.14,
+          "w": 674,
+          "top": 158,
+          "bottom": 236.2,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "lineHeight": "20.15px",
+          "textRectCount": 18,
+          "visibility": "visible"
+        }
+      ],
+      "threadSummary": [
+        {
+          "selector": ".moxu-thread-summary",
+          "h": 18.14,
+          "w": 439.55,
+          "top": 203,
+          "bottom": 221.2,
+          "display": "flow-root",
+          "lineClamp": "1",
+          "overflow": "hidden",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "18.15px",
+          "textRectCount": 13,
+          "visibility": "visible"
+        }
+      ],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-board-dense-700",
+      "tab": "thread-board",
+      "density": "dense",
+      "width": 700,
+      "pageDensity": "dense",
+      "varHeight": "32px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [
+        {
+          "selector": ".moxu-thread-card",
+          "h": 32,
+          "w": 222,
+          "top": 192.6,
+          "bottom": 224.6,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "lineHeight": "20.15px",
+          "textRectCount": 2,
+          "visibility": "visible"
+        }
+      ],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "changes-dense-700",
+      "tab": "changes",
+      "density": "dense",
+      "width": 700,
+      "pageDensity": "dense",
+      "varHeight": "32px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "project-dense-700",
+      "tab": "project",
+      "density": "dense",
+      "width": 700,
+      "pageDensity": "dense",
+      "varHeight": "32px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 676,
+        "top": 119,
+        "bottom": 155,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [
+        {
+          "selector": ".moxu-project-arc-row",
+          "h": 32,
+          "w": 650,
+          "top": 383.7,
+          "bottom": 415.7,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "3px",
+          "paddingBottom": "3px",
+          "lineHeight": "18.6px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "status": [
+        {
+          "selector": ".moxu-status-dist-row",
+          "h": 32,
+          "w": 650,
+          "top": 562.1,
+          "bottom": 594.1,
+          "display": "grid",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ],
+      "stats": [
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 32,
+          "w": 648,
+          "top": 631.2,
+          "bottom": 663.2,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 32,
+          "w": 648,
+          "top": 663.2,
+          "bottom": 695.2,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        }
+      ],
+      "template": [
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 650,
+          "top": 875.5,
+          "bottom": 927.8,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 650,
+          "top": 931.8,
+          "bottom": 984.1,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 650,
+          "top": 988.1,
+          "bottom": 1040.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "key": "plan-standard-700",
+      "tab": "plan",
+      "density": "standard",
+      "width": 700,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 76,
+        "w": 676,
+        "top": 119,
+        "bottom": 195,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 674,
+          "top": 386.3,
+          "bottom": 430.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 674,
+          "top": 430.3,
+          "bottom": 474.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        }
+      ],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "bible-standard-700",
+      "tab": "bible",
+      "density": "standard",
+      "width": 700,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 676,
+        "top": 119,
+        "bottom": 155,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-list-standard-700",
+      "tab": "thread-list",
+      "density": "standard",
+      "width": 700,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [
+        {
+          "selector": ".moxu-thread",
+          "h": 157.33,
+          "w": 674,
+          "top": 158,
+          "bottom": 315.4,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "10px",
+          "paddingBottom": "10px",
+          "lineHeight": "20.15px",
+          "textRectCount": 24,
+          "visibility": "visible"
+        }
+      ],
+      "threadSummary": [
+        {
+          "selector": ".moxu-thread-summary",
+          "h": 36.28,
+          "w": 439.55,
+          "top": 209,
+          "bottom": 245.3,
+          "display": "flow-root",
+          "lineClamp": "2",
+          "overflow": "hidden",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "18.15px",
+          "textRectCount": 14,
+          "visibility": "visible"
+        }
+      ],
+      "threadMeta": [],
+      "threadChain": [
+        {
+          "selector": ".moxu-thread-chain",
+          "h": 49.05,
+          "w": 650,
+          "top": 256.3,
+          "bottom": 305.4,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 7,
+          "visibility": "visible"
+        }
+      ],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-board-standard-700",
+      "tab": "thread-board",
+      "density": "standard",
+      "width": 700,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [
+        {
+          "selector": ".moxu-thread-card-meta",
+          "h": 16,
+          "w": 202,
+          "top": 217.6,
+          "bottom": 233.6,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "16px",
+          "textRectCount": 2,
+          "visibility": "visible"
+        }
+      ],
+      "threadChain": [],
+      "threadCard": [
+        {
+          "selector": ".moxu-thread-card",
+          "h": 44,
+          "w": 222,
+          "top": 192.6,
+          "bottom": 236.6,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "2px",
+          "paddingBottom": "2px",
+          "lineHeight": "20.15px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "changes-standard-700",
+      "tab": "changes",
+      "density": "standard",
+      "width": 700,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "project-standard-700",
+      "tab": "project",
+      "density": "standard",
+      "width": 700,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 676,
+        "top": 119,
+        "bottom": 155,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [
+        {
+          "selector": ".moxu-project-arc-row",
+          "h": 44,
+          "w": 650,
+          "top": 383.7,
+          "bottom": 427.7,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "3px",
+          "paddingBottom": "3px",
+          "lineHeight": "18.6px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "status": [
+        {
+          "selector": ".moxu-status-dist-row",
+          "h": 44,
+          "w": 650,
+          "top": 562.1,
+          "bottom": 606.1,
+          "display": "grid",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ],
+      "stats": [
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 648,
+          "top": 643.2,
+          "bottom": 687.2,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 648,
+          "top": 687.2,
+          "bottom": 731.2,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        }
+      ],
+      "template": [
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 650,
+          "top": 911.5,
+          "bottom": 963.8,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 650,
+          "top": 967.8,
+          "bottom": 1020.1,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 650,
+          "top": 1024.1,
+          "bottom": 1076.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "key": "plan-comfy-700",
+      "tab": "plan",
+      "density": "comfy",
+      "width": 700,
+      "pageDensity": "comfy",
+      "varHeight": "56px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 76,
+        "w": 676,
+        "top": 119,
+        "bottom": 195,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [
+        {
+          "selector": ".moxu-plan-item",
+          "h": 56,
+          "w": 674,
+          "top": 386.3,
+          "bottom": 442.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-plan-item",
+          "h": 56,
+          "w": 674,
+          "top": 442.3,
+          "bottom": 498.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        }
+      ],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "bible-comfy-700",
+      "tab": "bible",
+      "density": "comfy",
+      "width": 700,
+      "pageDensity": "comfy",
+      "varHeight": "56px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 676,
+        "top": 119,
+        "bottom": 155,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-list-comfy-700",
+      "tab": "thread-list",
+      "density": "comfy",
+      "width": 700,
+      "pageDensity": "comfy",
+      "varHeight": "56px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [
+        {
+          "selector": ".moxu-thread",
+          "h": 157.33,
+          "w": 674,
+          "top": 158,
+          "bottom": 315.4,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "10px",
+          "paddingBottom": "10px",
+          "lineHeight": "20.15px",
+          "textRectCount": 24,
+          "visibility": "visible"
+        }
+      ],
+      "threadSummary": [
+        {
+          "selector": ".moxu-thread-summary",
+          "h": 36.28,
+          "w": 439.55,
+          "top": 209,
+          "bottom": 245.3,
+          "display": "flow-root",
+          "lineClamp": "2",
+          "overflow": "hidden",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "18.15px",
+          "textRectCount": 14,
+          "visibility": "visible"
+        }
+      ],
+      "threadMeta": [],
+      "threadChain": [
+        {
+          "selector": ".moxu-thread-chain",
+          "h": 49.05,
+          "w": 650,
+          "top": 256.3,
+          "bottom": 305.4,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 7,
+          "visibility": "visible"
+        }
+      ],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-board-comfy-700",
+      "tab": "thread-board",
+      "density": "comfy",
+      "width": 700,
+      "pageDensity": "comfy",
+      "varHeight": "56px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [
+        {
+          "selector": ".moxu-thread-card-meta",
+          "h": 16,
+          "w": 202,
+          "top": 223.6,
+          "bottom": 239.6,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "16px",
+          "textRectCount": 2,
+          "visibility": "visible"
+        }
+      ],
+      "threadChain": [],
+      "threadCard": [
+        {
+          "selector": ".moxu-thread-card",
+          "h": 56,
+          "w": 222,
+          "top": 192.6,
+          "bottom": 248.6,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "8px",
+          "paddingBottom": "8px",
+          "lineHeight": "20.15px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "changes-comfy-700",
+      "tab": "changes",
+      "density": "comfy",
+      "width": 700,
+      "pageDensity": "comfy",
+      "varHeight": "56px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 676,
+        "top": 119,
+        "bottom": 157,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "project-comfy-700",
+      "tab": "project",
+      "density": "comfy",
+      "width": 700,
+      "pageDensity": "comfy",
+      "varHeight": "56px",
+      "root": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "main": {
+        "clientWidth": 700,
+        "scrollWidth": 700
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 676,
+        "top": 119,
+        "bottom": 155,
+        "clientWidth": 676,
+        "scrollWidth": 676
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [
+        {
+          "selector": ".moxu-project-arc-row",
+          "h": 56,
+          "w": 650,
+          "top": 383.7,
+          "bottom": 439.7,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "3px",
+          "paddingBottom": "3px",
+          "lineHeight": "18.6px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "status": [
+        {
+          "selector": ".moxu-status-dist-row",
+          "h": 56,
+          "w": 650,
+          "top": 562.1,
+          "bottom": 618.1,
+          "display": "grid",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ],
+      "stats": [
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 56,
+          "w": 648,
+          "top": 655.2,
+          "bottom": 711.2,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 56,
+          "w": 648,
+          "top": 711.2,
+          "bottom": 767.2,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        }
+      ],
+      "template": [
+        {
+          "selector": ".moxu-template-row",
+          "h": 56,
+          "w": 650,
+          "top": 947.5,
+          "bottom": 1003.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 56,
+          "w": 650,
+          "top": 1007.5,
+          "bottom": 1063.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 56,
+          "w": 650,
+          "top": 1067.5,
+          "bottom": 1123.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "key": "plan-standard-380",
+      "tab": "plan",
+      "density": "standard",
+      "width": 380,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "main": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "toolbar": {
+        "h": 114,
+        "w": 356,
+        "top": 126,
+        "bottom": 240,
+        "clientWidth": 356,
+        "scrollWidth": 356
+      },
+      "plan": [
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 354,
+          "top": 451.5,
+          "bottom": 495.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 354,
+          "top": 495.5,
+          "bottom": 539.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        }
+      ],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "bible-standard-380",
+      "tab": "bible",
+      "density": "standard",
+      "width": 380,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "main": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "toolbar": {
+        "h": 67.5,
+        "w": 356,
+        "top": 126,
+        "bottom": 193.5,
+        "clientWidth": 356,
+        "scrollWidth": 356
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-list-standard-380",
+      "tab": "thread-list",
+      "density": "standard",
+      "width": 380,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "main": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "toolbar": {
+        "h": 103.5,
+        "w": 356,
+        "top": 126,
+        "bottom": 229.5,
+        "clientWidth": 356,
+        "scrollWidth": 356
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [
+        {
+          "selector": ".moxu-thread",
+          "h": 157.33,
+          "w": 354,
+          "top": 230.5,
+          "bottom": 387.9,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "10px",
+          "paddingBottom": "10px",
+          "lineHeight": "20.15px",
+          "textRectCount": 27,
+          "visibility": "visible"
+        }
+      ],
+      "threadSummary": [
+        {
+          "selector": ".moxu-thread-summary",
+          "h": 36.28,
+          "w": 330,
+          "top": 281.5,
+          "bottom": 317.8,
+          "display": "flow-root",
+          "lineClamp": "2",
+          "overflow": "hidden",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "18.15px",
+          "textRectCount": 17,
+          "visibility": "visible"
+        }
+      ],
+      "threadMeta": [],
+      "threadChain": [
+        {
+          "selector": ".moxu-thread-chain",
+          "h": 49.05,
+          "w": 330,
+          "top": 328.8,
+          "bottom": 377.9,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 7,
+          "visibility": "visible"
+        }
+      ],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-board-standard-380",
+      "tab": "thread-board",
+      "density": "standard",
+      "width": 380,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "main": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "toolbar": {
+        "h": 103.5,
+        "w": 356,
+        "top": 126,
+        "bottom": 229.5,
+        "clientWidth": 356,
+        "scrollWidth": 356
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [
+        {
+          "selector": ".moxu-thread-card-meta",
+          "h": 16,
+          "w": 202,
+          "top": 290.1,
+          "bottom": 306.1,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "16px",
+          "textRectCount": 2,
+          "visibility": "visible"
+        }
+      ],
+      "threadChain": [],
+      "threadCard": [
+        {
+          "selector": ".moxu-thread-card",
+          "h": 44,
+          "w": 222,
+          "top": 265.1,
+          "bottom": 309.1,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "2px",
+          "paddingBottom": "2px",
+          "lineHeight": "20.15px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "changes-standard-380",
+      "tab": "changes",
+      "density": "standard",
+      "width": 380,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "main": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "toolbar": {
+        "h": 69.5,
+        "w": 356,
+        "top": 126,
+        "bottom": 195.5,
+        "clientWidth": 356,
+        "scrollWidth": 356
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "project-standard-380",
+      "tab": "project",
+      "density": "standard",
+      "width": 380,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "main": {
+        "clientWidth": 380,
+        "scrollWidth": 380
+      },
+      "toolbar": {
+        "h": 67.5,
+        "w": 356,
+        "top": 126,
+        "bottom": 193.5,
+        "clientWidth": 356,
+        "scrollWidth": 356
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [
+        {
+          "selector": ".moxu-project-arc-row",
+          "h": 44,
+          "w": 330,
+          "top": 445.3,
+          "bottom": 489.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "3px",
+          "paddingBottom": "3px",
+          "lineHeight": "18.6px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "status": [
+        {
+          "selector": ".moxu-status-dist-row",
+          "h": 44,
+          "w": 330,
+          "top": 653.7,
+          "bottom": 697.7,
+          "display": "grid",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ],
+      "stats": [
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 328,
+          "top": 734.7,
+          "bottom": 778.7,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 328,
+          "top": 778.7,
+          "bottom": 822.7,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        }
+      ],
+      "template": [
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 330,
+          "top": 698.9,
+          "bottom": 751.1,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 330,
+          "top": 755.1,
+          "bottom": 807.4,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 330,
+          "top": 811.4,
+          "bottom": 863.7,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "key": "plan-standard-430",
+      "tab": "plan",
+      "density": "standard",
+      "width": 430,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "main": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "toolbar": {
+        "h": 76,
+        "w": 406,
+        "top": 126,
+        "bottom": 202,
+        "clientWidth": 406,
+        "scrollWidth": 406
+      },
+      "plan": [
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 404,
+          "top": 413.5,
+          "bottom": 457.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 404,
+          "top": 457.5,
+          "bottom": 501.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        }
+      ],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "bible-standard-430",
+      "tab": "bible",
+      "density": "standard",
+      "width": 430,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "main": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "toolbar": {
+        "h": 67.5,
+        "w": 406,
+        "top": 126,
+        "bottom": 193.5,
+        "clientWidth": 406,
+        "scrollWidth": 406
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-list-standard-430",
+      "tab": "thread-list",
+      "density": "standard",
+      "width": 430,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "main": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "toolbar": {
+        "h": 103.5,
+        "w": 406,
+        "top": 126,
+        "bottom": 229.5,
+        "clientWidth": 406,
+        "scrollWidth": 406
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [
+        {
+          "selector": ".moxu-thread",
+          "h": 157.33,
+          "w": 404,
+          "top": 230.5,
+          "bottom": 387.9,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "10px",
+          "paddingBottom": "10px",
+          "lineHeight": "20.15px",
+          "textRectCount": 26,
+          "visibility": "visible"
+        }
+      ],
+      "threadSummary": [
+        {
+          "selector": ".moxu-thread-summary",
+          "h": 36.28,
+          "w": 380,
+          "top": 281.5,
+          "bottom": 317.8,
+          "display": "flow-root",
+          "lineClamp": "2",
+          "overflow": "hidden",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "18.15px",
+          "textRectCount": 16,
+          "visibility": "visible"
+        }
+      ],
+      "threadMeta": [],
+      "threadChain": [
+        {
+          "selector": ".moxu-thread-chain",
+          "h": 49.05,
+          "w": 380,
+          "top": 328.8,
+          "bottom": 377.9,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 7,
+          "visibility": "visible"
+        }
+      ],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-board-standard-430",
+      "tab": "thread-board",
+      "density": "standard",
+      "width": 430,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "main": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "toolbar": {
+        "h": 103.5,
+        "w": 406,
+        "top": 126,
+        "bottom": 229.5,
+        "clientWidth": 406,
+        "scrollWidth": 406
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [
+        {
+          "selector": ".moxu-thread-card-meta",
+          "h": 16,
+          "w": 202,
+          "top": 290.1,
+          "bottom": 306.1,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "16px",
+          "textRectCount": 2,
+          "visibility": "visible"
+        }
+      ],
+      "threadChain": [],
+      "threadCard": [
+        {
+          "selector": ".moxu-thread-card",
+          "h": 44,
+          "w": 222,
+          "top": 265.1,
+          "bottom": 309.1,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "2px",
+          "paddingBottom": "2px",
+          "lineHeight": "20.15px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "changes-standard-430",
+      "tab": "changes",
+      "density": "standard",
+      "width": 430,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "main": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "toolbar": {
+        "h": 69.5,
+        "w": 406,
+        "top": 126,
+        "bottom": 195.5,
+        "clientWidth": 406,
+        "scrollWidth": 406
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "project-standard-430",
+      "tab": "project",
+      "density": "standard",
+      "width": 430,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "main": {
+        "clientWidth": 430,
+        "scrollWidth": 430
+      },
+      "toolbar": {
+        "h": 67.5,
+        "w": 406,
+        "top": 126,
+        "bottom": 193.5,
+        "clientWidth": 406,
+        "scrollWidth": 406
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [
+        {
+          "selector": ".moxu-project-arc-row",
+          "h": 44,
+          "w": 380,
+          "top": 445.3,
+          "bottom": 489.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "3px",
+          "paddingBottom": "3px",
+          "lineHeight": "18.6px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "status": [
+        {
+          "selector": ".moxu-status-dist-row",
+          "h": 44,
+          "w": 380,
+          "top": 653.7,
+          "bottom": 697.7,
+          "display": "grid",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ],
+      "stats": [
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 378,
+          "top": 734.7,
+          "bottom": 778.7,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 378,
+          "top": 778.7,
+          "bottom": 822.7,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        }
+      ],
+      "template": [
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 380,
+          "top": 678.7,
+          "bottom": 731,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 380,
+          "top": 735,
+          "bottom": 787.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 380,
+          "top": 791.3,
+          "bottom": 843.6,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "key": "plan-standard-431",
+      "tab": "plan",
+      "density": "standard",
+      "width": 431,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "main": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "toolbar": {
+        "h": 76,
+        "w": 407,
+        "top": 126,
+        "bottom": 202,
+        "clientWidth": 407,
+        "scrollWidth": 407
+      },
+      "plan": [
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 405,
+          "top": 413.5,
+          "bottom": 457.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 405,
+          "top": 457.5,
+          "bottom": 501.5,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        }
+      ],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "bible-standard-431",
+      "tab": "bible",
+      "density": "standard",
+      "width": 431,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "main": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "toolbar": {
+        "h": 67.5,
+        "w": 407,
+        "top": 126,
+        "bottom": 193.5,
+        "clientWidth": 407,
+        "scrollWidth": 407
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-list-standard-431",
+      "tab": "thread-list",
+      "density": "standard",
+      "width": 431,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "main": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "toolbar": {
+        "h": 103.5,
+        "w": 407,
+        "top": 126,
+        "bottom": 229.5,
+        "clientWidth": 407,
+        "scrollWidth": 407
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [
+        {
+          "selector": ".moxu-thread",
+          "h": 157.33,
+          "w": 405,
+          "top": 230.5,
+          "bottom": 387.9,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "10px",
+          "paddingBottom": "10px",
+          "lineHeight": "20.15px",
+          "textRectCount": 26,
+          "visibility": "visible"
+        }
+      ],
+      "threadSummary": [
+        {
+          "selector": ".moxu-thread-summary",
+          "h": 36.28,
+          "w": 381,
+          "top": 281.5,
+          "bottom": 317.8,
+          "display": "flow-root",
+          "lineClamp": "2",
+          "overflow": "hidden",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "18.15px",
+          "textRectCount": 16,
+          "visibility": "visible"
+        }
+      ],
+      "threadMeta": [],
+      "threadChain": [
+        {
+          "selector": ".moxu-thread-chain",
+          "h": 49.05,
+          "w": 381,
+          "top": 328.8,
+          "bottom": 377.9,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 7,
+          "visibility": "visible"
+        }
+      ],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-board-standard-431",
+      "tab": "thread-board",
+      "density": "standard",
+      "width": 431,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "main": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "toolbar": {
+        "h": 103.5,
+        "w": 407,
+        "top": 126,
+        "bottom": 229.5,
+        "clientWidth": 407,
+        "scrollWidth": 407
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [
+        {
+          "selector": ".moxu-thread-card-meta",
+          "h": 16,
+          "w": 202,
+          "top": 290.1,
+          "bottom": 306.1,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "16px",
+          "textRectCount": 2,
+          "visibility": "visible"
+        }
+      ],
+      "threadChain": [],
+      "threadCard": [
+        {
+          "selector": ".moxu-thread-card",
+          "h": 44,
+          "w": 222,
+          "top": 265.1,
+          "bottom": 309.1,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "2px",
+          "paddingBottom": "2px",
+          "lineHeight": "20.15px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "changes-standard-431",
+      "tab": "changes",
+      "density": "standard",
+      "width": 431,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "main": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "toolbar": {
+        "h": 69.5,
+        "w": 407,
+        "top": 126,
+        "bottom": 195.5,
+        "clientWidth": 407,
+        "scrollWidth": 407
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "project-standard-431",
+      "tab": "project",
+      "density": "standard",
+      "width": 431,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "main": {
+        "clientWidth": 431,
+        "scrollWidth": 431
+      },
+      "toolbar": {
+        "h": 67.5,
+        "w": 407,
+        "top": 126,
+        "bottom": 193.5,
+        "clientWidth": 407,
+        "scrollWidth": 407
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [
+        {
+          "selector": ".moxu-project-arc-row",
+          "h": 44,
+          "w": 381,
+          "top": 488.9,
+          "bottom": 532.9,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "3px",
+          "paddingBottom": "3px",
+          "lineHeight": "18.6px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "status": [
+        {
+          "selector": ".moxu-status-dist-row",
+          "h": 44,
+          "w": 381,
+          "top": 697.4,
+          "bottom": 741.4,
+          "display": "grid",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ],
+      "stats": [
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 379,
+          "top": 778.4,
+          "bottom": 822.4,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 379,
+          "top": 822.4,
+          "bottom": 866.4,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        }
+      ],
+      "template": [
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 381,
+          "top": 722.4,
+          "bottom": 774.7,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 381,
+          "top": 778.7,
+          "bottom": 831,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 381,
+          "top": 835,
+          "bottom": 887.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "key": "plan-standard-1100",
+      "tab": "plan",
+      "density": "standard",
+      "width": 1100,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "main": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 1076,
+        "top": 102,
+        "bottom": 140,
+        "clientWidth": 1076,
+        "scrollWidth": 1076
+      },
+      "plan": [
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 702,
+          "top": 331.3,
+          "bottom": 375.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 702,
+          "top": 375.3,
+          "bottom": 419.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        }
+      ],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "bible-standard-1100",
+      "tab": "bible",
+      "density": "standard",
+      "width": 1100,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "main": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 1076,
+        "top": 102,
+        "bottom": 138,
+        "clientWidth": 1076,
+        "scrollWidth": 1076
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-list-standard-1100",
+      "tab": "thread-list",
+      "density": "standard",
+      "width": 1100,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "main": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 1076,
+        "top": 102,
+        "bottom": 140,
+        "clientWidth": 1076,
+        "scrollWidth": 1076
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [
+        {
+          "selector": ".moxu-thread",
+          "h": 157.33,
+          "w": 1074,
+          "top": 141,
+          "bottom": 298.3,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "10px",
+          "paddingBottom": "10px",
+          "lineHeight": "20.15px",
+          "textRectCount": 24,
+          "visibility": "visible"
+        }
+      ],
+      "threadSummary": [
+        {
+          "selector": ".moxu-thread-summary",
+          "h": 36.28,
+          "w": 439.55,
+          "top": 192,
+          "bottom": 228.3,
+          "display": "flow-root",
+          "lineClamp": "2",
+          "overflow": "hidden",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "18.15px",
+          "textRectCount": 14,
+          "visibility": "visible"
+        }
+      ],
+      "threadMeta": [],
+      "threadChain": [
+        {
+          "selector": ".moxu-thread-chain",
+          "h": 49.05,
+          "w": 1050,
+          "top": 239.3,
+          "bottom": 288.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 7,
+          "visibility": "visible"
+        }
+      ],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-board-standard-1100",
+      "tab": "thread-board",
+      "density": "standard",
+      "width": 1100,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "main": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 1076,
+        "top": 102,
+        "bottom": 140,
+        "clientWidth": 1076,
+        "scrollWidth": 1076
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [
+        {
+          "selector": ".moxu-thread-card-meta",
+          "h": 16,
+          "w": 310,
+          "top": 200.6,
+          "bottom": 216.6,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "16px",
+          "textRectCount": 2,
+          "visibility": "visible"
+        }
+      ],
+      "threadChain": [],
+      "threadCard": [
+        {
+          "selector": ".moxu-thread-card",
+          "h": 44,
+          "w": 330,
+          "top": 175.6,
+          "bottom": 219.6,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "2px",
+          "paddingBottom": "2px",
+          "lineHeight": "20.15px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "changes-standard-1100",
+      "tab": "changes",
+      "density": "standard",
+      "width": 1100,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "main": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 1076,
+        "top": 102,
+        "bottom": 140,
+        "clientWidth": 1076,
+        "scrollWidth": 1076
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "project-standard-1100",
+      "tab": "project",
+      "density": "standard",
+      "width": 1100,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "main": {
+        "clientWidth": 1100,
+        "scrollWidth": 1100
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 1076,
+        "top": 102,
+        "bottom": 138,
+        "clientWidth": 1076,
+        "scrollWidth": 1076
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [
+        {
+          "selector": ".moxu-project-arc-row",
+          "h": 44,
+          "w": 738,
+          "top": 366.7,
+          "bottom": 410.7,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "3px",
+          "paddingBottom": "3px",
+          "lineHeight": "18.6px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "status": [
+        {
+          "selector": ".moxu-status-dist-row",
+          "h": 44,
+          "w": 738,
+          "top": 545.1,
+          "bottom": 589.1,
+          "display": "grid",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ],
+      "stats": [
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 736,
+          "top": 626.1,
+          "bottom": 670.1,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 736,
+          "top": 670.1,
+          "bottom": 714.1,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        }
+      ],
+      "template": [
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 738,
+          "top": 600.1,
+          "bottom": 652.4,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 738,
+          "top": 656.4,
+          "bottom": 708.7,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 738,
+          "top": 712.7,
+          "bottom": 765,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "key": "plan-standard-1600",
+      "tab": "plan",
+      "density": "standard",
+      "width": 1600,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "main": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 1180,
+        "top": 102,
+        "bottom": 140,
+        "clientWidth": 1180,
+        "scrollWidth": 1180
+      },
+      "plan": [
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 806,
+          "top": 331.3,
+          "bottom": 375.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-plan-item",
+          "h": 44,
+          "w": 806,
+          "top": 375.3,
+          "bottom": 419.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 11,
+          "visibility": "visible"
+        }
+      ],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "bible-standard-1600",
+      "tab": "bible",
+      "density": "standard",
+      "width": 1600,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "main": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 1180,
+        "top": 102,
+        "bottom": 138,
+        "clientWidth": 1180,
+        "scrollWidth": 1180
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-list-standard-1600",
+      "tab": "thread-list",
+      "density": "standard",
+      "width": 1600,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "main": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 1180,
+        "top": 102,
+        "bottom": 140,
+        "clientWidth": 1180,
+        "scrollWidth": 1180
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [
+        {
+          "selector": ".moxu-thread",
+          "h": 157.33,
+          "w": 1178,
+          "top": 141,
+          "bottom": 298.3,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "10px",
+          "paddingBottom": "10px",
+          "lineHeight": "20.15px",
+          "textRectCount": 24,
+          "visibility": "visible"
+        }
+      ],
+      "threadSummary": [
+        {
+          "selector": ".moxu-thread-summary",
+          "h": 36.28,
+          "w": 439.55,
+          "top": 192,
+          "bottom": 228.3,
+          "display": "flow-root",
+          "lineClamp": "2",
+          "overflow": "hidden",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "18.15px",
+          "textRectCount": 14,
+          "visibility": "visible"
+        }
+      ],
+      "threadMeta": [],
+      "threadChain": [
+        {
+          "selector": ".moxu-thread-chain",
+          "h": 49.05,
+          "w": 1154,
+          "top": 239.3,
+          "bottom": 288.3,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "20.15px",
+          "textRectCount": 7,
+          "visibility": "visible"
+        }
+      ],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "thread-board-standard-1600",
+      "tab": "thread-board",
+      "density": "standard",
+      "width": 1600,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "main": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 1180,
+        "top": 102,
+        "bottom": 140,
+        "clientWidth": 1180,
+        "scrollWidth": 1180
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [
+        {
+          "selector": ".moxu-thread-card-meta",
+          "h": 16,
+          "w": 322,
+          "top": 200.6,
+          "bottom": 216.6,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "16px",
+          "textRectCount": 2,
+          "visibility": "visible"
+        }
+      ],
+      "threadChain": [],
+      "threadCard": [
+        {
+          "selector": ".moxu-thread-card",
+          "h": 44,
+          "w": 342,
+          "top": 175.6,
+          "bottom": 219.6,
+          "display": "block",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "2px",
+          "paddingBottom": "2px",
+          "lineHeight": "20.15px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "changes-standard-1600",
+      "tab": "changes",
+      "density": "standard",
+      "width": 1600,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "main": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "toolbar": {
+        "h": 38,
+        "w": 1180,
+        "top": 102,
+        "bottom": 140,
+        "clientWidth": 1180,
+        "scrollWidth": 1180
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [],
+      "status": [],
+      "stats": [],
+      "template": []
+    },
+    {
+      "key": "project-standard-1600",
+      "tab": "project",
+      "density": "standard",
+      "width": 1600,
+      "pageDensity": "standard",
+      "varHeight": "44px",
+      "root": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "main": {
+        "clientWidth": 1600,
+        "scrollWidth": 1600
+      },
+      "toolbar": {
+        "h": 36,
+        "w": 1180,
+        "top": 102,
+        "bottom": 138,
+        "clientWidth": 1180,
+        "scrollWidth": 1180
+      },
+      "plan": [],
+      "bible": [],
+      "entity": [],
+      "thread": [],
+      "threadSummary": [],
+      "threadMeta": [],
+      "threadChain": [],
+      "threadCard": [],
+      "change": [],
+      "changeSummary": [],
+      "arc": [
+        {
+          "selector": ".moxu-project-arc-row",
+          "h": 44,
+          "w": 842,
+          "top": 299.9,
+          "bottom": 343.9,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "3px",
+          "paddingBottom": "3px",
+          "lineHeight": "18.6px",
+          "textRectCount": 4,
+          "visibility": "visible"
+        }
+      ],
+      "status": [
+        {
+          "selector": ".moxu-status-dist-row",
+          "h": 44,
+          "w": 842,
+          "top": 478.3,
+          "bottom": 522.3,
+          "display": "grid",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ],
+      "stats": [
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 840,
+          "top": 559.4,
+          "bottom": 603.4,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-stats-table tbody tr",
+          "h": 44,
+          "w": 840,
+          "top": 603.4,
+          "bottom": 647.4,
+          "display": "table-row",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "lineHeight": "17.05px",
+          "textRectCount": 12,
+          "visibility": "visible"
+        }
+      ],
+      "template": [
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 842,
+          "top": 533.4,
+          "bottom": 585.7,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 842,
+          "top": 589.7,
+          "bottom": 642,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        },
+        {
+          "selector": ".moxu-template-row",
+          "h": 52.28,
+          "w": 842,
+          "top": 646,
+          "bottom": 698.2,
+          "display": "flex",
+          "lineClamp": "none",
+          "overflow": "visible",
+          "paddingTop": "5px",
+          "paddingBottom": "5px",
+          "lineHeight": "20.15px",
+          "textRectCount": 5,
+          "visibility": "visible"
+        }
+      ]
+    }
+  ],
+  "note": "真实MoxuView DOM + v0.4.18 CSS + Chromium简化Obsidian变量；非真实宿主。"
+}

@@ -1,0 +1,106 @@
+{
+  "startedAt": "2026-12-17T10:02:41.038Z",
+  "cases": [
+    {
+      "early": {
+        "events": [
+          {
+            "type": "focusout",
+            "t": 21.300000000279397,
+            "tag": "BODY",
+            "text": "墨序写作台 - moxu-v0419-vault - Obs",
+            "inModal": false,
+            "cancel": false,
+            "ok": false
+          },
+          {
+            "type": "focusin",
+            "t": 21.600000000093132,
+            "tag": "BUTTON",
+            "text": "取消",
+            "inModal": true,
+            "cancel": true,
+            "ok": false
+          }
+        ],
+        "samples": [
+          {
+            "t": 0.20000000018626451,
+            "tag": "BUTTON",
+            "text": "确认写入",
+            "inModal": true,
+            "cancel": false,
+            "ok": true
+          },
+          {
+            "t": 1,
+            "tag": "BUTTON",
+            "text": "确认写入",
+            "inModal": true,
+            "cancel": false,
+            "ok": true
+          },
+          {
+            "t": 5.100000000093132,
+            "tag": "BUTTON",
+            "text": "确认写入",
+            "inModal": true,
+            "cancel": false,
+            "ok": true
+          },
+          {
+            "t": 10,
+            "tag": "BUTTON",
+            "text": "确认写入",
+            "inModal": true,
+            "cancel": false,
+            "ok": true
+          },
+          {
+            "t": 30.100000000093132,
+            "tag": "BUTTON",
+            "text": "取消",
+            "inModal": true,
+            "cancel": true,
+            "ok": false
+          },
+          {
+            "t": 120.20000000018626,
+            "tag": "BUTTON",
+            "text": "取消",
+            "inModal": true,
+            "cancel": true,
+            "ok": false
+          },
+          {
+            "t": 800.2000000001863,
+            "tag": "BUTTON",
+            "text": "取消",
+            "inModal": true,
+            "cancel": true,
+            "ok": false
+          }
+        ]
+      },
+      "final": {
+        "modal": true,
+        "error": "批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/I5早期焦点3.md\n持续失败注入",
+        "okDisabled": false,
+        "active": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "isCancel": true,
+          "inModal": true
+        },
+        "buttons": [
+          "取消",
+          "确认写入"
+        ],
+        "rows": 9
+      }
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "finishedAt": "2026-12-17T10:02:45.123Z"
+}

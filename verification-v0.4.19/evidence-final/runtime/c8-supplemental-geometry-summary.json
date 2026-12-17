@@ -1,0 +1,174 @@
+{
+  "at": "2026-12-17T10:44:30.808Z",
+  "source": "runtime/c8-dynamic-real.json",
+  "note": "原脚本passed=false含点击重绘后及未建立有效前置的BODY断言；本摘要只提取实际行高、控件、DOM、overflow和700→380迁焦，不把其他阶段算作通过。",
+  "rows": [
+    {
+      "tab": "plan",
+      "widths": [
+        1200,
+        380,
+        380,
+        380,
+        700
+      ],
+      "rowHeights": [
+        32,
+        44,
+        44,
+        56,
+        32
+      ],
+      "expected": [
+        32,
+        44,
+        44,
+        56,
+        32
+      ],
+      "samePageAtNarrow": true,
+      "sameRowAtNarrow": true,
+      "densityControl": {
+        "display": "flex",
+        "visibility": "visible",
+        "width": 136,
+        "height": 36
+      },
+      "denseDisabledAt380": true,
+      "overflowAt380": {
+        "rootDelta": 0,
+        "mainDelta": 0,
+        "docDelta": 0,
+        "rootScrollWidth": 380,
+        "rootClientWidth": 380
+      },
+      "focusMovedAt700To380": true
+    },
+    {
+      "tab": "bible",
+      "widths": [
+        1200,
+        380,
+        380,
+        380,
+        700
+      ],
+      "rowHeights": [
+        32,
+        44,
+        44,
+        56,
+        32
+      ],
+      "expected": [
+        32,
+        44,
+        44,
+        56,
+        32
+      ],
+      "samePageAtNarrow": true,
+      "sameRowAtNarrow": true,
+      "densityControl": {
+        "display": "flex",
+        "visibility": "visible",
+        "width": 136,
+        "height": 36
+      },
+      "denseDisabledAt380": true,
+      "overflowAt380": {
+        "rootDelta": 0,
+        "mainDelta": 0,
+        "docDelta": 0,
+        "rootScrollWidth": 380,
+        "rootClientWidth": 380
+      },
+      "focusMovedAt700To380": true
+    },
+    {
+      "tab": "threads",
+      "widths": [
+        1200,
+        380,
+        380,
+        380,
+        700
+      ],
+      "rowHeights": [
+        32,
+        44,
+        44,
+        56,
+        32
+      ],
+      "expected": [
+        32,
+        44,
+        44,
+        56,
+        32
+      ],
+      "samePageAtNarrow": true,
+      "sameRowAtNarrow": true,
+      "densityControl": {
+        "display": "flex",
+        "visibility": "visible",
+        "width": 136,
+        "height": 36
+      },
+      "denseDisabledAt380": true,
+      "overflowAt380": {
+        "rootDelta": 0,
+        "mainDelta": 0,
+        "docDelta": 0,
+        "rootScrollWidth": 380,
+        "rootClientWidth": 380
+      },
+      "focusMovedAt700To380": true
+    },
+    {
+      "tab": "project",
+      "widths": [
+        1200,
+        380,
+        380,
+        380,
+        700
+      ],
+      "rowHeights": [
+        32,
+        44,
+        44,
+        56,
+        32
+      ],
+      "expected": [
+        32,
+        44,
+        44,
+        56,
+        32
+      ],
+      "samePageAtNarrow": true,
+      "sameRowAtNarrow": true,
+      "densityControl": {
+        "display": "flex",
+        "visibility": "visible",
+        "width": 136,
+        "height": 36
+      },
+      "denseDisabledAt380": true,
+      "overflowAt380": {
+        "rootDelta": 0,
+        "mainDelta": 0,
+        "docDelta": 0,
+        "rootScrollWidth": 380,
+        "rootClientWidth": 380
+      },
+      "focusMovedAt700To380": true
+    }
+  ],
+  "mdZeroDiff": true,
+  "newDataKeys": [],
+  "passed": true
+}

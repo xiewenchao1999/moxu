@@ -1,0 +1,555 @@
+{
+  "note": "首轮 focus 有效组 + obsidian/plan/focus 有效补跑 + 测试日志确认的8组Enter重跑；Enter首轮40条samePage=false为激活后重绘导致的旧marker失效，已由测试归档为invalid并重跑。",
+  "focusCases": [
+    {
+      "label": "obsidian/bible/focus",
+      "beforeHasFocus": true,
+      "beforeActive": "dense",
+      "samples": [
+        {
+          "phase": "700",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "dense",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "380",
+          "width": 380,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "430",
+          "width": 430,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "431",
+          "width": 431,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "700-return",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        }
+      ]
+    },
+    {
+      "label": "obsidian/threads/focus",
+      "beforeHasFocus": true,
+      "beforeActive": "dense",
+      "samples": [
+        {
+          "phase": "700",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "dense",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "380",
+          "width": 380,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "430",
+          "width": 430,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "431",
+          "width": 431,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "700-return",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        }
+      ]
+    },
+    {
+      "label": "obsidian/project/focus",
+      "beforeHasFocus": true,
+      "beforeActive": "dense",
+      "samples": [
+        {
+          "phase": "700",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "dense",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "380",
+          "width": 380,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "430",
+          "width": 430,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "431",
+          "width": 431,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "700-return",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        }
+      ]
+    },
+    {
+      "label": "moonstone/plan/focus",
+      "beforeHasFocus": true,
+      "beforeActive": "dense",
+      "samples": [
+        {
+          "phase": "700",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "dense",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "380",
+          "width": 380,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "430",
+          "width": 430,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "431",
+          "width": 431,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "700-return",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        }
+      ]
+    },
+    {
+      "label": "moonstone/bible/focus",
+      "beforeHasFocus": true,
+      "beforeActive": "dense",
+      "samples": [
+        {
+          "phase": "700",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "dense",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "380",
+          "width": 380,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "430",
+          "width": 430,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "431",
+          "width": 431,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "700-return",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        }
+      ]
+    },
+    {
+      "label": "moonstone/threads/focus",
+      "beforeHasFocus": true,
+      "beforeActive": "dense",
+      "samples": [
+        {
+          "phase": "700",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "dense",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "380",
+          "width": 380,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "430",
+          "width": 430,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "431",
+          "width": 431,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "700-return",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        }
+      ]
+    },
+    {
+      "label": "moonstone/project/focus",
+      "beforeHasFocus": true,
+      "beforeActive": "dense",
+      "samples": [
+        {
+          "phase": "700",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "dense",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "380",
+          "width": 380,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "430",
+          "width": 430,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "431",
+          "width": 431,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "700-return",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        }
+      ]
+    },
+    {
+      "label": "obsidian/plan/focus",
+      "beforeHasFocus": true,
+      "beforeActive": "dense",
+      "samples": [
+        {
+          "phase": "700",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "dense",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "380",
+          "width": 380,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "430",
+          "width": 430,
+          "density": "standard",
+          "height": "44px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": true,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "431",
+          "width": 431,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        },
+        {
+          "phase": "700-return",
+          "width": 700,
+          "density": "dense",
+          "height": "32px",
+          "active": "standard",
+          "hasFocus": true,
+          "samePage": true,
+          "denseDisabled": false,
+          "overflowRoot": 0,
+          "overflowMain": 0
+        }
+      ]
+    }
+  ],
+  "enterRerun": {
+    "sourceLog": "evidence-final/logs/c8-focus-enter-rerun.log",
+    "passed": true,
+    "failures": 0,
+    "invalid": 0,
+    "cases": 8
+  },
+  "planRerun": {
+    "sourceLog": "evidence-final/logs/c8-focus-plan-rerun.log",
+    "passed": true,
+    "failures": 0,
+    "invalid": 0,
+    "cases": 1
+  }
+}
