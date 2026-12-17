@@ -547,20 +547,24 @@ export class MoxuView extends ItemView {
       if (node.classList.contains("moxu-segment") || node === page) continue;
       node.dataset.density = this.renderedDensity;
     }
+    const standardButton = this.contentEl.querySelector<HTMLButtonElement>(".moxu-density [data-density='standard']");
     for (const button of this.contentEl.querySelectorAll<HTMLButtonElement>(".moxu-density [data-density]")) {
       const id = button.dataset.density as Density;
       const active = this.renderedDensity === id;
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
       const disabled = narrow && id === "dense";
-      button.disabled = disabled;
       if (disabled) {
-        if (document.activeElement === button) {
-          this.contentEl.querySelector<HTMLButtonElement>(".moxu-density [data-density='standard']")?.focus({ preventScroll: true });
+        // Chrome 禁用当前按钮会立即失焦到 BODY：必须先保存 wasFocused 并迁焦，再设置 disabled。
+        const wasFocused = document.activeElement === button;
+        if (wasFocused && standardButton && !standardButton.disabled) {
+          standardButton.focus({ preventScroll: true });
         }
+        button.disabled = true;
         button.setAttribute("aria-disabled", "true");
         button.title = "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑";
       } else {
+        button.disabled = false;
         button.removeAttribute("aria-disabled");
         button.title = id === "dense" ? "紧凑（32px）" : id === "comfy" ? "宽松（56px）" : "标准（44px）";
       }

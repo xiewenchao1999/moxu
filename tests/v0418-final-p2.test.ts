@@ -307,30 +307,78 @@ describe("V0417-C8-DENSE-THREAD-SUMMARY：dense 保留一行，其他 meta 继�
     }
   });
 
-  it("四页 700→380→700 不整页重绘；有效 dense 焦点迁到 standard，回宽后不丢焦", () => {
+  it.each([
+    ["pointer", "dark"], ["pointer", "light"], ["keyboard", "dark"], ["keyboard", "light"],
+  ] as const)("四页 %s/%s 真实持焦前置：先迁焦再禁用 dense，700→380→430→431→700 不落 BODY", (mode, theme) => {
+    document.body.classList.toggle("theme-dark", theme === "dark");
+    document.body.classList.toggle("theme-light", theme === "light");
     const h = viewHarness();
     for (const tab of ["plan", "bible", "threads", "project"] as const) {
       h.render(tab);
       const page = h.content.querySelector(".moxu-page")!;
       const dense = h.content.querySelector<HTMLButtonElement>('.moxu-density [data-density="dense"]')!;
       const standard = h.content.querySelector<HTMLButtonElement>('.moxu-density [data-density="standard"]')!;
-      dense.focus();
-      expect(document.activeElement).toBe(dense);
+      const events: string[] = [];
+      const originalDisabled = Object.getOwnPropertyDescriptor(HTMLButtonElement.prototype, "disabled")!;
+      // Chromium/Obsidian：禁用当前持焦按钮会立即失焦到 BODY。旧顺序因此无法在禁用后认出 dense。
+      vi.spyOn(dense, "disabled", "set").mockImplementation((value: boolean) => {
+        originalDisabled.set!.call(dense, value);
+        if (value) {
+          events.push("disable-dense");
+          if (document.activeElement === dense) {
+            dense.blur();
+            // happy-dom 的 blur 不一定改变 activeElement；显式补齐 Chromium 的 BODY 落点。
+            document.body.tabIndex = -1;
+            document.body.focus();
+          }
+        }
+      });
+      const nativeStandardFocus = standard.focus.bind(standard);
+      vi.spyOn(standard, "focus").mockImplementation((options?: FocusOptions) => {
+        events.push("focus-standard");
+        nativeStandardFocus(options);
+      });
+
+      if (mode === "pointer") {
+        dense.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        dense.focus();
+      } else {
+        dense.focus();
+        // happy-dom 不执行 Enter 的原生 click；这里只建立键盘持焦前置，避免点击 dense 自身触发无关重绘。
+        dense.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      }
+      expect(document.activeElement, `${tab}/${mode} resize 前必须真实持焦`).toBe(dense);
       h.setWidth(380);
       expect(h.content.querySelector(".moxu-page")).toBe(page);
       expect(page.getAttribute("data-density")).toBe("standard");
       expect((page as HTMLElement).style.getPropertyValue("--moxu-row-height").trim()).toBe("44px");
       expect(dense.disabled).toBe(true);
-      expect(document.activeElement).toBe(standard);
+      expect(document.activeElement, `${tab}/${mode} 380 焦点`).toBe(standard);
+      expect(events.slice(0, 2), "必须先迁焦再禁用，不能先 blur 后补救").toEqual(["focus-standard", "disable-dense"]);
       h.setWidth(430);
       expect(dense.disabled).toBe(true);
+      expect(document.activeElement).toBe(standard);
       h.setWidth(431);
       expect(dense.disabled).toBe(false);
+      expect(document.activeElement).toBe(standard);
       h.setWidth(700);
       expect(h.content.querySelector(".moxu-page")).toBe(page);
       expect(page.getAttribute("data-density")).toBe("dense");
       expect((page as HTMLElement).style.getPropertyValue("--moxu-row-height").trim()).toBe("32px");
       expect(document.activeElement).toBe(standard);
     }
+  });
+
+  it("搜索框等其他控件持焦时，跨 430 不抢焦", () => {
+    const h = viewHarness();
+    h.render("threads");
+    const other = h.content.querySelector<HTMLElement>("input[type='search'], .moxu-tab")!;
+    expect(other).toBeTruthy();
+    other.focus();
+    expect(document.activeElement).toBe(other);
+    h.setWidth(380);
+    expect(document.activeElement).toBe(other);
+    h.setWidth(700);
+    expect(document.activeElement).toBe(other);
   });
 });
