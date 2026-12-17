@@ -1796,7 +1796,14 @@ export default class MoxuPlugin extends Plugin {
       const plan = planReorder(sourceChapters, paths);
       const changed = plan.updates.filter((update) => !completedPaths.has(update.path)).length;
       if (!changed) {
-        if (!completedPaths.size) new Notice("顺序没有变化，未写入任何文件。");
+        if (!completedPaths.size) {
+          new Notice("顺序没有变化，未写入任何文件。");
+          return true;
+        }
+        // 写入已全部完成但上次刷新失败时，重试只补刷新，不再拿旧版本重写 order。
+        await this.reloadSnapshot();
+        this.notifyProjectChanged();
+        new Notice(`已更新 ${totalCompleted} 个 order 属性。`);
         return true;
       }
       const expected = new Map(sourceChapters.map((chapter) => [chapter.path, {

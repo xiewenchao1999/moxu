@@ -502,6 +502,29 @@ describe("V0415-C10 openReorder 真实两层链路", () => {
     expect(optionalModalByTitle("确认写入章节编号")).toBeUndefined();
   });
 
+  it("order 全部写入后刷新失败，取消确认再重试只补刷新而不重复写入", async () => {
+    const h = pluginHarness();
+    const reload = h.plugin.reloadSnapshot as ReturnType<typeof vi.fn>;
+    reload.mockRejectedValueOnce(new Error("快照刷新暂时失败"));
+    const { reorder, preview } = await openConfirmation(h.plugin);
+    let confirm = modalByTitle("确认写入章节编号");
+    const ok = exactButton(confirm, "确认写入");
+    ok.click();
+    await vi.waitFor(() => expect(ok.disabled).toBe(false));
+    expect(confirm.querySelector(".moxu-confirm-error")?.textContent).toContain("快照刷新暂时失败");
+    expect(h.writes).toHaveLength(2);
+
+    exactButton(confirm, "取消").click();
+    await vi.waitFor(() => expect(optionalModalByTitle("确认写入章节编号")).toBeUndefined());
+    await vi.waitFor(() => expect(preview.disabled).toBe(false));
+    preview.click();
+    await vi.waitFor(() => expect(reorder.isConnected).toBe(false));
+    expect(h.writes).toHaveLength(2);
+    expect(h.preflights).toHaveLength(2);
+    expect(reload).toHaveBeenCalledTimes(2);
+    expect(optionalModalByTitle("确认写入章节编号")).toBeUndefined();
+  });
+
   it("部分写入成功后改动预览顺序会停止重试，避免已完成路径按新位置误排", async () => {
     let failOnce = true;
     const h = pluginHarness({
