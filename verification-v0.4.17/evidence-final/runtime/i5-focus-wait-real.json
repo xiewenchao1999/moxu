@@ -1,0 +1,265 @@
+{
+  "startedAt": "2026-12-17T08:37:47.379Z",
+  "cases": [
+    {
+      "label": "first-mouse-success",
+      "inputMode": "mouse",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 36,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 36
+        },
+        {
+          "at": 54,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 54
+        },
+        {
+          "at": 64,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 64
+        },
+        {
+          "at": 134,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 134
+        },
+        {
+          "at": 814,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 814
+        },
+        {
+          "at": 1322,
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选批量修改",
+          "inModal": false,
+          "connected": true,
+          "errorVisible": false,
+          "wallAt": 1322
+        }
+      ],
+      "final": {
+        "modals": 0,
+        "active": {
+          "tag": "BUTTON",
+          "text": "多选"
+        }
+      }
+    },
+    {
+      "label": "retry-mouse-fail-then-success",
+      "inputMode": "mouse",
+      "failFirst": true,
+      "samples": [
+        {
+          "at": 49,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": true,
+          "wallAt": 49
+        },
+        {
+          "at": 60,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": true,
+          "wallAt": 60
+        },
+        {
+          "at": 71,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": true,
+          "wallAt": 71
+        },
+        {
+          "at": 130,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": true,
+          "wallAt": 130
+        },
+        {
+          "at": 813,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": true,
+          "wallAt": 813
+        },
+        {
+          "at": 1321,
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选批量修改",
+          "inModal": false,
+          "connected": true,
+          "errorVisible": false,
+          "wallAt": 1321
+        }
+      ],
+      "final": {
+        "modals": 0,
+        "active": {
+          "tag": "BUTTON",
+          "text": "多选"
+        }
+      }
+    },
+    {
+      "label": "first-enter-success",
+      "inputMode": "keyboard",
+      "failFirst": false,
+      "samples": [
+        {
+          "at": 127,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 127
+        },
+        {
+          "at": 136,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 136
+        },
+        {
+          "at": 148,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 148
+        },
+        {
+          "at": 167,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 167
+        },
+        {
+          "at": 822,
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light",
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \n\n(function () {\n",
+          "inModal": false,
+          "connected": true,
+          "okDisabled": true,
+          "cancelDisabled": false,
+          "errorVisible": false,
+          "wallAt": 822
+        },
+        {
+          "at": 1312,
+          "tag": "BUTTON",
+          "cls": "moxu-button moxu-toggle ",
+          "text": "多选批量修改",
+          "inModal": false,
+          "connected": true,
+          "errorVisible": false,
+          "wallAt": 1312
+        }
+      ],
+      "final": {
+        "modals": 0,
+        "active": {
+          "tag": "BUTTON",
+          "text": "多选"
+        }
+      }
+    }
+  ],
+  "failures": [
+    "first-mouse-success: 写入等待期焦点落 BODY/ disconnected [{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":36},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":54},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":64},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":134},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":814},{\"at\":0,\"tag\":\"BUTTON\",\"cls\":\"moxu-button moxu-toggle \",\"text\":\"多选批量修改\",\"inModal\":false,\"connected\":true,\"errorVisible\":false,\"wallAt\":1322}]",
+    "retry-mouse-fail-then-success: 写入等待期焦点落 BODY/ disconnected [{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":true,\"wallAt\":49},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":true,\"wallAt\":60},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":true,\"wallAt\":71},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":true,\"wallAt\":130},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":true,\"wallAt\":813},{\"at\":0,\"tag\":\"BUTTON\",\"cls\":\"moxu-button moxu-toggle \",\"text\":\"多选批量修改\",\"inModal\":false,\"connected\":true,\"errorVisible\":false,\"wallAt\":1321}]",
+    "first-enter-success: 写入等待期焦点落 BODY/ disconnected [{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":127},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":136},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":148},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":167},{\"at\":0,\"tag\":\"BODY\",\"cls\":\"mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header is-focused theme-light\",\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15.1 \\n\\n(function () {\\n\",\"inModal\":false,\"connected\":true,\"okDisabled\":true,\"cancelDisabled\":false,\"errorVisible\":false,\"wallAt\":822},{\"at\":0,\"tag\":\"BUTTON\",\"cls\":\"moxu-button moxu-toggle \",\"text\":\"多选批量修改\",\"inModal\":false,\"connected\":true,\"errorVisible\":false,\"wallAt\":1312}]"
+  ],
+  "passed": false,
+  "finishedAt": "2026-12-17T08:37:59.879Z",
+  "timingCorrection": "samples.at 使用了浏览器 performance 判断的错误表达式，均为0；wallAt=Date.now()-start 有效，依次约0/5/30/120/800/1300ms。焦点tag/okDisabled/errorVisible为当时真实值。"
+}

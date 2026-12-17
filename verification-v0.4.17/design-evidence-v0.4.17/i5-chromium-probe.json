@@ -1,0 +1,1276 @@
+{
+  "results": [
+    {
+      "label": "960x540-9-failure",
+      "viewport": [
+        960,
+        540
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "cls": "",
+        "tabIndex": 0,
+        "rect": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true
+        }
+      },
+      "error": {
+        "display": "",
+        "tabIndex": 0,
+        "top": 51.8,
+        "bottom": 164.5,
+        "h": 112.8,
+        "visible": true,
+        "border": "1px solid color(srgb 0.531765 0.363765 0.353882)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(240, 138, 132) none 3px"
+      },
+      "table": {
+        "top": 176.5,
+        "bottom": 424.9,
+        "h": 248.4,
+        "visible": true,
+        "overflowY": "auto",
+        "scrollHeight": 300,
+        "clientHeight": 248
+      },
+      "th": {
+        "position": "sticky",
+        "top": "0px"
+      },
+      "buttons": {
+        "cancel": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true
+        },
+        "ok": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true,
+          "disabled": false
+        }
+      },
+      "focusables": [
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "disabled": false
+        }
+      ],
+      "sequence": [
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 164.5,
+            "h": 112.8,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 176.5,
+            "bottom": 424.9,
+            "h": 248.4,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 176.5,
+            "bottom": 424.9,
+            "h": 248.4,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 164.5,
+            "h": 112.8,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        }
+      ]
+    },
+    {
+      "label": "retry-deferred-immediate",
+      "viewport": [
+        960,
+        540
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "cls": "",
+        "tabIndex": 0,
+        "rect": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true
+        }
+      },
+      "error": {
+        "display": "",
+        "tabIndex": 0,
+        "top": 51.8,
+        "bottom": 164.5,
+        "h": 112.8,
+        "visible": true,
+        "border": "1px solid color(srgb 0.531765 0.363765 0.353882)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(240, 138, 132) none 3px"
+      },
+      "table": {
+        "top": 176.5,
+        "bottom": 424.9,
+        "h": 248.4,
+        "visible": true,
+        "overflowY": "auto",
+        "scrollHeight": 300,
+        "clientHeight": 248
+      },
+      "th": {
+        "position": "sticky",
+        "top": "0px"
+      },
+      "buttons": {
+        "cancel": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true
+        },
+        "ok": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true,
+          "disabled": true
+        }
+      },
+      "focusables": [
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "label": "retry-success-closed",
+      "viewport": [
+        960,
+        540
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BODY",
+        "text": "",
+        "cls": "theme-dark",
+        "tabIndex": -1,
+        "rect": {
+          "top": 0,
+          "bottom": 0,
+          "h": 0,
+          "visible": false
+        }
+      },
+      "error": {
+        "border": "undefined undefined undefined"
+      },
+      "table": {},
+      "th": {},
+      "buttons": {
+        "cancel": null,
+        "ok": {}
+      },
+      "focusables": []
+    },
+    {
+      "label": "960x540-20-failure",
+      "viewport": [
+        960,
+        540
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "cls": "",
+        "tabIndex": 0,
+        "rect": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true
+        }
+      },
+      "error": {
+        "display": "",
+        "tabIndex": 0,
+        "top": 51.8,
+        "bottom": 164.5,
+        "h": 112.8,
+        "visible": true,
+        "border": "1px solid color(srgb 0.531765 0.363765 0.353882)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(240, 138, 132) none 3px"
+      },
+      "table": {
+        "top": 176.5,
+        "bottom": 424.9,
+        "h": 248.4,
+        "visible": true,
+        "overflowY": "auto",
+        "scrollHeight": 630,
+        "clientHeight": 248
+      },
+      "th": {
+        "position": "sticky",
+        "top": "0px"
+      },
+      "buttons": {
+        "cancel": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true
+        },
+        "ok": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true,
+          "disabled": false
+        }
+      },
+      "focusables": [
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "disabled": false
+        }
+      ],
+      "sequence": [
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 164.5,
+            "h": 112.8,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 176.5,
+            "bottom": 424.9,
+            "h": 248.4,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 176.5,
+            "bottom": 424.9,
+            "h": 248.4,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 164.5,
+            "h": 112.8,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        }
+      ]
+    },
+    {
+      "label": "960x540-50-failure",
+      "viewport": [
+        960,
+        540
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "cls": "",
+        "tabIndex": 0,
+        "rect": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true
+        }
+      },
+      "error": {
+        "display": "",
+        "tabIndex": 0,
+        "top": 51.8,
+        "bottom": 164.5,
+        "h": 112.8,
+        "visible": true,
+        "border": "1px solid color(srgb 0.531765 0.363765 0.353882)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(240, 138, 132) none 3px"
+      },
+      "table": {
+        "top": 176.5,
+        "bottom": 424.9,
+        "h": 248.4,
+        "visible": true,
+        "overflowY": "auto",
+        "scrollHeight": 1530,
+        "clientHeight": 248
+      },
+      "th": {
+        "position": "sticky",
+        "top": "0px"
+      },
+      "buttons": {
+        "cancel": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true
+        },
+        "ok": {
+          "top": 443.9,
+          "bottom": 473.9,
+          "h": 30,
+          "visible": true,
+          "disabled": false
+        }
+      },
+      "focusables": [
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "disabled": false
+        }
+      ],
+      "sequence": [
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 164.5,
+            "h": 112.8,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 176.5,
+            "bottom": 424.9,
+            "h": 248.4,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 176.5,
+            "bottom": 424.9,
+            "h": 248.4,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 164.5,
+            "h": 112.8,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 443.9,
+            "bottom": 473.9,
+            "h": 30,
+            "visible": true
+          }
+        }
+      ]
+    },
+    {
+      "label": "380x800-9-failure",
+      "viewport": [
+        380,
+        800
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "cls": "",
+        "tabIndex": 0,
+        "rect": {
+          "top": 514.7,
+          "bottom": 544.7,
+          "h": 30,
+          "visible": true
+        }
+      },
+      "error": {
+        "display": "",
+        "tabIndex": 0,
+        "top": 51.8,
+        "bottom": 183.7,
+        "h": 131.9,
+        "visible": true,
+        "border": "1px solid color(srgb 0.531765 0.363765 0.353882)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(240, 138, 132) none 3px"
+      },
+      "table": {
+        "top": 195.7,
+        "bottom": 495.7,
+        "h": 300,
+        "visible": true,
+        "overflowY": "auto",
+        "scrollHeight": 300,
+        "clientHeight": 300
+      },
+      "th": {
+        "position": "sticky",
+        "top": "0px"
+      },
+      "buttons": {
+        "cancel": {
+          "top": 514.7,
+          "bottom": 544.7,
+          "h": 30,
+          "visible": true
+        },
+        "ok": {
+          "top": 514.7,
+          "bottom": 544.7,
+          "h": 30,
+          "visible": true,
+          "disabled": false
+        }
+      },
+      "focusables": [
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "disabled": false
+        }
+      ],
+      "sequence": [
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 514.7,
+            "bottom": 544.7,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 183.7,
+            "h": 131.9,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 195.7,
+            "bottom": 495.7,
+            "h": 300,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "rect": {
+            "top": 514.7,
+            "bottom": 544.7,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 195.7,
+            "bottom": 495.7,
+            "h": 300,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 183.7,
+            "h": 131.9,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 514.7,
+            "bottom": 544.7,
+            "h": 30,
+            "visible": true
+          }
+        }
+      ]
+    },
+    {
+      "label": "retry-deferred-immediate",
+      "viewport": [
+        380,
+        800
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "cls": "",
+        "tabIndex": 0,
+        "rect": {
+          "top": 514.7,
+          "bottom": 544.7,
+          "h": 30,
+          "visible": true
+        }
+      },
+      "error": {
+        "display": "",
+        "tabIndex": 0,
+        "top": 51.8,
+        "bottom": 183.7,
+        "h": 131.9,
+        "visible": true,
+        "border": "1px solid color(srgb 0.531765 0.363765 0.353882)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(240, 138, 132) none 3px"
+      },
+      "table": {
+        "top": 195.7,
+        "bottom": 495.7,
+        "h": 300,
+        "visible": true,
+        "overflowY": "auto",
+        "scrollHeight": 300,
+        "clientHeight": 300
+      },
+      "th": {
+        "position": "sticky",
+        "top": "0px"
+      },
+      "buttons": {
+        "cancel": {
+          "top": 514.7,
+          "bottom": 544.7,
+          "h": 30,
+          "visible": true
+        },
+        "ok": {
+          "top": 514.7,
+          "bottom": 544.7,
+          "h": 30,
+          "visible": true,
+          "disabled": true
+        }
+      },
+      "focusables": [
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "label": "retry-success-closed",
+      "viewport": [
+        380,
+        800
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BODY",
+        "text": "",
+        "cls": "theme-dark",
+        "tabIndex": -1,
+        "rect": {
+          "top": 0,
+          "bottom": 0,
+          "h": 0,
+          "visible": false
+        }
+      },
+      "error": {
+        "border": "undefined undefined undefined"
+      },
+      "table": {},
+      "th": {},
+      "buttons": {
+        "cancel": null,
+        "ok": {}
+      },
+      "focusables": []
+    },
+    {
+      "label": "380x800-20-failure",
+      "viewport": [
+        380,
+        800
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "cls": "",
+        "tabIndex": 0,
+        "rect": {
+          "top": 582.7,
+          "bottom": 612.7,
+          "h": 30,
+          "visible": true
+        }
+      },
+      "error": {
+        "display": "",
+        "tabIndex": 0,
+        "top": 51.8,
+        "bottom": 183.7,
+        "h": 131.9,
+        "visible": true,
+        "border": "1px solid color(srgb 0.531765 0.363765 0.353882)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(240, 138, 132) none 3px"
+      },
+      "table": {
+        "top": 195.7,
+        "bottom": 563.7,
+        "h": 368,
+        "visible": true,
+        "overflowY": "auto",
+        "scrollHeight": 630,
+        "clientHeight": 368
+      },
+      "th": {
+        "position": "sticky",
+        "top": "0px"
+      },
+      "buttons": {
+        "cancel": {
+          "top": 582.7,
+          "bottom": 612.7,
+          "h": 30,
+          "visible": true
+        },
+        "ok": {
+          "top": 582.7,
+          "bottom": 612.7,
+          "h": 30,
+          "visible": true,
+          "disabled": false
+        }
+      },
+      "focusables": [
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "disabled": false
+        }
+      ],
+      "sequence": [
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 582.7,
+            "bottom": 612.7,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 183.7,
+            "h": 131.9,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 195.7,
+            "bottom": 563.7,
+            "h": 368,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "rect": {
+            "top": 582.7,
+            "bottom": 612.7,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 195.7,
+            "bottom": 563.7,
+            "h": 368,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 183.7,
+            "h": 131.9,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 582.7,
+            "bottom": 612.7,
+            "h": 30,
+            "visible": true
+          }
+        }
+      ]
+    },
+    {
+      "label": "380x800-50-failure",
+      "viewport": [
+        380,
+        800
+      ],
+      "modalCount": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "cls": "",
+        "tabIndex": 0,
+        "rect": {
+          "top": 582.7,
+          "bottom": 612.7,
+          "h": 30,
+          "visible": true
+        }
+      },
+      "error": {
+        "display": "",
+        "tabIndex": 0,
+        "top": 51.8,
+        "bottom": 183.7,
+        "h": 131.9,
+        "visible": true,
+        "border": "1px solid color(srgb 0.531765 0.363765 0.353882)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(240, 138, 132) none 3px"
+      },
+      "table": {
+        "top": 195.7,
+        "bottom": 563.7,
+        "h": 368,
+        "visible": true,
+        "overflowY": "auto",
+        "scrollHeight": 1530,
+        "clientHeight": 368
+      },
+      "th": {
+        "position": "sticky",
+        "top": "0px"
+      },
+      "buttons": {
+        "cancel": {
+          "top": 582.7,
+          "bottom": 612.7,
+          "h": 30,
+          "visible": true
+        },
+        "ok": {
+          "top": 582.7,
+          "bottom": 612.7,
+          "h": 30,
+          "visible": true,
+          "disabled": false
+        }
+      },
+      "focusables": [
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "disabled": false
+        }
+      ],
+      "sequence": [
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 582.7,
+            "bottom": 612.7,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 183.7,
+            "h": 131.9,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 195.7,
+            "bottom": 563.7,
+            "h": 368,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "tabIndex": 0,
+          "rect": {
+            "top": 582.7,
+            "bottom": 612.7,
+            "h": 30,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "章节字段旧值 → 新值长表章1状态初稿 → 定稿长表章2状态",
+          "cls": "moxu-batch-table-wrap",
+          "tabIndex": 0,
+          "rect": {
+            "top": 195.7,
+            "bottom": 563.7,
+            "h": 368,
+            "visible": true
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选",
+          "cls": "moxu-batch-error",
+          "tabIndex": 0,
+          "rect": {
+            "top": 51.8,
+            "bottom": 183.7,
+            "h": 131.9,
+            "visible": true
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "tabIndex": 0,
+          "rect": {
+            "top": 582.7,
+            "bottom": 612.7,
+            "h": 30,
+            "visible": true
+          }
+        }
+      ]
+    }
+  ]
+}

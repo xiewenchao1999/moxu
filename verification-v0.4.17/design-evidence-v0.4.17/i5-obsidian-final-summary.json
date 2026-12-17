@@ -1,0 +1,124 @@
+{
+  "source": "evidence-final/runtime/i5-keyboard-real.json",
+  "startedAt": "2026-12-17T08:05:58.773Z",
+  "passed": true,
+  "failures": [],
+  "cases": [
+    {
+      "w": 960,
+      "h": 540,
+      "count": 9,
+      "afterFailure": {
+        "tag": "BUTTON",
+        "isCancel": true
+      },
+      "sequence": [
+        "table",
+        "error",
+        "ok",
+        "error",
+        "table",
+        "cancel"
+      ]
+    },
+    {
+      "w": 960,
+      "h": 540,
+      "count": 20,
+      "afterFailure": {
+        "tag": "BUTTON",
+        "isCancel": true
+      },
+      "sequence": [
+        "table",
+        "error",
+        "ok",
+        "error",
+        "table",
+        "cancel"
+      ]
+    },
+    {
+      "w": 960,
+      "h": 540,
+      "count": 50,
+      "afterFailure": {
+        "tag": "BUTTON",
+        "isCancel": true
+      },
+      "sequence": [
+        "table",
+        "error",
+        "ok",
+        "error",
+        "table",
+        "cancel"
+      ]
+    },
+    {
+      "w": 380,
+      "h": 800,
+      "count": 9,
+      "afterFailure": {
+        "tag": "BUTTON",
+        "isCancel": true
+      },
+      "sequence": [
+        "table",
+        "error",
+        "ok",
+        "error",
+        "table",
+        "cancel"
+      ]
+    },
+    {
+      "w": 380,
+      "h": 800,
+      "count": 20,
+      "afterFailure": {
+        "tag": "BUTTON",
+        "isCancel": true
+      },
+      "sequence": [
+        "table",
+        "error",
+        "ok",
+        "error",
+        "table",
+        "cancel"
+      ]
+    },
+    {
+      "w": 380,
+      "h": 800,
+      "count": 50,
+      "afterFailure": {
+        "tag": "BUTTON",
+        "isCancel": true
+      },
+      "sequence": [
+        "table",
+        "error",
+        "ok",
+        "error",
+        "table",
+        "cancel"
+      ]
+    }
+  ],
+  "hidden": {
+    "shift1": "DIV",
+    "shift2": "BUTTON",
+    "tabWrap": "DIV"
+  },
+  "retry": {
+    "modalCount": 0,
+    "triggerFocus": {
+      "cls": "moxu-button moxu-toggle ",
+      "text": "多选",
+      "inView": true,
+      "body": false
+    }
+  }
+}

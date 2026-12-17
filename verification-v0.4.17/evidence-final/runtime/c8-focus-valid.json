@@ -1,0 +1,322 @@
+{
+  "startedAt": "2026-12-17T08:38:10.651Z",
+  "cases": [
+    {
+      "tab": "plan",
+      "before": {
+        "tab": "plan",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "active": {
+          "tag": "BODY",
+          "density": null,
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+          "connected": true
+        },
+        "denseDisabled": false
+      },
+      "samples": [
+        {
+          "tab": "plan",
+          "phase": "after-5",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "plan",
+          "phase": "after-30",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "plan",
+          "phase": "after-120",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "plan",
+          "phase": "after-800",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        }
+      ]
+    },
+    {
+      "tab": "bible",
+      "before": {
+        "tab": "bible",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "active": {
+          "tag": "BODY",
+          "density": null,
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+          "connected": true
+        },
+        "denseDisabled": false
+      },
+      "samples": [
+        {
+          "tab": "bible",
+          "phase": "after-5",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "bible",
+          "phase": "after-30",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "bible",
+          "phase": "after-120",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "bible",
+          "phase": "after-800",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        }
+      ]
+    },
+    {
+      "tab": "threads",
+      "before": {
+        "tab": "threads",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "active": {
+          "tag": "BODY",
+          "density": null,
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+          "connected": true
+        },
+        "denseDisabled": false
+      },
+      "samples": [
+        {
+          "tab": "threads",
+          "phase": "after-5",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "threads",
+          "phase": "after-30",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "threads",
+          "phase": "after-120",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "threads",
+          "phase": "after-800",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        }
+      ]
+    },
+    {
+      "tab": "project",
+      "before": {
+        "tab": "project",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "active": {
+          "tag": "BODY",
+          "density": null,
+          "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+          "connected": true
+        },
+        "denseDisabled": false
+      },
+      "samples": [
+        {
+          "tab": "project",
+          "phase": "after-5",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "project",
+          "phase": "after-30",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "project",
+          "phase": "after-120",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        },
+        {
+          "tab": "project",
+          "phase": "after-800",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "active": {
+            "tag": "BODY",
+            "density": null,
+            "text": "墨序写作台 - moxu-v0417-vault - Obsidian 1.15",
+            "connected": true
+          },
+          "denseDisabled": true
+        }
+      ]
+    }
+  ],
+  "failures": [
+    "plan: 真实点击后 dense 未持焦 {\"tab\":\"plan\",\"phase\":\"before-700\",\"width\":700,\"hasFocus\":true,\"pageDensity\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15\",\"connected\":true},\"denseDisabled\":false}",
+    "plan: resize 后 BODY",
+    "plan: 未迁到 standard: BODY/null",
+    "bible: 真实点击后 dense 未持焦 {\"tab\":\"bible\",\"phase\":\"before-700\",\"width\":700,\"hasFocus\":true,\"pageDensity\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15\",\"connected\":true},\"denseDisabled\":false}",
+    "bible: resize 后 BODY",
+    "bible: 未迁到 standard: BODY/null",
+    "threads: 真实点击后 dense 未持焦 {\"tab\":\"threads\",\"phase\":\"before-700\",\"width\":700,\"hasFocus\":true,\"pageDensity\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15\",\"connected\":true},\"denseDisabled\":false}",
+    "threads: resize 后 BODY",
+    "threads: 未迁到 standard: BODY/null",
+    "project: 真实点击后 dense 未持焦 {\"tab\":\"project\",\"phase\":\"before-700\",\"width\":700,\"hasFocus\":true,\"pageDensity\":\"dense\",\"active\":{\"tag\":\"BODY\",\"density\":null,\"text\":\"墨序写作台 - moxu-v0417-vault - Obsidian 1.15\",\"connected\":true},\"denseDisabled\":false}",
+    "project: resize 后 BODY",
+    "project: 未迁到 standard: BODY/null"
+  ],
+  "passed": false,
+  "finishedAt": "2026-12-17T08:38:25.839Z",
+  "interpretation": "真实CDP鼠标点击后、resize前已为BODY，前置dense持焦未成立；因此这些样本不能证明resize导致失焦，也不能证明迁移通过。早期eval focus样本同理。C8动态焦点保持“真实宿主待有效复跑”，不计入已确认P2数量，亦不签关闭。"
+}

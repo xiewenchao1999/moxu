@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-17T08:28:41.451Z",
+  "originalCount": 22,
+  "currentCount": 22,
+  "changed": [],
+  "added": [],
+  "missing": [],
+  "matchesOriginalExampleVault": true,
+  "note": "第10章 order 40→30 为 C10 全量重排副作用，已按原文恢复；FR27 空 reviewReceipts 容器已删除。data.json 保留运行期视图/统计初始化差异，另行记录。"
+}

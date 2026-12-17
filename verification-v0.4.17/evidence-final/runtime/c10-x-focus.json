@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-17T08:22:11.912Z",
+  "cases": [],
+  "failures": [
+    "Error: waitFor timeout: !!document.querySelector('.moxu-reorder-trigger'); last=false\n    at CDP.waitFor (file:///trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.17/evidence-final/scripts/cdp.mjs:57:11)\n    at async openReal (file:///trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.17/evidence-final/scripts/c10-x-focus.mjs:11:3)\n    at async file:///trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.17/evidence-final/scripts/c10-x-focus.mjs:35:17"
+  ],
+  "error": "Error: waitFor timeout: !!document.querySelector('.moxu-reorder-trigger'); last=false\n    at CDP.waitFor (file:///trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.17/evidence-final/scripts/cdp.mjs:57:11)\n    at async openReal (file:///trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.17/evidence-final/scripts/c10-x-focus.mjs:11:3)\n    at async file:///trae/shared/agv2_66ee9636ad1d683be58f5692a396b735129f688b/moxu-req-v2/build-v0.4.17/evidence-final/scripts/c10-x-focus.mjs:35:17",
+  "finishedAt": "2026-12-17T08:22:28.693Z"
+}

@@ -1,0 +1,319 @@
+{
+  "schema": "moxu-v0417-final-archive-verdict/v1",
+  "generatedAt": "2026-12-17T08:42:50.339Z",
+  "version": "0.4.17",
+  "candidate": {
+    "branch": "v0.4.17-fix",
+    "head": "ac833c3622ce9b71f42d9a90b93a1554ab8c72743c035fe52ce5c3ccf526a11d",
+    "tree": "e486dcdc00914677efe423b7a33e7270597bf59e11cd255c6b925367dbbb057a",
+    "baselineV0416": "c5a3c3a2fb97fedb1bdd7ee3d999df64505a3d52ec8b71b6eee11c776cbc70f0",
+    "cumulativeBase954e91c": "954e91cdc28c67aa315bab186a2b20b583d51678dd5b1b9c0ecf000f83222bd2",
+    "obsidian": "1.15.1",
+    "mainJsSha256": "bad6369304026c9439e0dc29f3115d59f5c0a8e3c9bf5d32a411016909ff90c9",
+    "stylesSha256": "9e349f6faabeef23a58cf2efc607b6e29d0ab44fd85b34927ade6f4ea8a44aa7",
+    "manifestSha256": "f857f88748b876dc03e414e956fcfebb0891c46c1ee94fea3aa633730785e1e6"
+  },
+  "P0": 0,
+  "P1": 0,
+  "P2": 2,
+  "P2Scope": "仅本轮确认且阻塞三项必关验收的开放P2；历史P3、43 D-R、环境覆盖与性能延期不混入。",
+  "specifiedClosures": {
+    "C8_DYNAMIC_430": {
+      "status": "FUNCTION_GEOMETRY_PASS; REAL_FOCUS_INCONCLUSIVE; CHROMIUM_FOCUS_PASS",
+      "closed": false,
+      "closedReason": "密度/边界已通过，但真实Obsidian连续resize的dense→standard焦点迁移未取得前置条件成立的有效样本，不能签署完整动态项；不把无效前置样本确认为产品P2。",
+      "passed": [
+        "四页同一.page/row保留，未切页、未整页重绘",
+        "380为standard/44px，回700恢复dense/32px；430/431边界正确",
+        "紧凑disabled/aria-disabled/title完整，standard/comfy可操作",
+        "无页面级横向溢出，MD零差异，无新增data键",
+        "Chromium真实视图ResizeObserver探针观察到焦点迁到standard，搜索框持焦不被抢"
+      ],
+      "unresolved": [
+        "真实Obsidian中eval focus或CDP鼠标点击后、resize前已为BODY，前置dense持焦未成立；需有效窗口焦点/原生输入补测"
+      ],
+      "evidence": [
+        "runtime/c8-dynamic-real.json",
+        "runtime/c8-focus-valid.json",
+        "../design-evidence-v0.4.17/c8-chromium-live-resize.json"
+      ]
+    },
+    "C8_LONG_SUMMARY": {
+      "status": "PARTIAL_OPEN_P2",
+      "closed": false,
+      "passed": [
+        "实体卡：dense 18.140625px/1行，standard/comfy 36.28125px/2行",
+        "变化之后详情：同样18.140625与36.28125px，明暗一致",
+        "standard不再高于comfy，未出现宽松更矮"
+      ],
+      "failed": [
+        "伏笔.moxu-thread-summary在dense下display:none、height=0；standard/comfy为36.28125px/2行，明暗均同"
+      ],
+      "evidence": [
+        "runtime/c8-long-summary-real.json",
+        "screenshots/c8-long-*.png"
+      ]
+    },
+    "I5_KEYBOARD": {
+      "status": "ERROR_TAB_CLOSED; OVERALL_I5_OPEN_SAVING_FOCUS_P2",
+      "closed": false,
+      "errorTabClosed": true,
+      "passed": [
+        "9/20/50行×960×540/380×800六组完整Tab/Shift+Tab",
+        "错误区tabindex=0；错误区→表格→取消→确认及反向循环正确",
+        "失败后0/30/120/800ms均为取消且在Modal内；错误区/按钮可见",
+        "隐藏错误区不占停靠点；失败重试成功，Modal关闭，焦点回多选"
+      ],
+      "failed": [
+        "真实Obsidian慢写入首次鼠标、失败后重试、Enter在0–800ms等待期均为BODY，okDisabled=true；结果返回后失败才回取消或成功回多选"
+      ],
+      "evidence": [
+        "runtime/i5-keyboard-real.json",
+        "runtime/i5-focus-wait-real.json",
+        "screenshots/i5-*.png"
+      ]
+    },
+    "C10": {
+      "status": "ORIGINAL_P2_CLOSED_MAIN_CHAIN_PASS_WITH_FOCUS_COVERAGE_LIMIT",
+      "originalResidueClosed": true,
+      "passed": [
+        "成功关闭、失败重试成功、双击只执行一轮状态链、慢写入关闭后释放并成功收敛",
+        "失败后第二层取消/X/Esc/遮罩回第一层且预览恢复",
+        "第一层取消/X/Esc/遮罩经脏草稿放弃后无残留",
+        "干净X三场景通过；order成功值与正文未改"
+      ],
+      "limits": [
+        "成功关闭后的原触发按钮焦点返回未形成有效真实入口样本，不能宣称所有入口焦点返回通过",
+        "失败Notice曾遮挡X并导致点击命中notice-message；清除Notice后X通过，登记P3视觉/层级观察"
+      ],
+      "evidence": [
+        "runtime/c10-real.json",
+        "runtime/c10-x-clean.json",
+        "screenshots/c10-*.png"
+      ]
+    }
+  },
+  "C6": {
+    "status": "SPECIFIED_CLOSED_REQ_R_SIGNED; V0417_THIRD_BEFORE_WRITE_REAL_PASS",
+    "thirdBeforeWrite": "PASS_FULL_MD_ZERO_DIFF_NO_NEW_DATA_PATHS",
+    "evidence": "runtime/C6-I5-real-v2.json",
+    "limit": "本轮只重做第3次写前失败及取消关闭；第1/5、写后异常、回滚EIO、外部修改、只读、坏YAML、并发和成功路径沿用v0.4.15限定R，不写本轮全部重做。"
+  },
+  "I5": {
+    "status": "ERROR_TAB_CLOSED; SAVING_FOCUS_P2_OPEN",
+    "originalFiveChapter": "历史R与本轮C6取消链承接；写入等待期新反例不限于原5章",
+    "evidence": [
+      "runtime/i5-keyboard-real.json",
+      "runtime/i5-focus-wait-real.json"
+    ]
+  },
+  "D04": {
+    "status": "SPECIFIED_CLOSED_V0417_REAL",
+    "T": 7,
+    "V": 1,
+    "L": 1,
+    "remaining": 0,
+    "coverage": "3/3 complete",
+    "sourceChapterPath": null,
+    "onlyChapter": false,
+    "returnFocus": "PASS",
+    "mdZeroDiff": true,
+    "evidence": "runtime/D04-real-v0414.json"
+  },
+  "D03C": {
+    "status": "SPECIFIED_CLOSED_LOCATION_R52_V0417_REAL",
+    "R": 52,
+    "domBefore": 50,
+    "domAfter": 52,
+    "unique": 52,
+    "shown": 100,
+    "orderScrollFocus": "PASS",
+    "mdZeroDiff": true,
+    "fixturesDeleted": 51,
+    "evidence": "runtime/D03-C-location-R52-v0414.json"
+  },
+  "FR26To28": {
+    "status": "REAL_CHAIN_PASS_V0417",
+    "FR26": "变化检索码头命中目标变化",
+    "FR27": "人物state回执保存并显示当前版本已复核；测试回执精确清理",
+    "FR28": "complete，3/3 paths，无pending/failed/incompleteBatches，提及3条",
+    "mdZeroDiff": true,
+    "evidence": "runtime/fr27-28-real.json、runtime/fr26-28-real.json"
+  },
+  "regression": {
+    "B2G3": "本轮未重做五组编辑器焦点；沿用v0.4.15真实R，不扩大",
+    "L4L6L44L47L49L53": "自动化与上述D04/D03/FR/C6证据承接；未重做全部真实故障矩阵",
+    "B2_G3_I3_K2_K5_C8_A4_C9": "K2/K5/C8有本轮新窗口/密度证据；其余沿用历史限定，未整项升级"
+  },
+  "automation": {
+    "npmCi": "PASS",
+    "defaultParallel": "5/5 PASS; 82 files / 818 tests each",
+    "serial": "PASS; 82/818",
+    "tsc": "PASS",
+    "build": "PASS; main.js/styles/manifest SHA unchanged",
+    "targeted": "10 files/109 tests + 9 files/72 tests PASS",
+    "patches": "BOTH_APPLY_AND_WRITE_TREE_MATCH",
+    "bundle": "VERIFY_AND_CLONE_HEAD_TREE_MATCH",
+    "devSha256": "8/8 PASS"
+  },
+  "assertion169": {
+    "total": 169,
+    "uniqueIds": 169,
+    "D_R43": 43,
+    "machineLedger": "runtime/assertion169-v0417.json",
+    "note": "169不是全部通过；43 D-R为已接受未验证，不是通过。"
+  },
+  "core37": {
+    "total": 37,
+    "counts": {
+      "CARRY_HISTORICAL_STATUS": 26,
+      "R_SIGNED_WITH_LIMITS": 10,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    },
+    "note": "沿用v0.4.15分类，仅更新L4/L6/L12/L14/L56等证据说明；不等于37项全部关闭。"
+  },
+  "windowMatrix": {
+    "osRows": 44,
+    "widthRows": 40,
+    "osStates": {
+      "initial": {
+        "outer": [
+          1024,
+          800
+        ],
+        "view": [
+          680,
+          722
+        ]
+      },
+      "maximized": {
+        "outer": [
+          1364,
+          962
+        ],
+        "view": [
+          1020,
+          884
+        ]
+      },
+      "halfLeft": {
+        "outer": [
+          682,
+          962
+        ],
+        "view": [
+          338,
+          884
+        ]
+      },
+      "quarter": {
+        "outer": [
+          682,
+          512
+        ],
+        "view": [
+          338,
+          435
+        ]
+      }
+    },
+    "widths": [
+      336,
+      656,
+      1056,
+      1556
+    ],
+    "pageLevelOverflow": 0,
+    "uncovered": [
+      "OS Snap",
+      "F11 Fullscreen API",
+      "2560x1440",
+      "280-315 main panel",
+      "six-theme full-page",
+      "完整侧栏×五页×Modal×写作×popout笛卡尔",
+      "逐帧闪烁",
+      "真实读屏",
+      "全会话console错误流"
+    ]
+  },
+  "performance": {
+    "L56Functional": "R_WITH_LIMITS",
+    "certified": false,
+    "deferred": true,
+    "target": "v0.5或性能专项",
+    "items": [
+      "60万字",
+      "≤3s全开",
+      "严格ABAB",
+      "Obsidian主线程/编辑延迟",
+      "帧率"
+    ]
+  },
+  "restoration": {
+    "mdCount": 22,
+    "matchesOriginalExampleVault": true,
+    "changed": [],
+    "added": [],
+    "missing": [],
+    "chapter10OrderRestored": "40",
+    "fr27ReceiptRemoved": true,
+    "dataJson": "保留隔离测试产生的viewPrefs等运行期差异，未回写仓库；C6场景内无新增事务键"
+  },
+  "archiveAllowed": false,
+  "designAcceptanceReady": false,
+  "finalDesignSignoff": "ISSUED_NOT_PASS：《设计验收-v0.4.17.md》正式结论为不通过（需调整）；测试同意当前不可归档，修复两项确认P2并补C8真实焦点证据后重新申请验收",
+  "verdict": "NOT_ARCHIVABLE_TWO_OPEN_P2_AND_FINAL_UI_HARD_ITEMS",
+  "remainingHardItems": [
+    {
+      "item": "V0417-I5-SAVING-FOCUS-BODY",
+      "owner": "插件开发；测试复验；UI复核",
+      "minimumAction": "禁用确认按钮前把真实焦点移到取消，或采用可聚焦aria-disabled；补真实鼠标/Enter首次与重试0/5/30/120/800ms采样，确保写入等待期在Modal内，出v0.4.18。"
+    },
+    {
+      "item": "V0417-C8-DENSE-THREAD-SUMMARY",
+      "owner": "插件开发+UI/需求确认口径",
+      "minimumAction": "按已确认dense单行规则取消伏笔摘要display:none并设置1行截断；若仍要隐藏，必须先由需求/UI书面修改验收口径，不能由测试放宽。"
+    },
+    {
+      "item": "C8真实宿主焦点补证",
+      "owner": "测试+UI",
+      "minimumAction": "用有效窗口焦点和可验证前置dense持焦的原生输入，复跑四页431↔430/700↔380；Chromium通过不能代替Obsidian签署。"
+    },
+    {
+      "item": "C10焦点返回与Notice遮挡",
+      "owner": "插件开发+UI",
+      "minimumAction": "提供真实重排入口的成功/失败关闭后焦点返回样本；检查Notice与Modal X的层级/停留位置。"
+    },
+    {
+      "item": "最终UI签字",
+      "owner": "UI设计师",
+      "minimumAction": "复核C8两项、I5焦点环/错误区、C10 X/Notice、窗口与既有P3，出具通过带逐项残留或需调整。"
+    },
+    {
+      "item": "环境矩阵",
+      "owner": "测试+UI+团队助理",
+      "minimumAction": "补OS Snap/F11/2560×1440/280–315/六主题/完整笛卡尔/读屏，或书面接受并登记owner、计划和日期。"
+    },
+    {
+      "item": "性能延期",
+      "owner": "需求+团队助理+性能承接",
+      "minimumAction": "填实责任人、v0.5/专项日期、接受人；不得写成性能通过。"
+    },
+    {
+      "item": "169/37/D-R/D-E/P3差集",
+      "owner": "需求+UI+团队助理",
+      "minimumAction": "逐项对齐43 D-R、49历史D-E当前差集及H2/H3/K12/D7/K13/F3/F-02等P3的未验证子句、风险、规避、owner、版本/日期和接受人。"
+    }
+  ],
+  "reports": [
+    "实机验证报告.md",
+    "缺陷清单.md",
+    "断言覆盖表.md",
+    "累计收口表.md",
+    "M1-M3-37项收口表.md",
+    "C8-I5-C10关闭证据.md",
+    "最终结论.json",
+    "SHA256SUMS"
+  ],
+  "evidenceDir": "evidence-final"
+}

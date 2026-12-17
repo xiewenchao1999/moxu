@@ -1,0 +1,43 @@
+{
+  "afterFailure": {
+    "active": "取消",
+    "error": ""
+  },
+  "samples": [
+    {
+      "at": 0,
+      "tag": "BUTTON",
+      "text": "确认写入",
+      "connected": true,
+      "okDisabled": true
+    },
+    {
+      "at": 5,
+      "tag": "BODY",
+      "text": "批量修改 9 章只写入“状态”这一列，其余属性与",
+      "connected": true,
+      "okDisabled": true
+    },
+    {
+      "at": 30,
+      "tag": "BODY",
+      "text": "批量修改 9 章只写入“状态”这一列，其余属性与",
+      "connected": true,
+      "okDisabled": true
+    },
+    {
+      "at": 120,
+      "tag": "BODY",
+      "text": "批量修改 9 章只写入“状态”这一列，其余属性与",
+      "connected": true,
+      "okDisabled": true
+    },
+    {
+      "at": 800,
+      "tag": "BODY",
+      "text": "批量修改 9 章只写入“状态”这一列，其余属性与",
+      "connected": true,
+      "okDisabled": true
+    }
+  ]
+}

@@ -1,0 +1,2993 @@
+{
+  "schema": "moxu-v0415-window-matrix/v1",
+  "startedAt": "2026-12-17T08:24:13.275Z",
+  "rows": [
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 980,
+        "clientHeight": 606,
+        "scrollWidth": 980,
+        "scrollHeight": 606,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "bible",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1077,
+        "scrollTop": 447
+      },
+      "sidebarView": null,
+      "activeTab": "bible",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "project",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1087,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "project",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "write",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1041,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 980,
+        "clientHeight": 606,
+        "scrollWidth": 980,
+        "scrollHeight": 606,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "bible",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1077,
+        "scrollTop": 447
+      },
+      "sidebarView": null,
+      "activeTab": "bible",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "project",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1087,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "project",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "initial",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "write",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1041,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 980,
+        "clientHeight": 606,
+        "scrollWidth": 980,
+        "scrollHeight": 606,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "bible",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1077,
+        "scrollTop": 447
+      },
+      "sidebarView": null,
+      "activeTab": "bible",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "project",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1087,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "project",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "write",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1041,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 980,
+        "clientHeight": 606,
+        "scrollWidth": 980,
+        "scrollHeight": 606,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "bible",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1077,
+        "scrollTop": 447
+      },
+      "sidebarView": null,
+      "activeTab": "bible",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "project",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1087,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "project",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "maximized",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "write",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1041,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 980,
+        "clientHeight": 606,
+        "scrollWidth": 980,
+        "scrollHeight": 606,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "bible",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1077,
+        "scrollTop": 447
+      },
+      "sidebarView": null,
+      "activeTab": "bible",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "project",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1087,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "project",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "write",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1041,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 980,
+        "clientHeight": 606,
+        "scrollWidth": 980,
+        "scrollHeight": 606,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "bible",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1077,
+        "scrollTop": 447
+      },
+      "sidebarView": null,
+      "activeTab": "bible",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "project",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1087,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "project",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "write",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1041,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 980,
+        "clientHeight": 606,
+        "scrollWidth": 980,
+        "scrollHeight": 606,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "bible",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1077,
+        "scrollTop": 447
+      },
+      "sidebarView": null,
+      "activeTab": "bible",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "project",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1087,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "project",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "write",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1041,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 980,
+        "clientHeight": 606,
+        "scrollWidth": 980,
+        "scrollHeight": 606,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "bible",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1077,
+        "scrollTop": 447
+      },
+      "sidebarView": null,
+      "activeTab": "bible",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "project",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1087,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "project",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "write",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 980,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 980,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 980
+      },
+      "main": {
+        "clientWidth": 970,
+        "clientHeight": 606,
+        "scrollWidth": 970,
+        "scrollHeight": 1041,
+        "scrollTop": 0
+      },
+      "sidebarView": null,
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "write",
+      "sidebar": true,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 680,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 680,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 680
+      },
+      "main": {
+        "clientWidth": 670,
+        "clientHeight": 589,
+        "scrollWidth": 670,
+        "scrollHeight": 1562,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 760
+      },
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "half-left",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "write",
+      "sidebar": true,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 680,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 680,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 680
+      },
+      "main": {
+        "clientWidth": 670,
+        "clientHeight": 589,
+        "scrollWidth": 670,
+        "scrollHeight": 1562,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 760
+      },
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "obsidian",
+      "tab": "write",
+      "sidebar": true,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 680,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 680,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 680
+      },
+      "main": {
+        "clientWidth": 670,
+        "clientHeight": 589,
+        "scrollWidth": 670,
+        "scrollHeight": 1562,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 760
+      },
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "quarter",
+      "widthLabel": "os-window",
+      "theme": "moonstone",
+      "tab": "write",
+      "sidebar": true,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 680,
+        "clientHeight": 722,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 680,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 680
+      },
+      "main": {
+        "clientWidth": 670,
+        "clientHeight": 589,
+        "scrollWidth": 670,
+        "scrollHeight": 1562,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 760
+      },
+      "activeTab": "write",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    }
+  ],
+  "viewportRows": [
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "380x800",
+      "theme": "obsidian",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 36,
+        "clientHeight": 710,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 36,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 66
+      },
+      "main": {
+        "clientWidth": 26,
+        "clientHeight": 414,
+        "scrollWidth": 148,
+        "scrollHeight": 1169,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 760
+      },
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": true,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "380x800",
+      "theme": "obsidian",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 36,
+        "clientHeight": 710,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 36,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 66
+      },
+      "main": {
+        "clientWidth": 26,
+        "clientHeight": 414,
+        "scrollWidth": 109,
+        "scrollHeight": 6368,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 760
+      },
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": true,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "380x800",
+      "theme": "moonstone",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 36,
+        "clientHeight": 710,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 36,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 66
+      },
+      "main": {
+        "clientWidth": 26,
+        "clientHeight": 414,
+        "scrollWidth": 148,
+        "scrollHeight": 1169,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 760
+      },
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": true,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "380x800",
+      "theme": "moonstone",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 36,
+        "clientHeight": 710,
+        "rect": {
+          "x": 44,
+          "y": 78.046875,
+          "width": 36,
+          "height": 721.953125,
+          "top": 78.046875,
+          "bottom": 800
+        },
+        "scrollWidth": 66
+      },
+      "main": {
+        "clientWidth": 26,
+        "clientHeight": 414,
+        "scrollWidth": 109,
+        "scrollHeight": 6368,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 760
+      },
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": true,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "700x900",
+      "theme": "obsidian",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 356,
+        "clientHeight": 822,
+        "rect": {
+          "x": 44,
+          "y": 78.265625,
+          "width": 356,
+          "height": 821.734375,
+          "top": 78.265625,
+          "bottom": 900
+        },
+        "scrollWidth": 356
+      },
+      "main": {
+        "clientWidth": 356,
+        "clientHeight": 682,
+        "scrollWidth": 356,
+        "scrollHeight": 682,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 860
+      },
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "700x900",
+      "theme": "obsidian",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 356,
+        "clientHeight": 822,
+        "rect": {
+          "x": 44,
+          "y": 78.265625,
+          "width": 356,
+          "height": 821.734375,
+          "top": 78.265625,
+          "bottom": 900
+        },
+        "scrollWidth": 356
+      },
+      "main": {
+        "clientWidth": 346,
+        "clientHeight": 682,
+        "scrollWidth": 346,
+        "scrollHeight": 1231,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 860
+      },
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "700x900",
+      "theme": "moonstone",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 356,
+        "clientHeight": 822,
+        "rect": {
+          "x": 44,
+          "y": 78.265625,
+          "width": 356,
+          "height": 821.734375,
+          "top": 78.265625,
+          "bottom": 900
+        },
+        "scrollWidth": 356
+      },
+      "main": {
+        "clientWidth": 356,
+        "clientHeight": 682,
+        "scrollWidth": 356,
+        "scrollHeight": 682,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 860
+      },
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "700x900",
+      "theme": "moonstone",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 356,
+        "clientHeight": 822,
+        "rect": {
+          "x": 44,
+          "y": 78.265625,
+          "width": 356,
+          "height": 821.734375,
+          "top": 78.265625,
+          "bottom": 900
+        },
+        "scrollWidth": 356
+      },
+      "main": {
+        "clientWidth": 346,
+        "clientHeight": 682,
+        "scrollWidth": 346,
+        "scrollHeight": 1231,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 860
+      },
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "1100x900",
+      "theme": "obsidian",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 756,
+        "clientHeight": 822,
+        "rect": {
+          "x": 44,
+          "y": 78.265625,
+          "width": 756,
+          "height": 821.734375,
+          "top": 78.265625,
+          "bottom": 900
+        },
+        "scrollWidth": 756
+      },
+      "main": {
+        "clientWidth": 756,
+        "clientHeight": 706,
+        "scrollWidth": 756,
+        "scrollHeight": 706,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 860
+      },
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "1100x900",
+      "theme": "obsidian",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 756,
+        "clientHeight": 822,
+        "rect": {
+          "x": 44,
+          "y": 78.265625,
+          "width": 756,
+          "height": 821.734375,
+          "top": 78.265625,
+          "bottom": 900
+        },
+        "scrollWidth": 756
+      },
+      "main": {
+        "clientWidth": 746,
+        "clientHeight": 706,
+        "scrollWidth": 746,
+        "scrollHeight": 924,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 860
+      },
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "1100x900",
+      "theme": "moonstone",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 756,
+        "clientHeight": 822,
+        "rect": {
+          "x": 44,
+          "y": 78.265625,
+          "width": 756,
+          "height": 821.734375,
+          "top": 78.265625,
+          "bottom": 900
+        },
+        "scrollWidth": 756
+      },
+      "main": {
+        "clientWidth": 756,
+        "clientHeight": 706,
+        "scrollWidth": 756,
+        "scrollHeight": 706,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 860
+      },
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "1100x900",
+      "theme": "moonstone",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 756,
+        "clientHeight": 822,
+        "rect": {
+          "x": 44,
+          "y": 78.265625,
+          "width": 756,
+          "height": 821.734375,
+          "top": 78.265625,
+          "bottom": 900
+        },
+        "scrollWidth": 756
+      },
+      "main": {
+        "clientWidth": 746,
+        "clientHeight": 706,
+        "scrollWidth": 746,
+        "scrollHeight": 924,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 860
+      },
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "1600x1000",
+      "theme": "obsidian",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 1256,
+        "clientHeight": 922,
+        "rect": {
+          "x": 44,
+          "y": 78.4375,
+          "width": 1256,
+          "height": 921.5625,
+          "top": 78.4375,
+          "bottom": 1000
+        },
+        "scrollWidth": 1256
+      },
+      "main": {
+        "clientWidth": 1256,
+        "clientHeight": 806,
+        "scrollWidth": 1256,
+        "scrollHeight": 806,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 960
+      },
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "1600x1000",
+      "theme": "obsidian",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 1256,
+        "clientHeight": 922,
+        "rect": {
+          "x": 44,
+          "y": 78.4375,
+          "width": 1256,
+          "height": 921.5625,
+          "top": 78.4375,
+          "bottom": 1000
+        },
+        "scrollWidth": 1256
+      },
+      "main": {
+        "clientWidth": 1246,
+        "clientHeight": 806,
+        "scrollWidth": 1246,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 960
+      },
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-dark"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "1600x1000",
+      "theme": "moonstone",
+      "tab": "plan",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 1256,
+        "clientHeight": 922,
+        "rect": {
+          "x": 44,
+          "y": 78.4375,
+          "width": 1256,
+          "height": 921.5625,
+          "top": 78.4375,
+          "bottom": 1000
+        },
+        "scrollWidth": 1256
+      },
+      "main": {
+        "clientWidth": 1256,
+        "clientHeight": 806,
+        "scrollWidth": 1256,
+        "scrollHeight": 806,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 960
+      },
+      "activeTab": "plan",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    },
+    {
+      "state": "cdp-viewport",
+      "widthLabel": "1600x1000",
+      "theme": "moonstone",
+      "tab": "threads",
+      "sidebar": false,
+      "outer": [
+        1024,
+        800
+      ],
+      "screen": [
+        1364,
+        1024
+      ],
+      "dpr": 1,
+      "view": {
+        "clientWidth": 1256,
+        "clientHeight": 922,
+        "rect": {
+          "x": 44,
+          "y": 78.4375,
+          "width": 1256,
+          "height": 921.5625,
+          "top": 78.4375,
+          "bottom": 1000
+        },
+        "scrollWidth": 1256
+      },
+      "main": {
+        "clientWidth": 1246,
+        "clientHeight": 806,
+        "scrollWidth": 1246,
+        "scrollHeight": 836,
+        "scrollTop": 0
+      },
+      "sidebarView": {
+        "clientWidth": 300,
+        "clientHeight": 960
+      },
+      "activeTab": "threads",
+      "density": "comfy",
+      "renderedDensity": "comfy",
+      "overflow": false,
+      "docOverflow": false,
+      "writingMode": false,
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-inline-title is-floating-nav auto-full-screen show-ribbon show-view-header theme-light"
+      }
+    }
+  ],
+  "uncovered": [
+    "OS Snap",
+    "F11 Fullscreen API",
+    "2560x1440",
+    "280-315 main panel",
+    "six-theme-full-page",
+    "complete sidebar/writing/modal/popout cartesian",
+    "frame-by-frame flicker proof"
+  ],
+  "passed": true,
+  "finishedAt": "2026-12-17T08:24:52.084Z",
+  "summary": {
+    "osRows": 44,
+    "viewportRows": 16,
+    "overflow": [
+      {
+        "state": "cdp-viewport",
+        "theme": "obsidian",
+        "tab": "plan",
+        "view": {
+          "clientWidth": 36,
+          "clientHeight": 710,
+          "rect": {
+            "x": 44,
+            "y": 78.046875,
+            "width": 36,
+            "height": 721.953125,
+            "top": 78.046875,
+            "bottom": 800
+          },
+          "scrollWidth": 66
+        },
+        "overflow": true,
+        "doc": false
+      },
+      {
+        "state": "cdp-viewport",
+        "theme": "obsidian",
+        "tab": "threads",
+        "view": {
+          "clientWidth": 36,
+          "clientHeight": 710,
+          "rect": {
+            "x": 44,
+            "y": 78.046875,
+            "width": 36,
+            "height": 721.953125,
+            "top": 78.046875,
+            "bottom": 800
+          },
+          "scrollWidth": 66
+        },
+        "overflow": true,
+        "doc": false
+      },
+      {
+        "state": "cdp-viewport",
+        "theme": "moonstone",
+        "tab": "plan",
+        "view": {
+          "clientWidth": 36,
+          "clientHeight": 710,
+          "rect": {
+            "x": 44,
+            "y": 78.046875,
+            "width": 36,
+            "height": 721.953125,
+            "top": 78.046875,
+            "bottom": 800
+          },
+          "scrollWidth": 66
+        },
+        "overflow": true,
+        "doc": false
+      },
+      {
+        "state": "cdp-viewport",
+        "theme": "moonstone",
+        "tab": "threads",
+        "view": {
+          "clientWidth": 36,
+          "clientHeight": 710,
+          "rect": {
+            "x": 44,
+            "y": 78.046875,
+            "width": 36,
+            "height": 721.953125,
+            "top": 78.046875,
+            "bottom": 800
+          },
+          "scrollWidth": 66
+        },
+        "overflow": true,
+        "doc": false
+      }
+    ],
+    "actualStates": {
+      "initial:1024x800:view980x722": 10,
+      "maximized:1024x800:view980x722": 10,
+      "half-left:1024x800:view980x722": 10,
+      "quarter:1024x800:view980x722": 10,
+      "half-left:1024x800:view680x722": 2,
+      "quarter:1024x800:view680x722": 2
+    }
+  }
+}

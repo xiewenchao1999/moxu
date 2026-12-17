@@ -1,0 +1,24 @@
+{
+  "installed": {
+    "main": "bad6369304026c9439e0dc29f3115d59f5c0a8e3c9bf5d32a411016909ff90c9",
+    "styles": "9e349f6faabeef23a58cf2efc607b6e29d0ab44fd85b34927ade6f4ea8a44aa7",
+    "manifest": "f857f88748b876dc03e414e956fcfebb0891c46c1ee94fea3aa633730785e1e6",
+    "vault": "moxu-v0417-vault",
+    "path": "/tmp/moxu-v0417-vault",
+    "files": 22
+  },
+  "appState": {
+    "ready": true,
+    "pluginEnabled": false,
+    "leaves": [],
+    "view": null,
+    "active": "BUTTON",
+    "errors": null,
+    "viewport": {
+      "w": 1024,
+      "h": 800,
+      "outerW": 1024,
+      "outerH": 800
+    }
+  }
+}

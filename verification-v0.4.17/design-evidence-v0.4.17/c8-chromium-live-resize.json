@@ -1,0 +1,1622 @@
+[
+  {
+    "width": 1200,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "紧凑",
+      "id": "dense",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "main": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 380,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "main": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 360,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 360,
+      "scrollWidth": 360
+    },
+    "main": {
+      "clientWidth": 360,
+      "scrollWidth": 360
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 430,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 430,
+      "scrollWidth": 430
+    },
+    "main": {
+      "clientWidth": 430,
+      "scrollWidth": 430
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 431,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 431,
+      "scrollWidth": 431
+    },
+    "main": {
+      "clientWidth": 431,
+      "scrollWidth": 431
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 700,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "main": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 380,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "main": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 700,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "main": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 1200,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "main": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "tab": "plan"
+  },
+  {
+    "width": 1200,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "紧凑",
+      "id": "dense",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "main": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 380,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "main": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 360,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 360,
+      "scrollWidth": 360
+    },
+    "main": {
+      "clientWidth": 360,
+      "scrollWidth": 360
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 430,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 430,
+      "scrollWidth": 430
+    },
+    "main": {
+      "clientWidth": 430,
+      "scrollWidth": 430
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 431,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 431,
+      "scrollWidth": 431
+    },
+    "main": {
+      "clientWidth": 431,
+      "scrollWidth": 431
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 700,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "main": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 380,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "main": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 700,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "main": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 1200,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "main": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "tab": "bible"
+  },
+  {
+    "width": 1200,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "紧凑",
+      "id": "dense",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "main": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 380,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "main": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 360,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 360,
+      "scrollWidth": 360
+    },
+    "main": {
+      "clientWidth": 360,
+      "scrollWidth": 360
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 430,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 430,
+      "scrollWidth": 430
+    },
+    "main": {
+      "clientWidth": 430,
+      "scrollWidth": 430
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 431,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 431,
+      "scrollWidth": 431
+    },
+    "main": {
+      "clientWidth": 431,
+      "scrollWidth": 431
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 700,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "main": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 380,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "main": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 700,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "main": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 1200,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "main": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "tab": "threads"
+  },
+  {
+    "width": 1200,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "紧凑",
+      "id": "dense",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "main": {
+      "clientWidth": 1190,
+      "scrollWidth": 1190
+    },
+    "tab": "project"
+  },
+  {
+    "width": 380,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "main": {
+      "clientWidth": 370,
+      "scrollWidth": 370
+    },
+    "tab": "project"
+  },
+  {
+    "width": 360,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 360,
+      "scrollWidth": 360
+    },
+    "main": {
+      "clientWidth": 350,
+      "scrollWidth": 350
+    },
+    "tab": "project"
+  },
+  {
+    "width": 430,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 430,
+      "scrollWidth": 430
+    },
+    "main": {
+      "clientWidth": 420,
+      "scrollWidth": 420
+    },
+    "tab": "project"
+  },
+  {
+    "width": 431,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 431,
+      "scrollWidth": 431
+    },
+    "main": {
+      "clientWidth": 421,
+      "scrollWidth": 421
+    },
+    "tab": "project"
+  },
+  {
+    "width": 700,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "main": {
+      "clientWidth": 690,
+      "scrollWidth": 690
+    },
+    "tab": "project"
+  },
+  {
+    "width": 380,
+    "pageDensity": "standard",
+    "rowHeight": "44px",
+    "rendered": "standard",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": true,
+        "aria": "true",
+        "pressed": "false",
+        "title": "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 380,
+      "scrollWidth": 380
+    },
+    "main": {
+      "clientWidth": 370,
+      "scrollWidth": 370
+    },
+    "tab": "project"
+  },
+  {
+    "width": 700,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 700,
+      "scrollWidth": 700
+    },
+    "main": {
+      "clientWidth": 690,
+      "scrollWidth": 690
+    },
+    "tab": "project"
+  },
+  {
+    "width": 1200,
+    "pageDensity": "dense",
+    "rowHeight": "32px",
+    "rendered": "dense",
+    "preference": "dense",
+    "samePage": true,
+    "buttons": [
+      {
+        "id": "dense",
+        "disabled": false,
+        "aria": null,
+        "pressed": "true",
+        "title": "紧凑（32px）"
+      },
+      {
+        "id": "standard",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "标准（44px）"
+      },
+      {
+        "id": "comfy",
+        "disabled": false,
+        "aria": null,
+        "pressed": "false",
+        "title": "宽松（56px）"
+      }
+    ],
+    "active": {
+      "text": "标准",
+      "id": "standard",
+      "tag": "BUTTON"
+    },
+    "root": {
+      "clientWidth": 1200,
+      "scrollWidth": 1200
+    },
+    "main": {
+      "clientWidth": 1190,
+      "scrollWidth": 1190
+    },
+    "tab": "project"
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-12-17T08:02:01.745Z",
+  "cases": [
+    {
+      "label": "dense-before-700",
+      "hasFocus": true,
+      "tag": "DIV",
+      "density": null,
+      "cls": "moxu-batch-error",
+      "text": "批量写入失败，未记为成功已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处",
+      "width": 700,
+      "pageDensity": "dense",
+      "denseDisabled": false
+    },
+    {
+      "label": "dense-after-380",
+      "hasFocus": true,
+      "tag": "DIV",
+      "density": null,
+      "cls": "moxu-batch-table-wrap",
+      "text": "章节字段旧值 → 新值I5键盘终验42状态draft → finalI5键盘终验43状态draft → finalI5键",
+      "width": 380,
+      "pageDensity": "standard",
+      "denseDisabled": true
+    },
+    {
+      "label": "search-before-700",
+      "hasFocus": true,
+      "tag": "INPUT",
+      "density": null,
+      "cls": "moxu-input moxu-search",
+      "text": "搜索章节",
+      "width": 700,
+      "pageDensity": "dense",
+      "denseDisabled": false
+    },
+    {
+      "label": "search-after-380",
+      "hasFocus": true,
+      "tag": "INPUT",
+      "density": null,
+      "cls": "moxu-input moxu-search",
+      "text": "搜索章节",
+      "width": 380,
+      "pageDensity": "standard",
+      "denseDisabled": true
+    }
+  ],
+  "passed": false,
+  "finishedAt": "2026-12-17T08:02:07.365Z"
+}
