@@ -1,0 +1,38 @@
+{
+  "source": "build-v0.4.19/evidence-final/runtime/c8-density-selection-focus.json",
+  "cases": 32,
+  "bodyCases": 32,
+  "note": "v0.4.19真实失败基线；v0.4.20需另取最终安装包证据。",
+  "example": [
+    {
+      "phase": "after-mousedown-before-release",
+      "hasFocus": true,
+      "active": "BUTTON",
+      "density": "standard"
+    },
+    {
+      "phase": "after-release-0ms",
+      "hasFocus": true,
+      "active": "BODY",
+      "density": null
+    },
+    {
+      "phase": "after-30ms",
+      "hasFocus": true,
+      "active": "BODY",
+      "density": null
+    },
+    {
+      "phase": "after-120ms",
+      "hasFocus": true,
+      "active": "BODY",
+      "density": null
+    },
+    {
+      "phase": "after-800ms",
+      "hasFocus": true,
+      "active": "BODY",
+      "density": null
+    }
+  ]
+}

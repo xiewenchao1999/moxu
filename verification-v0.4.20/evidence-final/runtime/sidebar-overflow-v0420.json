@@ -1,0 +1,207 @@
+{
+  "startedAt": "2026-12-17T11:51:48.591Z",
+  "rows": [
+    {
+      "label": "obsidian-after-resize",
+      "theme": "obsidian",
+      "width": 169,
+      "root": {
+        "clientWidth": 169,
+        "scrollWidth": 169,
+        "rect": {
+          "x": 513,
+          "y": 40,
+          "w": 169,
+          "h": 472,
+          "right": 682
+        }
+      },
+      "main": {
+        "clientWidth": 159,
+        "scrollWidth": 159,
+        "rect": {
+          "x": 513,
+          "y": 167.1,
+          "w": 169,
+          "h": 344.9,
+          "right": 682
+        },
+        "overflowX": "auto"
+      },
+      "tab": "write",
+      "controlsClipped": [],
+      "controlsTotal": 34,
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "moxu-write-meta",
+          "text": "109 / 800 字14%",
+          "clientWidth": 135,
+          "scrollWidth": 156,
+          "rect": {
+            "x": 525,
+            "y": 213.1,
+            "w": 135,
+            "h": 16,
+            "right": 660
+          },
+          "overflowX": "hidden",
+          "minWidth": "auto",
+          "whiteSpace": "nowrap",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "SELECT",
+          "cls": "moxu-chapter-select",
+          "text": "切换章节：雨夜归港 · 第一卷 潮起 · 视角 林澈",
+          "clientWidth": 16,
+          "scrollWidth": 48,
+          "rect": {
+            "x": 580,
+            "y": 189.1,
+            "w": 16,
+            "h": 24,
+            "right": 596
+          },
+          "overflowX": "visible",
+          "minWidth": "0px",
+          "whiteSpace": "pre",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "H2",
+          "cls": "",
+          "text": "雨夜归港",
+          "clientWidth": 1,
+          "scrollWidth": 80,
+          "rect": {
+            "x": 524,
+            "y": 220.6,
+            "w": 1,
+            "h": 1,
+            "right": 525
+          },
+          "overflowX": "hidden",
+          "minWidth": "0px",
+          "whiteSpace": "nowrap",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "attempted": [
+        "setDimension:0",
+        "setSize:1",
+        "setDimension:1"
+      ]
+    },
+    {
+      "label": "moonstone-after-resize",
+      "theme": "moonstone",
+      "width": 169,
+      "root": {
+        "clientWidth": 169,
+        "scrollWidth": 169,
+        "rect": {
+          "x": 513,
+          "y": 40,
+          "w": 169,
+          "h": 472,
+          "right": 682
+        }
+      },
+      "main": {
+        "clientWidth": 159,
+        "scrollWidth": 159,
+        "rect": {
+          "x": 513,
+          "y": 167.1,
+          "w": 169,
+          "h": 344.9,
+          "right": 682
+        },
+        "overflowX": "auto"
+      },
+      "tab": "write",
+      "controlsClipped": [],
+      "controlsTotal": 34,
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "moxu-write-meta",
+          "text": "109 / 800 字14%",
+          "clientWidth": 135,
+          "scrollWidth": 156,
+          "rect": {
+            "x": 525,
+            "y": 213.1,
+            "w": 135,
+            "h": 16,
+            "right": 660
+          },
+          "overflowX": "hidden",
+          "minWidth": "auto",
+          "whiteSpace": "nowrap",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "SELECT",
+          "cls": "moxu-chapter-select",
+          "text": "切换章节：雨夜归港 · 第一卷 潮起 · 视角 林澈",
+          "clientWidth": 16,
+          "scrollWidth": 48,
+          "rect": {
+            "x": 580,
+            "y": 189.1,
+            "w": 16,
+            "h": 24,
+            "right": 596
+          },
+          "overflowX": "visible",
+          "minWidth": "0px",
+          "whiteSpace": "pre",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "H2",
+          "cls": "",
+          "text": "雨夜归港",
+          "clientWidth": 1,
+          "scrollWidth": 80,
+          "rect": {
+            "x": 524,
+            "y": 220.6,
+            "w": 1,
+            "h": 1,
+            "right": 525
+          },
+          "overflowX": "hidden",
+          "minWidth": "0px",
+          "whiteSpace": "nowrap",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "attempted": [
+        "setDimension:0",
+        "setSize:1",
+        "setDimension:1"
+      ]
+    }
+  ],
+  "failures": [],
+  "notes": [],
+  "resizeChain": [
+    {
+      "cls": "workspace-tabs mod-top mod-top-right-space",
+      "width": 169,
+      "hasSetSize": false,
+      "hasSetDimension": true
+    },
+    {
+      "cls": "workspace-split mod-horizontal mod-sidedock mod-secondary-split mod-right-split",
+      "width": 169,
+      "hasSetSize": true,
+      "hasSetDimension": true
+    }
+  ],
+  "passed": true,
+  "finishedAt": "2026-12-17T11:51:52.117Z"
+}

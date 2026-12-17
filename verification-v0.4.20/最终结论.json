@@ -1,0 +1,306 @@
+{
+  "schema": "moxu-v0420-final-archive-verdict/v1",
+  "generatedAt": "2026-12-17T11:55:57.130Z",
+  "version": "0.4.20",
+  "candidate": {
+    "branch": "v0.4.20-fix",
+    "head": "b1d5a21c6f5bcc424b36e8047fd548e379f5f627ef8708ae445dea5655423190",
+    "tree": "b22c4d432d5f75b4363e1f65c56ba3575131d66d95144b8fa5512f14a06f05d1",
+    "baselineV0419": "cbc9e9b368397247096a2ad315a1ef2c284d77e49af79bf37298f63ad912f891",
+    "obsidian": "1.15.1",
+    "mainJsSha256": "5e8a2bfa7db2d992dbe6bdd61127600fb6e643260a6c6351c497e9d946743f47",
+    "stylesSha256": "db08a2a10a0d4c454d6f40aa532fd9e703713a94f5c65c42f75e5c936eb08c24",
+    "manifestSha256": "c1df98937d5e99acd85272ca87f9a2cf1e3822c7e65d79c480cd2b2376270555"
+  },
+  "P0": 0,
+  "P1": 0,
+  "P2": 0,
+  "openP2": [],
+  "productDefectGatePassed": true,
+  "P2Scope": "V0419-C8-DENSITY-SELECTION-FOCUS-BODY经32组真实Obsidian复验关闭；本轮未发现新的P0/P1/P2。历史P3、环境/覆盖残留、43 D-R、49历史D-E差集与性能延期不混入P2。",
+  "C8_P2_CLOSED": true,
+  "C8_REQUIRED_SCOPE_CLOSED": true,
+  "C8_CLOSED": false,
+  "C8_STATUS": "REQUIRED_SCOPE_CLOSED_WITH_P3_AND_FULL_MATRIX_RESIDUAL",
+  "C8StatusExplanation": "密度选择P2、动态430、摘要及四页明暗/宽窄指定范围已关闭；C8若指全部主题、所有实体/侧栏宽度、完整焦点环与comfy等高条款，不写整项全部通过。",
+  "C8_SELECTION": {
+    "defectId": "V0419-C8-DENSITY-SELECTION-FOCUS-BODY",
+    "status": "CLOSED_REAL_OBSIDIAN_32_COMBINATIONS",
+    "cases": 32,
+    "focusRestored": 32,
+    "tabPathPass": 32,
+    "timepoints": "0/30/120/800ms",
+    "otherControlFocus": "4/4",
+    "mdZeroDiff": true,
+    "newDataKeys": [],
+    "note": "首轮data.json尚未初始化产生15个默认键路径，单独保留；完整初始化后复跑无新增键。"
+  },
+  "C8_DYNAMIC_430": {
+    "status": "CLOSED_REAL_24_COMBINATIONS",
+    "focusEnterCases": 16,
+    "pointerCases": 8,
+    "sequenceSamples": 80,
+    "independentErrors": 0,
+    "note": "16组首轮1个设置窗invalid，关闭设置窗补跑后合并；pointer 8/8。"
+  },
+  "C8_SUMMARY": {
+    "status": "CLOSED_SPECIFIED_REAL",
+    "dense": "18.140625px / 1 line / clamp1",
+    "standardComfy": "36.28125px / 2 lines / clamp2",
+    "samples": 18
+  },
+  "I5": {
+    "status": "CLOSED_SPECIFIED_REAL_48",
+    "scenarios": 48,
+    "waitSamples": 240,
+    "waitFocusPass": true,
+    "retrySuccess": 24,
+    "earlyAndFailure": true,
+    "keyboardCases": 6,
+    "limits": "旧682×512/1364×962、六主题、读屏、完整焦点环/对比度仍未全部覆盖。"
+  },
+  "C10": {
+    "status": "SPECIFIED_CLOSE_CHAIN_PASS_EXISTING_P3",
+    "cleanX": true,
+    "rawFailures": 2,
+    "focusFailures": [
+      "success-closed 焦点未回有效 Moxu 控件",
+      "failure-retry-success 焦点未回有效 Moxu 控件"
+    ],
+    "limits": [
+      "Notice遮挡X及失败后X/放弃流程保留P3，清Notice后干净X三场景通过",
+      "命令入口成功/重试成功后BODY且无trigger属既有P3-C10-FOCUS-RETURN；真实trigger回焦未覆盖"
+    ]
+  },
+  "C6": {
+    "status": "CLOSED_THIRD_BEFORE_WRITE_REAL_LIMITED_R",
+    "cases": 1,
+    "passed": 1,
+    "mdZeroDiff": true,
+    "dataAddedPaths": [],
+    "focusBodyTransitions": 0,
+    "limit": "其他故障矩阵沿用v0.4.15限定R。"
+  },
+  "D04": {
+    "status": "CLOSED_V0420_CLEAN_3_CHAPTER_REAL",
+    "T": 7,
+    "V": 1,
+    "L": 1,
+    "remaining": 0,
+    "completedChapters": 3,
+    "scope": "project"
+  },
+  "D03C": {
+    "status": "CLOSED_V0420_REAL_R52",
+    "R": 52,
+    "domBefore": 50,
+    "domAfter": 52,
+    "unique": 52,
+    "shown": 100,
+    "fixturesDeleted": 51,
+    "finalMdZeroDiff": true
+  },
+  "FR26To28": {
+    "status": "FR27_FR28_REAL_PROJECT_3_OF_3",
+    "FR27": true,
+    "FR28": true,
+    "completedPaths": 3,
+    "pending": 0,
+    "failed": 0,
+    "incompleteBatches": 0,
+    "mentionsVisible": 7,
+    "mdZeroDiff": true,
+    "correction": "按completedChapterPaths判定3/3；提及节点7不是完成章节数。"
+  },
+  "B2G3": {
+    "status": "TWO_REPRESENTATIVES_PASS",
+    "passed": true,
+    "cases": 2,
+    "g3": [
+      {
+        "kind": "main",
+        "pass": true
+      },
+      {
+        "kind": "sidebar",
+        "pass": true
+      }
+    ],
+    "limit": "完整G3、可见焦点环、隐藏叶/popout未覆盖。"
+  },
+  "automation": {
+    "npmCi": "PASS",
+    "defaultParallel": "5/5 PASS; 83 files / 867 tests",
+    "serial": "PASS; 83/867",
+    "tsc": "PASS",
+    "build": "PASS_SHA_UNCHANGED",
+    "targeted49": "49/49",
+    "related6Files": "111/111",
+    "patches": "BOTH_APPLY_WRITE_TREE_MATCH",
+    "bundle": "VERIFY_CLONE_HEAD_TREE_MATCH",
+    "devSha256": "8/8 PASS"
+  },
+  "assertion169": {
+    "total": 169,
+    "uniqueIds": 169,
+    "D_R43": 43,
+    "D_E49Historical": 49,
+    "D_E49": {
+      "carryHistorical": 38,
+      "migrated": 11
+    },
+    "latestCounts": {
+      "CARRY_HISTORICAL_STATUS": 97,
+      "SPECIFIED_PASS_OTHERS_P3_D_E": 2,
+      "D-R_ACCEPTED_UNVERIFIED_NOT_PASS": 43,
+      "SPECIFIED_REAL_REPRESENTATIVE_PASS": 2,
+      "SPECIFIED_PASS_UI_SIGNED": 1,
+      "SPECIFIED_CLOSED_REQ_R_SIGNED_V0419_THIRD_REAL": 1,
+      "SPECIFIED_CLOSED_SELECTION_AND_DYNAMIC430_AND_SUMMARY_UI_FINAL_PENDING": 1,
+      "SPECIFIED_CLOSE_CHAIN_PASS_EXISTING_P3_FOCUS_RETURN": 1,
+      "FAIL_KNOWN_P3_RESIDUE": 1,
+      "KNOWN_DEVIATION_LIMITED_EXEMPTION": 1,
+      "SPECIFIED_CLOSED_C8_DENSITY_FOCUS; OTHER_FOCUS_COVERAGE_LIMITS": 1,
+      "SPECIFIED_PASS_RECOVERY_LIMIT": 1,
+      "SPECIFIED_CLOSED_REAL_48_MATRIX_AND_FAILURE_KEYBOARD": 1,
+      "SPECIFIED_WINDOW_MATRIX_WITH_169_SELECT_COMPRESSION": 1,
+      "SPECIFIED_CLOSED_C8_SELECTION_DYNAMIC430_I5_FOCUS_UI_FULL_SIGNOFF_PENDING": 1,
+      "R_SIGNED_WITH_LIMITS": 13,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    },
+    "note": "顶层counts已按逐行唯一最新状态重算；43 D-R不是通过。"
+  },
+  "core37": {
+    "total": 37,
+    "counts": {
+      "CARRY_HISTORICAL_STATUS": 26,
+      "R_SIGNED_WITH_LIMITS": 10,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    }
+  },
+  "signedR": [
+    "L4",
+    "L6",
+    "L44",
+    "L47",
+    "L49",
+    "L53"
+  ],
+  "signedRScope": "沿用既有需求限定R并由本轮真实主链、全量/定点证据承接；不是所有故障矩阵、实体和入口全部通过。",
+  "windowMatrix": {
+    "osRows": 44,
+    "osMainRows": 40,
+    "osSidebarRows": 4,
+    "widthRows": 40,
+    "mainWidths": [
+      336,
+      656,
+      1056,
+      1556
+    ],
+    "mainOverflow": 0,
+    "widthOverflow": 0,
+    "cdpViewportStage": "ABORTED_NO_MAIN_VIEW_AFTER_44_OS_ROWS; 不写成额外8行完成",
+    "sidebar169": {
+      "mainClient": 159,
+      "mainScroll": 159,
+      "controlsClipped": 0,
+      "chapterSelectWidth": 16,
+      "status": "P3-SIDEBAR-NARROW-CONTROL"
+    },
+    "uncovered": [
+      "OS Snap",
+      "F11 Fullscreen API",
+      "2560x1440",
+      "280–315 main panel",
+      "six-theme full-page",
+      "完整侧栏/五页/Modal/写作/popout笛卡尔",
+      "读屏",
+      "逐帧闪烁"
+    ]
+  },
+  "performance": {
+    "L56Functional": "R_WITH_LIMITS",
+    "certified": false,
+    "deferred": true,
+    "target": "v0.5或性能专项",
+    "ownerDateAcceptance": "草案有建议，正式接受未签"
+  },
+  "restoration": {
+    "mdCount": 22,
+    "matchesOriginalExampleVault": true,
+    "changed": [],
+    "added": [],
+    "missing": [],
+    "chapter10OrderRestored": "40",
+    "densityPreferenceRestored": "standard"
+  },
+  "testSignoff": "SIGNED_FOR_SPECIFIED_SCOPE",
+  "uiDesign": {
+    "status": "PRIOR_CONDITIONAL_PASS_REQUIRES_FINAL_REVIEW",
+    "source": "设计验收-v0.4.20.md",
+    "finalArchiveSignoff": false,
+    "note": "定稿时32组真机尚未出现；本轮结果满足其测试输入，但UI尚未据最终报告转正式同意归档。computed outline-style=none，可见焦点环仍需UI签署。"
+  },
+  "g7ArchiveAcceptance": {
+    "draftPresent": true,
+    "source": "归档残留接受表-v0.4.20.md",
+    "formallySigned": false,
+    "ownerPlanDatesAcceptorsUpdated": false,
+    "userDecisionsPending": [
+      "性能延期与≤3s目标",
+      "280–315最低支持宽度",
+      "OS Snap/F11/2560×1440环境残留",
+      "旧I5 AC是否允许缩减"
+    ],
+    "note": "草案有owner/建议日期/角色，但明确待签；建议日期不是团队批准承诺，产品G7断言ID不等于归档G7。"
+  },
+  "archiveAllowed": false,
+  "archiveSatisfied": false,
+  "finalDesignAcceptance": false,
+  "archiveGate": "P2_CLEARED_BUT_UI_G7_USER_AND_ENVIRONMENT_ACCEPTANCE_REMAIN",
+  "verdict": "NOT_ARCHIVABLE_PENDING_FORMAL_UI_G7_AND_USER_ACCEPTANCE",
+  "remainingHardItems": [
+    {
+      "item": "UI最终归档签字与169px窄控件/焦点环处置",
+      "owner": "UI设计师",
+      "minimumAction": "依据32组、24组、I5及窗口证据复核；正式通过带逐项残留并同意归档，或明确需调整。对169px下select 16px与outline-style=none给修复或书面P3接受。"
+    },
+    {
+      "item": "G7正式签署/169-37-DR-DE差集",
+      "owner": "需求+UI+团队助理",
+      "minimumAction": "把草案中的待签逐项变成正式记录；保留43 D-R与49历史D-E的38/11差集，填实并确认owner、版本、日期、接受人。"
+    },
+    {
+      "item": "用户范围确认",
+      "owner": "用户+需求+团队助理",
+      "minimumAction": "确认性能延期、280–315最低宽度、Snap/F11/2560×1440环境残留、旧I5视口AC；不得代签。"
+    },
+    {
+      "item": "环境与覆盖残留",
+      "owner": "测试+UI+团队助理",
+      "minimumAction": "Snap/F11/2560×1440/280–315/六主题/完整笛卡尔/读屏/旧I5视口/完整焦点环逐项补测或书面接受；窗口CDP额外阶段中断需如实保留。"
+    },
+    {
+      "item": "性能延期",
+      "owner": "需求+团队助理+性能承接",
+      "minimumAction": "正式确认责任人、v0.5/专项日期与接受人；不得写性能通过。"
+    },
+    {
+      "item": "P3与历史限制",
+      "owner": "对应开发/UI/需求",
+      "minimumAction": "H2/H3、K7/K12、D7/K13、F3/F-02、A4/C9、C10回焦/Notice/ERROR-TAB、comfy等高、侧栏169px等保留去向。"
+    }
+  ],
+  "reports": [
+    "实机验证报告.md",
+    "缺陷清单.md",
+    "断言覆盖表.md",
+    "累计收口表.md",
+    "M1-M3-37项收口表.md",
+    "C8选择焦点关闭证据.md",
+    "最终结论.json",
+    "SHA256SUMS"
+  ],
+  "evidenceDir": "evidence-final"
+}

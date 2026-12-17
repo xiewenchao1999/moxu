@@ -1,0 +1,53 @@
+{
+  "source": "build-v0.4.19/evidence-final/runtime/window-matrix.json",
+  "rows": [
+    {
+      "state": "half-left",
+      "theme": "obsidian",
+      "tab": "write",
+      "sidebar": true,
+      "viewClientWidth": 169,
+      "viewScrollWidth": 170,
+      "mainClientWidth": 159,
+      "mainScrollWidth": 224,
+      "rootDelta": 1,
+      "mainDelta": 65
+    },
+    {
+      "state": "half-left",
+      "theme": "moonstone",
+      "tab": "write",
+      "sidebar": true,
+      "viewClientWidth": 169,
+      "viewScrollWidth": 170,
+      "mainClientWidth": 159,
+      "mainScrollWidth": 224,
+      "rootDelta": 1,
+      "mainDelta": 65
+    },
+    {
+      "state": "quarter",
+      "theme": "obsidian",
+      "tab": "write",
+      "sidebar": true,
+      "viewClientWidth": 169,
+      "viewScrollWidth": 170,
+      "mainClientWidth": 159,
+      "mainScrollWidth": 224,
+      "rootDelta": 1,
+      "mainDelta": 65
+    },
+    {
+      "state": "quarter",
+      "theme": "moonstone",
+      "tab": "write",
+      "sidebar": true,
+      "viewClientWidth": 169,
+      "viewScrollWidth": 170,
+      "mainClientWidth": 159,
+      "mainScrollWidth": 224,
+      "rootDelta": 1,
+      "mainDelta": 65
+    }
+  ]
+}
