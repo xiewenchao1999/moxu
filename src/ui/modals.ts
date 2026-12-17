@@ -677,7 +677,8 @@ export class BatchConfirmModal extends Modal {
         role: "alert",
         "aria-live": "assertive",
         "aria-atomic": "false",
-        tabindex: "-1",
+        // I5：失败后必须能通过 Tab/Shift+Tab 到达；隐藏时 display:none 自动退出焦点顺序。
+        tabindex: "0",
       },
     });
     this.errorBox.style.display = "none";

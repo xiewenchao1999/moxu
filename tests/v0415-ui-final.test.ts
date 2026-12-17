@@ -462,7 +462,7 @@ describe("V0414-I5-LONGLIST-LAYOUT + P3：Modal 独立滚动、常驻操作条�
     modal.close();
   });
 
-  it("失败定位不使用 preventScroll；错误区可聚焦并保留原有 role/alert", async () => {
+  it("失败定位不使用 preventScroll；错误区可聚焦且进入 Tab 顺序，保留原有 role/alert", async () => {
     const modal = new BatchConfirmModal({} as never, batchPlan(9), async () => failureResult);
     modal.open();
     const error = contentError(modal);
@@ -477,7 +477,7 @@ describe("V0414-I5-LONGLIST-LAYOUT + P3：Modal 独立滚动、常驻操作条�
     expect(focus).toHaveBeenCalled();
     expect(error.getAttribute("role")).toBe("alert");
     expect(error.getAttribute("aria-live")).toBe("assertive");
-    expect(error.tabIndex).toBe(-1);
+    expect(error.tabIndex).toBe(0);
     modal.close();
   });
 

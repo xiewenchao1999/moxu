@@ -365,7 +365,7 @@ describe("V0413-I5 批量写入失败：保留 Modal、alert 与选择", () => {
     const alert = modal.querySelector<HTMLElement>('[role="alert"]')!;
     expect(alert, "I5：失败原因必须有 role=alert 或等价可访问语义").toBeTruthy();
     expect(alert.getAttribute("aria-live")).toBe("assertive");
-    expect(alert.tabIndex).toBe(-1);
+    expect(alert.tabIndex).toBe(0);
     expect(alert.textContent).toContain("书/正文/批测章03.md");
     expect(alert.textContent).toContain("注入：第3个 updateProperty 目标失败");
     expect(alert.textContent).toContain("恢复全部已尝试文件");

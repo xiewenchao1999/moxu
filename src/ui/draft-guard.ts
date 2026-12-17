@@ -159,6 +159,7 @@ export function trapModalFocus(modal: Modal): () => void {
     const focusable = [...modal.modalEl.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)]
       .filter((element) => !element.closest("[hidden], [inert]")
         && element.getAttribute("aria-hidden") !== "true"
+        && element.style.display !== "none"
         && !(element instanceof HTMLInputElement && element.type === "hidden"));
     if (!focusable.length) {
       event.preventDefault();

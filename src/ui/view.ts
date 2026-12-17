@@ -168,6 +168,8 @@ export class MoxuView extends ItemView {
   /** 用户选择的密度；窄屏临时强制标准，恢复宽度后仍保留原选择。 */
   private density: Density = "standard";
   private renderedDensity: Density = "standard";
+  /** 最近一次应用密度时的偏好与窄屏状态；用于无重绘跨 430 时局部同步。 */
+  private densitySyncKey = "";
   private cursorFocusGeneration = 0;
   private cursorFocusTrigger?: HTMLElement;
   /** 每个页签/子视图独立保存滚动位置，切换页签不丢现场（A4、V0410-D01）。 */
@@ -502,7 +504,10 @@ export class MoxuView extends ItemView {
       this.scrollRestorePending.add(scrollKey);
       if (this.navigationReturn?.key === scrollKey) this.navigationReturn.armed = true;
     }
-    if (width > 0) this.restoreDeferredScroll();
+    if (width > 0) {
+      this.restoreDeferredScroll();
+      this.syncDensityWidth(width);
+    }
     const next = width > 0 && width < 560;
     // F.4：出场表只渲染当前宽度需要的一套 DOM；跨 700 时重渲染换档（两向都即时生效）。
     if (this.tab === "bible" && this.bibleSubview === "cast" && this.castRenderedNarrow !== undefined
@@ -521,6 +526,44 @@ export class MoxuView extends ItemView {
     if (!this.tabTouched && next && this.isSidebarView() && this.companionTab !== "write") {
       this.companionTab = "write";
       this.render();
+    }
+  }
+
+  /** C8：容器宽度跨过 430 时不切页、不重建列表，只更新密度属性和控件禁用态。 */
+  private syncDensityWidth(width: number): void {
+    const narrow = width <= 430;
+    const syncKey = `${this.density}:${narrow ? "narrow" : "wide"}`;
+    const page = this.contentEl.querySelector<HTMLElement>(".moxu-page");
+    if (!page) {
+      this.densitySyncKey = syncKey;
+      return;
+    }
+    if (syncKey === this.densitySyncKey) return;
+    this.densitySyncKey = syncKey;
+    this.renderedDensity = effectiveDensity(this.density, width);
+    page.dataset.density = this.renderedDensity;
+    page.style.setProperty("--moxu-row-height", `${densityRowHeight(this.renderedDensity)}px`);
+    for (const node of this.contentEl.querySelectorAll<HTMLElement>("[data-density]")) {
+      if (node.classList.contains("moxu-segment") || node === page) continue;
+      node.dataset.density = this.renderedDensity;
+    }
+    for (const button of this.contentEl.querySelectorAll<HTMLButtonElement>(".moxu-density [data-density]")) {
+      const id = button.dataset.density as Density;
+      const active = this.renderedDensity === id;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      const disabled = narrow && id === "dense";
+      button.disabled = disabled;
+      if (disabled) {
+        if (document.activeElement === button) {
+          this.contentEl.querySelector<HTMLButtonElement>(".moxu-density [data-density='standard']")?.focus({ preventScroll: true });
+        }
+        button.setAttribute("aria-disabled", "true");
+        button.title = "窄屏下使用标准行高；宽度超过 430px 后可选择紧凑";
+      } else {
+        button.removeAttribute("aria-disabled");
+        button.title = id === "dense" ? "紧凑（32px）" : id === "comfy" ? "宽松（56px）" : "标准（44px）";
+      }
     }
   }
 
@@ -780,7 +823,9 @@ export class MoxuView extends ItemView {
     this.project = project;
     const sidebar = this.isSidebarView();
     this.contentEl.toggleClass("moxu-view-sidebar", sidebar);
-    this.renderedDensity = effectiveDensity(this.density, root.clientWidth || this.contentWidth());
+    const densityWidth = root.clientWidth || this.contentWidth();
+    this.renderedDensity = effectiveDensity(this.density, densityWidth);
+    this.densitySyncKey = `${this.density}:${densityWidth > 0 && densityWidth <= 430 ? "narrow" : "wide"}`;
     const chapters = sortChapters(snapshot.chapters);
     const book = projectProgress(chapters, project);
     const todayWords = this.plugin.todayWords(project.path);
@@ -1474,7 +1519,8 @@ export class MoxuView extends ItemView {
         },
       });
       button.addEventListener("click", () => {
-        if (disabled) return;
+        // 跨 430 只更新 button.disabled，不重建节点；不能继续使用渲染时的旧闭包值。
+        if (button.disabled) return;
         this.density = id;
         this.renderedDensity = id;
         void this.plugin.setViewPrefs({ listDensity: id });
