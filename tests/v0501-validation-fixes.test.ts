@@ -253,7 +253,7 @@ describe("V050-03 / V050-04 / V050-11 / v0.5.2 样式合同", () => {
     expect(rule).toContain("line-height: 24px");
     expect(rule).toContain("margin: 0");
     expect(rule).not.toContain("-4px");
-    expect(CSS).toMatch(/\.moxu-view\.moxu-view-sidebar \.moxu-write-hero \.moxu-write-meta\s*\{[^}]*margin:\s*0 -4px;[\s\S]*?padding:\s*0 4px;[\s\S]*?overflow-x:\s*clip;[\s\S]*?overflow-y:\s*visible;/);
+    expect(CSS).toMatch(/\.moxu-view\.moxu-view-sidebar \.moxu-write-hero \.moxu-write-meta\s*\{[^}]*margin:\s*0 -4px;[\s\S]*?padding:\s*0 4px 3px;[\s\S]*?overflow-x:\s*clip;[\s\S]*?overflow-y:\s*visible;/);
   });
 });
 

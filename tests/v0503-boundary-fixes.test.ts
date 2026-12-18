@@ -392,8 +392,10 @@ describe("v0.5.3 样式合同", () => {
 
   it("DR-V0502-03/04/05/06：v0.5.3 规则存在且紧凑今日焦点环 offset 为 0", () => {
     const v0503 = CSS.slice(CSS.indexOf("v0.5.3 边界修复"));
-    expect(v0503).toContain("@container moxu (max-width: 320px)");
-    expect(v0503).toContain("@container moxu (max-width: 340px)");
+    // v0.5.4 统一断点到 ≤360：主区隐藏进度条/分隔符与侧栏两行几何同阈值。
+    expect(v0503).toContain("@container moxu (max-width: 360px)");
+    expect(v0503).not.toContain("@container moxu (max-width: 320px)");
+    expect(v0503).not.toContain("@container moxu (max-width: 340px)");
     expect(v0503).toContain("flex-wrap: wrap");
     expect(v0503).toContain("row-gap: 2px");
     expect(CSS).not.toContain("outline-offset: -1px");
