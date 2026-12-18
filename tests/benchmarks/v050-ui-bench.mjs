@@ -294,6 +294,151 @@ function measureReference(snapshot, entity) {
   return { coldMs: Number(coldMs.toFixed(2)), coldEntries, warm, cloneSameContentMs: Number(cloneMs.toFixed(2)), rebuildAfterOneChapter: rebuild, cacheStats: stats };
 }
 
+// H3：单章外部修改后的 keyed 局部更新 UI 主体（happy-dom DOM 夹具；不含真实 vault 读盘与 350ms 去抖）。
+function measureIncrementalRefresh(snapshot) {
+  const { view, content, plugin } = createView(snapshot, "plan");
+  view.render();
+  const shellBefore = content.querySelector(".moxu-shell");
+  const toolbarBefore = content.querySelector(".moxu-plan-tools");
+  let current = snapshot;
+  const samples = [];
+  for (let rep = 0; rep < 6; rep += 1) {
+    const index = (rep * 17) % current.chapters.length;
+    const changed = {
+      ...current.chapters[index],
+      title: `改动${rep + 1}`,
+      wordCount: 2800 + rep,
+      contentSha256: `content-mod-${rep + 1}`,
+      body: `${current.chapters[index].body}\n外部补写 ${rep + 1}`,
+    };
+    const next = {
+      ...current,
+      chapters: current.chapters.map((item, itemIndex) => itemIndex === index ? changed : item),
+    };
+    plugin.snapshot = next;
+    const start = performance.now();
+    view.applySnapshotDelta(current, next, [{ path: changed.path, kind: "modify" }]);
+    samples.push(performance.now() - start);
+    current = next;
+  }
+  const keyed = summarize(samples);
+  const result = {
+    keyedRefreshBody: keyed,
+    debounceFixedMs: 350,
+    externalLatencyUiEstimateP50Ms: Number((350 + keyed.p50).toFixed(2)),
+    externalLatencyUiEstimateP95Ms: Number((350 + keyed.p95).toFixed(2)),
+    shellNodeReused: content.querySelector(".moxu-shell") === shellBefore,
+    toolbarNodeReused: content.querySelector(".moxu-plan-tools") === toolbarBefore,
+    viewDomNodes: content.querySelectorAll("*").length,
+    planMountedRows: content.querySelectorAll(".moxu-plan-item").length,
+  };
+  content.remove();
+  return result;
+}
+
+// H4：冷启动壳首帧与后续水合渲染（happy-dom DOM 夹具；不含 Electron/Obsidian 启动与真实 vault 读盘）。
+function createHydratingView(snapshot) {
+  const { plugin, leaf, app } = makePlugin(snapshot);
+  let status = "hydrating";
+  Object.assign(plugin, {
+    snapshot: undefined,
+    currentProject: undefined,
+    projects: [],
+    settings: { ...plugin.settings, activeProject: snapshot.project.path },
+    getHydrationStatus: () => status,
+    isHydrating: () => status === "hydrating",
+    getHydrationError: () => undefined,
+    hydrationProjectHint: () => ({ path: snapshot.project.path, title: snapshot.project.title }),
+    waitForHydration: () => Promise.resolve(),
+  });
+  const view = new MoxuView(leaf, plugin);
+  const content = document.createElement("main");
+  content.className = "moxu-view";
+  document.body.append(content);
+  Object.defineProperty(content, "clientWidth", { configurable: true, get: () => 1200 });
+  Object.assign(view, {
+    contentEl: content, app, leaf, tab: "plan", tabTouched: true, closed: false,
+    companionTab: "write", confirmedChapterPath: snapshot.chapters[0]?.path,
+    bibleSubview: "cards", bibleKind: "", threadSubview: "changes", threadView: "board",
+  });
+  view.isSidebarView = () => false;
+  view.contentWidth = () => 1200;
+  return {
+    view, content, plugin,
+    ready() {
+      status = "ready";
+      plugin.snapshot = snapshot;
+      plugin.currentProject = snapshot.project;
+      plugin.projects = [snapshot.project];
+    },
+  };
+}
+
+function measureColdStart(snapshot) {
+  const shellSamples = [];
+  const hydrateSamples = [];
+  let skeletonRows = 0;
+  let skeletonRowHeight = "";
+  let finalRowHeight = "";
+  let shellStable = false;
+  let fakeEmptyText = false;
+  for (let rep = 0; rep < 7; rep += 1) {
+    const cold = createHydratingView(snapshot);
+    const shellStart = performance.now();
+    cold.view.render();
+    const shellElapsed = performance.now() - shellStart;
+    if (rep > 0) shellSamples.push(shellElapsed);
+    if (rep === 0) {
+      const shell = cold.content.querySelector(".moxu-shell");
+      const skeleton = cold.content.querySelector(".moxu-skeleton-list");
+      skeletonRows = cold.content.querySelectorAll(".moxu-skeleton-row").length;
+      skeletonRowHeight = skeleton?.style.getPropertyValue("--moxu-skeleton-row-height") ?? "";
+      const text = shell?.textContent ?? "";
+      fakeEmptyText = /0\s*章|0\s*字|0\s*作品|未设目标/.test(text);
+      cold.ready();
+      const hydrateStart = performance.now();
+      cold.view.render();
+      const hydrateElapsed = performance.now() - hydrateStart;
+      if (rep === 0) hydrateSamples.push(hydrateElapsed);
+      const readyShell = cold.content.querySelector(".moxu-shell");
+      const list = cold.content.querySelector("[data-list='plan-chapters']");
+      finalRowHeight = list?.dataset.virtualRowHeight ?? "";
+      const order = (shell) => [...(shell?.children ?? [])]
+        .map((node) => node.tagName).filter((tag) => ["HEADER", "NAV", "MAIN", "FOOTER"].includes(tag));
+      shellStable = JSON.stringify(order(shell)) === JSON.stringify(order(readyShell))
+        && readyShell?.getAttribute("data-shell-status") === "ready"
+        && !cold.content.querySelector(".moxu-skeleton");
+    } else {
+      cold.ready();
+      const hydrateStart = performance.now();
+      cold.view.render();
+      hydrateSamples.push(performance.now() - hydrateStart);
+      if (rep === 1) {
+        finalRowHeight = cold.content.querySelector("[data-list='plan-chapters']")?.dataset.virtualRowHeight ?? "";
+      }
+    }
+    cold.content.remove();
+  }
+  const shell = summarize(shellSamples);
+  const hydrate = summarize(hydrateSamples);
+  return {
+    fixture: "happy-dom DOM 夹具（不含 Electron/Obsidian 启动与真实 vault 读盘）",
+    shellFirstRenderMs: shell,
+    hydratedPlanRenderMs: hydrate,
+    skeletonRows,
+    skeletonRowHeight,
+    finalRowHeight,
+    skeletonHeightMatchesFinalRow: skeletonRowHeight === finalRowHeight && skeletonRowHeight !== "",
+    shellGeometryStable: shellStable,
+    fakeEmptyTextVisible: fakeEmptyText,
+    clsDomFixtureContract: shellStable && skeletonRowHeight === finalRowHeight && !fakeEmptyText ? 0 : null,
+    thresholds: {
+      shellFirstVisibleP95Ms: 400,
+      hydratedPlanRenderP95Ms: 250,
+    },
+  };
+}
+
 function measureChanges(snapshot) {
   const { view, content } = createView(snapshot, "threads");
   view.threadSubview = "changes";
@@ -367,7 +512,25 @@ const results = {
     node: process.version,
     platform: process.platform,
     renderer: "happy-dom DOM 夹具（非 Obsidian/Electron）",
-    note: "绝对毫秒仅用于同环境 DOM 夹具对比；H1 使用内存快照，未包含真实 vault 读盘；Obsidian 1.15.1 实机待复验。",
+    note: "绝对毫秒仅用于同环境 DOM 夹具对比；H1 使用内存快照，H3/H4 不含真实 vault 读盘、Electron/Obsidian 启动；Obsidian 1.15.1 实机待复验。",
+  },
+  measurementScope: {
+    domFixture: [
+      "H1 纯 UI 扫描路径（内存快照）与整页重绘次数",
+      "H2/H5 页面切换、虚拟化 DOM、引用展开、变化 render",
+      "H3 单章修改 keyed 局部更新 UI 主体（不含真实读盘与 350ms 去抖；总延迟按 350ms 估算）",
+      "H4 壳首帧渲染、水合后规划页渲染、骨架行高与壳几何契约（DOM 夹具 CLS 契约）",
+    ],
+    obsidianRealMachine: {
+      status: "待验证轮在真实 Obsidian 1.15.1 桌面 + CDP 复验；本脚本不宣称实机通过",
+      items: [
+        "H3：modify/create/delete/rename 外部修改→视图刷新总延迟 p50/p95（200/500 章，含 350ms 去抖与真实读盘）",
+        "H3：单文件刷新主体 p50/p95（仓库 Node 伪 vault 微基准见 v050-domain-bench.mjs；实机另测）",
+        "H4：open-moxu→壳首次可见 p50/p95；→快照就绪；→首次 plan 渲染；→可交互（5 次冷启动，删除 workspace.json）",
+        "H4/M46：明暗×四窗口状态下的骨架/最终截图对照、真实布局 CLS、草稿/写入保护提前生效",
+        "M55/M56：刷新期间焦点/选中/筛选/草稿、无骨架闪现、失败回退唯一提示、监听器泄漏与堆",
+      ],
+    },
   },
   fixtures: {},
   scales: {},
@@ -383,9 +546,16 @@ for (const chapterCount of [200, 500]) {
   const entity = snapshot.entities.find((item) => item.kind === "character");
   const reference = measureReference(snapshot, entity);
   const changes = measureChanges(snapshot);
+  const incremental = measureIncrementalRefresh(snapshot);
+  const coldStart = measureColdStart(snapshot);
   const proofread = await measureScan(snapshot, "proofread");
   const mentions = await measureScan(snapshot, "mentions");
-  results.scales[String(chapterCount)] = { plan, bible, project, reference, changes, h1: { proofread, mentions } };
+  results.scales[String(chapterCount)] = {
+    plan, bible, project, reference, changes,
+    h3: { incrementalRefresh: incremental },
+    h4: { coldStart },
+    h1: { proofread, mentions },
+  };
 }
 
 const p200 = results.scales["200"];
