@@ -320,10 +320,12 @@ export class PropertyCenterModal extends Modal {
       const write = buttons.createEl("button", { text: this.options.writeLabel ?? "保存并开始写作" });
       write.addEventListener("click", () => void this.save(true));
     }
+    // V050-10：无改动时禁用保存，仅在有改动时启用并显示改动数量。
     this.saveButton = buttons.createEl("button", {
       cls: "mod-cta",
       text: `${this.options.saveLabel ?? "保存修改"}${this.dirty.size ? `（${this.dirty.size}）` : ""}`,
     });
+    this.saveButton.disabled = this.dirty.size === 0;
     this.saveButton.addEventListener("click", () => void this.save());
     if (!this.options.focusKey && !this.defaultFocusScheduled) {
       this.defaultFocusScheduled = true;
@@ -345,7 +347,14 @@ export class PropertyCenterModal extends Modal {
 
   private markDirty(field: PropertyField) {
     this.dirty.add(field.key);
-    this.saveButton?.setText(`保存修改${this.dirty.size ? `（${this.dirty.size}）` : ""}`);
+    this.updateSaveButton();
+  }
+
+  private updateSaveButton(): void {
+    if (!this.saveButton) return;
+    const count = this.dirty.size;
+    this.saveButton.setText(`${this.options.saveLabel ?? "保存修改"}${count ? `（${count}）` : ""}`);
+    this.saveButton.disabled = count === 0 || this.saving;
   }
 
   private renderField(container: HTMLElement, field: PropertyField) {
@@ -692,7 +701,7 @@ export class PropertyCenterModal extends Modal {
       this.conflict = isConcurrentModificationMessage(message) ? message : undefined;
       new Notice(message, 10000);
       this.saving = false;
-      if (this.saveButton) this.saveButton.disabled = false;
+      this.updateSaveButton();
       if (this.conflict) this.render();
       return;
     }

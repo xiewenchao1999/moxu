@@ -12,7 +12,7 @@ import { MoxuView } from "../src/ui/view";
 import { FreshScanCoordinator } from "../src/vault/fresh-scan";
 import { SnapshotGate } from "../src/vault/snapshot-gate";
 import { defaultVocabulary } from "../src/knowledge/vocabulary";
-import type { VaultSnapshot } from "../src/vault/repository";
+import type { SnapshotFileChange, VaultSnapshot } from "../src/vault/repository";
 import type { ArcRecord, ChapterRecord, ProjectRecord } from "../src/domain/types";
 
 vi.mock("obsidian", async (importOriginal) => {
@@ -642,5 +642,203 @@ describe("H4 冷启动壳先水合、骨架几何与 CLS 契约", () => {
     expect(css).not.toContain("moxu-skeleton-shimmer");
     expect(css).not.toContain("gradient");
     expect(css).not.toContain("theme-dark");
+  });
+});
+
+describe("v0.5.1 V050-01 冷启动恢复：同步注册与 onOpen 不阻塞水合", () => {
+  it("onload 同步 registerView，设置读取不挡在视图注册前；重活只在布局就绪后启动", () => {
+    const main = readFileSync(resolve(process.cwd(), "main.ts"), "utf8");
+    const start = main.indexOf("override onload(): void");
+    expect(start).toBeGreaterThan(-1);
+    const end = main.indexOf("override onunload()", start);
+    const body = main.slice(start, end);
+    const registerAt = body.indexOf("this.registerView(VIEW_TYPE_MOXU");
+    const settingsAt = body.indexOf("this.loadSettings()");
+    const layoutAt = body.indexOf("onLayoutReady");
+    expect(registerAt).toBeGreaterThan(-1);
+    expect(settingsAt).toBeGreaterThan(-1);
+    expect(registerAt).toBeLessThan(settingsAt);
+    expect(body).not.toContain("await this.loadSettings()");
+    expect(layoutAt).toBeGreaterThan(registerAt);
+    expect(body.slice(layoutAt)).toContain("await this.initializeProjects()");
+  });
+
+  it("水合中 onOpen 立即返回并保持水合壳；水合完成后原位更新为 ready", async () => {
+    const h = viewHarness({
+      hydrating: true,
+      hydrationStatus: "hydrating",
+      withHydrationMethods: true,
+      activeFilePath: undefined,
+    });
+    const opening = h.view.onOpen();
+    let resolved = false;
+    void opening.then(() => { resolved = true; });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(resolved).toBe(true);
+    expect(h.content.querySelector(".moxu-shell[data-shell-status='hydrating']")).toBeTruthy();
+    expect(h.content.querySelector(".moxu-header .moxu-compact-stats")).toBeTruthy();
+    const snap = makeSnapshot(3);
+    h.setHydration("ready", snap);
+    await opening;
+    await Promise.resolve();
+    expect(h.content.querySelector(".moxu-shell[data-shell-status='ready']")).toBeTruthy();
+    expect(h.content.querySelector(".moxu-skeleton")).toBeNull();
+  });
+});
+
+describe("v0.5.1 V050-02 多视图增量刷新", () => {
+  it("主插件串行合并并发增量调用，后到批次等待前批完成且均不返回 stale", async () => {
+    const snap = makeSnapshot(3);
+    const next: VaultSnapshot = {
+      ...snap,
+      chapters: snap.chapters.map((item, index) => index === 0 ? { ...item, title: "并发更新", wordCount: 1600 } : item),
+    };
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const refreshSnapshotFiles = vi.fn(async () => {
+      if (refreshSnapshotFiles.mock.calls.length === 1) {
+        await gate;
+        return {
+          snapshot: next, mode: "incremental" as const, refreshedPaths: [next.chapters[0].path],
+          reusedPaths: 2, unchanged: false,
+        };
+      }
+      return {
+        snapshot: plugin.snapshot, mode: "incremental" as const,
+        refreshedPaths: [next.chapters[0].path], reusedPaths: 2, unchanged: true,
+      };
+    });
+    const plugin = Object.create(MoxuPlugin.prototype) as MoxuPlugin;
+    Object.assign(plugin as unknown as Record<string, unknown>, {
+      currentProject: snap.project,
+      snapshot: snap,
+      projects: [snap.project],
+      repo: { refreshSnapshotFiles, findProjects: vi.fn(async () => [snap.project]) },
+      snapshotGate: new SnapshotGate(),
+      incrementalQueue: undefined,
+      wordTracker: { update: vi.fn() },
+      notifyProjectChanged: vi.fn(),
+    });
+    const changes = [{ path: snap.chapters[0].path, kind: "modify" as const }];
+    const first = plugin.refreshSnapshotFromChanges(changes);
+    await vi.waitFor(() => expect(refreshSnapshotFiles).toHaveBeenCalledTimes(1));
+    const second = plugin.refreshSnapshotFromChanges(changes);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(refreshSnapshotFiles).toHaveBeenCalledTimes(1);
+    release();
+    const [one, two] = await Promise.all([first, second]);
+    expect(refreshSnapshotFiles).toHaveBeenCalledTimes(2);
+    expect(one.stale).toBeUndefined();
+    expect(two.stale).toBeUndefined();
+    expect(one.snapshot).toBe(next);
+    expect(two.snapshot).toBe(next);
+    expect(plugin.snapshot).toBe(next);
+  });
+
+  it("stale 且快照已推进时按本视图最后渲染基线补齐，不丢变更、不整页重绘", async () => {
+    vi.useFakeTimers();
+    const snap = makeSnapshot(4);
+    const h = viewHarness({ snapshot: snap, tab: "plan" });
+    await openReady(h);
+    const shell = h.content.querySelector(".moxu-shell");
+    const page = h.content.querySelector(".moxu-page");
+    const rowUnchanged = h.content.querySelector<HTMLElement>(`.moxu-plan-item[data-path="${snap.chapters[2].path}"]`)!;
+    const scroller = h.content.querySelector<HTMLElement>(".moxu-main")!;
+    scroller.scrollTop = 64;
+    const renderSpy = vi.spyOn(h.view, "render");
+    const nextChapter = { ...snap.chapters[0], title: "双视图刷新标题", wordCount: 1900, contentSha256: "content-001-v9" };
+    const next: VaultSnapshot = {
+      ...snap,
+      chapters: snap.chapters.map((item, index) => index === 0 ? nextChapter : item),
+    };
+    h.respondIncremental(next, { stale: true });
+    keyEvent(h.vaultHandlers, "modify", tfile(nextChapter.path));
+    await flushDebounce();
+    expect(renderSpy).not.toHaveBeenCalled();
+    expect(h.content.querySelector(".moxu-shell")).toBe(shell);
+    expect(h.content.querySelector(".moxu-page")).toBe(page);
+    expect(h.content.querySelector(`.moxu-plan-item[data-path="${snap.chapters[2].path}"]`)).toBe(rowUnchanged);
+    expect(h.content.querySelector(`.moxu-plan-item[data-path="${nextChapter.path}"]`)?.textContent).toContain("双视图刷新标题");
+    expect(scroller.scrollTop).toBe(64);
+    expect(h.content.querySelector(".moxu-header")?.textContent).toContain("4,900");
+  });
+
+  it("stale 且快照尚未推进时回填变更并重试，不静默丢弃", async () => {
+    vi.useFakeTimers();
+    const snap = makeSnapshot(3);
+    const h = viewHarness({ snapshot: snap, tab: "plan" });
+    await openReady(h);
+    const shell = h.content.querySelector(".moxu-shell");
+    const renderSpy = vi.spyOn(h.view, "render");
+    h.refreshSnapshotFromChanges.mockImplementationOnce(async () => ({ stale: true }));
+    const nextChapter = { ...snap.chapters[0], title: "重试后标题", wordCount: 2200, contentSha256: "content-001-v10" };
+    const next: VaultSnapshot = {
+      ...snap,
+      chapters: snap.chapters.map((item, index) => index === 0 ? nextChapter : item),
+    };
+    h.respondIncremental(next);
+    keyEvent(h.vaultHandlers, "modify", tfile(nextChapter.path));
+    await flushDebounce();
+    expect(h.refreshSnapshotFromChanges).toHaveBeenCalledTimes(1);
+    expect(h.content.querySelector(`.moxu-plan-item[data-path="${nextChapter.path}"]`)?.textContent).not.toContain("重试后标题");
+    await vi.advanceTimersByTimeAsync(60);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(h.refreshSnapshotFromChanges).toHaveBeenCalledTimes(2);
+    expect(renderSpy).not.toHaveBeenCalled();
+    expect(h.content.querySelector(".moxu-shell")).toBe(shell);
+    expect(h.content.querySelector(`.moxu-plan-item[data-path="${nextChapter.path}"]`)?.textContent).toContain("重试后标题");
+    expect(h.content.querySelector(".moxu-header")?.textContent).toContain("4,200");
+  });
+
+  it("主区与伴随侧栏同时存在时，两侧各自按自己的渲染基线补齐更新", async () => {
+    vi.useFakeTimers();
+    const snap = makeSnapshot(3);
+    const h = viewHarness({ snapshot: snap, tab: "plan" });
+    await openReady(h);
+    const content2 = document.createElement("main");
+    content2.className = "moxu-view";
+    document.body.append(content2);
+    Object.defineProperty(content2, "clientWidth", { configurable: true, get: () => 300 });
+    const view2 = new MoxuView({ getRoot: () => ({}) } as never, h.plugin);
+    Object.assign(view2, {
+      contentEl: content2, app: h.view.app, leaf: h.view.leaf,
+      tab: "write", tabTouched: true, closed: false,
+      companionTab: "write", confirmedChapterPath: snap.chapters[0].path,
+      bibleSubview: "cards", bibleKind: "", threadSubview: "foreshadow", threadView: "board",
+    });
+    (view2 as unknown as { isSidebarView: () => boolean }).isSidebarView = () => true;
+    (view2 as unknown as { contentWidth: () => number }).contentWidth = () => 300;
+    await view2.onOpen();
+    const shell1 = h.content.querySelector(".moxu-shell");
+    const shell2 = content2.querySelector(".moxu-shell");
+    const renderSpy1 = vi.spyOn(h.view, "render");
+    const renderSpy2 = vi.spyOn(view2, "render");
+    const nextChapter = { ...snap.chapters[0], title: "双视图共享更新", wordCount: 1700, contentSha256: "content-001-v11" };
+    const next: VaultSnapshot = {
+      ...snap,
+      chapters: snap.chapters.map((item, index) => index === 0 ? nextChapter : item),
+    };
+    h.respondIncremental(next);
+    (h.view as unknown as { collectFileChange(change: SnapshotFileChange): void }).collectFileChange({ path: nextChapter.path, kind: "modify" });
+    await vi.advanceTimersByTimeAsync(340);
+    (view2 as unknown as { collectFileChange(change: SnapshotFileChange): void }).collectFileChange({ path: nextChapter.path, kind: "modify" });
+    await vi.advanceTimersByTimeAsync(10);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(h.content.querySelector(".moxu-header")?.textContent).toContain("3,700");
+    expect(content2.querySelector(".moxu-header")?.textContent).not.toContain("3,700");
+    await vi.advanceTimersByTimeAsync(340);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(content2.querySelector(".moxu-header")?.textContent).toContain("3,700");
+    expect(h.refreshSnapshotFromChanges).toHaveBeenCalledTimes(2);
+    expect(renderSpy1).not.toHaveBeenCalled();
+    expect(renderSpy2).not.toHaveBeenCalled();
+    expect(h.content.querySelector(".moxu-shell")).toBe(shell1);
+    expect(content2.querySelector(".moxu-shell")).toBe(shell2);
+    expect(h.content.querySelector(`.moxu-plan-item[data-path="${nextChapter.path}"]`)?.textContent).toContain("双视图共享更新");
   });
 });

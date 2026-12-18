@@ -142,6 +142,10 @@ export default class MoxuPlugin extends Plugin {
   private wordTracker = new SessionWordTracker();
   private wordQueues = new Map<string, Promise<void>>();
   private snapshotGate = new SnapshotGate();
+  /** V050-02：增量刷新串行合并，避免双视图并发互相判 stale。 */
+  private incrementalQueue: Promise<void> = Promise.resolve();
+  /** V050-01：视图可能早于设置读取完成恢复，可据此补同步已保存的视图偏好。 */
+  settingsReady?: Promise<void>;
   private settingsWarning?: string;
   /** FR-27：所有 data.json 更新共用安全读取、损坏禁写与串行合并队列。 */
   readonly pluginData = new PluginDataStore(this);
@@ -169,9 +173,10 @@ export default class MoxuPlugin extends Plugin {
   private writingMode?: { exit: () => void };
   private historySaveTimer?: ReturnType<typeof setTimeout>;
 
-  override async onload() {
-    await this.loadSettings();
-    // 设置读取完成即进入水合阶段：恢复的工作台可以先画壳与骨架，不用等快照。
+  override onload(): void {
+    // V050-01：onload 保持同步，视图注册与命令/事件先于任何异步设置读取完成。
+    // 恢复的工作区里 Obsidian 会等待延迟视图注册；若 registerView 被设置读取挡在后面，
+    // 布局会一直拖到延迟视图超时（约 10s）才就绪。
     this.setHydrationStatus("hydrating");
     this.repo = new NovelRepository(this.app);
     this.knowledge = new KnowledgeRepository(this.app, this.repo);
@@ -283,20 +288,25 @@ export default class MoxuPlugin extends Plugin {
     this.registerEvent(this.app.vault.on("modify", (file) => {
       if (file instanceof TFile) this.trackWords(file);
     }));
+    // 设置读取不阻塞注册；重活统一放到布局就绪之后，且不占用延迟视图的 onOpen。
+    this.settingsReady = this.loadSettings().catch((error) => {
+      console.error("Moxu: settings load failed", error);
+    });
     this.app.workspace.onLayoutReady(() => {
-      if (this.settingsWarning) new Notice(this.settingsWarning, 12000);
-      void this.initializeProjects().then(async () => {
+      void (async () => {
+        await this.settingsReady;
+        if (this.settingsWarning) new Notice(this.settingsWarning, 12000);
+        await this.initializeProjects();
         if (!this.settings.activeProject) return;
         // A restored workbench may already exist in the main area; the writing
         // companion is separate and should still be available beside the prose.
         const hasCompanion = this.app.workspace.getLeavesOfType(VIEW_TYPE_MOXU)
           .some((leaf) => this.isLeafInSidebar(leaf));
         if (!hasCompanion && this.settings.autoOpenCompanion) await this.openCompanion(false);
-      }).then(async () => {
         if (this.app.vault.getFileByPath(this.knowledge.path("rules.json")) instanceof TFile) {
           await this.scanKnowledge();
         }
-      }).catch((error) => {
+      })().catch((error) => {
         console.error("Moxu: initialization failed", error);
       });
     });
@@ -941,6 +951,18 @@ export default class MoxuPlugin extends Plugin {
   async refreshSnapshotFromChanges(
     changes: readonly SnapshotFileChangeInput[],
     options: SnapshotRefreshOptions = {},
+  ): Promise<IncrementalSnapshotOutcome> {
+    // V050-02：双视图会各自触发同一批变更，这里按实例串行执行，
+    // 后到的一批等前一批落盘后再读（通常签名一致返回 unchanged），不会互相取代成 stale。
+    const previous = this.incrementalQueue ?? Promise.resolve();
+    const run = previous.catch(() => undefined).then(() => this.refreshSnapshotFromChangesNow(changes, options));
+    this.incrementalQueue = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  private async refreshSnapshotFromChangesNow(
+    changes: readonly SnapshotFileChangeInput[],
+    options: SnapshotRefreshOptions,
   ): Promise<IncrementalSnapshotOutcome> {
     const project = this.currentProject;
     if (!project) return {};

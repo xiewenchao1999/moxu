@@ -7127,3 +7127,115 @@ body,
 .moxu-view.moxu-view-sidebar .moxu-fold > summary > .moxu-count {
   margin-left: auto;
 }
+
+/* ---------------------------------------------------------------------------
+   v0.5.1 验证轮修复（V050-03 / V050-04 / V050-11）
+   - 页头：≥701 单行 44px；≤700 两行 ≤56px；“今日”只在宽度对应的唯一主展示位出现。
+   - 壳与骨架共用同一页头高度，冷启动水合不产生垂直跳动。
+   - 写作 Hero 宽版元信息行固定 16px，避免宿主按钮默认高度把总高推到 >96。
+   --------------------------------------------------------------------------- */
+@container moxu (min-width: 701px) {
+  .moxu-view .moxu-header,
+  .moxu-view:not(.moxu-view-sidebar) .moxu-header,
+  .moxu-view.moxu-view-sidebar .moxu-header {
+    box-sizing: border-box;
+    height: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  .moxu-view .moxu-title-row {
+    min-height: 28px;
+    flex: 1 1 auto;
+  }
+
+  .moxu-view .moxu-compact-stats {
+    display: none;
+  }
+
+  .moxu-view .moxu-header-today {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-header,
+  .moxu-view:not(.moxu-view-sidebar) .moxu-header,
+  .moxu-view.moxu-view-sidebar .moxu-header {
+    box-sizing: border-box;
+    height: 54px;
+    min-height: 54px;
+    max-height: 56px;
+    padding: 6px 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .moxu-view .moxu-title-row {
+    min-height: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    flex-wrap: nowrap;
+  }
+
+  .moxu-view .moxu-title-row .moxu-button {
+    height: 28px;
+    min-height: 28px;
+  }
+
+  .moxu-view .moxu-title-row .moxu-icon-button {
+    height: 26px;
+    min-height: 26px;
+  }
+
+  .moxu-view .moxu-title-row .moxu-project-select {
+    height: 26px;
+    min-height: 26px;
+  }
+
+  .moxu-view .moxu-header-today {
+    display: none;
+  }
+
+  .moxu-view .moxu-compact-stats {
+    display: flex;
+    flex: 0 0 20px;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0 8px;
+    box-sizing: border-box;
+    height: 20px;
+    min-height: 20px;
+    padding: 2px 0;
+    line-height: 16px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .moxu-view .moxu-compact-stats > span {
+    flex: 0 0 auto;
+  }
+
+  .moxu-view .moxu-compact-stats .moxu-today-text {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* V050-11：Hero 元信息行内按钮跟随 16px 行高，宽版总高稳定 ≤96px。 */
+.moxu-view .moxu-write-hero .moxu-write-meta .moxu-link,
+.moxu-view .moxu-write-hero .moxu-write-meta button {
+  height: 16px;
+  min-height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 16px;
+}

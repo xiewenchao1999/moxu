@@ -1,7 +1,7 @@
 {
   "id": "moxu-writing",
   "name": "墨序 · Moxu",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "minAppVersion": "1.15.0",
   "description": "文件优先的中文长篇小说写作台：章节顺序、章纲、人物变化、写作上下文与伏笔核对。无账号、无网络、无正文数据库。",
   "author": "Moxu",

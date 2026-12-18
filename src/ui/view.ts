@@ -325,6 +325,9 @@ export class MoxuView extends ItemView {
   /** H3：事件去抖收集的变更；同一批次只发一条回退提示。 */
   private pendingFileChanges = new Map<string, SnapshotFileChange>();
   private incrementalBusy = false;
+  /** V050-02：本视图最后实际渲染/局部应用的快照，作为各自视图的增量基线。 */
+  private renderedSnapshot?: VaultSnapshot;
+  private staleRefreshRetries = 0;
   private hydrationTabResolved = false;
   private focusChapterPath?: string;
   private confirmedChapterPath?: string;
@@ -492,8 +495,7 @@ export class MoxuView extends ItemView {
     this.contentEl.toggleClass("moxu-view-sidebar", this.isSidebarView());
     this.compact = this.contentEl.clientWidth > 0 && this.contentEl.clientWidth < 560;
     // 视图偏好只决定新会话的初始值，之后由页内控件即时切换。
-    this.density = resolveDensity(this.plugin.settings?.viewPrefs?.listDensity);
-    this.companionTab = resolveCompanionTab(this.plugin.settings?.viewPrefs?.sidebarTab);
+    this.applyStoredViewPrefs();
     this.sidebarWidth = this.contentEl.clientWidth;
     if (this.compact && this.isSidebarView()) this.companionTab = "write";
     if (typeof ResizeObserver !== "undefined") {
@@ -600,14 +602,36 @@ export class MoxuView extends ItemView {
     this.render();
     if (this.closed) return;
     const status = this.plugin.getHydrationStatus?.();
+    if (this.plugin.settingsReady && this.plugin.isHydrating?.() === true) {
+      // V050-01：冷启动时设置读取可能晚于视图恢复完成；只更新一次偏好，不阻塞 onOpen。
+      void this.plugin.settingsReady.then(() => {
+        if (this.closed || this.plugin.isHydrating?.() !== true) return;
+        if (this.applyStoredViewPrefs()) this.render();
+      });
+    }
     if (this.plugin.snapshot && this.plugin.currentProject && status === "ready") return;
     if (!this.plugin.snapshot && this.plugin.isHydrating?.() === true) {
-      await this.plugin.waitForHydration?.();
-      // 水合完成通常会经 onProjectChanged 触发渲染；仅当壳仍是水合态时补一次渲染，避免二次重建丢焦点。
-      if (!this.closed && this.contentEl.querySelector(".moxu-shell[data-shell-status='hydrating']")) this.render();
+      // V050-01：延迟视图恢复会等待 onOpen 结束；这里不能 await 水合（水合要等布局就绪后才开始），
+      // 改为后台补一次渲染，让 onOpen 立即返回，layoutReady 与延迟视图都能按时完成。
+      void this.plugin.waitForHydration?.().then(() => {
+        if (!this.closed && this.contentEl.querySelector(".moxu-shell[data-shell-status='hydrating']")) this.render();
+      });
       return;
     }
     await this.refresh();
+  }
+
+  /** 同步已保存的视图偏好；返回是否有变化，用于设置晚到时只补一次壳重绘。 */
+  private applyStoredViewPrefs(): boolean {
+    const prefs = this.plugin.settings?.viewPrefs;
+    if (!prefs) return false;
+    const density = resolveDensity(prefs.listDensity);
+    let companionTab = resolveCompanionTab(prefs.sidebarTab);
+    if (this.compact && this.isSidebarView()) companionTab = "write";
+    if (density === this.density && companionTab === this.companionTab) return false;
+    this.density = density;
+    this.companionTab = companionTab;
+    return true;
   }
 
   private isSidebarView(): boolean {
@@ -719,9 +743,40 @@ export class MoxuView extends ItemView {
     this.scheduleRefresh();
   }
 
-  private scheduleRefresh() {
+  private scheduleRefresh(delay = 350) {
     clearTimeout(this.refreshTimer);
-    this.refreshTimer = setTimeout(() => void this.flushFileChanges(), 350);
+    this.refreshTimer = setTimeout(() => void this.flushFileChanges(), delay);
+  }
+
+  private requeueFileChanges(changes: readonly SnapshotFileChange[]): void {
+    this.pendingFileChanges ??= new Map();
+    for (const change of changes) {
+      this.pendingFileChanges.set(`${change.kind ?? "modify"}|${change.path ?? ""}|${change.oldPath ?? ""}`, change);
+    }
+  }
+
+  /**
+   * V050-02：stale 不再静默丢弃。另一侧视图或全量刷新已推进快照时，本视图按自己的
+   * 最后渲染快照补齐一次局部 delta；尚未推进则回填变更稍后重试，绝不整页重绘或丢草稿/焦点。
+   */
+  private recoverFromStaleRefresh(previous: VaultSnapshot, changes: readonly SnapshotFileChange[]): void {
+    const latest = this.plugin.snapshot;
+    if (latest && latest !== previous) {
+      this.staleRefreshRetries = 0;
+      this.project = this.plugin.currentProject;
+      this.checks?.updateSnapshot(latest);
+      this.applySnapshotDelta(previous, latest, changes);
+      return;
+    }
+    this.requeueFileChanges(changes);
+    this.staleRefreshRetries += 1;
+    if (this.staleRefreshRetries > 5) {
+      this.staleRefreshRetries = 0;
+      new Notice("外部修改的增量刷新被并发操作取代，正在重新读取最新内容。");
+      void this.refresh(true);
+      return;
+    }
+    this.scheduleRefresh(60);
   }
 
   /** H3：去抖批次只调用一次增量刷新；回退原因只提示一条。 */
@@ -732,14 +787,12 @@ export class MoxuView extends ItemView {
     this.pendingFileChanges.clear();
     if (!changes.length) return;
     if (this.busy || this.incrementalBusy) {
-      for (const change of changes) {
-        this.pendingFileChanges.set(`${change.kind ?? "modify"}|${change.path ?? ""}|${change.oldPath ?? ""}`, change);
-      }
+      this.requeueFileChanges(changes);
       this.scheduleRefresh();
       return;
     }
     if (!this.plugin.snapshot || !this.plugin.currentProject) return;
-    const previous = this.plugin.snapshot;
+    const previous = this.renderedSnapshot ?? this.plugin.snapshot;
     const incremental = (this.plugin as unknown as {
       refreshSnapshotFromChanges?: (
         changes: readonly SnapshotFileChange[],
@@ -757,12 +810,18 @@ export class MoxuView extends ItemView {
     this.incrementalBusy = true;
     try {
       const outcome = await incremental.call(this.plugin, changes);
-      if (this.closed || outcome?.stale) return;
+      if (this.closed) return;
+      if (outcome?.stale) {
+        this.recoverFromStaleRefresh(previous, changes);
+        return;
+      }
+      this.staleRefreshRetries = 0;
       if (outcome?.fallbackReason) this.notifyRefreshFallback(outcome.fallbackReason);
       const snapshot = outcome?.snapshot ?? this.plugin.snapshot;
       this.project = this.plugin.currentProject;
       if (snapshot) this.checks?.updateSnapshot(snapshot);
       if (snapshot && previous !== snapshot) this.applySnapshotDelta(previous, snapshot, changes);
+      else if (snapshot) this.renderedSnapshot = snapshot;
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       const reason = error instanceof Error ? error.message : String(error);
@@ -957,7 +1016,10 @@ export class MoxuView extends ItemView {
     changes: readonly SnapshotFileChange[],
   ): void {
     const delta = this.computeSnapshotDelta(previous, next, changes);
-    if (!delta.any) return;
+    if (!delta.any) {
+      this.renderedSnapshot = next;
+      return;
+    }
     const project = this.plugin.currentProject;
     if (!project) return;
     this.project = project;
@@ -972,7 +1034,10 @@ export class MoxuView extends ItemView {
     }
     this.patchHeaderAndTabs(next, project, delta);
     // 行内章纲草稿或拖拽预览期间不改内容区，只更新快照与页头；关闭后下次渲染自然带新数据。
-    if (this.inlineEditingPath || this.reorderPreview) return;
+    if (this.inlineEditingPath || this.reorderPreview) {
+      this.renderedSnapshot = next;
+      return;
+    }
     const focus = this.captureFocus();
     const rowFocus = this.captureRowFocus();
     const scroller = root.querySelector<HTMLElement>(".moxu-main");
@@ -988,6 +1053,7 @@ export class MoxuView extends ItemView {
     this.restoreFocus(focus);
     if (!this.navigationReturn) this.restoreRowFocus(rowFocus);
     this.syncVirtualLists(this.contentEl.querySelector<HTMLElement>(".moxu-main"));
+    this.renderedSnapshot = next;
   }
 
   private patchHeaderAndTabs(snapshot: VaultSnapshot, project: ProjectRecord, delta: SnapshotDelta): void {
@@ -1618,6 +1684,7 @@ export class MoxuView extends ItemView {
     const snapshot = this.plugin.snapshot;
     const project = this.plugin.currentProject;
     if (!project || !snapshot) {
+      this.renderedSnapshot = undefined;
       const hydrationState = this.plugin.getHydrationStatus?.() ?? (this.plugin.isHydrating?.() ? "hydrating" : "ready");
       if (hydrationState === "hydrating" || hydrationState === "idle") {
         this.renderHydratingShell(root);
@@ -1642,6 +1709,7 @@ export class MoxuView extends ItemView {
     }
 
     this.project = project;
+    this.renderedSnapshot = snapshot;
     const sidebar = this.isSidebarView();
     this.contentEl.toggleClass("moxu-view-sidebar", sidebar);
     const densityWidth = root.clientWidth || this.contentWidth();
