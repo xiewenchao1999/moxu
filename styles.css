@@ -5512,6 +5512,7 @@ body,
 .moxu-view .moxu-write-hero .moxu-write-meta {
   align-items: center;
   gap: 2px 8px;
+  min-height: 24px;
   font-size: var(--moxu-fs-xs);
   line-height: 16px;
 }
@@ -5545,9 +5546,9 @@ body,
   padding: 0 10px;
 }
 
-/* D-06：侧栏本章 Hero ≤76（2 + 24 + 18 + 0 + 26 + 1 + 1 = 72）。 */
+/* D-06：侧栏本章 Hero ≤76（0 + 24 + 24 + 0 + 26 + 1 + 1 = 76）。 */
 .moxu-view.moxu-view-sidebar .moxu-write-hero {
-  padding: 2px 2px 1px;
+  padding: 0 2px 0;
 }
 
 .moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-top {
@@ -5579,7 +5580,11 @@ body,
   flex: 1 1 auto;
   flex-wrap: nowrap;
   gap: 0 8px;
-  /* DR-V0501-02：纵向保持焦点环完整可见；极窄宽度只横向裁切，避免主区横溢。 */
+  min-width: 0;
+  /* DR-V0501-02 / DR-V0502-02：纵向保持焦点环完整可见；横向 clip 盒用等量内边距/负外边距外扩，
+     容纳 2px 环 + 1px offset 的左右外扩，同时不产生横向溢出。 */
+  margin: 0 -4px;
+  padding: 0 4px;
   overflow-x: clip;
   overflow-y: visible;
   font-size: var(--moxu-fs-xs);
@@ -7200,7 +7205,9 @@ body,
     box-sizing: border-box;
     height: 20px;
     min-height: 20px;
-    padding: 2px 0;
+    /* DR-V0502-06：横向 3px 内边距 + 等量负外边距提供焦点环余量，内容宽度不变。 */
+    margin: 0 -3px;
+    padding: 2px 3px;
     line-height: 16px;
     overflow: hidden;
     white-space: nowrap;
@@ -7210,6 +7217,13 @@ body,
     flex: 0 0 auto;
   }
 
+  .moxu-view .moxu-compact-stats .moxu-compact-today-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
   .moxu-view .moxu-compact-stats .moxu-today-text {
     flex: 0 1 auto;
     overflow: hidden;
@@ -7217,21 +7231,26 @@ body,
   }
 }
 
-/* V050-11 / DR-V0501-02：视觉行高仍为 16px（宽版 Hero ≤96、侧栏 ≤76），
-   用 24px 盒 + 上下 -4px 外边距提供 ≥24×24 命中区，不撑高元信息行。 */
+/* V050-11 / DR-V0501-02 / DR-V0502-01/05：元信息行提供真实 24px 空间，
+   链接/按钮 24px 盒不再使用负外边距；窄宽时在自身盒内省略，命中区与可见文本一致。 */
 .moxu-view .moxu-write-hero .moxu-write-meta .moxu-link,
 .moxu-view .moxu-write-hero .moxu-write-meta button {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
+  flex: 0 1 auto;
   height: 24px;
   min-height: 24px;
   min-width: 24px;
-  margin: -4px 0;
+  max-width: 100%;
+  margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  line-height: 16px;
+  line-height: 24px;
+  text-align: left;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 
 /* ---------------------------------------------------------------------------
@@ -7290,12 +7309,101 @@ body,
     color: var(--text-muted);
   }
 
-  /* 紧凑行 20px 高、内部文字 16px，环略收 1px 以免被容器裁切。 */
+  /* DR-V0502-06：紧凑行 20px 高、文字 16px，上下各 2px 内边距；环 offset 0（M51 0–2px 口径）。 */
   .moxu-view .moxu-compact-stats .moxu-today-text:focus-visible {
-    outline-offset: -1px;
+    outline-offset: 0;
   }
 }
 
 .moxu-view.is-writing-mode .moxu-header {
   display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   v0.5.3 边界修复（DR-V0502-01~06）
+   - 紧凑统计横向内边距容纳焦点环（2px 环 + 0 offset），内容宽度不变。
+   - 主区 ≤320：隐藏全书进度条/分隔符，全书与今日按自身盒省略，169 下今日保持非零可见；
+     主区页头高度仍为 44/56，不换行。
+   - 侧栏 ≤340：紧凑统计允许按需换行（全书一行、今日一行），仅内容超宽时增高侧栏页头，
+     保证 300 长数字下全书与今日完整可读；≤260 隐藏全书进度条避免裁切。
+   - 侧栏 Hero 链接在自身盒内省略，不溢出覆盖相邻“本次”文本。
+   --------------------------------------------------------------------------- */
+@container moxu (max-width: 320px) {
+  .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-compact-book-progress,
+  .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-compact-sep {
+    display: none;
+  }
+
+  .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-compact-book,
+  .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-compact-today-group,
+  .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-today-text {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-compact-book .moxu-stat-label {
+    flex: 0 0 auto;
+  }
+
+  .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-compact-book .moxu-stat-value {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-today-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@container moxu (max-width: 340px) {
+  .moxu-view.moxu-view-sidebar .moxu-header {
+    height: auto;
+    max-height: none;
+    min-height: 56px;
+  }
+
+  .moxu-view.moxu-view-sidebar .moxu-compact-stats {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 2px;
+    height: auto;
+    min-height: 20px;
+  }
+
+  .moxu-view.moxu-view-sidebar .moxu-compact-stats .moxu-compact-book,
+  .moxu-view.moxu-view-sidebar .moxu-compact-stats .moxu-compact-today-group {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .moxu-view.moxu-view-sidebar .moxu-compact-stats .moxu-compact-book .moxu-stat-label {
+    flex: 0 0 auto;
+  }
+
+  .moxu-view.moxu-view-sidebar .moxu-compact-stats .moxu-compact-book .moxu-stat-value {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .moxu-view.moxu-view-sidebar .moxu-compact-stats .moxu-today-text {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@container moxu (max-width: 260px) {
+  .moxu-view.moxu-view-sidebar .moxu-compact-stats .moxu-compact-book-progress {
+    display: none;
+  }
 }

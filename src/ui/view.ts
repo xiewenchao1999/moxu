@@ -1116,10 +1116,14 @@ export class MoxuView extends ItemView {
       const compactBookValue = compactBook?.querySelector<HTMLElement>(".moxu-stat-value");
       if (compactBookValue) compactBookValue.textContent = targetValue;
       if (compactBook) this.syncBookProgressBar(compactBook, book, "moxu-compact-book-progress");
-      if (!daily) compact.querySelectorAll(".moxu-today-text, .moxu-compact-sep").forEach((node) => node.remove());
+      if (!daily) {
+        compact.querySelector(".moxu-compact-today-group")?.remove();
+        compact.querySelectorAll(".moxu-today-text, .moxu-compact-sep").forEach((node) => node.remove());
+      }
       if (daily && !compact.querySelector(".moxu-today-text")) {
-        compact.createSpan({ cls: "moxu-compact-sep", text: "·", attr: { "aria-hidden": "true" } });
-        const compactToday = compact.createSpan({
+        const todayGroup = compact.createSpan({ cls: "moxu-compact-today-group" });
+        todayGroup.createSpan({ cls: "moxu-compact-sep", text: "·", attr: { "aria-hidden": "true" } });
+        const compactToday = todayGroup.createSpan({
           cls: "moxu-today-text",
           text: daily.met ? "今日已达标" : `今日 ${daily.todayWords}/${daily.dailyGoal}`,
         });
@@ -1847,8 +1851,10 @@ export class MoxuView extends ItemView {
     }
     if (daily) {
       // DR-V0501-01：≤700 紧凑行按 §3.1 内联全书进度；今日只保留文本，不再用绝对定位进度条压字。
-      compactStats.createSpan({ cls: "moxu-compact-sep", text: "·", attr: { "aria-hidden": "true" } });
-      const compactToday = compactStats.createSpan({ cls: "moxu-today-text", text: daily.met ? `今日已达标` : `今日 ${daily.todayWords}/${daily.dailyGoal}` });
+      // DR-V0502-03：分隔符与今日同组，窄宽换行时整体落到第二行，不留下行尾分隔符。
+      const todayGroup = compactStats.createSpan({ cls: "moxu-compact-today-group" });
+      todayGroup.createSpan({ cls: "moxu-compact-sep", text: "·", attr: { "aria-hidden": "true" } });
+      const compactToday = todayGroup.createSpan({ cls: "moxu-today-text", text: daily.met ? `今日已达标` : `今日 ${daily.todayWords}/${daily.dailyGoal}` });
       this.applyTodayStatsNote(compactToday);
     }
 

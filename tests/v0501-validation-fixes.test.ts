@@ -243,13 +243,17 @@ describe("V050-03 / V050-04 / V050-11 / v0.5.2 样式合同", () => {
     expect(v0502.slice(writingRule)).toMatch(/display:\s*none;/);
   });
 
-  it("DR-V0501-02：Hero 元信息行内链接命中区 ≥24×24，侧栏焦点环不被 meta 裁切", () => {
+  it("DR-V0501-02 / DR-V0502-01/02：Hero 元信息行真实 24px，链接无负外边距且侧栏焦点环不被 meta 裁切", () => {
+    const meta = /\.moxu-view \.moxu-write-hero \.moxu-write-meta\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
+    expect(meta).toContain("min-height: 24px");
     const rule = /\.moxu-view \.moxu-write-hero \.moxu-write-meta \.moxu-link,\s*\.moxu-view \.moxu-write-hero \.moxu-write-meta button\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
     expect(rule).toContain("height: 24px");
     expect(rule).toContain("min-height: 24px");
-    expect(rule).toContain("line-height: 16px");
-    expect(rule).toContain("margin: -4px 0");
-    expect(CSS).toMatch(/\.moxu-view\.moxu-view-sidebar \.moxu-write-hero \.moxu-write-meta\s*\{[^}]*overflow-x:\s*clip;[\s\S]*?overflow-y:\s*visible;/);
+    expect(rule).toContain("min-width: 24px");
+    expect(rule).toContain("line-height: 24px");
+    expect(rule).toContain("margin: 0");
+    expect(rule).not.toContain("-4px");
+    expect(CSS).toMatch(/\.moxu-view\.moxu-view-sidebar \.moxu-write-hero \.moxu-write-meta\s*\{[^}]*margin:\s*0 -4px;[\s\S]*?padding:\s*0 4px;[\s\S]*?overflow-x:\s*clip;[\s\S]*?overflow-y:\s*visible;/);
   });
 });
 
