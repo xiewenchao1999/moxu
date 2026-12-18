@@ -1,5 +1,6 @@
 import { canonicalForeshadowStatus } from "./changes";
 import type { ChapterRecord, ForeshadowRecord } from "./types";
+import { FingerprintBuilder } from "./content-fingerprint";
 
 export type BoardStatus = "open" | "paid" | "abandoned";
 
@@ -72,7 +73,48 @@ function chapterTitle(titles: ReadonlyMap<string, string>, reference: string | u
   return titles.get(reference);
 }
 
+let threadBoardCache: { key: string; columns: ThreadColumn[] } | undefined;
+
+export function clearThreadBoardCache(): void {
+  threadBoardCache = undefined;
+}
+
+function threadBoardKey(
+  threads: readonly ForeshadowRecord[],
+  chapters: readonly ChapterRecord[],
+  today: string,
+  filter: "all" | "overdue",
+): string {
+  const builder = new FingerprintBuilder();
+  builder.add(today).add(filter).add(threads.length);
+  for (const thread of threads) {
+    builder
+      .add(thread.path)
+      .add(thread.title)
+      .add(thread.status)
+      .add(thread.deadline ?? null)
+      .add(thread.planted ?? null)
+      .add(thread.payoff ?? null);
+  }
+  builder.add(chapters.length);
+  for (const chapter of chapters) builder.add(chapter.path).add(chapter.title);
+  return builder.digest();
+}
+
 export function buildThreadBoard(
+  threads: readonly ForeshadowRecord[],
+  chapters: readonly ChapterRecord[],
+  today: string,          // YYYY-MM-DD
+  filter: "all" | "overdue" = "all",
+): ThreadColumn[] {
+  const key = threadBoardKey(threads, chapters, today, filter);
+  if (threadBoardCache?.key === key) return threadBoardCache.columns;
+  const columns = computeThreadBoard(threads, chapters, today, filter);
+  threadBoardCache = { key, columns };
+  return columns;
+}
+
+function computeThreadBoard(
   threads: readonly ForeshadowRecord[],
   chapters: readonly ChapterRecord[],
   today: string,          // YYYY-MM-DD

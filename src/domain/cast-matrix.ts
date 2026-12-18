@@ -9,6 +9,7 @@
 
 import { hasCompleteOrder, plainTitle, sortChapters } from "./manuscript";
 import type { ArcRecord, ChapterRecord, EntityRecord } from "./types";
+import { FingerprintBuilder } from "./content-fingerprint";
 
 export type CastVia = "characters" | "pov" | "link";
 
@@ -169,10 +170,57 @@ function groupColumns(
   return { columns, groups, warnings };
 }
 
+let castMatrixCache: { key: string; matrix: CastMatrix } | undefined;
+
+export function clearCastMatrixCache(): void {
+  castMatrixCache = undefined;
+}
+
+function castMatrixKey(
+  chapters: readonly ChapterRecord[],
+  characters: readonly CastCharacter[],
+  arcs: readonly ArcRecord[],
+): string {
+  const builder = new FingerprintBuilder();
+  builder.add(chapters.length);
+  for (const chapter of chapters) {
+    builder
+      .add(chapter.path)
+      .add(chapter.title)
+      .add(chapter.order ?? null)
+      .add(chapter.arc ?? null)
+      .add(chapter.characters ?? [])
+      .add(chapter.pov ?? null)
+      .add(chapter.linkedPaths ?? []);
+  }
+  builder.add(characters.length);
+  for (const character of characters) {
+    builder.add(character.path).add(character.title).add(character.aliases ?? []);
+  }
+  builder.add(arcs.length);
+  for (const arc of arcs) {
+    builder.add(arc.path).add(arc.title).add(arc.order ?? null);
+  }
+  return builder.digest();
+}
+
 /**
  * 构建人物×章节矩阵。行按出场章数降序、标题中文排序，保证每次渲染稳定。
+ * 结果按输入内容指纹缓存；输入未变时直接复用上次矩阵对象。
  */
 export function buildCastMatrix(
+  chapters: readonly ChapterRecord[],
+  characters: readonly CastCharacter[],
+  arcs: readonly ArcRecord[] = [],
+): CastMatrix {
+  const key = castMatrixKey(chapters, characters, arcs);
+  if (castMatrixCache?.key === key) return castMatrixCache.matrix;
+  const matrix = computeCastMatrix(chapters, characters, arcs);
+  castMatrixCache = { key, matrix };
+  return matrix;
+}
+
+function computeCastMatrix(
   chapters: readonly ChapterRecord[],
   characters: readonly CastCharacter[],
   arcs: readonly ArcRecord[] = [],

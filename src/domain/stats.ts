@@ -13,6 +13,7 @@ import {
   type CastDistributionRow,
 } from "./cast-matrix";
 import type { ArcRecord, ChapterRecord } from "./types";
+import { FingerprintBuilder, fingerprintProse } from "./content-fingerprint";
 
 export interface StatsChapter {
   path: string;
@@ -131,17 +132,82 @@ export function statusDistribution(chapters: readonly { status?: string }[]): St
   return result;
 }
 
-/** 作品统计：全部由章节投影派生，人物分布与 FR-13 同源。 */
+interface CachedChapterStats {
+  fingerprint: string;
+  stats: ChapterStats;
+}
+
+let chapterStatsCache = new Map<string, CachedChapterStats>();
+let lastProjectStats: { key: string; stats: ProjectStats } | undefined;
+
+export function clearProjectStatsCache(): void {
+  chapterStatsCache = new Map();
+  lastProjectStats = undefined;
+}
+
+function statsChapterFingerprint(chapter: ChapterRecord, mode: "mixed" | "characters"): string {
+  const builder = new FingerprintBuilder();
+  builder
+    .add(chapter.path)
+    .add(chapter.title)
+    .add(chapter.wordCount ?? null)
+    .add(chapter.plannedWordCount ?? null)
+    .add(chapter.status ?? null)
+    .add(chapter.body?.length ?? null)
+    .add(mode)
+    .add(fingerprintProse(chapter));
+  return builder.digest();
+}
+
+function projectStatsKey(
+  chapterFingerprints: readonly string[],
+  characters: readonly CastCharacter[],
+  arcs: readonly ArcRecord[],
+  mode: "mixed" | "characters",
+): string {
+  const builder = new FingerprintBuilder();
+  builder.add(mode).add(chapterFingerprints);
+  for (const character of characters) builder.add(character.path).add(character.title).add(character.aliases ?? []);
+  for (const arc of arcs) builder.add(arc.path).add(arc.title).add(arc.order ?? null);
+  return builder.digest();
+}
+
+/**
+ * 作品统计：全部由章节投影派生，人物分布与 FR-13 同源。
+ * 章节统计按内容指纹逐章复用；单章修改只重算该章，输入不变直接复用上次结果。
+ */
 export function projectStats(
   chapters: readonly ChapterRecord[],
   characters: readonly CastCharacter[] = [],
   arcs: readonly ArcRecord[] = [],
   mode: "mixed" | "characters" = "mixed",
 ): ProjectStats {
-  const rows = chapters.map((chapter) => chapterStats(chapter, mode));
+  const nextChapterCache = new Map<string, CachedChapterStats>();
+  const fingerprints: string[] = [];
+  const occurrences = new Map<string, number>();
+  const rows: ChapterStats[] = [];
+  for (const chapter of chapters) {
+    const occurrence = occurrences.get(chapter.path) ?? 0;
+    occurrences.set(chapter.path, occurrence + 1);
+    const cacheKey = `${chapter.path}#${occurrence}`;
+    const fingerprint = statsChapterFingerprint(chapter, mode);
+    fingerprints.push(`${cacheKey}:${fingerprint}`);
+    const cached = chapterStatsCache.get(cacheKey);
+    let row: ChapterStats;
+    if (cached && cached.fingerprint === fingerprint) {
+      row = cached.stats;
+    } else {
+      row = chapterStats(chapter, mode);
+    }
+    nextChapterCache.set(cacheKey, { fingerprint, stats: row });
+    rows.push(row);
+  }
+  chapterStatsCache = nextChapterCache;
+  const key = projectStatsKey(fingerprints, characters, arcs, mode);
+  if (lastProjectStats?.key === key) return lastProjectStats.stats;
   const totalWords = rows.reduce((sum, row) => sum + row.wordCount, 0);
   const totalDialogueWords = rows.reduce((sum, row) => sum + row.dialogueWordCount, 0);
-  return {
+  const stats: ProjectStats = {
     chapters: rows,
     totalWords,
     totalPlannedWords: rows.reduce((sum, row) => sum + (row.plannedWordCount ?? 0), 0),
@@ -151,6 +217,8 @@ export function projectStats(
     statusDistribution: statusDistribution(chapters),
     castDistribution: castAppearanceDistribution(buildCastMatrix(chapters, characters, arcs)),
   };
+  lastProjectStats = { key, stats };
+  return stats;
 }
 
 /** 编辑器选区字数；空选区返回 0。 */

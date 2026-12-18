@@ -10,6 +10,8 @@ import type { ChapterRecord, EntityRecord, ForeshadowRecord, ArcRecord } from ".
 import { splitDocument } from "./frontmatter";
 import { maskComments, maskFencedCode, maskInlineCode } from "./text-scan";
 import type { VaultSnapshot } from "../vault/repository";
+import { fingerprintFullSource } from "./content-fingerprint";
+import { signatureJson } from "./signature";
 
 export type ReferenceReason = "pov" | "characters" | "location" | "body-link" | "change-character";
 
@@ -203,92 +205,156 @@ function bodyLinkLinesByEntity(chapter: ChapterRecord, names: EntityNames): Map<
   return result;
 }
 
-/** 建立一次反向索引；后续打开任意实体均为 O(该实体的引用记录数)。 */
-export function buildReferenceIndex(input: BuildReferenceIndexInput): ReferenceIndex {
-  const names = buildEntityNames(input.entities);
-  const byEntity = new Map<string, Map<string, ReferenceEntry>>();
-  const chaptersByPath = new Map(input.chapters.map((chapter) => [chapter.path, chapter]));
-  const all = new Map<string, ReferenceEntry>();
+interface ReferenceContribution {
+  entityPath: string;
+  key: string;
+  entry: ReferenceEntry;
+}
 
-  const entryFor = (entityPath: string, key: string, base: Omit<ReferenceEntry, "reasons" | "locations">) => {
-    let records = byEntity.get(entityPath);
-    if (!records) {
-      records = new Map();
-      byEntity.set(entityPath, records);
+function createContributionCollector() {
+  const drafts = new Map<string, { entityPath: string; key: string; entry: ReferenceEntry }>();
+  const entryFor = (
+    entityPath: string,
+    key: string,
+    base: Omit<ReferenceEntry, "reasons" | "locations">,
+  ): ReferenceEntry => {
+    const cacheKey = `${entityPath}\u0000${key}`;
+    let draft = drafts.get(cacheKey);
+    if (!draft) {
+      draft = { entityPath, key, entry: { ...base, reasons: [], locations: [] } };
+      drafts.set(cacheKey, draft);
     }
-    let entry = records.get(key);
-    if (!entry) {
-      entry = { ...base, reasons: [], locations: [] };
-      records.set(key, entry);
-    }
-    return entry;
+    return draft.entry;
   };
+  const finish = (): ReferenceContribution[] => [...drafts.values()];
+  return { entryFor, finish };
+}
 
-  for (const chapter of input.chapters) {
-    if (chapter.readError || chapter.parseError) continue;
-    const relations: Array<{ reason: ReferenceReason; field: string; values: string[] }> = [
-      { reason: "pov", field: "pov", values: chapter.pov ? [chapter.pov] : [] },
-      { reason: "characters", field: "characters", values: chapter.characters },
-      { reason: "location", field: "location", values: chapter.location ? [chapter.location] : [] },
-    ];
-    const key = `chapter\0${chapter.path}`;
-    const base = {
-      recordType: "chapter" as const,
-      path: chapter.path,
-      title: chapter.title,
-      chapterPath: chapter.path,
-      chapterTitle: chapter.title,
-      chapterOrder: chapter.order,
-    };
-    for (const relation of relations) {
-      const values = relationValues(chapter, relation.field, relation.values);
-      for (const value of values) {
-        for (const entityPath of entityPathsForReference(value, names)) {
-          if (entityPath !== chapter.path) addReason(entryFor(entityPath, key, base), relation.reason);
-        }
-      }
-    }
-    const bodyLines = bodyLinkLinesByEntity(chapter, names);
-    const linkedEntityPaths = new Set<string>();
-    for (const linkedPath of chapter.linkedPaths ?? []) {
-      for (const entityPath of entityPathsForReference(linkedPath, names)) linkedEntityPaths.add(entityPath);
-    }
-    for (const entityPath of new Set([...bodyLines.keys(), ...linkedEntityPaths])) {
-      if (entityPath === chapter.path) continue;
-      const entry = entryFor(entityPath, key, base);
-      addReason(entry, "body-link");
-      for (const line of bodyLines.get(entityPath) ?? []) addReason(entry, "body-link", line);
-    }
-  }
-
-  for (const change of input.changes) {
-    if (change.readError || change.parseError) continue;
-    const chapterReference = change.chapter;
-    const chapter = chapterReference ? chaptersByPath.get(chapterReference) : undefined;
-    const base = {
-      recordType: "change" as const,
-      path: change.path,
-      title: change.title,
-      chapterPath: chapter?.path,
-      chapterTitle: chapter?.title,
-      chapterOrder: chapter?.order,
-      chapterReference,
-    };
-    const characters = relationValues(change, "characters", change.characters);
-    for (const value of characters) {
+function chapterContributions(chapter: ChapterRecord, names: EntityNames): ReferenceContribution[] {
+  if (chapter.readError || chapter.parseError) return [];
+  const { entryFor, finish } = createContributionCollector();
+  const relations: Array<{ reason: ReferenceReason; field: string; values: string[] }> = [
+    { reason: "pov", field: "pov", values: chapter.pov ? [chapter.pov] : [] },
+    { reason: "characters", field: "characters", values: chapter.characters },
+    { reason: "location", field: "location", values: chapter.location ? [chapter.location] : [] },
+  ];
+  const key = `chapter\0${chapter.path}`;
+  const base: Omit<ReferenceEntry, "reasons" | "locations"> = {
+    recordType: "chapter",
+    path: chapter.path,
+    title: chapter.title,
+    chapterPath: chapter.path,
+    chapterTitle: chapter.title,
+    chapterOrder: chapter.order,
+  };
+  for (const relation of relations) {
+    const values = relationValues(chapter, relation.field, relation.values);
+    for (const value of values) {
       for (const entityPath of entityPathsForReference(value, names)) {
-        if (entityPath === change.path) continue;
-        addReason(entryFor(entityPath, `change\0${change.path}`, base), "change-character");
+        if (entityPath !== chapter.path) addReason(entryFor(entityPath, key, base), relation.reason);
       }
     }
   }
-
-  for (const records of byEntity.values()) {
-    for (const [key, entry] of records) all.set(key, entry);
+  const bodyLines = bodyLinkLinesByEntity(chapter, names);
+  const linkedEntityPaths = new Set<string>();
+  for (const linkedPath of chapter.linkedPaths ?? []) {
+    for (const entityPath of entityPathsForReference(linkedPath, names)) linkedEntityPaths.add(entityPath);
   }
+  for (const entityPath of new Set([...bodyLines.keys(), ...linkedEntityPaths])) {
+    if (entityPath === chapter.path) continue;
+    const entry = entryFor(entityPath, key, base);
+    addReason(entry, "body-link");
+    for (const line of bodyLines.get(entityPath) ?? []) addReason(entry, "body-link", line);
+  }
+  return finish();
+}
+
+function changeContributions(
+  change: ChangeRecord,
+  chapter: ChapterRecord | undefined,
+  names: EntityNames,
+): ReferenceContribution[] {
+  if (change.readError || change.parseError) return [];
+  const { entryFor, finish } = createContributionCollector();
+  const chapterReference = change.chapter;
+  const base: Omit<ReferenceEntry, "reasons" | "locations"> = {
+    recordType: "change",
+    path: change.path,
+    title: change.title,
+    chapterPath: chapter?.path,
+    chapterTitle: chapter?.title,
+    chapterOrder: chapter?.order,
+    chapterReference,
+  };
+  const characters = relationValues(change, "characters", change.characters);
+  for (const value of characters) {
+    for (const entityPath of entityPathsForReference(value, names)) {
+      if (entityPath === change.path) continue;
+      addReason(entryFor(entityPath, `change\0${change.path}`, base), "change-character");
+    }
+  }
+  return finish();
+}
+
+interface ReferenceIndexState {
+  byEntity: Map<string, Map<string, ReferenceEntry>>;
+  allCache?: Map<string, ReferenceEntry>;
+}
+
+function mergeReasons(target: ReferenceEntry, source: ReferenceEntry): void {
+  for (const reason of source.reasons) addReason(target, reason);
+  for (const location of source.locations) addReason(target, location.reason, location.line);
+}
+
+function applyContribution(state: ReferenceIndexState, contribution: ReferenceContribution): void {
+  let records = state.byEntity.get(contribution.entityPath);
+  if (!records) {
+    records = new Map();
+    state.byEntity.set(contribution.entityPath, records);
+  }
+  const existing = records.get(contribution.key);
+  if (!existing) {
+    records.set(contribution.key, contribution.entry);
+  } else if (existing !== contribution.entry) {
+    mergeReasons(existing, contribution.entry);
+  }
+  state.allCache = undefined;
+}
+
+function removeContribution(state: ReferenceIndexState, contribution: ReferenceContribution): void {
+  const records = state.byEntity.get(contribution.entityPath);
+  if (!records) return;
+  const existing = records.get(contribution.key);
+  if (existing === contribution.entry) {
+    records.delete(contribution.key);
+    if (!records.size) state.byEntity.delete(contribution.entityPath);
+    state.allCache = undefined;
+  }
+}
+
+function makeReferenceIndex(state: ReferenceIndexState, coverage: ReferenceCoverage): ReferenceIndex {
+  return {
+    entriesFor(entityPath) {
+      return [...(state.byEntity.get(entityPath)?.values() ?? [])].sort(compareEntries);
+    },
+    allEntries() {
+      if (!state.allCache) {
+        const all = new Map<string, ReferenceEntry>();
+        for (const records of state.byEntity.values()) {
+          for (const [key, entry] of records) all.set(key, entry);
+        }
+        state.allCache = all;
+      }
+      return [...state.allCache.values()].sort(compareEntries);
+    },
+    coverage,
+  };
+}
+
+function coverageFromInput(input: BuildReferenceIndexInput): ReferenceCoverage {
   const incompleteRecords = [...(input.coverage?.incompleteRecords ?? [])];
   const usable = (record: ChapterRecord | ChangeRecord) => !record.readError && !record.parseError;
-  const coverage: ReferenceCoverage = {
+  return {
     includedRecords: input.chapters.filter(usable).length + input.changes.filter(usable).length,
     incompleteRecords,
     unrecognizedNotes: input.coverage?.unrecognizedNotes ?? 0,
@@ -298,16 +364,21 @@ export function buildReferenceIndex(input: BuildReferenceIndexInput): ReferenceI
     },
     linkIssues: [...(input.coverage?.linkIssues ?? [])],
   };
+}
 
-  return {
-    entriesFor(entityPath) {
-      return [...(byEntity.get(entityPath)?.values() ?? [])].sort(compareEntries);
-    },
-    allEntries() {
-      return [...all.values()].sort(compareEntries);
-    },
-    coverage,
-  };
+/** 建立一次反向索引；后续打开任意实体均为 O(该实体的引用记录数)。 */
+export function buildReferenceIndex(input: BuildReferenceIndexInput): ReferenceIndex {
+  const names = buildEntityNames(input.entities);
+  const chaptersByPath = new Map(input.chapters.map((chapter) => [chapter.path, chapter]));
+  const state: ReferenceIndexState = { byEntity: new Map() };
+  for (const chapter of input.chapters) {
+    for (const contribution of chapterContributions(chapter, names)) applyContribution(state, contribution);
+  }
+  for (const change of input.changes) {
+    const chapter = change.chapter ? chaptersByPath.get(change.chapter) : undefined;
+    for (const contribution of changeContributions(change, chapter, names)) applyContribution(state, contribution);
+  }
+  return makeReferenceIndex(state, coverageFromInput(input));
 }
 
 type ScannedRecord = ChapterRecord | ChangeRecord | EntityRecord | ForeshadowRecord | ArcRecord;
@@ -378,18 +449,277 @@ export function referenceCoverageFromSnapshot(
   };
 }
 
+export interface ReferenceIndexCacheStats {
+  hits: number;
+  misses: number;
+  rebuiltRecords: number;
+  reusedRecords: number;
+  indexHits: number;
+  indexMisses: number;
+}
+
+interface CachedContribution {
+  fingerprint: string;
+  contextFingerprint: string;
+  contributions: ReferenceContribution[];
+}
+
+interface CachedIndexSnapshot {
+  namesFingerprint: string;
+  chapterRecords: Map<string, CachedContribution>;
+  changeRecords: Map<string, CachedContribution>;
+  changeSignature: string;
+  diffable: boolean;
+  state: ReferenceIndexState;
+  coverageKey: string;
+  coverage: ReferenceCoverage;
+  index: ReferenceIndex;
+}
+
+let cachedIndexSnapshot: CachedIndexSnapshot | undefined;
+let referenceStats: ReferenceIndexCacheStats = {
+  hits: 0, misses: 0, rebuiltRecords: 0, reusedRecords: 0, indexHits: 0, indexMisses: 0,
+};
+
+export function referenceIndexCacheStats(): ReferenceIndexCacheStats {
+  return { ...referenceStats };
+}
+
+export function resetReferenceIndexCache(): void {
+  cachedIndexSnapshot = undefined;
+  referenceStats = { hits: 0, misses: 0, rebuiltRecords: 0, reusedRecords: 0, indexHits: 0, indexMisses: 0 };
+}
+
+function entityNamesFingerprint(entities: readonly EntityRecord[] | undefined): string {
+  const parts: unknown[] = [entities?.length ?? 0];
+  for (const entity of entities ?? []) parts.push(entity.path, entity.aliases ?? null);
+  return signatureJson(parts);
+}
+
+function chapterFingerprint(chapter: ChapterRecord): string {
+  return signatureJson([
+    chapter.path,
+    chapter.title,
+    chapter.order ?? null,
+    chapter.pov ?? null,
+    chapter.characters ?? null,
+    chapter.location ?? null,
+    chapter.links ?? null,
+    chapter.linkedPaths ?? null,
+    chapter.ambiguousLinks ?? null,
+    chapter.readError ?? null,
+    chapter.parseError ?? null,
+    chapter.relationOrigins ?? null,
+    chapter.body?.length ?? null,
+    fingerprintFullSource(chapter),
+  ]);
+}
+
+function changeSignatureFields(change: ChangeRecord, chapter: ChapterRecord | undefined): unknown[] {
+  return [
+    change.path,
+    change.title,
+    change.status,
+    change.chapter ?? null,
+    change.characters ?? null,
+    change.prior ?? null,
+    change.readError ?? null,
+    change.parseError ?? null,
+    change.relationOrigins ?? null,
+    chapter ? [chapter.path, chapter.title, chapter.order ?? null] : null,
+  ];
+}
+
+function changeFingerprint(change: ChangeRecord, chapter: ChapterRecord | undefined): string {
+  return signatureJson(changeSignatureFields(change, chapter));
+}
+
+function coverageFingerprint(coverage: ReferenceCoverage): string {
+  return signatureJson(coverage);
+}
+
+function hasDuplicatePaths(records: readonly { path: string }[]): boolean {
+  const seen = new Set<string>();
+  for (const record of records) {
+    if (seen.has(record.path)) return true;
+    seen.add(record.path);
+  }
+  return false;
+}
+
+function buildFreshState(
+  chapterContributionsList: readonly ReferenceContribution[][],
+  changeContributionsList: readonly ReferenceContribution[][],
+): ReferenceIndexState {
+  const state: ReferenceIndexState = { byEntity: new Map() };
+  for (const contributions of chapterContributionsList) {
+    for (const contribution of contributions) applyContribution(state, contribution);
+  }
+  for (const contributions of changeContributionsList) {
+    for (const contribution of contributions) applyContribution(state, contribution);
+  }
+  return state;
+}
+
+/**
+ * 从快照构建引用反向索引，按内容指纹缓存每条章节/变化记录的贡献。
+ * 单文件变化只重算并增删受影响记录的贡献，不重建全量索引；全部未变直接复用索引对象。
+ */
 export function buildReferenceIndexFromSnapshot(
   snapshot: Pick<VaultSnapshot, "chapters" | "changes" | "entities" | "threads" | "arcs">,
   extra: Parameters<typeof referenceCoverageFromSnapshot>[1] = {},
 ): ReferenceIndex {
-  return buildReferenceIndex({
-    chapters: snapshot.chapters,
-    changes: snapshot.changes,
-    entities: snapshot.entities,
-    coverage: referenceCoverageFromSnapshot(snapshot, extra),
-  });
-}
+  const names = buildEntityNames(snapshot.entities);
+  const namesFingerprint = entityNamesFingerprint(snapshot.entities);
+  const coverage = referenceCoverageFromSnapshot(snapshot, extra);
+  const coverageKey = coverageFingerprint(coverage);
+  const chaptersByPath = new Map(snapshot.chapters.map((chapter) => [chapter.path, chapter]));
+  const previous = cachedIndexSnapshot;
+  const hasDuplicates = hasDuplicatePaths(snapshot.chapters) || hasDuplicatePaths(snapshot.changes);
+  const canDiff = !hasDuplicates
+    && previous
+    && previous.diffable
+    && previous.namesFingerprint === namesFingerprint;
 
+  const nextChapterRecords = new Map<string, CachedContribution>();
+  const chapterContributionsList: ReferenceContribution[][] = [];
+  for (const chapter of snapshot.chapters) {
+    const cacheKey = chapter.path;
+    const fingerprint = chapterFingerprint(chapter);
+    const old = previous?.namesFingerprint === namesFingerprint ? previous.chapterRecords.get(cacheKey) : undefined;
+    let contributions: ReferenceContribution[];
+    if (old && old.fingerprint === fingerprint && old.contextFingerprint === namesFingerprint) {
+      contributions = old.contributions;
+      referenceStats.hits += 1;
+      referenceStats.reusedRecords += 1;
+    } else {
+      contributions = chapterContributions(chapter, names);
+      referenceStats.misses += 1;
+      referenceStats.rebuiltRecords += 1;
+    }
+    nextChapterRecords.set(cacheKey, { fingerprint, contextFingerprint: namesFingerprint, contributions });
+    chapterContributionsList.push(contributions);
+  }
+
+  // 变化列表先做一次整批签名：绝大多数单章正文修改不会改动变化记录或来源章标题，
+  // 可直接复用整批变化贡献，避免 1250×逐条 JSON 序列化。
+  const changeParts: unknown[] = [];
+  for (const change of snapshot.changes) {
+    const chapter = change.chapter ? chaptersByPath.get(change.chapter) : undefined;
+    changeParts.push(changeSignatureFields(change, chapter));
+  }
+  const changeSignature = signatureJson(changeParts);
+  let nextChangeRecords: Map<string, CachedContribution>;
+  let changeContributionsList: ReferenceContribution[][];
+  const reuseAllChanges = previous
+    && previous.namesFingerprint === namesFingerprint
+    && previous.changeSignature === changeSignature;
+  if (reuseAllChanges) {
+    nextChangeRecords = previous.changeRecords;
+    changeContributionsList = [...nextChangeRecords.values()].map((record) => record.contributions);
+    referenceStats.hits += snapshot.changes.length;
+    referenceStats.reusedRecords += snapshot.changes.length;
+  } else {
+    nextChangeRecords = new Map<string, CachedContribution>();
+    changeContributionsList = [];
+    for (const change of snapshot.changes) {
+      const cacheKey = change.path;
+      const chapter = change.chapter ? chaptersByPath.get(change.chapter) : undefined;
+      const fingerprint = changeFingerprint(change, chapter);
+      const old = previous?.namesFingerprint === namesFingerprint ? previous.changeRecords.get(cacheKey) : undefined;
+      let contributions: ReferenceContribution[];
+      if (old && old.fingerprint === fingerprint && old.contextFingerprint === namesFingerprint) {
+        contributions = old.contributions;
+        referenceStats.hits += 1;
+        referenceStats.reusedRecords += 1;
+      } else {
+        contributions = changeContributions(change, chapter, names);
+        referenceStats.misses += 1;
+        referenceStats.rebuiltRecords += 1;
+      }
+      nextChangeRecords.set(cacheKey, { fingerprint, contextFingerprint: namesFingerprint, contributions });
+      changeContributionsList.push(contributions);
+    }
+  }
+
+  if (!canDiff) {
+    const state = buildFreshState(chapterContributionsList, changeContributionsList);
+    const index = makeReferenceIndex(state, coverage);
+    cachedIndexSnapshot = {
+      namesFingerprint,
+      chapterRecords: nextChapterRecords,
+      changeRecords: nextChangeRecords,
+      changeSignature,
+      diffable: !hasDuplicates,
+      state,
+      coverageKey,
+      coverage,
+      index,
+    };
+    referenceStats.indexMisses += 1;
+    return index;
+  }
+
+  const previousState = previous.state;
+  let recordsChanged = false;
+  // 章节新增/删除/内容变化：只更新受影响记录的贡献
+  for (const [cacheKey, oldRecord] of previous.chapterRecords) {
+    if (!nextChapterRecords.has(cacheKey)) {
+      for (const contribution of oldRecord.contributions) removeContribution(previousState, contribution);
+      recordsChanged = true;
+    }
+  }
+  for (const [cacheKey, nextRecord] of nextChapterRecords) {
+    const oldRecord = previous.chapterRecords.get(cacheKey);
+    if (oldRecord === nextRecord || (oldRecord && oldRecord.fingerprint === nextRecord.fingerprint && oldRecord.contextFingerprint === nextRecord.contextFingerprint)) {
+      continue;
+    }
+    if (oldRecord) for (const contribution of oldRecord.contributions) removeContribution(previousState, contribution);
+    for (const contribution of nextRecord.contributions) applyContribution(previousState, contribution);
+    recordsChanged = true;
+  }
+  for (const [cacheKey, oldRecord] of previous.changeRecords) {
+    if (!nextChangeRecords.has(cacheKey)) {
+      for (const contribution of oldRecord.contributions) removeContribution(previousState, contribution);
+      recordsChanged = true;
+    }
+  }
+  for (const [cacheKey, nextRecord] of nextChangeRecords) {
+    const oldRecord = previous.changeRecords.get(cacheKey);
+    if (oldRecord === nextRecord || (oldRecord && oldRecord.fingerprint === nextRecord.fingerprint && oldRecord.contextFingerprint === nextRecord.contextFingerprint)) {
+      continue;
+    }
+    if (oldRecord) for (const contribution of oldRecord.contributions) removeContribution(previousState, contribution);
+    for (const contribution of nextRecord.contributions) applyContribution(previousState, contribution);
+    recordsChanged = true;
+  }
+
+  if (!recordsChanged && previous.coverageKey === coverageKey) {
+    referenceStats.indexHits += 1;
+    // 更新记录快照映射（新对象但内容相同），保持后续差分可用
+    cachedIndexSnapshot = {
+      ...previous,
+      chapterRecords: nextChapterRecords,
+      changeRecords: nextChangeRecords,
+      changeSignature,
+    };
+    return previous.index;
+  }
+  const index = recordsChanged ? makeReferenceIndex(previousState, coverage) : makeReferenceIndex(previousState, coverage);
+  cachedIndexSnapshot = {
+    namesFingerprint,
+    chapterRecords: nextChapterRecords,
+    changeRecords: nextChangeRecords,
+    changeSignature,
+    diffable: true,
+    state: previousState,
+    coverageKey,
+    coverage,
+    index,
+  };
+  referenceStats.indexMisses += 1;
+  return index;
+}
 export interface ReferenceFileScope {
   projectPath: string;
   projectFolder: string;
