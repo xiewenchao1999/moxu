@@ -215,9 +215,146 @@ function dateOnlyMs(value: string | undefined): number | undefined {
   return ms;
 }
 
+/** 向上取整到百位（配额口径）；非正数或非有限值返回 0。 */
+export function ceil100(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return Math.ceil(value / 100) * 100;
+}
+
+/**
+ * 每日目标进度（裁定 A）：只依赖作品属性 dailyGoal 与今日字数。
+ * dailyGoal<=0 或非法时返回 undefined，界面不应显示今日进度与任何除法结果。
+ * 与截止日配额完全独立，不读取 wordTarget/deadline。
+ */
+export interface DailyGoalProgress {
+  dailyGoal: number;
+  todayWords: number;
+  /** max(0, dailyGoal - todayWords)，仅用于计算。 */
+  remaining: number;
+  /** 今日是否达到或超过每日目标。 */
+  met: boolean;
+  /** 今日完成百分比，0–100 整数。 */
+  percent: number;
+}
+
+export function dailyGoalProgress(dailyGoal: number, todayWords: number): DailyGoalProgress | undefined {
+  if (!(dailyGoal > 0) || !Number.isFinite(dailyGoal)) return undefined;
+  const today = Number.isFinite(todayWords) && todayWords > 0 ? todayWords : 0;
+  return {
+    dailyGoal,
+    todayWords: today,
+    remaining: Math.max(0, dailyGoal - today),
+    met: today >= dailyGoal,
+    percent: Math.min(100, Math.round((today / dailyGoal) * 100)),
+  };
+}
+
+/**
+ * 截止日配额（裁定 A）：ceil100(剩余目标 ÷ 剩余天数)。
+ * 仅当剩余目标 > 0 且剩余天数 > 0（有效截止日且未逾期）时有效；否则返回 undefined。
+ */
+export function dailyQuotaFor(targetRemaining: number | undefined, daysLeft: number | undefined): number | undefined {
+  if (typeof targetRemaining !== "number" || !Number.isFinite(targetRemaining) || targetRemaining <= 0) return undefined;
+  if (typeof daysLeft !== "number" || !Number.isFinite(daysLeft) || daysLeft <= 0) return undefined;
+  return ceil100(targetRemaining / daysLeft);
+}
+
+export type DailyQuotaStatus = "active" | "no-target" | "no-deadline" | "invalid-deadline" | "overdue" | "reached";
+
+export interface ProjectDailyQuota {
+  status: DailyQuotaStatus;
+  /** 仅 status=active 时存在；不使用 0 充当“无效”。 */
+  dailyQuota?: number;
+  wordTarget?: number;
+  targetRemaining?: number;
+  targetExceeded?: number;
+  deadline?: string;
+  daysLeft?: number;
+  overdueDays?: number;
+}
+
+interface ProjectQuotaCore {
+  wordTarget?: number;
+  targetRemaining?: number;
+  targetExceeded?: number;
+  deadline?: string;
+  daysLeft?: number;
+  overdueDays?: number;
+  quota?: number;
+  status: DailyQuotaStatus;
+}
+
+function evaluateProjectQuota(
+  actual: number,
+  project: { wordTarget?: number; deadline?: string; dailyGoal?: number },
+  today: string,
+): ProjectQuotaCore {
+  if (typeof project.wordTarget !== "number" || !Number.isFinite(project.wordTarget) || project.wordTarget <= 0) {
+    return { status: "no-target" };
+  }
+  const wordTarget = Math.round(project.wordTarget);
+  const targetRemaining = Math.max(0, wordTarget - actual);
+  const targetExceeded = Math.max(0, actual - wordTarget);
+  const reached = targetRemaining <= 0;
+  const core: ProjectQuotaCore = {
+    wordTarget,
+    targetRemaining,
+    targetExceeded,
+    status: reached ? "reached" : "no-deadline",
+  };
+  if (project.deadline) core.deadline = project.deadline;
+  if (!project.deadline) return core;
+  const todayMs = dateOnlyMs(today);
+  const deadlineMs = dateOnlyMs(project.deadline);
+  if (todayMs === undefined || deadlineMs === undefined) {
+    if (!reached) core.status = "invalid-deadline";
+    return core;
+  }
+  if (deadlineMs >= todayMs) {
+    core.daysLeft = Math.max(1, Math.round((deadlineMs - todayMs) / 86400000));
+    if (!reached) {
+      const quota = dailyQuotaFor(targetRemaining, core.daysLeft);
+      if (quota !== undefined) {
+        core.quota = quota;
+        core.status = "active";
+      }
+    }
+  } else {
+    core.daysLeft = 0;
+    core.overdueDays = Math.max(1, Math.round((todayMs - deadlineMs) / 86400000));
+    if (!reached) core.status = "overdue";
+  }
+  return core;
+}
+
+/**
+ * 独立评估截止日配额：有全书目标、有效截止日、未逾期且仍有剩余时才 active。
+ * 不读取 dailyGoal，避免与每日目标混用同一标签/口径。
+ */
+export function projectDailyQuota(
+  chapters: ReadonlyArray<{ wordCount: number; plannedWordCount?: number }>,
+  project: { wordTarget?: number; deadline?: string; dailyGoal?: number },
+  today = dateKey(new Date()),
+): ProjectDailyQuota {
+  let actual = 0;
+  for (const chapter of chapters) {
+    if (Number.isFinite(chapter.wordCount) && chapter.wordCount > 0) actual += Math.round(chapter.wordCount);
+  }
+  const core = evaluateProjectQuota(actual, project, today);
+  const result: ProjectDailyQuota = { status: core.status };
+  if (core.wordTarget !== undefined) result.wordTarget = core.wordTarget;
+  if (core.targetRemaining !== undefined) result.targetRemaining = core.targetRemaining;
+  if (core.targetExceeded !== undefined) result.targetExceeded = core.targetExceeded;
+  if (core.deadline !== undefined) result.deadline = core.deadline;
+  if (core.daysLeft !== undefined) result.daysLeft = core.daysLeft;
+  if (core.overdueDays !== undefined) result.overdueDays = core.overdueDays;
+  if (core.quota !== undefined) result.dailyQuota = core.quota;
+  return result;
+}
+
 export function projectProgress(
   chapters: ReadonlyArray<{ wordCount: number; plannedWordCount?: number }>,
-  project: { wordTarget?: number; deadline?: string },
+  project: { wordTarget?: number; deadline?: string; dailyGoal?: number },
   today = dateKey(new Date()),
 ): ProjectProgress {
   let actual = 0;
@@ -230,33 +367,22 @@ export function projectProgress(
       plannedCount++;
     }
   }
-  const wordTarget = typeof project.wordTarget === "number" && Number.isFinite(project.wordTarget) && project.wordTarget > 0
-    ? Math.round(project.wordTarget)
-    : undefined;
+  const core = evaluateProjectQuota(actual, project, today);
   const progress: ProjectProgress = {
     actual,
     planned,
     unplannedChapters: Math.max(0, chapters.length - plannedCount),
   };
-  if (wordTarget !== undefined) {
-    progress.wordTarget = wordTarget;
-    progress.targetRemaining = Math.max(0, wordTarget - actual);
-    progress.targetExceeded = Math.max(0, actual - wordTarget);
-    if (project.deadline) progress.deadline = project.deadline;
-    const todayMs = dateOnlyMs(today);
-    const deadlineMs = dateOnlyMs(project.deadline);
-    if (todayMs !== undefined && deadlineMs !== undefined) {
-      if (deadlineMs >= todayMs) {
-        progress.daysLeft = Math.max(1, Math.round((deadlineMs - todayMs) / 86400000));
-      } else {
-        progress.daysLeft = 0;
-        progress.overdueDays = Math.max(1, Math.round((todayMs - deadlineMs) / 86400000));
-      }
-      if (progress.targetRemaining > 0 && progress.daysLeft > 0) {
-        progress.dailyQuota = Math.ceil(progress.targetRemaining / progress.daysLeft / 100) * 100;
-      } else {
-        progress.dailyQuota = 0;
-      }
+  if (core.wordTarget !== undefined) {
+    progress.wordTarget = core.wordTarget;
+    progress.targetRemaining = core.targetRemaining;
+    progress.targetExceeded = core.targetExceeded;
+    if (core.deadline !== undefined) progress.deadline = core.deadline;
+    if (core.daysLeft !== undefined) progress.daysLeft = core.daysLeft;
+    if (core.overdueDays !== undefined) progress.overdueDays = core.overdueDays;
+    // 既有行为：有目标且日期可解析时，配额层保留 0 表示不可用；有效配额由 projectDailyQuota 独立给出。
+    if (core.daysLeft !== undefined) {
+      progress.dailyQuota = core.quota !== undefined ? core.quota : 0;
     }
   }
   return progress;

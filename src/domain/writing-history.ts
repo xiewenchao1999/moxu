@@ -230,6 +230,26 @@ export function averageRecordedDays(series: ReadonlyArray<{ words: number }>): R
   };
 }
 
+export interface RecordedAverageWindow extends RecordedAverage {
+  /** 统计窗口天数（例如 7 或 14）；分母仍只计有记录天数。 */
+  windowDays: number;
+}
+
+/**
+ * 近 N 天“有记录日均”：窗口含 endDate，缺省日补 0；
+ * 只把 words>0 的日期计入分母，0 记录时 average=0、recordedDays=0。
+ */
+export function recentRecordedAverage(
+  history: WritingHistory,
+  projectPath: string,
+  endDate: string,
+  days: number,
+): RecordedAverageWindow {
+  const count = Number.isFinite(days) ? Math.max(0, Math.floor(days)) : 0;
+  const average = averageRecordedDays(recentDays(history, projectPath, endDate, count));
+  return { ...average, windowDays: count };
+}
+
 export interface SessionSpeed {
   words: number;
   elapsedMinutes: number;
@@ -250,16 +270,62 @@ export function sessionSpeed(startWords: number, currentWords: number, elapsedMs
   };
 }
 
+/** 裁定 B：落后天数固定统计今日之前的 6 个完整自然日。 */
+export const BEHIND_WINDOW_DAYS = 6;
+
 /**
- * 落后天数：按每日目标与本设备记录计算欠账，ceil(欠账 / 每日目标)。
- * 调用方通常传入“不含今天”的最近 N 天序列，避免把今天尚未结束当落后。
+ * 落后天数（裁定 B）：ceil(欠账合计 ÷ dailyGoal)，范围 0–6。
+ *
+ * - 调用方传入“不含今天”的 6 天序列；若传入更长序列，只取最后 6 项，
+ *   保证窗口口径不会因调用方传参改变。
+ * - 无记录日按 words=0 计入全额欠账；dailyGoal<=0 或非有限值返回 0。
  */
 export function behindDays(series: ReadonlyArray<{ words: number }>, dailyGoal: number): number {
   if (!(dailyGoal > 0) || !Number.isFinite(dailyGoal)) return 0;
+  const window = series.length > BEHIND_WINDOW_DAYS ? series.slice(-BEHIND_WINDOW_DAYS) : series;
   let deficit = 0;
-  for (const point of series) {
+  for (const point of window) {
     const words = Number.isFinite(point.words) && point.words > 0 ? point.words : 0;
     if (words < dailyGoal) deficit += dailyGoal - words;
   }
-  return Math.ceil(deficit / dailyGoal);
+  return Math.min(BEHIND_WINDOW_DAYS, Math.ceil(deficit / dailyGoal));
+}
+
+export interface RecentBehindResult {
+  /** 落后天数，0–6。 */
+  behind: number;
+  windowDays: number;
+  dailyGoal: number;
+  /** 固定为今日之前的 6 个完整自然日（升序，缺省补 0）；today 非法时为空。 */
+  series: Array<{ date: string; words: number }>;
+}
+
+/**
+ * 从写作历史直接计算“近 6 天落后 N 天”：只取今日之前 6 个完整自然日，
+ * 今日不计入；跨月/跨年由 recentDays 的 UTC 逐日序列保证不缺天不重复。
+ */
+export function recentBehind(
+  history: WritingHistory,
+  projectPath: string,
+  today: string,
+  dailyGoal: number,
+): RecentBehindResult {
+  // recentDays 含 endDate 且升序：先取含今日的 7 天，再固定去掉今日。
+  const series = recentDays(history, projectPath, today, BEHIND_WINDOW_DAYS + 1).slice(0, -1);
+  return {
+    behind: behindDays(series, dailyGoal),
+    windowDays: BEHIND_WINDOW_DAYS,
+    dailyGoal,
+    series,
+  };
+}
+
+/** 近 6 天落后天数的便捷纯函数包装。 */
+export function recentBehindDays(
+  history: WritingHistory,
+  projectPath: string,
+  today: string,
+  dailyGoal: number,
+): number {
+  return recentBehind(history, projectPath, today, dailyGoal).behind;
 }
