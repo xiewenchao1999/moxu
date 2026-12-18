@@ -1,0 +1,67 @@
+{
+  "schema": "moxu-v0415-i5-redraw-only/v1",
+  "startedAt": "2026-12-18T05:01:15.644Z",
+  "samples": [
+    {
+      "delay": 0,
+      "tag": "BUTTON",
+      "cls": "mod-cta moxu-batch-apply",
+      "text": "应用到已选",
+      "connected": true,
+      "insideModal": false,
+      "apply": true,
+      "rect": {
+        "top": 723,
+        "bottom": 753
+      },
+      "modalOpen": false
+    },
+    {
+      "delay": 30,
+      "tag": "BUTTON",
+      "cls": "mod-cta moxu-batch-apply",
+      "text": "应用到已选",
+      "connected": true,
+      "insideModal": false,
+      "apply": true,
+      "rect": {
+        "top": 723,
+        "bottom": 753
+      },
+      "modalOpen": false
+    },
+    {
+      "delay": 120,
+      "tag": "BUTTON",
+      "cls": "mod-cta moxu-batch-apply",
+      "text": "应用到已选",
+      "connected": true,
+      "insideModal": false,
+      "apply": true,
+      "rect": {
+        "top": 723,
+        "bottom": 753
+      },
+      "modalOpen": false
+    },
+    {
+      "delay": 800,
+      "tag": "BUTTON",
+      "cls": "mod-cta moxu-batch-apply",
+      "text": "应用到已选",
+      "connected": true,
+      "insideModal": false,
+      "apply": true,
+      "rect": {
+        "top": 723,
+        "bottom": 753
+      },
+      "modalOpen": false
+    }
+  ],
+  "failures": [],
+  "hasModal": false,
+  "createdFixture": true,
+  "pass": true,
+  "finishedAt": "2026-12-18T05:01:18.839Z"
+}

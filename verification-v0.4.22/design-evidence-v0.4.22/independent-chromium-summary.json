@@ -1,0 +1,107 @@
+{
+  "source": "tests/v0421-accessibility.test.ts + tests/v0422-accessibility.test.ts (independent run in /tmp/moxu-v0422-design-review @ afc991a0)",
+  "note": "obsidian-* 使用 v0.4.21 实机证据中的默认主题真实取值；minimal/baseline 为代表性调色板；worst-* 为强调色=按钮底的数学最坏情况；fallback-* 为缺省主题变量回退 #3b82f6。真实 Obsidian 宿主取色待测试工程师 v0.4.22 终验。",
+  "contrastMeasurements": [
+    {
+      "theme": "obsidian-dark",
+      "color": "color(srgb 0.703922 0.645098 0.903922)",
+      "bg": [
+        28,
+        28,
+        28
+      ],
+      "ratio": 7.632206697160009
+    },
+    {
+      "theme": "obsidian-light",
+      "color": "color(srgb 0.339216 0.278431 0.535294)",
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 7.888635438142132
+    },
+    {
+      "theme": "minimal-dark",
+      "color": "color(srgb 0.686275 0.764706 0.95098)",
+      "bg": [
+        24,
+        24,
+        24
+      ],
+      "ratio": 10.07118057737488
+    },
+    {
+      "theme": "minimal-light",
+      "color": "color(srgb 0.215686 0.294118 0.529412)",
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 8.337536054627064
+    },
+    {
+      "theme": "baseline-dark",
+      "color": "color(srgb 0.735294 0.676471 0.931373)",
+      "bg": [
+        30,
+        30,
+        30
+      ],
+      "ratio": 8.196649232803315
+    },
+    {
+      "theme": "baseline-light",
+      "color": "color(srgb 0.298039 0.239216 0.513726)",
+      "bg": [
+        250,
+        250,
+        250
+      ],
+      "ratio": 8.737959729156056
+    },
+    {
+      "theme": "worst-dark",
+      "color": "color(srgb 0.509804 0.511765 0.513726)",
+      "bg": [
+        28,
+        28,
+        28
+      ],
+      "ratio": 4.482407542879173
+    },
+    {
+      "theme": "worst-light",
+      "color": "color(srgb 0.54902 0.54902 0.54902)",
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 3.362683071052112
+    },
+    {
+      "theme": "fallback-dark",
+      "color": "color(srgb 0.231373 0.509804 0.964706)",
+      "bg": [
+        28,
+        28,
+        28
+      ],
+      "ratio": 4.633639165126451
+    },
+    {
+      "theme": "fallback-light",
+      "color": "color(srgb 0.231373 0.509804 0.964706)",
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "ratio": 3.6779011537825332
+    }
+  ],
+  "minRatio": 3.362683071052112
+}

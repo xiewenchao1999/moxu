@@ -1,0 +1,1098 @@
+{
+  "schema": "moxu-v0421-sidebar-real/v1",
+  "startedAt": "2026-12-18T04:49:47.559Z",
+  "cases": [
+    {
+      "label": "sidebar-169-obsidian",
+      "theme": "obsidian",
+      "tab": "write",
+      "viewWidth": 169,
+      "root": {
+        "client": 169,
+        "scroll": 169,
+        "rect": {
+          "x": 855,
+          "y": 40,
+          "w": 169,
+          "h": 760,
+          "right": 1024,
+          "bottom": 800
+        }
+      },
+      "main": {
+        "client": 159,
+        "scroll": 159,
+        "rect": {
+          "x": 855,
+          "y": 167.09,
+          "w": 169,
+          "h": 632.91,
+          "right": 1024,
+          "bottom": 800
+        }
+      },
+      "select": {
+        "rect": {
+          "x": 922,
+          "y": 189.09,
+          "w": 80,
+          "h": 24,
+          "right": 1002,
+          "bottom": 213.09
+        },
+        "value": "雾港/正文/第1章 雨夜归港.md",
+        "title": "雨夜归港 · 第一卷 潮起 · 视角 林澈",
+        "aria": "切换章节：雨夜归港 · 第一卷 潮起 · 视角 林澈",
+        "minWidth": "24px",
+        "flex": "1 1 50px",
+        "options": [
+          {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "text": "雨夜归港"
+          },
+          {
+            "value": "雾港/正文/第2章 空白的一页.md",
+            "text": "空白的一页"
+          },
+          {
+            "value": "雾港/正文/第10章 潮声之外.md",
+            "text": "潮声之外"
+          }
+        ]
+      },
+      "nav": {
+        "x": 867,
+        "y": 189.09,
+        "w": 49,
+        "h": 24,
+        "right": 916,
+        "bottom": 213.09
+      },
+      "more": {
+        "x": 909,
+        "y": 219.09,
+        "w": 24,
+        "h": 24,
+        "right": 933,
+        "bottom": 243.09
+      },
+      "status": {
+        "x": 867,
+        "y": 219.09,
+        "w": 36,
+        "h": 24,
+        "right": 903,
+        "bottom": 243.09
+      },
+      "hero": {
+        "x": 865,
+        "y": 187.09,
+        "w": 139,
+        "h": 100,
+        "right": 1004,
+        "bottom": 287.09
+      },
+      "topChildren": [
+        {
+          "tag": "DIV",
+          "cls": "moxu-chapter-nav",
+          "rect": {
+            "x": 867,
+            "y": 189.09,
+            "w": 49,
+            "h": 24,
+            "right": 916,
+            "bottom": 213.09
+          },
+          "display": "flex"
+        },
+        {
+          "tag": "SELECT",
+          "cls": "moxu-chapter-select",
+          "rect": {
+            "x": 922,
+            "y": 189.09,
+            "w": 80,
+            "h": 24,
+            "right": 1002,
+            "bottom": 213.09
+          },
+          "display": "block"
+        },
+        {
+          "tag": "SPAN",
+          "cls": "moxu-chapter-position",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "display": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "moxu-status status-final",
+          "rect": {
+            "x": 867,
+            "y": 219.09,
+            "w": 36,
+            "h": 24,
+            "right": 903,
+            "bottom": 243.09
+          },
+          "display": "flex"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "moxu-icon-button",
+          "rect": {
+            "x": 909,
+            "y": 219.09,
+            "w": 24,
+            "h": 24,
+            "right": 933,
+            "bottom": 243.09
+          },
+          "display": "grid"
+        }
+      ],
+      "doc": {
+        "client": 1024,
+        "scroll": 1024,
+        "bodyClient": 1024,
+        "bodyScroll": 1024
+      },
+      "controlsTotal": 34,
+      "controlsClipped": [],
+      "active": {
+        "tag": "BUTTON",
+        "cls": "moxu-segment is-active",
+        "hasFocus": true
+      },
+      "rowHeightToken": "",
+      "densityButtons": [],
+      "interactions": {
+        "which": "sidebar",
+        "label": "sidebar-169-obsidian",
+        "mouse": {
+          "click": {
+            "sx": 1132,
+            "sy": 282
+          },
+          "afterClick": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "afterEscape": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          }
+        },
+        "tab": {
+          "steps": [
+            {
+              "tag": "BUTTON",
+              "cls": "moxu-icon-button",
+              "aria": "下一章",
+              "isSelect": false,
+              "hasFocus": true
+            },
+            {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "aria": "切换章节：雨夜归港 · 第一卷 潮起 · 视角 林澈",
+              "isSelect": true,
+              "hasFocus": true
+            }
+          ],
+          "reached": true
+        },
+        "enter": {
+          "open": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第1章 雨夜归港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "afterSelect": {
+            "value": "雾港/正文/第2章 空白的一页.md",
+            "active": {
+              "tag": "DIV",
+              "cls": "cm-content cm-lineWrapping",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第2章 空白的一页.md",
+            "confirmed": "雾港/正文/第2章 空白的一页.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "changed": true
+        },
+        "space": {
+          "open": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "afterSelect": {
+            "value": "雾港/正文/第2章 空白的一页.md",
+            "active": {
+              "tag": "DIV",
+              "cls": "cm-content cm-lineWrapping",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第2章 空白的一页.md",
+            "confirmed": "雾港/正文/第2章 空白的一页.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "changed": true
+        }
+      }
+    },
+    {
+      "label": "sidebar-169-moonstone",
+      "theme": "moonstone",
+      "tab": "write",
+      "viewWidth": 169,
+      "root": {
+        "client": 169,
+        "scroll": 169,
+        "rect": {
+          "x": 855,
+          "y": 40,
+          "w": 169,
+          "h": 760,
+          "right": 1024,
+          "bottom": 800
+        }
+      },
+      "main": {
+        "client": 159,
+        "scroll": 159,
+        "rect": {
+          "x": 855,
+          "y": 167.09,
+          "w": 169,
+          "h": 632.91,
+          "right": 1024,
+          "bottom": 800
+        }
+      },
+      "select": {
+        "rect": {
+          "x": 922,
+          "y": 189.09,
+          "w": 80,
+          "h": 24,
+          "right": 1002,
+          "bottom": 213.09
+        },
+        "value": "雾港/正文/第1章 雨夜归港.md",
+        "title": "雨夜归港 · 第一卷 潮起 · 视角 林澈",
+        "aria": "切换章节：雨夜归港 · 第一卷 潮起 · 视角 林澈",
+        "minWidth": "24px",
+        "flex": "1 1 50px",
+        "options": [
+          {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "text": "雨夜归港"
+          },
+          {
+            "value": "雾港/正文/第2章 空白的一页.md",
+            "text": "空白的一页"
+          },
+          {
+            "value": "雾港/正文/第10章 潮声之外.md",
+            "text": "潮声之外"
+          }
+        ]
+      },
+      "nav": {
+        "x": 867,
+        "y": 189.09,
+        "w": 49,
+        "h": 24,
+        "right": 916,
+        "bottom": 213.09
+      },
+      "more": {
+        "x": 909,
+        "y": 219.09,
+        "w": 24,
+        "h": 24,
+        "right": 933,
+        "bottom": 243.09
+      },
+      "status": {
+        "x": 867,
+        "y": 219.09,
+        "w": 36,
+        "h": 24,
+        "right": 903,
+        "bottom": 243.09
+      },
+      "hero": {
+        "x": 865,
+        "y": 187.09,
+        "w": 139,
+        "h": 100,
+        "right": 1004,
+        "bottom": 287.09
+      },
+      "topChildren": [
+        {
+          "tag": "DIV",
+          "cls": "moxu-chapter-nav",
+          "rect": {
+            "x": 867,
+            "y": 189.09,
+            "w": 49,
+            "h": 24,
+            "right": 916,
+            "bottom": 213.09
+          },
+          "display": "flex"
+        },
+        {
+          "tag": "SELECT",
+          "cls": "moxu-chapter-select",
+          "rect": {
+            "x": 922,
+            "y": 189.09,
+            "w": 80,
+            "h": 24,
+            "right": 1002,
+            "bottom": 213.09
+          },
+          "display": "block"
+        },
+        {
+          "tag": "SPAN",
+          "cls": "moxu-chapter-position",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "display": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "moxu-status status-final",
+          "rect": {
+            "x": 867,
+            "y": 219.09,
+            "w": 36,
+            "h": 24,
+            "right": 903,
+            "bottom": 243.09
+          },
+          "display": "flex"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "moxu-icon-button",
+          "rect": {
+            "x": 909,
+            "y": 219.09,
+            "w": 24,
+            "h": 24,
+            "right": 933,
+            "bottom": 243.09
+          },
+          "display": "grid"
+        }
+      ],
+      "doc": {
+        "client": 1024,
+        "scroll": 1024,
+        "bodyClient": 1024,
+        "bodyScroll": 1024
+      },
+      "controlsTotal": 34,
+      "controlsClipped": [],
+      "active": {
+        "tag": "DIV",
+        "cls": "cm-content cm-lineWrapping",
+        "hasFocus": true
+      },
+      "rowHeightToken": "",
+      "densityButtons": [],
+      "interactions": {
+        "which": "sidebar",
+        "label": "sidebar-169-moonstone",
+        "mouse": {
+          "click": {
+            "sx": 1132,
+            "sy": 282
+          },
+          "afterClick": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第1章 雨夜归港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "afterEscape": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第1章 雨夜归港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          }
+        },
+        "tab": {
+          "steps": [
+            {
+              "tag": "BUTTON",
+              "cls": "moxu-icon-button",
+              "aria": "下一章",
+              "isSelect": false,
+              "hasFocus": true
+            },
+            {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "aria": "切换章节：雨夜归港 · 第一卷 潮起 · 视角 林澈",
+              "isSelect": true,
+              "hasFocus": true
+            }
+          ],
+          "reached": true
+        },
+        "enter": {
+          "open": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第1章 雨夜归港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "afterSelect": {
+            "value": "雾港/正文/第2章 空白的一页.md",
+            "active": {
+              "tag": "DIV",
+              "cls": "cm-content cm-lineWrapping",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第2章 空白的一页.md",
+            "confirmed": "雾港/正文/第2章 空白的一页.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "changed": true
+        },
+        "space": {
+          "open": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第1章 雨夜归港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "afterSelect": {
+            "value": "雾港/正文/第2章 空白的一页.md",
+            "active": {
+              "tag": "DIV",
+              "cls": "cm-content cm-lineWrapping",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/正文/第2章 空白的一页.md",
+            "confirmed": "雾港/正文/第2章 空白的一页.md",
+            "selectRect": {
+              "x": 922,
+              "y": 189.09,
+              "w": 80,
+              "h": 24
+            }
+          },
+          "changed": true
+        }
+      }
+    },
+    {
+      "label": "main-169-obsidian",
+      "theme": "obsidian",
+      "tab": "write",
+      "viewWidth": 169,
+      "root": {
+        "client": 169,
+        "scroll": 170,
+        "rect": {
+          "x": 44,
+          "y": 78.05,
+          "w": 169,
+          "h": 721.95,
+          "right": 213,
+          "bottom": 800
+        }
+      },
+      "main": {
+        "client": 159,
+        "scroll": 159,
+        "rect": {
+          "x": 44,
+          "y": 250.14,
+          "w": 169,
+          "h": 511.86,
+          "right": 213,
+          "bottom": 762
+        }
+      },
+      "select": {
+        "rect": {
+          "x": 122,
+          "y": 319.14,
+          "w": 58,
+          "h": 24,
+          "right": 180,
+          "bottom": 343.14
+        },
+        "value": "雾港/正文/第1章 雨夜归港.md",
+        "title": "",
+        "aria": "切换章节",
+        "minWidth": "24px"
+      },
+      "nav": {
+        "x": 67,
+        "y": 319.14,
+        "w": 49,
+        "h": 24,
+        "right": 116,
+        "bottom": 343.14
+      },
+      "more": {
+        "x": 109,
+        "y": 349.14,
+        "w": 24,
+        "h": 24,
+        "right": 133,
+        "bottom": 373.14
+      },
+      "hero": {
+        "x": 56,
+        "y": 313.14,
+        "w": 135,
+        "h": 307,
+        "right": 191,
+        "bottom": 620.14
+      },
+      "topChildren": [
+        {
+          "tag": "DIV",
+          "cls": "moxu-chapter-nav",
+          "rect": {
+            "x": 67,
+            "y": 319.14,
+            "w": 49,
+            "h": 24,
+            "right": 116,
+            "bottom": 343.14
+          },
+          "display": "flex"
+        },
+        {
+          "tag": "SELECT",
+          "cls": "moxu-chapter-select",
+          "rect": {
+            "x": 122,
+            "y": 319.14,
+            "w": 58,
+            "h": 24,
+            "right": 180,
+            "bottom": 343.14
+          },
+          "display": "block"
+        },
+        {
+          "tag": "SPAN",
+          "cls": "moxu-chapter-position",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "display": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "moxu-status status-final",
+          "rect": {
+            "x": 67,
+            "y": 349.14,
+            "w": 36,
+            "h": 24,
+            "right": 103,
+            "bottom": 373.14
+          },
+          "display": "flex"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "moxu-icon-button",
+          "rect": {
+            "x": 109,
+            "y": 349.14,
+            "w": 24,
+            "h": 24,
+            "right": 133,
+            "bottom": 373.14
+          },
+          "display": "grid"
+        }
+      ],
+      "doc": {
+        "client": 1024,
+        "scroll": 1024,
+        "bodyClient": 1024,
+        "bodyScroll": 1024
+      },
+      "controlsTotal": 43,
+      "controlsClipped": [],
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+        "hasFocus": true
+      },
+      "interactions": {
+        "mouse": {
+          "click": {
+            "sx": 321,
+            "sy": 412
+          },
+          "afterClick": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/雾港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 122,
+              "y": 319.14,
+              "w": 58,
+              "h": 24
+            }
+          },
+          "afterEscape": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/雾港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 122,
+              "y": 319.14,
+              "w": 58,
+              "h": 24
+            }
+          }
+        },
+        "tab": {
+          "steps": [
+            {
+              "tag": "BUTTON",
+              "cls": "moxu-icon-button",
+              "isSelect": false,
+              "hasFocus": true
+            },
+            {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "isSelect": true,
+              "hasFocus": true
+            }
+          ],
+          "reached": true
+        }
+      }
+    },
+    {
+      "label": "main-169-moonstone",
+      "theme": "moonstone",
+      "tab": "write",
+      "viewWidth": 169,
+      "root": {
+        "client": 169,
+        "scroll": 170,
+        "rect": {
+          "x": 44,
+          "y": 78.05,
+          "w": 169,
+          "h": 721.95,
+          "right": 213,
+          "bottom": 800
+        }
+      },
+      "main": {
+        "client": 159,
+        "scroll": 159,
+        "rect": {
+          "x": 44,
+          "y": 250.14,
+          "w": 169,
+          "h": 511.86,
+          "right": 213,
+          "bottom": 762
+        }
+      },
+      "select": {
+        "rect": {
+          "x": 122,
+          "y": 319.14,
+          "w": 58,
+          "h": 24,
+          "right": 180,
+          "bottom": 343.14
+        },
+        "value": "雾港/正文/第1章 雨夜归港.md",
+        "title": "",
+        "aria": "切换章节",
+        "minWidth": "24px"
+      },
+      "nav": {
+        "x": 67,
+        "y": 319.14,
+        "w": 49,
+        "h": 24,
+        "right": 116,
+        "bottom": 343.14
+      },
+      "more": {
+        "x": 109,
+        "y": 349.14,
+        "w": 24,
+        "h": 24,
+        "right": 133,
+        "bottom": 373.14
+      },
+      "hero": {
+        "x": 56,
+        "y": 313.14,
+        "w": 135,
+        "h": 307,
+        "right": 191,
+        "bottom": 620.14
+      },
+      "topChildren": [
+        {
+          "tag": "DIV",
+          "cls": "moxu-chapter-nav",
+          "rect": {
+            "x": 67,
+            "y": 319.14,
+            "w": 49,
+            "h": 24,
+            "right": 116,
+            "bottom": 343.14
+          },
+          "display": "flex"
+        },
+        {
+          "tag": "SELECT",
+          "cls": "moxu-chapter-select",
+          "rect": {
+            "x": 122,
+            "y": 319.14,
+            "w": 58,
+            "h": 24,
+            "right": 180,
+            "bottom": 343.14
+          },
+          "display": "block"
+        },
+        {
+          "tag": "SPAN",
+          "cls": "moxu-chapter-position",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "display": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "moxu-status status-final",
+          "rect": {
+            "x": 67,
+            "y": 349.14,
+            "w": 36,
+            "h": 24,
+            "right": 103,
+            "bottom": 373.14
+          },
+          "display": "flex"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "moxu-icon-button",
+          "rect": {
+            "x": 109,
+            "y": 349.14,
+            "w": 24,
+            "h": 24,
+            "right": 133,
+            "bottom": 373.14
+          },
+          "display": "grid"
+        }
+      ],
+      "doc": {
+        "client": 1024,
+        "scroll": 1024,
+        "bodyClient": 1024,
+        "bodyScroll": 1024
+      },
+      "controlsTotal": 43,
+      "controlsClipped": [],
+      "active": {
+        "tag": "BODY",
+        "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+        "hasFocus": true
+      },
+      "interactions": {
+        "mouse": {
+          "click": {
+            "sx": 321,
+            "sy": 412
+          },
+          "afterClick": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/雾港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 122,
+              "y": 319.14,
+              "w": 58,
+              "h": 24
+            }
+          },
+          "afterEscape": {
+            "value": "雾港/正文/第1章 雨夜归港.md",
+            "active": {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "hasFocus": true
+            },
+            "activeFile": "雾港/雾港.md",
+            "confirmed": "雾港/正文/第1章 雨夜归港.md",
+            "selectRect": {
+              "x": 122,
+              "y": 319.14,
+              "w": 58,
+              "h": 24
+            }
+          }
+        },
+        "tab": {
+          "steps": [
+            {
+              "tag": "BUTTON",
+              "cls": "moxu-icon-button",
+              "isSelect": false,
+              "hasFocus": true
+            },
+            {
+              "tag": "SELECT",
+              "cls": "moxu-chapter-select",
+              "isSelect": true,
+              "hasFocus": true
+            }
+          ],
+          "reached": true
+        }
+      }
+    }
+  ],
+  "dragAttempt": {
+    "size": 300,
+    "width": 300,
+    "win": {
+      "x": 170,
+      "y": 81
+    },
+    "handle": {
+      "x": 724,
+      "y": 0,
+      "w": 3,
+      "h": 800
+    },
+    "target": 169,
+    "actual": {
+      "size": 200,
+      "width": 200
+    }
+  },
+  "failures": [],
+  "notes": [
+    "真实 X11 拖拽被 Obsidian 钳制在 200px；169px 使用同一真实 Obsidian 的 rightSplit.setSize(169) 复验（宿主最小宽度限制，非插件样式）。"
+  ],
+  "afterMd": {
+    "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+    "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+    "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+    "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+    "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+    "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+    "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+    "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+    "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+    "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+    "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+    "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+    "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+    "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+    "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+    "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+    "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+    "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+    "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+    "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+    "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+    "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+  },
+  "mdDiff": {
+    "zeroDiff": true,
+    "changed": [],
+    "added": [],
+    "missing": []
+  },
+  "afterKeys": [
+    "overdueThreshold",
+    "defaultDailyGoal",
+    "countMode",
+    "activeProject",
+    "followActiveNote",
+    "autoOpenCompanion",
+    "viewPrefs",
+    "viewPrefs.listDensity",
+    "viewPrefs.sidebarTab",
+    "viewPrefs.showSessionGoal",
+    "viewPrefs.reader",
+    "viewPrefs.reader.lineHeight",
+    "viewPrefs.reader.paraGap",
+    "viewPrefs.reader.indent",
+    "viewPrefs.reader.followTheme",
+    "templates",
+    "writingHistory",
+    "proofreadIgnores",
+    "sensitiveIgnored"
+  ],
+  "newDataKeys": [],
+  "passed": true,
+  "finishedAt": "2026-12-18T04:50:47.482Z"
+}

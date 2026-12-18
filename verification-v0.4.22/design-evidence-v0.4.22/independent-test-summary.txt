@@ -1,0 +1,58 @@
+== independent design review evidence ==
+2026-12-18 12:37:25 CST
+
+-- clone HEAD/tree/branch/status --
+afc991a0ec5c1d59dca9bf707eca3ecc47cfc4aba54cbeb6ba1a6645b5ff4e73
+38987aad26e47074b331ed9833e5aaf6ce55b01a9e9cfdc61b7086b15bcf4df0
+v0.4.22-fix
+0
+
+-- diff stat b0499964..HEAD --
+ .../.obsidian/plugins/moxu-writing/main.js         |   6 +-
+ .../.obsidian/plugins/moxu-writing/manifest.json   |   2 +-
+ .../.obsidian/plugins/moxu-writing/styles.css      |  25 +-
+ main.js                                            |   6 +-
+ manifest.json                                      |   2 +-
+ package-lock.json                                  |   4 +-
+ package.json                                       |   2 +-
+ src/ui/view.ts                                     |  35 +-
+ styles.css                                         |  25 +-
+ tests/v0421-accessibility.test.ts                  | 109 ++-
+ tests/v0422-accessibility.test.ts                  | 789 +++++++++++++++++++++
+ 11 files changed, 937 insertions(+), 68 deletions(-)
+
+-- package version --
+0.4.22
+
+-- root vs example-vault artifacts --
+main.js identical
+manifest.json identical
+styles.css identical
+
+-- delivered build SHA256 --
+f03564e8cbe6134384b39dd1468bf01d47708a5f6cefab747effdc48b7e3b681  main.js
+7217233afddd1548ce550cb4f88f63b7171c8cf502a02b52e4c24ee65ad126ec  styles.css
+161b50ccea4ae5d98e946273167c180584c68b96f071e43cf594cd4e3919346d  manifest.json
+
+-- npm ci --
+passed (72 packages, see review log)
+-- tsc --noEmit --
+exit 0
+
+-- targeted tests (v0421 + v0422) --
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+exit 0
+
+-- full npm test --
+ Test Files  85 passed (85)
+      Tests  889 passed (889)
+exit 0
+
+-- new test files (per-file case counts from targeted run) --
+tests/v0421-accessibility.test.ts: 5 tests passed
+tests/v0422-accessibility.test.ts: 17 tests passed
+(Chromium cases: 169px rect + 700/380 focus ring; 16 mouse click no-ring; density 40 + adjacent segments 28 high-contrast; 10-theme contrast matrix; Enter re-render focus-visible)
+
+-- contrast (10 themes) --
+V0422_CONTRAST [{"theme":"obsidian-dark","color":"color(srgb 0.703922 0.645098 0.903922)","bg":[28,28,28],"ratio":7.632206697160009},{"theme":"obsidian-light","color":"color(srgb 0.339216 0.278431 0.535294)","bg":[255,255,255],"ratio":7.888635438142132},{"theme":"minimal-dark","color":"color(srgb 0.686275 0.764706 0.95098)","bg":[24,24,24],"ratio":10.07118057737488},{"theme":"minimal-light","color":"color(srgb 0.215686 0.294118 0.529412)","bg":[255,255,255],"ratio":8.337536054627064},{"theme":"baseline-dark","color":"color(srgb 0.735294 0.676471 0.931373)","bg":[30,30,30],"ratio":8.196649232803315},{"theme":"baseline-light","color":"color(srgb 0.298039 0.239216 0.513726)","bg":[250,250,250],"ratio":8.737959729156056},{"theme":"worst-dark","color":"color(srgb 0.509804 0.511765 0.513726)","bg":[28,28,28],"ratio":4.482407542879173},{"theme":"worst-light","color":"color(srgb 0.54902 0.54902 0.54902)","bg":[255,255,255],"ratio":3.362683071052112},{"theme":"fallback-dark","color":"color(srgb 0.231373 0.509804 0.964706)","bg":[28,28,28],"ratio":4.633639165126451},{"theme":"fallback-light","color":"color(srgb 0.231373 0.509804 0.964706)","bg":[255,255,255],"ratio":3.6779011537825332}]

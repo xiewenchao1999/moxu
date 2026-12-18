@@ -1,0 +1,404 @@
+{
+  "schema": "moxu-v0422-final-archive-verdict/v1",
+  "generatedAt": "2026-12-18T05:05:47.015Z",
+  "version": "0.4.22",
+  "candidate": {
+    "branch": "v0.4.22-fix",
+    "head": "afc991a0ec5c1d59dca9bf707eca3ecc47cfc4aba54cbeb6ba1a6645b5ff4e73",
+    "tree": "38987aad26e47074b331ed9833e5aaf6ce55b01a9e9cfdc61b7086b15bcf4df0",
+    "baselineV0421": "b049996463257813926c472b4a6f9b95874f09912705b08ae104ae633605e7c2",
+    "obsidian": "1.15.1",
+    "themes": {
+      "default": "obsidian/moonstone",
+      "minimal": "9.1.4",
+      "baseline": "4.1.2"
+    },
+    "mainJsSha256": "f03564e8cbe6134384b39dd1468bf01d47708a5f6cefab747effdc48b7e3b681",
+    "stylesSha256": "7217233afddd1548ce550cb4f88f63b7171c8cf502a02b52e4c24ee65ad126ec",
+    "manifestSha256": "161b50ccea4ae5d98e946273167c180584c68b96f071e43cf594cd4e3919346d"
+  },
+  "P0": 0,
+  "P1": 0,
+  "P2": 0,
+  "openP2": [],
+  "closedP2": [
+    {
+      "id": "V0421-FOCUS-RING-MOUSE-FALSE",
+      "status": "CLOSED",
+      "evidence": "runtime/v0422-focus-ring-real.json",
+      "summary": "鼠标密度48/48、相邻分段24/24均 matchesFocusVisible=false 且 outline=none；键盘Tab 120/120、Enter 120/120 显示焦点环"
+    },
+    {
+      "id": "V0421-FOCUS-RING-CONTRAST",
+      "status": "CLOSED",
+      "evidence": "runtime/v0422-focus-ring-real.json",
+      "summary": "默认/Minimal/Baseline 明暗真实主题实际取色，对比度6.31–9.03:1均≥3:1；2px、offset -2、无裁切"
+    },
+    {
+      "id": "V0421-SEGMENT-ENTER-FOCUS-BODY",
+      "status": "CLOSED",
+      "evidence": "runtime/v0422-segment-focus-real.json",
+      "summary": "相邻分段Enter 8/8、threads核对3方向键4/4不落BODY；核对工具栏/.moxu-checks-host/伏笔变化核对三段保留；鼠标4/4焦点合理"
+    }
+  ],
+  "productDefectGatePassed": true,
+  "P2Scope": "v0.4.21三项P2全部关闭；本轮未发现新的P0/P1/P2。历史P3、43 D-R、49历史D-E、环境与性能延期不混入P2。",
+  "THREE_P2_CLOSED": true,
+  "FOCUS_RING_CLOSED": true,
+  "SEGMENT_FOCUS_CLOSED": true,
+  "SIDEBAR_169_CLOSED": true,
+  "C8_SELECTION_DYNAMIC_SUMMARY_CLOSED": true,
+  "testSignoff": "SIGNED_FOR_SPECIFIED_SCOPE",
+  "uiDesign": {
+    "status": "FINAL_SIGNED_PASS_WITH_RESIDUALS",
+    "source": "设计验收-v0.4.22.md",
+    "finalArchiveSignoff": true,
+    "quote": "通过并同意归档（带逐项残留）。",
+    "note": "UI报告明确以测试实机复验为并行前置，若发现稳定P0/P1/P2或焦点环/对比度/回焦反例自动回到需调整；本轮测试全部通过，未触发回退。"
+  },
+  "g7ArchiveAcceptance": {
+    "formallySignedByRequirement": true,
+    "source": "归档残留接受表-v0.4.21.md",
+    "applicable": "v0.4.22无范围变化，UI报告确认可引用v0.4.21 G7正式签署",
+    "conditionTestPassMet": true
+  },
+  "archiveAllowed": true,
+  "archiveSatisfied": true,
+  "finalDesignAcceptance": true,
+  "archiveGate": "P0_P1_P2_ZERO_AND_TEST_UI_G7_CONDITIONS_MET_WITH_SIGNED_RESIDUALS",
+  "verdict": "ARCHIVABLE_WITH_SIGNED_RESIDUALS",
+  "sidebar": {
+    "status": "CLOSED_REAL_OBSIDIAN_169",
+    "cases": 4,
+    "failures": [],
+    "dragAttempt": {
+      "size": 300,
+      "width": 300,
+      "win": {
+        "x": 170,
+        "y": 81
+      },
+      "handle": {
+        "x": 724,
+        "y": 0,
+        "w": 3,
+        "h": 800
+      },
+      "target": 169,
+      "actual": {
+        "size": 200,
+        "width": 200
+      }
+    },
+    "note": "真实 X11 拖拽被 Obsidian 钳制在 200px；169px 使用同一真实 Obsidian 的 rightSplit.setSize(169) 复验（宿主最小宽度限制，非插件样式）。",
+    "mdZero": true,
+    "newDataKeys": []
+  },
+  "focusRing": {
+    "status": "CLOSED_REAL_OBSIDIAN",
+    "cases": 48,
+    "densityTotal": 120,
+    "densityOk": 120,
+    "enterTotal": 120,
+    "enterOk": 120,
+    "mouseTotal": 48,
+    "mouseOk": 48,
+    "adjacentMouseTotal": 24,
+    "adjacentMouseOk": 24,
+    "clipped": 0,
+    "groupBad": 0,
+    "contrastMin": 6.31,
+    "contrastMax": 9.03,
+    "byTheme": {
+      "default-dark": {
+        "min": 7.57,
+        "max": 8.75,
+        "samples": 20,
+        "colors": [
+          "color(srgb 0.752871 0.69879 0.915112)"
+        ],
+        "bgs": [
+          "rgb(40, 40, 40)",
+          "rgb(28, 28, 28)"
+        ]
+      },
+      "default-light": {
+        "min": 7.84,
+        "max": 8.47,
+        "samples": 20,
+        "colors": [
+          "color(srgb 0.336827 0.247067 0.546267)"
+        ],
+        "bgs": [
+          "rgb(246, 246, 246)",
+          "rgb(255, 255, 255)"
+        ]
+      },
+      "minimal-dark": {
+        "min": 7.46,
+        "max": 7.94,
+        "samples": 20,
+        "colors": [
+          "color(srgb 0.676 0.7202 0.744)"
+        ],
+        "bgs": [
+          "rgb(33, 33, 33)",
+          "rgb(38, 38, 38)"
+        ]
+      },
+      "minimal-light": {
+        "min": 8.28,
+        "max": 9.03,
+        "samples": 20,
+        "colors": [
+          "color(srgb 0.2375 0.29275 0.3225)"
+        ],
+        "bgs": [
+          "rgb(245, 245, 245)",
+          "rgb(255, 255, 255)"
+        ]
+      },
+      "baseline-dark": {
+        "min": 7.64,
+        "max": 8.11,
+        "samples": 20,
+        "colors": [
+          "color(srgb 0.703851 0.649771 0.866092)"
+        ],
+        "bgs": [
+          "rgb(28, 28, 28)",
+          "rgb(22, 22, 22)"
+        ]
+      },
+      "baseline-light": {
+        "min": 6.31,
+        "max": 6.76,
+        "samples": 20,
+        "colors": [
+          "color(srgb 0.389768 0.300008 0.599208)"
+        ],
+        "bgs": [
+          "rgb(245, 245, 245)",
+          "rgb(253, 253, 253)"
+        ]
+      }
+    }
+  },
+  "segmentFocus": {
+    "status": "CLOSED_REAL_OBSIDIAN",
+    "enterCases": 8,
+    "enterPass": 8,
+    "arrowCases": 4,
+    "arrowPass": 4,
+    "mouseCases": 4,
+    "mousePass": 4,
+    "checksToolbar": true,
+    "mdZero": true,
+    "newDataKeys": []
+  },
+  "C8_SELECTION": {
+    "status": "CLOSED_REAL_OBSIDIAN_32",
+    "cases": 32,
+    "focusRestored": 32,
+    "tabPathPass": 32,
+    "mdZero": true,
+    "newDataKeys": []
+  },
+  "C8_DYNAMIC_430": {
+    "status": "CLOSED_REAL_24",
+    "focusEnter": 16,
+    "pointer": 8,
+    "sequenceSamples": 80
+  },
+  "C8_SUMMARY": {
+    "status": "CLOSED_REAL_18",
+    "samples": 18,
+    "dense": "18.140625px/1行/clamp1",
+    "standardComfy": "36.28125px/2行/clamp2"
+  },
+  "I5": {
+    "status": "CLOSED_SPECIFIED_REAL_48_ORIGINAL5_REDRAW",
+    "scenarios": 48,
+    "waitSamples": 240,
+    "waitFocusPass": true,
+    "retrySuccess": 24,
+    "firstSuccess": 24,
+    "original5Close": {
+      "total": 4,
+      "passed": 4,
+      "failed": []
+    },
+    "redrawPass": true,
+    "early": true,
+    "keyboardCases": 6
+  },
+  "C10": {
+    "status": "SPECIFIED_CLOSE_CHAIN_PASS_EXISTING_P3",
+    "cases": 14,
+    "rawFailures": 2,
+    "focusFailures": [
+      "success-closed 焦点未回有效 Moxu 控件",
+      "failure-retry-success 焦点未回有效 Moxu 控件"
+    ],
+    "cleanX": true
+  },
+  "C6": {
+    "status": "CLOSED_THIRD_BEFORE_WRITE_LIMITED_R",
+    "passed": 1,
+    "total": 1,
+    "mdZero": true,
+    "dataAddedPaths": [],
+    "focusBodyTransitions": 0
+  },
+  "D04": {
+    "status": "CLOSED_V0422_REAL_T7V1L1",
+    "T": 7,
+    "V": 1,
+    "L": 1,
+    "remaining": 0,
+    "complete": true,
+    "mdZero": true
+  },
+  "D03C": {
+    "status": "CLOSED_V0422_REAL_R52",
+    "r52": true,
+    "batch52": true,
+    "orderPreserved": true,
+    "focusPreserved": true,
+    "deleted": 51,
+    "finalMdZero": true
+  },
+  "FR": {
+    "status": "FR27_28_PROJECT_3_OF_3",
+    "fr27": true,
+    "fr28": true,
+    "completedPaths": 3,
+    "mentions": 7,
+    "mdZero": true
+  },
+  "B2G3": {
+    "status": "TWO_REPRESENTATIVES_PASS",
+    "passed": true,
+    "cases": 2
+  },
+  "automation": {
+    "npmCi": "PASS",
+    "defaultParallel": "5/5 PASS; 85 files / 889 tests",
+    "serial": "PASS; 85/889",
+    "tsc": "PASS",
+    "build": "PASS_SHA_UNCHANGED",
+    "targeted22": "22/22",
+    "related155": "155/155",
+    "patches": "BOTH_APPLY_WRITE_TREE_MATCH",
+    "bundle": "VERIFY_CLONE_HEAD_TREE_MATCH",
+    "devSha256": "8/8"
+  },
+  "assertion169": {
+    "total": 169,
+    "uniqueIds": 169,
+    "D_R43": 43,
+    "D_E49Historical": 49,
+    "D_E49": {
+      "carryHistorical": 38,
+      "migrated": 11
+    },
+    "latestCounts": {
+      "CARRY_HISTORICAL_STATUS": 97,
+      "SPECIFIED_PASS_OTHERS_P3_D_E": 2,
+      "D-R_ACCEPTED_UNVERIFIED_NOT_PASS": 43,
+      "SPECIFIED_REAL_REPRESENTATIVE_PASS": 2,
+      "SPECIFIED_PASS_UI_SIGNED": 1,
+      "SPECIFIED_CLOSED_THIRD_BEFORE_WRITE_REAL_LIMITED_R": 1,
+      "SPECIFIED_CLOSED_C8_SELECTION_DYNAMIC430_SUMMARY": 1,
+      "SPECIFIED_CLOSE_CHAIN_PASS_EXISTING_P3_FOCUS_RETURN": 1,
+      "FAIL_KNOWN_P3_RESIDUE": 1,
+      "KNOWN_DEVIATION_LIMITED_EXEMPTION": 1,
+      "SPECIFIED_CLOSED_FOCUS_RING_MOUSE_CONTRAST_SEGMENT_ENTER": 1,
+      "SPECIFIED_PASS_RECOVERY_LIMIT": 1,
+      "SPECIFIED_CLOSED_REAL_48_ORIGINAL5_REDRAW": 1,
+      "SPECIFIED_WINDOW_WIDTH40_SIDEBAR169_CLOSED": 1,
+      "SPECIFIED_CLOSED_SIDEBAR_C8_I5_FOCUS_RING": 1,
+      "R_SIGNED_WITH_LIMITS": 13,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    }
+  },
+  "core37": {
+    "total": 37,
+    "counts": {
+      "CARRY_HISTORICAL_STATUS": 26,
+      "R_SIGNED_WITH_LIMITS": 10,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    }
+  },
+  "signedR": [
+    "L4",
+    "L6",
+    "L44",
+    "L47",
+    "L49",
+    "L53"
+  ],
+  "signedRScope": "沿用既有需求限定R并由本轮全量/定点与真实主链证据承接；不是所有故障矩阵、实体和入口全部通过。",
+  "windowMatrix": {
+    "widthRows": 40,
+    "widths": [
+      336,
+      656,
+      1056,
+      1556
+    ],
+    "widthFailures": [],
+    "sidebar169Cases": 4,
+    "os44": "未重跑完整OS 44行/六主题；按用户2026-12-18已签范围外记录，v0.4.22实测宽度40+169侧栏/主视图",
+    "environment": "280–315、OS Snap、F11、2560×1440、旧I5视口按已签范围外；六主题/完整笛卡尔/读屏/逐帧按G7 P3接受，不写通过"
+  },
+  "performance": {
+    "L56Functional": "R_WITH_LIMITS",
+    "certified": false,
+    "deferred": true,
+    "ownerPlan": "v0.5.0 / 2027-01-31",
+    "note": "性能未认证延期，按用户范围外记录，不阻断归档但不是通过。"
+  },
+  "restoration": {
+    "mdCount": 22,
+    "matchesOriginalExampleVault": true,
+    "changed": [],
+    "added": [],
+    "missing": [],
+    "chapter10OrderRestored": "40",
+    "densityPreferenceRestored": "standard"
+  },
+  "remainingHardItems": [
+    {
+      "item": "43项D-R与49项历史D-E",
+      "owner": "需求+UI+团队助理",
+      "minimumAction": "保持已接受未验证/历史承接口径，按G7逐项跟踪；不写成通过。"
+    },
+    {
+      "item": "性能五项未认证延期",
+      "owner": "测试+领域+插件开发+团队助理",
+      "minimumAction": "按v0.5.0/2027-01-31性能专项执行60万字、≤3s、ABAB、主线程/帧率；不得写性能通过。"
+    },
+    {
+      "item": "环境/范围外与历史P3",
+      "owner": "测试+UI+需求",
+      "minimumAction": "280–315、Snap/F11/2560×1440、旧I5视口、六主题/笛卡尔/读屏、C10回焦/Notice/ERROR-TAB、H2/H3、K7/K12、D7/K13、F3/F-02、A4/C9、I3按已签残留跟踪。"
+    },
+    {
+      "item": "归档入册",
+      "owner": "团队助理",
+      "minimumAction": "将v0.4.22测试报告、最终结论、UI v0.4.22签字、G7 v0.4.21引用与SHA256SUMS纳入归档索引；保留逐项残留，不写169全通过/37全关闭。"
+    }
+  ],
+  "reports": [
+    "实机验证报告.md",
+    "缺陷清单.md",
+    "断言覆盖表.md",
+    "累计收口表.md",
+    "M1-M3-37项收口表.md",
+    "v0.4.22焦点环关闭证据.md",
+    "最终结论.json",
+    "SHA256SUMS"
+  ],
+  "evidenceDir": "evidence-final"
+}

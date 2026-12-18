@@ -1,0 +1,7 @@
+f03564e8cbe6134384b39dd1468bf01d47708a5f6cefab747effdc48b7e3b681  main.js
+7217233afddd1548ce550cb4f88f63b7171c8cf502a02b52e4c24ee65ad126ec  styles.css
+161b50ccea4ae5d98e946273167c180584c68b96f071e43cf594cd4e3919346d  manifest.json
+main.js 731190
+styles.css 182466
+manifest.json 335
+"version": "0.4.22"

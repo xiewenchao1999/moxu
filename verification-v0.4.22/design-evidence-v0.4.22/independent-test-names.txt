@@ -1,0 +1,8 @@
+✓ tests/v0421-accessibility.test.ts (5 tests) 5905ms
+✓ V0421-CHROMIUM：169px 命中区与 700/380 焦点环矩阵 > 169px 侧栏与主视图章节选择 rect ≥24px、鼠标/键盘命中、无横溢（明暗两主题）  1956ms
+✓ V0421-CHROMIUM：169px 命中区与 700/380 焦点环矩阵 > 700/380 × 明暗 × 四页：密度三档与相邻操作 focus-visible 非 none 且不裁切  3884ms
+✓ tests/v0422-accessibility.test.ts (17 tests) 6333ms
+✓ V0422-CHROMIUM：鼠标不误显、密度/分段高对比焦点环与主题矩阵 > obsidian 默认明暗 × 700/380 × 四页：真实鼠标点击密度按钮 16 组均不误显焦点环  1805ms
+✓ V0422-CHROMIUM：鼠标不误显、密度/分段高对比焦点环与主题矩阵 > 密度 40 组 + 相邻分段 28 组：高对比主题焦点环可见、不裁切、对比度 ≥3:1  1876ms
+✓ V0422-CHROMIUM：鼠标不误显、密度/分段高对比焦点环与主题矩阵 > 默认/Minimal/Baseline 代表明暗、最坏低对比强调色与缺省变量回退：焦点环对比度均 ≥3:1  1491ms
+✓ V0422-CHROMIUM：鼠标不误显、密度/分段高对比焦点环与主题矩阵 > 重绘后脚本接焦：键盘 Enter 新按钮仍匹配 :focus-visible 并显示环，鼠标点击不显示  864ms

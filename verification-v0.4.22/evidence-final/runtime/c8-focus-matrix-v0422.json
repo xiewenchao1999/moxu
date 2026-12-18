@@ -1,0 +1,5770 @@
+{
+  "schema": "moxu-v0419-c8-focus-matrix/v1",
+  "startedAt": "2026-12-18T04:53:12.704Z",
+  "cases": [
+    {
+      "label": "obsidian/plan/focus",
+      "wid": "31457284",
+      "before": {
+        "tab": "plan",
+        "theme": "obsidian",
+        "mode": "focus",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "obsidian/plan/enter",
+      "wid": "31457284",
+      "before": {
+        "tab": "plan",
+        "theme": "obsidian",
+        "mode": "enter",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "obsidian/bible/focus",
+      "wid": "31457284",
+      "before": {
+        "tab": "bible",
+        "theme": "obsidian",
+        "mode": "focus",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "obsidian/bible/enter",
+      "wid": "31457284",
+      "before": {
+        "tab": "bible",
+        "theme": "obsidian",
+        "mode": "enter",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "obsidian/threads/focus",
+      "wid": "31457284",
+      "before": {
+        "tab": "threads",
+        "theme": "obsidian",
+        "mode": "focus",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "obsidian/threads/enter",
+      "wid": "31457284",
+      "before": {
+        "tab": "threads",
+        "theme": "obsidian",
+        "mode": "enter",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "obsidian/project/focus",
+      "wid": "31457284",
+      "before": {
+        "tab": "project",
+        "theme": "obsidian",
+        "mode": "focus",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "focus",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "obsidian/project/enter",
+      "wid": "31457284",
+      "before": {
+        "tab": "project",
+        "theme": "obsidian",
+        "mode": "enter",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "obsidian",
+          "mode": "enter",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "moonstone/plan/focus",
+      "wid": "31457284",
+      "before": {
+        "tab": "plan",
+        "theme": "moonstone",
+        "mode": "focus",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "moonstone/plan/enter",
+      "wid": "31457284",
+      "before": {
+        "tab": "plan",
+        "theme": "moonstone",
+        "mode": "enter",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 243.3125,
+                "bottom": 273.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "plan",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "moonstone/bible/focus",
+      "wid": "31457284",
+      "before": {
+        "tab": "bible",
+        "theme": "moonstone",
+        "mode": "focus",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "moonstone/bible/enter",
+      "wid": "31457284",
+      "before": {
+        "tab": "bible",
+        "theme": "moonstone",
+        "mode": "enter",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "bible",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "moonstone/threads/focus",
+      "wid": "31457284",
+      "before": {
+        "tab": "threads",
+        "theme": "moonstone",
+        "mode": "focus",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "moonstone/threads/enter",
+      "wid": "31457284",
+      "before": {
+        "tab": "threads",
+        "theme": "moonstone",
+        "mode": "enter",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "threads",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "moonstone/project/focus",
+      "wid": "31457284",
+      "before": {
+        "tab": "project",
+        "theme": "moonstone",
+        "mode": "focus",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "focus",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "moonstone/project/enter",
+      "wid": "31457284",
+      "before": {
+        "tab": "project",
+        "theme": "moonstone",
+        "mode": "enter",
+        "phase": "before-700",
+        "width": 700,
+        "hasFocus": true,
+        "pageDensity": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑",
+          "connected": true
+        },
+        "buttons": [
+          {
+            "id": "dense",
+            "disabled": false,
+            "aria": null,
+            "pressed": "true",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "standard",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          },
+          {
+            "id": "comfy",
+            "disabled": false,
+            "aria": null,
+            "pressed": "false",
+            "rect": {
+              "width": 42,
+              "height": 30,
+              "top": 200.3125,
+              "bottom": 230.3125
+            }
+          }
+        ],
+        "overflow": {
+          "root": 0,
+          "main": 0
+        }
+      },
+      "sequence": [
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "pageDensity": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": true,
+              "aria": "true",
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 238.8125,
+                "bottom": 268.8125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        },
+        {
+          "tab": "project",
+          "theme": "moonstone",
+          "mode": "enter",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "pageDensity": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准",
+            "connected": true
+          },
+          "buttons": [
+            {
+              "id": "dense",
+              "disabled": false,
+              "aria": null,
+              "pressed": "true",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "standard",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            },
+            {
+              "id": "comfy",
+              "disabled": false,
+              "aria": null,
+              "pressed": "false",
+              "rect": {
+                "width": 42,
+                "height": 30,
+                "top": 200.3125,
+                "bottom": 230.3125
+              }
+            }
+          ],
+          "overflow": {
+            "root": 0,
+            "main": 0
+          }
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "invalid": [],
+  "passed": true,
+  "finishedAt": "2026-12-18T04:54:44.307Z"
+}
