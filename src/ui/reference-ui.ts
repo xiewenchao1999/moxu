@@ -24,12 +24,12 @@ const REASON_LABELS: Record<ReferenceReason, string> = {
   characters: "在场 characters",
   location: "地点 location",
   "body-link": "正文链接",
-  "change-character": "变化人物 characters",
+  "change-character": "人物变化 characters",
 };
 
 const RECORD_TYPE_LABELS = {
   chapter: "章节",
-  change: "变化",
+  change: "人物变化",
   entity: "人物/实体",
   thread: "伏笔",
   arc: "卷",
@@ -40,7 +40,7 @@ const OUT_OF_SCOPE_LABELS: Record<string, string> = {
   foreshadow: "伏笔反向引用",
   arc: "卷反向引用",
   "other-entity-references": "其他设定笔记反向链接",
-  "change-body-wikilink": "变化自由正文里的 wikilink",
+  "change-body-wikilink": "人物变化自由正文里的 wikilink",
   "prior-downstream": "prior 下游展开",
 };
 
@@ -307,9 +307,10 @@ function renderReferencePanelContents(
   const details = container.createEl("details", { cls: "moxu-reference-section" });
   details.open = state.open;
   const summary = details.createEl("summary");
+  // B-10 / 裁定 D：summary 明确“按来源去重”，计数与展开面板一致。
   summary.createSpan({ cls: "moxu-reference-title", text: "显式引用" });
-  summary.createSpan({ cls: "moxu-count", text: `${all.length} 条记录` });
-  summary.createSpan({ cls: "moxu-muted moxu-reference-summary-note", text: "按来源记录去重" });
+  summary.createSpan({ cls: "moxu-count", text: `${all.length} 条` });
+  summary.createSpan({ cls: "moxu-muted moxu-reference-summary-note", text: "（按来源去重）" });
   details.addEventListener("toggle", () => {
     state.open = details.open;
     if (!details.open) return;
@@ -322,14 +323,14 @@ function renderReferencePanelContents(
   const body = details.createDiv({ cls: "moxu-reference-body" });
   body.createEl("p", {
     cls: "moxu-muted moxu-reference-scope",
-    text: "仅章节 / 变化的直接链接与已登记关系；不含裸名、语义影响或 prior 下游。",
+    text: "仅章节 / 人物变化的直接链接与已登记关系；不含裸名、语义影响或 prior 下游。",
   });
 
   const filters = body.createDiv({ cls: "moxu-reference-filters" });
   const types: Array<{ value: ReferencePanelState["type"]; label: string; count: number }> = [
     { value: "all", label: "全部", count: all.length },
     { value: "chapter", label: "章节", count: all.filter((entry) => entry.recordType === "chapter").length },
-    { value: "change", label: "变化", count: all.filter((entry) => entry.recordType === "change").length },
+    { value: "change", label: "人物变化", count: all.filter((entry) => entry.recordType === "change").length },
   ];
   const typeGroup = filters.createDiv({ cls: "moxu-segmented moxu-reference-type", attr: { role: "group", "aria-label": "引用记录类型" } });
   for (const item of types) {
@@ -366,10 +367,10 @@ function renderReferencePanelContents(
 
   const outgoing = body.createDiv({ cls: "moxu-reference-outgoing" });
   if (entity.kind === "character") {
-    outgoing.createEl("button", { cls: "moxu-link", text: "按人物筛选变化" }).addEventListener("click", () => actions.filterChangesByCharacter(entity));
+    outgoing.createEl("button", { cls: "moxu-link", text: "按人物筛选人物变化" }).addEventListener("click", () => actions.filterChangesByCharacter(entity));
   } else {
-    outgoing.createEl("button", { cls: "moxu-link", text: "在变化字段中搜索名称" }).addEventListener("click", () => actions.searchChangesByName(entity));
-    outgoing.createSpan({ cls: "moxu-muted", text: "字面检索，不是变化人物关系" });
+    outgoing.createEl("button", { cls: "moxu-link", text: "在人物变化字段中搜索名称" }).addEventListener("click", () => actions.searchChangesByName(entity));
+    outgoing.createSpan({ cls: "moxu-muted", text: "字面搜索，不是人物变化关系" });
   }
 
   const coverage = body.createDiv({ cls: `moxu-reference-coverage ${failed.length ? "has-warning" : ""}` });
@@ -414,7 +415,7 @@ function renderReferencePanelContents(
   }).addEventListener("click", () => actions.showUnlinkedMentions(entity));
 
   if (!all.length && !failed.length) {
-    body.createEl("p", { cls: "moxu-muted moxu-reference-empty", text: "当前作品没有可解析的章节 / 变化显式引用。只包括正文 wikilink 与已登记关系，不代表没有需要修改的位置。" });
+    body.createEl("p", { cls: "moxu-muted moxu-reference-empty", text: "当前作品没有可解析的章节 / 人物变化显式引用。只包括正文 wikilink 与已登记关系，不代表没有需要修改的位置。" });
     return;
   }
   if (!all.length && failed.length) {
@@ -572,7 +573,7 @@ function renderChangeReference(
     if (preview) card.createEl("p", { cls: "moxu-reference-context", text: `choice / 行动等记录内容：${preview}` });
   }
   const actions = card.createDiv({ cls: "moxu-reference-entry-actions" });
-  if (change) actions.createEl("button", { cls: "moxu-link", text: "打开变化" }).addEventListener("click", () => context.actions.editChange(change));
+  if (change) actions.createEl("button", { cls: "moxu-link", text: "打开人物变化" }).addEventListener("click", () => context.actions.editChange(change));
   if (chapter) actions.createEl("button", { cls: "moxu-link", text: "来源章" }).addEventListener("click", () => context.actions.openChapter(chapter.path));
   actions.createEl("button", { cls: "moxu-link", text: "原笔记" }).addEventListener("click", () => context.actions.openNote(entry.path));
 }

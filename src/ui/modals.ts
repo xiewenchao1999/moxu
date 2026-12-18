@@ -244,7 +244,7 @@ export class ProjectModal extends Modal {
     if (this.mode === "new") {
       new Setting(contentEl)
         .setName("一次建好标准目录与 Bases 视图")
-        .setDesc("创建正文、人物、地点、世界观、伏笔、变化、卷弧、附件目录，并写入 chapters/outline/threads/changes.base。")
+        .setDesc("创建正文、人物、地点、世界观、伏笔、人物变化、卷弧、附件目录，并写入 chapters/outline/threads/changes.base。")
         .addToggle((toggle) => toggle.setValue(this.scaffold).onChange((value) => { this.scaffold = value; }));
     }
 

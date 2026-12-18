@@ -13,13 +13,14 @@
    --------------------------------------------------------------------------- */
 body,
 .moxu-view {
-  --moxu-fs-xs: clamp(11px, calc(var(--moxu-fs-base) * 11 / 13), 14.85px);
-  --moxu-fs-sm: clamp(12px, calc(var(--moxu-fs-base) * 12 / 13), 16.2px);
-  --moxu-fs-base: var(--font-ui-small, 13px);
-  --moxu-fs-md: clamp(14px, calc(var(--moxu-fs-base) * 14 / 13), 18.9px);
-  --moxu-fs-lg: clamp(16px, calc(var(--moxu-fs-base) * 16 / 13), 21.6px);
-  --moxu-fs-xl: clamp(18px, calc(var(--moxu-fs-base) * 18 / 13), 24.3px);
-  --moxu-fs-2xl: clamp(22px, calc(var(--moxu-fs-base) * 22 / 13), 29.7px);
+  /* v0.5 NR4：每视区只用 12（注记）/ 13（正文）/ 14（标题）三档字号。 */
+  --moxu-fs-xs: 12px;
+  --moxu-fs-sm: 12px;
+  --moxu-fs-base: 13px;
+  --moxu-fs-md: 13px;
+  --moxu-fs-lg: 14px;
+  --moxu-fs-xl: 14px;
+  --moxu-fs-2xl: 14px;
 
   --moxu-radius-control: max(7px, var(--radius-s, 7px));
   --moxu-radius-panel: max(9px, var(--radius-m, 9px));
@@ -80,7 +81,7 @@ body,
   background: transparent;
   color: var(--text-normal);
   font-size: var(--moxu-fs-md);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.01em;
   padding: 3px 22px 3px 4px;
   border-radius: var(--moxu-radius-control);
@@ -268,7 +269,7 @@ body,
   margin: 4px 0 8px;
   font-size: var(--moxu-fs-md);
   line-height: 1.5;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -342,7 +343,7 @@ body,
   margin: 0;
   font-size: var(--moxu-fs-md);
   line-height: 1.5;
-  font-weight: 650;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -499,7 +500,7 @@ body,
 :is(.moxu-view, .modal) .moxu-welcome h1 {
   margin: 0 0 10px;
   font-size: var(--moxu-fs-2xl);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -732,7 +733,7 @@ body,
 :is(.moxu-view, .modal) .moxu-arc-head .moxu-link:first-child {
   color: var(--text-normal);
   font-size: var(--moxu-fs-base);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 :is(.moxu-view, .modal) .moxu-arc-head .moxu-link:last-child {
@@ -847,7 +848,7 @@ body,
 :is(.moxu-view, .modal) .moxu-entity-title {
   color: var(--text-normal);
   font-size: var(--moxu-fs-sm);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 :is(.moxu-view, .modal) .moxu-entity-card-head .moxu-link:last-child {
@@ -923,7 +924,7 @@ body,
   min-width: 0;
   color: var(--text-normal);
   font-size: var(--moxu-fs-sm);
-  font-weight: 650;
+  font-weight: 600;
   text-align: left;
 }
 
@@ -1177,7 +1178,7 @@ body,
 
 /* V047-D04：只读目标字段没有可聚焦输入时，焦点落在整行并保留可见焦点环。 */
 :is(.moxu-view, .modal) .moxu-property-field.moxu-property-field-focus {
-  outline: 2px solid var(--moxu-ring-color, #3b82f6);
+  outline: 2px solid var(--moxu-ring-color, currentColor);
   outline-offset: 2px;
   border-radius: var(--moxu-radius-control);
 }
@@ -1488,9 +1489,7 @@ body,
   padding: 15px 15px 14px;
   border: 1px solid var(--moxu-line);
   border-radius: var(--moxu-radius-hero);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--text-accent) 4%, transparent), transparent 58%),
-    var(--background-primary);
+  background: var(--background-primary);
 }
 
 :is(.moxu-view, .modal) .moxu-write-top {
@@ -1543,7 +1542,7 @@ body,
   color: var(--text-normal);
   font-family: var(--font-text);
   font-size: var(--moxu-fs-2xl);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -1612,7 +1611,7 @@ body,
   margin: 0;
   color: var(--text-muted);
   font-size: var(--moxu-fs-xs);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.05em;
 }
 
@@ -1771,7 +1770,7 @@ body,
   flex-wrap: wrap;
   gap: 6px;
   font-size: var(--moxu-fs-sm);
-  font-weight: 650;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -1913,7 +1912,7 @@ body,
   margin: 0 0 5px;
   color: var(--text-muted);
   font-size: var(--moxu-fs-xs);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.06em;
 }
 
@@ -1994,7 +1993,7 @@ body,
   padding: 7px 2px;
   color: var(--text-muted);
   font-size: var(--moxu-fs-xs);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.06em;
   cursor: pointer;
   list-style: none;
@@ -2246,7 +2245,7 @@ body,
 :is(.moxu-view, .modal) .moxu-outline-group { margin: 8px 0 0; padding: 0; border: 0; background: transparent; }
 :is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head { gap: 5px; padding: 5px 2px; flex-wrap: wrap; }
 :is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head h3,
-:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link:first-child { font-size: var(--moxu-fs-xs); font-weight: 650; }
+:is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link:first-child { font-size: var(--moxu-fs-xs); font-weight: 600; }
 :is(.moxu-view, .modal) .moxu-outline-group .moxu-arc-head .moxu-link { font-size: var(--moxu-fs-xs); }
 :is(.moxu-view, .modal) .moxu-outline-row {
   display: block;
@@ -2314,8 +2313,8 @@ body,
   --moxu-space-3: 12px;
   --moxu-space-4: 16px;
   --moxu-space-5: 20px;
-  --moxu-elev-1: 0 1px 2px color-mix(in srgb, var(--text-normal) 7%, transparent);
-  --moxu-elev-2: 0 10px 26px -14px color-mix(in srgb, var(--text-normal) 20%, transparent);
+  --moxu-elev-1: none;
+  --moxu-elev-2: none;
   /* F.5：焦点环令牌只在共享令牌块（:is(.moxu-view, .modal)）定义一次：
      --moxu-ring 是完整阴影值（box-shadow 用），--moxu-ring-color 是颜色（outline 用）。 */
   --moxu-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -2350,7 +2349,7 @@ body,
 }
 
 :is(.moxu-view, .modal) /* Surfaces: hairline borders, one soft elevation step, no decoration. */
-.moxu-chapter,
+:is(.moxu-view, .modal) .moxu-chapter,
 :is(.moxu-view, .modal) .moxu-panel,
 :is(.moxu-view, .modal) .moxu-entity-card,
 :is(.moxu-view, .modal) .moxu-change-card,
@@ -2358,12 +2357,13 @@ body,
 :is(.moxu-view, .modal) .moxu-issue,
 :is(.moxu-view, .modal) .moxu-outline-pane,
 :is(.moxu-view, .modal) .moxu-outline-detail-head {
-  box-shadow: var(--moxu-elev-1);
+  /* v0.5 NR3：视图内容卡不使用阴影，只用 1px 分隔与留白。 */
+  box-shadow: none;
 }
 
 :is(.moxu-view, .modal) .moxu-chapter:hover,
 :is(.moxu-view, .modal) .moxu-entity-card:hover {
-  box-shadow: var(--moxu-elev-2);
+  box-shadow: none;
 }
 
 :is(.moxu-view, .modal) .moxu-chapter.is-active {
@@ -2372,7 +2372,7 @@ body,
 
 .moxu-view :focus-visible {
   /* UI32-03：--moxu-ring 是阴影值，outline 必须用颜色令牌，否则整条声明被丢弃。 */
-  outline: 2px solid var(--moxu-ring-color, #3b82f6);
+  outline: 2px solid var(--moxu-ring-color, currentColor);
   outline-offset: 1px;
 }
 
@@ -3234,13 +3234,13 @@ body,
 
 /* ===== v0.2 P0：设计令牌（只新增语义令牌，旧 --moxu-fs-* 保留待 v0.3 收敛） ===== */
 :is(.moxu-view, .modal) {
-  --moxu-fs-xs: 11px;
+  /* v0.5 NR4：三档字号 12 / 13 / 14，不再保留 display 档。 */
+  --moxu-fs-xs: 12px;
   --moxu-fs-sm: 12px;
   --moxu-fs-base: 13px;
-  --moxu-fs-md: 14px;
-  --moxu-fs-lg: 16px;
-  --moxu-fs-xl: 20px;
-  --moxu-fs-display: 28px;
+  --moxu-fs-md: 13px;
+  --moxu-fs-lg: 14px;
+  --moxu-fs-xl: 14px;
   --moxu-space-1: 4px;
   --moxu-space-2: 8px;
   --moxu-space-3: 12px;
@@ -3251,20 +3251,19 @@ body,
   --moxu-control-h: 32px;
   --moxu-control-h-sm: 26px;
   --moxu-line-quiet: var(--background-modifier-border);
-  --moxu-color-success: var(--color-green, #3aa675);
-  --moxu-color-warning: var(--color-orange, #d98b2b);
-  --moxu-color-danger: var(--color-red, #d6544e);
-  --moxu-color-info: var(--color-blue, #4f8fd6);
+  --moxu-color-success: var(--color-green, var(--text-success, var(--color-accent)));
+  --moxu-color-warning: var(--color-orange, var(--text-warning, var(--color-accent)));
+  --moxu-color-danger: var(--color-red, var(--text-error, var(--color-accent)));
+  --moxu-color-info: var(--color-blue, var(--text-accent, var(--color-accent)));
   /* F.5 / V0421-FOCUS-RING-CONTRAST：焦点环统一走 --moxu-ring（完整阴影值）/
      --moxu-ring-color（outline 颜色）。Obsidian 默认主题的
-     --background-modifier-border-focus（暗 #555/亮 #bdbdbd）对按钮底仅 1.74–2.29:1，
+     --background-modifier-border-focus（暗色/亮色）对按钮底仅 1.74–2.29:1，
      不再直接使用；改用主题强调色与正文色 50/50 语义混合，缺省变量时回退高对比蓝。 */
-  --moxu-focus-ring-color: #3b82f6;
-  --moxu-focus-ring-color: color-mix(in srgb, var(--text-accent, var(--interactive-accent, #3b82f6)) 50%, var(--text-normal, #3b82f6));
+  --moxu-focus-ring-color: color-mix(in srgb, var(--text-accent, var(--interactive-accent, var(--text-normal, var(--text-muted, Highlight)))) 50%, var(--text-normal, var(--text-muted, Highlight)));
   --moxu-ring: 0 0 0 2px var(--moxu-focus-ring-color);
   --moxu-ring-color: var(--moxu-focus-ring-color);
   --moxu-ease: 120ms ease;
-  --moxu-shadow-1: 0 1px 3px rgb(0 0 0 / 0.12);
+  --moxu-shadow-1: none;
 }
 
 /* 头部目标与配额 */
@@ -3505,7 +3504,7 @@ body,
 
 .moxu-proof-rule { color: var(--moxu-color-warning); }
 .moxu-proof-snippet { margin: 4px 0; font-size: var(--moxu-fs-base); line-height: 1.6; }
-.moxu-proof-hit { padding: 0 1px; border-radius: 2px; background: color-mix(in srgb, var(--color-yellow, #d9b62b) 35%, transparent); color: inherit; }
+.moxu-proof-hit { padding: 0 1px; border-radius: 2px; background: color-mix(in srgb, var(--color-yellow, var(--text-accent)) 35%, transparent); color: inherit; }
 .moxu-proof-actions { display: flex; gap: var(--moxu-space-3); }
 .moxu-proof-note { margin-top: var(--moxu-space-2); font-size: var(--moxu-fs-xs); }
 
@@ -3618,7 +3617,7 @@ body,
 
 /* ---------------------------------------------------------------------------
    v0.3：五页 IA、目标双轨、批量、出场表、检索与阅读排版。
-   只使用主题变量与 --moxu-* 令牌；不写 theme-dark 规则，不硬编码颜色。
+   只使用主题变量与 --moxu-* 令牌；不写明暗分支规则，不硬编码颜色。
    --------------------------------------------------------------------------- */
 body,
 .moxu-view,
@@ -4638,7 +4637,7 @@ body,
 
 .moxu-view .moxu-project-metric strong {
   font-size: var(--moxu-fs-md);
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -5480,7 +5479,7 @@ body,
 
 /* ---------------------------------------------------------------------------
    v0.3.1 界面修复：只收敛本轮裁定范围内的尺寸、断点与文案承载。
-   仍只使用主题变量与 --moxu-* 令牌；不写 theme-dark，不新增裸 # 色值。
+   仍只使用主题变量与 --moxu-* 令牌；不写明暗分支规则，不新增裸色值。
    --------------------------------------------------------------------------- */
 
 /* D-01：写作页 Hero 三行总高 ≤96（宿主主题 button 固定 30，这里显式写 height）。 */
@@ -5927,7 +5926,7 @@ body,
 
   .moxu-view .moxu-tabs .moxu-tab .moxu-tab-label {
     display: inline;
-    font-size: 11px;
+    font-size: var(--moxu-fs-xs);
   }
 }
 
@@ -6798,7 +6797,292 @@ body,
 /* 分段按钮（含密度三档与同组子视图页签）：只在键盘 :focus-visible 时显示主题色环，
    鼠标点击不误显；负 offset 与 inset 阴影保证不被分段容器裁切、不改变布局。 */
 .moxu-view .moxu-segment:focus-visible {
-  outline: 2px solid var(--moxu-ring-color, #3b82f6);
+  outline: 2px solid var(--moxu-ring-color, currentColor);
   outline-offset: -2px;
   box-shadow: inset var(--moxu-ring);
+}
+
+
+/* ---------------------------------------------------------------------------
+   v0.5 数据呈现收敛 · 原生质感与降噪
+   - 只消费宿主变量与既有 --moxu-* 令牌；无硬编码色值、无明暗分支、无内容卡阴影。
+   - 折叠统一原生 details/summary，行高 32、命中区 ≥24；焦点环继承全局规则。
+   --------------------------------------------------------------------------- */
+:is(.moxu-view, .modal) .moxu-fold {
+  border: 0;
+  background: transparent;
+}
+
+:is(.moxu-view, .modal) .moxu-fold > summary,
+:is(.moxu-view, .modal) summary.moxu-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--moxu-space-2);
+  min-height: 32px;
+  padding: 4px 2px;
+  cursor: pointer;
+  color: var(--text-normal);
+  font-size: var(--moxu-fs-sm);
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+:is(.moxu-view, .modal) .moxu-fold > summary:hover,
+:is(.moxu-view, .modal) summary.moxu-panel-head:hover {
+  background: var(--background-modifier-hover);
+  border-radius: var(--moxu-radius-control);
+}
+
+:is(.moxu-view, .modal) .moxu-fold > summary > .moxu-count,
+:is(.moxu-view, .modal) .moxu-fold > summary > .moxu-muted {
+  font-size: var(--moxu-fs-xs);
+  font-weight: 400;
+}
+
+:is(.moxu-view, .modal) .moxu-fold > summary > .moxu-count {
+  margin-left: auto;
+}
+
+:is(.moxu-view, .modal) .moxu-fold-body {
+  padding: var(--moxu-space-2) 0 var(--moxu-space-3);
+}
+
+:is(.moxu-view, .modal) summary:focus-visible,
+:is(.moxu-view, .modal) .moxu-fold > summary:focus-visible {
+  outline: 2px solid var(--moxu-ring-color, currentColor);
+  outline-offset: 1px;
+}
+
+:is(.moxu-view, .modal) .moxu-review-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--moxu-line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:is(.moxu-view, .modal) .moxu-review-chip.is-current {
+  color: color-mix(in srgb, var(--text-success, var(--moxu-color-success)) 55%, var(--text-normal));
+  border-color: color-mix(in srgb, var(--text-success, var(--moxu-color-success)) 45%, var(--moxu-line));
+}
+
+:is(.moxu-view, .modal) .moxu-review-chip.is-warning {
+  color: color-mix(in srgb, var(--text-warning, var(--moxu-color-warning)) 55%, var(--text-normal));
+  border-color: color-mix(in srgb, var(--text-warning, var(--moxu-color-warning)) 45%, var(--moxu-line));
+}
+
+:is(.moxu-view, .modal) .moxu-review-chip:disabled,
+:is(.moxu-view, .modal) span.moxu-review-chip {
+  cursor: default;
+}
+
+:is(.moxu-view, .modal) .moxu-header-today {
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (min-width: 701px) {
+  :is(.moxu-view, .modal) .moxu-header-today {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+
+:is(.moxu-view, .modal) .moxu-plan-missing-outline {
+  color: color-mix(in srgb, var(--text-warning, var(--moxu-color-warning)) 55%, var(--text-normal));
+  font-size: var(--moxu-fs-xs);
+  white-space: nowrap;
+}
+
+:is(.moxu-view, .modal) .moxu-plan-item-order {
+  min-width: 20px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+:is(.moxu-view, .modal) .moxu-plan-group-body,
+:is(.moxu-view, .modal) .moxu-plan-items {
+  display: flex;
+  flex-direction: column;
+}
+
+:is(.moxu-view, .modal) .moxu-project-progress-line {
+  margin: 0 0 var(--moxu-space-1);
+  font-size: var(--moxu-fs-base);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.moxu-view, .modal) .moxu-project-behind {
+  margin: var(--moxu-space-1) 0 0;
+  color: color-mix(in srgb, var(--text-warning, var(--moxu-color-warning)) 50%, var(--text-normal));
+  font-size: var(--moxu-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.moxu-view, .modal) .moxu-project-quota-note {
+  margin: var(--moxu-space-2) 0 0;
+  font-size: var(--moxu-fs-xs);
+}
+
+:is(.moxu-view, .modal) .moxu-project-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moxu-space-2);
+  max-width: 1180px;
+}
+
+:is(.moxu-view, .modal) .moxu-project-section {
+  margin: 0;
+}
+
+:is(.moxu-view, .modal) .moxu-cast-legend-hint {
+  margin: 0 0 var(--moxu-space-2);
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-xs);
+}
+
+:is(.moxu-view, .modal) .moxu-cast-legend-hint > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+:is(.moxu-view, .modal) .moxu-cast-legend-hint > .moxu-cast-legend {
+  margin: var(--moxu-space-1) 0 0;
+  font-size: var(--moxu-fs-xs);
+}
+
+:is(.moxu-view, .modal) .moxu-thread-column-more,
+:is(.moxu-view, .modal) .moxu-people-more,
+:is(.moxu-view, .modal) .moxu-change-actions .moxu-link,
+:is(.moxu-view, .modal) .moxu-detail-actions .moxu-link,
+:is(.moxu-view, .modal) .moxu-link {
+  min-height: 24px;
+}
+
+:is(.moxu-view, .modal) .moxu-entity-card-detail-body,
+:is(.moxu-view, .modal) .moxu-world-card-body {
+  padding-top: var(--moxu-space-2);
+}
+
+:is(.moxu-view, .modal) .moxu-detail-field-head {
+  display: flex;
+  align-items: center;
+  gap: var(--moxu-space-2);
+  justify-content: space-between;
+}
+
+:is(.moxu-view, .modal) .moxu-character-state .moxu-review-chip {
+  flex: 0 0 auto;
+}
+
+:is(.moxu-view, .modal) .moxu-checks-rules-menu {
+  position: relative;
+  font-size: var(--moxu-fs-xs);
+}
+
+:is(.moxu-view, .modal) .moxu-checks-rules-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-control);
+  cursor: pointer;
+  color: var(--text-muted);
+  list-style-position: inside;
+}
+
+:is(.moxu-view, .modal) .moxu-checks-rules-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moxu-space-1);
+  margin-top: var(--moxu-space-1);
+  padding: var(--moxu-space-2);
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--background-primary);
+}
+
+:is(.moxu-view, .modal) .moxu-change-fields,
+:is(.moxu-view, .modal) .moxu-character-more,
+:is(.moxu-view, .modal) .moxu-cast-distribution,
+:is(.moxu-view, .modal) .moxu-plan-previous,
+:is(.moxu-view, .modal) .moxu-plan-related {
+  margin-top: var(--moxu-space-1);
+}
+
+:is(.moxu-view, .modal) .moxu-change-core {
+  margin: var(--moxu-space-1) 0;
+  font-size: var(--moxu-fs-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.moxu-view, .modal) *,
+  :is(.moxu-view, .modal) *::before,
+  :is(.moxu-view, .modal) *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+:is(.moxu-view, .modal) .moxu-toolbar-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+:is(.moxu-view, .modal) .moxu-toolbar-menu > summary {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 24px;
+  border-radius: var(--moxu-radius-control);
+  cursor: pointer;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+:is(.moxu-view, .modal) .moxu-toolbar-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.moxu-view, .modal) .moxu-toolbar-menu > summary:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+:is(.moxu-view, .modal) .moxu-toolbar-menu-body {
+  position: static;
+  margin-top: var(--moxu-space-1);
+  z-index: 5;
+  min-width: 180px;
+  max-width: 100%;
+  padding: var(--moxu-space-2);
+  border: 1px solid var(--moxu-line);
+  border-radius: var(--moxu-radius-panel);
+  background: var(--background-primary);
+}
+
+/* S-01/S-06/S-08：侧栏 300 宽仍显示关键计数（前情/小节/四类卡），不被 ≤560 规则隐藏。 */
+.moxu-view.moxu-view-sidebar .moxu-count,
+:is(.moxu-view, .modal).moxu-view-sidebar .moxu-count {
+  display: inline-block;
+}
+
+.moxu-view.moxu-view-sidebar .moxu-fold > summary > .moxu-count {
+  margin-left: auto;
 }

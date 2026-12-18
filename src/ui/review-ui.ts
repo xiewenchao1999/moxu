@@ -129,6 +129,87 @@ export function renderReviewStatus(parent: HTMLElement, host: ReviewHost, target
   return el;
 }
 
+/** 打开复核确认弹窗；供紧凑 chip 与既有整行入口共用。 */
+export function openReviewConfirm(
+  host: ReviewHost,
+  target: ReviewTarget,
+  trigger?: HTMLElement,
+  onSaved?: () => void,
+): ReviewConfirmModal {
+  const modal = new ReviewConfirmModal(host.app, host, target, onSaved ?? (() => host.requestRender()), trigger);
+  modal.open();
+  return modal;
+}
+
+function chipLabel(evaluation: ReviewEvaluation, target: ReviewTarget): string {
+  if (evaluation.status === "planned") return "";
+  if (evaluation.status === "target-unavailable") return "来源不可用";
+  if (evaluation.status === "identity-mismatch" || evaluation.status === "unsupported-version") return "来源不可用";
+  if (evaluation.status === "current") return "已复核";
+  if (evaluation.fieldsChanged) return "需重新复核（字段已变）";
+  if (evaluation.bodyChanged) return "需重新复核（正文已变）";
+  if (evaluation.sourceUnavailable) return "来源不可用";
+  if (!hasReviewableContent(target.kind, target.note)) {
+    if (target.kind === "chapter-summary") return "写成稿摘要后可记录复核";
+    if (target.kind === "entity-state") return "记录当前状态后可复核";
+    return "尚无实际内容可复核";
+  }
+  return "未复核";
+}
+
+/**
+ * v0.5 紧凑复核状态 chip：对象内唯一主展示位。
+ * 默认只显示短状态；点击打开复核确认弹窗（完整口径唯一位置）。
+ */
+export function renderReviewChip(parent: HTMLElement, host: ReviewHost, target: ReviewTarget): HTMLElement | undefined {
+  if (target.kind === "change-actual" && target.note.status !== "actual") return undefined;
+  const receipt = reviewReceiptFor(host, target);
+  const targetAvailable = !(target.note.readError || target.note.parseError);
+  const initial = evaluateReviewReceipt({
+    kind: target.kind,
+    notePath: target.path,
+    note: target.note,
+    receipt,
+    targetAvailable,
+    currentFileCreatedTime: target.note.fileCreatedTime,
+  });
+  if (!initial.visible) return undefined;
+  const canOpen = initial.status !== "planned"
+    && targetAvailable
+    && (canConfirm(initial, target) || initial.status !== "none");
+  const chip = parent.createEl(canOpen ? "button" : "span", {
+    cls: `moxu-pill moxu-review-chip ${statusClass(initial)}`,
+    attr: {
+      "data-review-kind": target.kind,
+      "data-review-path": target.path,
+      "aria-label": `复核状态：${chipLabel(initial, target)}`,
+    },
+  });
+  const paint = (evaluation: ReviewEvaluation) => {
+    chip.setText(chipLabel(evaluation, target));
+    chip.toggleClass("is-warning", statusClass(evaluation) === "is-warning");
+    chip.toggleClass("is-current", statusClass(evaluation) === "is-current");
+    chip.toggleClass("is-none", evaluation.status === "none");
+    if (evaluation.receipt?.reviewedAt && evaluation.status === "current") {
+      chip.setAttribute("title", `${formatTime(evaluation.receipt.reviewedAt)} · ${evaluation.receipt.mode === "fields-and-body" ? "字段与来源正文版本一致" : "仅字段版本一致，未验证正文"}；不表示剧情正确`);
+    } else if (evaluation.status === "none") {
+      chip.setAttribute("title", "尚未记录复核版本；不等于已过期或内容有误。");
+    } else {
+      chip.setAttribute("title", "只表示相关字段及已记录来源的版本是否一致，不表示内容正确。");
+    }
+  };
+  if (canOpen && chip instanceof HTMLButtonElement) {
+    chip.addEventListener("click", () => openReviewConfirm(host, target, chip));
+  }
+  if (receipt?.mode === "fields-and-body" && initial.status !== "target-unavailable") {
+    paint(initial);
+    void host.evaluate(target).then((evaluation) => { if (chip.isConnected) paint(evaluation); }).catch(() => undefined);
+  } else {
+    paint(initial);
+  }
+  return chip;
+}
+
 /** 三处主位置的完整复核行。 */
 export function renderReviewRow(parent: HTMLElement, host: ReviewHost, target: ReviewTarget): HTMLElement | undefined {
   if (target.kind === "change-actual" && target.note.status !== "actual") return undefined;

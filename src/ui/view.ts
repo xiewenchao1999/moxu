@@ -2,13 +2,34 @@ import { ItemView, Menu, Notice, TFile, WorkspaceLeaf, setTooltip } from "obsidi
 import type MoxuPlugin from "../../main";
 import { analyzeContinuity, planReorder } from "../domain/continuity";
 import { hasCompleteOrder, sortChapters } from "../domain/manuscript";
-import { arcWordSubtotals, planningContext, projectProgress, wordProgress } from "../domain/planning";
+import {
+  arcWordSubtotals,
+  dailyGoalProgress,
+  planningContext,
+  projectDailyQuota,
+  projectProgress,
+  wordProgress,
+} from "../domain/planning";
 import { analyzeChangeContinuity, canonicalForeshadowStatus, changesForCharacter } from "../domain/changes";
 import { canonicalStatusValues } from "../domain/property-schema";
 import type { ChapterRecord, ContinuityIssue, EntityRecord, ForeshadowRecord, ProjectRecord } from "../domain/types";
+import {
+  CHAPTER_DETAIL_FIELD_ORDER,
+  CHAPTER_FIELD_LABELS,
+  CHAPTER_PLAN_FIELD_ORDER,
+  CHANGE_FIELD_LABELS,
+  CHARACTER_FIELD_LABELS,
+  ENTITY_KIND_LABELS,
+  ENTITY_KIND_ORDER,
+  chapterStatusLabel,
+  changeStatusLabel,
+  foreshadowStatusLabel,
+  type ChapterFieldKey,
+} from "../domain/labels";
+import { PROJECT_FOLD_SUMMARIES } from "./presentation-v050";
 
 import { buildThreadBoard, statusChangeNotes, type BoardStatus } from "../domain/thread-board";
-import { dateKey, heatLevel } from "../domain/writing-history";
+import { behindDays as domainBehindDays, dateKey, heatLevel } from "../domain/writing-history";
 import { buildRecap, formatRecapPlainText, type RecapScope } from "../domain/recap";
 import { parseChapterHeadings, searchManuscript } from "../domain/search";
 import { buildCastMatrix, type CastMatrix } from "../domain/cast-matrix";
@@ -48,7 +69,7 @@ import {
   type ToolTab,
 } from "./interaction-model";
 import { BatchConfirmModal, ConfirmModal, InfoModal, TextPromptModal } from "./modals";
-import { renderReviewRow, type ReviewHost, type ReviewTarget } from "./review-ui";
+import { renderReviewChip, type ReviewHost, type ReviewTarget } from "./review-ui";
 import { defaultReferenceState, entityReferenceCount, referenceResultSignature, renderReferencePanel, type ReferenceContext, type ReferencePanelState } from "./reference-ui";
 import { ChecksController } from "./checks-ui";
 import { searchChanges, CHANGE_SEARCH_TEXT_FIELDS, type ChangeSearchField } from "../domain/change-search";
@@ -78,7 +99,7 @@ const TAB_META: Record<Tab, { label: string; icon: string }> = {
 
 const THREAD_SUBVIEW_META: Array<{ id: ThreadSubview; label: string }> = [
   { id: "foreshadow", label: "伏笔" },
-  { id: "changes", label: "变化" },
+  { id: "changes", label: "人物变化" },
   { id: "checks", label: "核对" },
 ];
 
@@ -95,13 +116,12 @@ const TEMPLATE_LABELS: Record<TemplateKind, string> = {
   foreshadow: "伏笔",
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  outlined: "章纲", draft: "初稿", revising: "修订", final: "定稿", archived: "归档",
+const THREAD_LABELS: Record<string, string> = {
+  open: foreshadowStatusLabel("open"), paid: foreshadowStatusLabel("paid"), abandoned: foreshadowStatusLabel("abandoned"),
 };
 
-const THREAD_LABELS: Record<string, string> = {
-  open: "未兑现", paid: "已兑现", abandoned: "已放弃",
-};
+/** 章节字段短标签（与属性弹窗/规划详情同源）。 */
+const CHAPTER_FIELD_HEADING: Record<ChapterFieldKey, string> = { ...CHAPTER_FIELD_LABELS };
 
 /**
  * 「今日」字数的口径说明（Q3）：头部 tooltip 与写作量面板共用同一句。
@@ -267,6 +287,16 @@ export class MoxuView extends ItemView {
   private heatUid = `moxu-heat-${++heatmapViewSeq}`;
   /** 出场表本次渲染用的档位：跨 700 时按它判断是否需要换一套 DOM。 */
   private castRenderedNarrow?: boolean;
+  /** v0.5 默认态收敛：按需展开的轻量状态（仅当前视图内存）。 */
+  private peopleExpanded = false;
+  private threadsExpanded = false;
+  private changesExpanded = false;
+  private threadBoardExpanded = new Set<string>();
+  private planGroupState = new Map<string, boolean>();
+  private projectSectionOpen = new Set<string>();
+  private bibleGroupState = new Map<string, boolean>();
+  private searchCompact = false;
+  private densityMenuOpen = false;
 
   /** Run before any navigation that can change the active chapter. */
   canLeaveCurrentChapter(): boolean {
@@ -687,7 +717,7 @@ export class MoxuView extends ItemView {
     nav: HTMLElement,
     id: Tab,
     active: boolean,
-    count: number | undefined,
+    count: string | undefined,
     onSelect: () => void,
   ) {
     const meta = TAB_META[id];
@@ -706,7 +736,7 @@ export class MoxuView extends ItemView {
     });
     button.append(icon(meta.icon, 14));
     button.createSpan({ cls: "moxu-tab-label", text: meta.label });
-    if (count !== undefined) button.createSpan({ cls: "moxu-count", text: String(count), attr: { "aria-hidden": "true" } });
+    if (count !== undefined) button.createSpan({ cls: "moxu-count", text: count, attr: { "aria-hidden": "true" } });
     button.addEventListener("click", onSelect);
   }
 
@@ -754,6 +784,7 @@ export class MoxuView extends ItemView {
       return;
     }
     intro.createEl("p", { cls: "moxu-muted", text: "页内直达：点击后在主区域打开同一份工作台，不新建实例。" });
+    // S-14：侧栏更多不再重复“在主区域打开完整工作台”，由页头图标承担。
     const grid = intro.createDiv({ cls: "moxu-companion-pages" });
     for (const id of TOOL_TABS) {
       const meta = TAB_META[id];
@@ -766,28 +797,23 @@ export class MoxuView extends ItemView {
     }
     const advanced = intro.createEl("details", { cls: "moxu-companion-advanced" });
     advanced.createEl("summary", { text: "高级（低频）" });
-    const advancedActions = advanced.createDiv({ cls: "moxu-companion-actions" });
-    advancedActions.createEl("button", { cls: "moxu-button", text: "知识库" }).addEventListener("click", () => {
-      this.companionTool = "knowledge";
-      this.render();
+    this.lazyNativeDetails(advanced, false, (body) => {
+      const advancedActions = body.createDiv({ cls: "moxu-companion-actions" });
+      advancedActions.createEl("button", { cls: "moxu-button", text: "知识库" }).addEventListener("click", () => {
+        this.companionTool = "knowledge";
+        this.render();
+      });
+      advancedActions.createEl("button", { cls: "moxu-button", text: "规则与回放" }).addEventListener("click", () => void this.plugin.editKnowledgeRules());
+      advancedActions.createEl("button", { cls: "moxu-button", text: "Agent 契约" }).addEventListener("click", () => void this.plugin.generateKnowledgeAgents());
+      advancedActions.createEl("button", { cls: "moxu-button", text: "安装 Trae 规则" }).addEventListener("click", () => void this.plugin.installKnowledgeTraeRule());
     });
-    advancedActions.createEl("button", { cls: "moxu-button", text: "规则与回放" }).addEventListener("click", () => void this.plugin.editKnowledgeRules());
-    advancedActions.createEl("button", { cls: "moxu-button", text: "Agent 契约" }).addEventListener("click", () => void this.plugin.generateKnowledgeAgents());
-    advancedActions.createEl("button", { cls: "moxu-button", text: "安装 Trae 规则" }).addEventListener("click", () => void this.plugin.installKnowledgeTraeRule());
 
     const actions = intro.createDiv({ cls: "moxu-companion-actions" });
-    actions.createEl("button", { cls: "moxu-button", text: "在主区域打开完整工作台" }).addEventListener("click", () => void this.plugin.activateView());
     actions.createEl("button", { cls: "moxu-button", text: "写作模式" }).addEventListener("click", () => void this.plugin.toggleWritingMode());
     actions.createEl("button", { cls: "moxu-button", text: "排版…" }).addEventListener("click", () => void this.plugin.openReadingLayout());
     if (this.plugin.currentProject) {
       actions.createEl("button", { cls: "moxu-button", text: "作品设置" }).addEventListener("click", () => void this.plugin.editProject(this.plugin.currentProject!));
     }
-  }
-
-  private contractText(): string {
-    if (this.tab === "bible" || this.tab === "threads") return "只提醒，不自动改稿";
-    if (this.tab === "project") return "作品属性只写作品索引；知识库派生数据可删除重建";
-    return "文件即真相 · 计划与事实分开保存 · 正文不被改写";
   }
 
   /** 活动正文是否有选区；只用于页脚与状态栏提示，不写任何文件。 */
@@ -844,14 +870,12 @@ export class MoxuView extends ItemView {
     const chapters = sortChapters(snapshot.chapters);
     const book = projectProgress(chapters, project);
     const todayWords = this.plugin.todayWords(project.path);
-    const sessionWords = this.plugin.sessionWriting(project.path);
-    const dailyGoal = Math.max(1, project.dailyGoal);
-    const showSession = this.plugin.settings.viewPrefs.showSessionGoal;
+    const daily = dailyGoalProgress(project.dailyGoal, todayWords);
     const targetValue = book.wordTarget
       ? `${book.actual.toLocaleString()} / ${book.wordTarget.toLocaleString()} 字`
       : `${book.actual.toLocaleString()} 字`;
 
-    const shell = root.createDiv({ cls: "moxu-shell" });
+    const shell = root.createDiv({ cls: "moxu-shell", attr: { "data-shell-status": "ready" } });
 
     // D-09：退出条只属于持有 .is-writing-mode 的视图（写作模式宿主）；
     // 侧栏等其它 moxu 视图即使全局写作模式开启也不得渲染，否则退出后无人清理。
@@ -888,7 +912,6 @@ export class MoxuView extends ItemView {
     } else {
       bookValue.setAttribute("title", "作品尚未设置全书目标；点击“作品设置”可填写目标字数。");
     }
-    bookStat.createSpan({ cls: "moxu-muted", text: `${chapters.length} 章` });
     if (book.wordTarget) {
       const bar = bookStat.createDiv({
         cls: "moxu-progress moxu-book-progress",
@@ -902,6 +925,15 @@ export class MoxuView extends ItemView {
         },
       });
       bar.createSpan({ cls: "moxu-progress-fill" }).style.width = `${Math.min(100, Math.round(book.actual / book.wordTarget * 100))}%`;
+    }
+    const todayLabel = daily
+      ? daily.met
+        ? `今日 ${daily.todayWords.toLocaleString()} / ${daily.dailyGoal.toLocaleString()} · 今日已达标`
+        : `今日 ${daily.todayWords.toLocaleString()} / ${daily.dailyGoal.toLocaleString()}`
+      : "";
+    if (daily) {
+      const todayStat = titleGroup.createSpan({ cls: "moxu-header-today moxu-goal-today", text: todayLabel });
+      this.applyTodayStatsNote(todayStat);
     }
 
     const actions = titleRow.createDiv({ cls: "moxu-header-actions" });
@@ -917,62 +949,21 @@ export class MoxuView extends ItemView {
     const more = this.iconButton(actions, "more-horizontal", "作品与更多操作", () => this.projectMenu(more));
 
     const compactStats = header.createDiv({ cls: "moxu-compact-stats" });
-    compactStats.createSpan({ text: `${targetValue}${targetValue.endsWith("字") ? "" : " 字"}` });
-    compactStats.createSpan({ text: `${chapters.length} 章` });
-    const compactToday = compactStats.createSpan({ cls: "moxu-today-text", text: `今日 ${todayWords}/${dailyGoal}` });
-    this.applyTodayStatsNote(compactToday);
-    const compactProgress = compactStats.createDiv({ cls: "moxu-goal moxu-goal-compact moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(dailyGoal), "aria-valuenow": String(Math.min(todayWords, dailyGoal)) } });
-    compactProgress.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, todayWords / dailyGoal * 100)}%`;
-
-    // 第二行：本次 / 今日需写 / 还需；任何一层都不显示 0/0。
-    const goalRow = header.createDiv({ cls: "moxu-goal-row" });
-    if (showSession) {
-      const sessionItem = goalRow.createSpan({ cls: "moxu-goal-item moxu-goal-session" });
-      sessionItem.createSpan({ text: `本次 ${sessionWords.toLocaleString()} 字` });
-      sessionItem.setAttribute("title", "本次运行起累计，关闭 Obsidian 即归零；不写入任何文件。");
-    }
-    // D-01 / K9：章数只由第一行「全书 … N 章」承担，今日只在这一行出现一次。
-    const todayItem = goalRow.createSpan({
-      cls: "moxu-goal-item moxu-goal-today",
-      text: `今日 ${todayWords.toLocaleString()} / ${dailyGoal.toLocaleString()}`,
-    });
-    this.applyTodayStatsNote(todayItem);
-    if (book.overdueDays) {
-      goalRow.createSpan({ cls: "moxu-goal-item moxu-goal-warning", text: `已逾期 ${book.overdueDays} 天 · 还需 ${(book.targetRemaining ?? 0).toLocaleString()} 字` });
-    } else if (book.dailyQuota) {
-      const quota = goalRow.createSpan({
-        cls: "moxu-goal-item",
-        text: `今日需写 ${book.dailyQuota.toLocaleString()} 字`,
-      });
-      quota.setAttribute("title", "剩余目标字数 ÷ 剩余天数，向上取整到百位；仅作配额提示。");
-    } else if (todayWords < dailyGoal) {
-      goalRow.createSpan({ cls: "moxu-goal-item", text: `今日需写 ${(dailyGoal - todayWords).toLocaleString()} 字` });
-    }
-    if (book.wordTarget) {
-      const remaining = goalRow.createSpan({
-        cls: "moxu-goal-item",
-        text: book.targetRemaining && book.targetRemaining > 0
-          ? `还需 ${book.targetRemaining.toLocaleString()} 字${book.dailyQuota ? `（约 ${book.dailyQuota.toLocaleString()}/天）` : ""}`
-          : `已超出目标 ${(book.targetExceeded ?? 0).toLocaleString()} 字`,
-      });
-      remaining.setAttribute("title", "全书目标来自作品索引的 wordTarget；只读展示，不写入章节。");
-    } else if (chapters.length > 0) {
-      goalRow.createSpan({ cls: "moxu-goal-item moxu-muted", text: `计划 ${book.planned.toLocaleString()} 字${book.unplannedChapters ? ` · ${book.unplannedChapters} 章未设目标` : ""}` });
-    } else {
-      const unset = goalRow.createEl("button", { cls: "moxu-link", text: "未设目标" });
-      unset.addEventListener("click", () => void this.plugin.editProject(project));
-    }
-    const behind = this.behindDays(project, dailyGoal);
-    if (behind > 0) {
-      const label = goalRow.createSpan({ cls: "moxu-goal-item moxu-goal-warning", text: `落后 ${behind} 天` });
-      label.setAttribute("title", "按每日目标与本设备最近 7 天记录计算；只提示，不扣减任何数据。");
+    compactStats.createSpan({ text: targetValue });
+    if (daily) {
+      const compactToday = compactStats.createSpan({ cls: "moxu-today-text moxu-goal-today", text: daily.met ? `今日已达标` : `今日 ${daily.todayWords}/${daily.dailyGoal}` });
+      this.applyTodayStatsNote(compactToday);
+      const compactProgress = compactStats.createDiv({ cls: "moxu-goal moxu-goal-compact moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(daily.dailyGoal), "aria-valuenow": String(Math.min(daily.todayWords, daily.dailyGoal)) } });
+      compactProgress.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, daily.todayWords / daily.dailyGoal * 100)}%`;
     }
 
+    // v0.5：页头只保留全书与今日；本次归写作 Hero（>0 时），配额/还需/落后归作品页。
     const nav = shell.createEl("nav", { cls: `moxu-tabs ${sidebar ? "is-companion-tabs" : ""}`, attr: { role: "tablist", "aria-label": sidebar ? "写作伴侣区域" : "写作台视图" } });
-    const counts: Partial<Record<Tab, number>> = {
-      plan: chapters.length || undefined,
-      bible: snapshot.entities.length || undefined,
-      threads: snapshot.threads.filter((thread) => canonicalForeshadowStatus(thread.status) === "open").length || undefined,
+    const threadCount = snapshot.threads.length + snapshot.changes.length;
+    const counts: Partial<Record<Tab, string>> = {
+      plan: chapters.length ? `${chapters.length} 章` : undefined,
+      bible: snapshot.entities.length ? `${snapshot.entities.length} 条` : undefined,
+      threads: threadCount ? `${threadCount} 条` : undefined,
     };
     if (sidebar) {
       this.renderCompanionNav(nav);
@@ -1023,14 +1014,11 @@ export class MoxuView extends ItemView {
     else this.renderProject(page, chapters);
 
     const footer = shell.createEl("footer", { cls: "moxu-footer" });
-    footer.createSpan({ text: this.contractText() });
+    // G-11/G-12/G-13：页脚只保留条件选区字数；口径归作品页/信息弹窗，作品设置归三处保留入口。
     const selection = this.selectionWords();
-    footer.createSpan({
-      cls: `moxu-selection-count ${selection > 0 ? "" : "moxu-selection-empty"}`,
-      text: selection > 0 ? `选区 ${selection.toLocaleString()} 字` : "",
-    });
-    const projectFile = footer.createEl("button", { cls: "moxu-link", text: "作品设置" });
-    projectFile.addEventListener("click", () => this.plugin.editProject(project));
+    if (selection > 0) {
+      footer.createSpan({ cls: "moxu-selection-count", text: `选区 ${selection.toLocaleString()} 字` });
+    }
 
     const nextScroller = root.querySelector<HTMLElement>(".moxu-main");
     const nextKey = this.scrollKey();
@@ -1307,16 +1295,16 @@ export class MoxuView extends ItemView {
 
   /** 选区变化时只更新页脚数字，避免整页重绘。 */
   private updateSelectionFooter() {
-    const footer = this.contentEl.querySelector<HTMLElement>(".moxu-footer .moxu-selection-count, .moxu-footer .moxu-selection-empty");
+    const footer = this.contentEl.querySelector<HTMLElement>(".moxu-footer");
     if (!footer) return;
     const words = this.selectionWords();
-    footer.setText(words > 0 ? `选区 ${words.toLocaleString()} 字` : "");
-    footer.toggleClass("moxu-selection-empty", words === 0);
-  }
-
-  private behindDays(project: ProjectRecord, dailyGoal: number): number {
-    const series = this.plugin.recentWriting(project.path, 7).slice(0, -1);
-    return series.filter((point) => point.words < dailyGoal).length;
+    const existing = footer.querySelector<HTMLElement>(".moxu-selection-count");
+    if (words > 0) {
+      const node = existing ?? footer.createSpan({ cls: "moxu-selection-count" });
+      node.setText(`选区 ${words.toLocaleString()} 字`);
+    } else if (existing) {
+      existing.remove();
+    }
   }
   private captureFocus(): FocusSnapshot | null {
     const active = document.activeElement;
@@ -1353,15 +1341,20 @@ export class MoxuView extends ItemView {
   private updateTodayWords(projectPath: string, words: number): void {
     const project = this.plugin.currentProject;
     if (!project || project.path !== projectPath || this.closed) return;
-    const goal = Math.max(1, project.dailyGoal);
-    this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-text").forEach((node) => { node.textContent = `今日 ${words}/${goal}`; });
-    // D-01：删除统计卡后，宽版第二行的今日数字仍要随打字实时更新，不重渲染整页。
+    const progress = dailyGoalProgress(project.dailyGoal, words);
+    if (!progress) return;
+    const label = progress.met
+      ? `今日 ${progress.todayWords.toLocaleString()} / ${progress.dailyGoal.toLocaleString()} · 今日已达标`
+      : `今日 ${progress.todayWords.toLocaleString()} / ${progress.dailyGoal.toLocaleString()}`;
+    this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-text").forEach((node) => {
+      node.textContent = progress.met ? "今日已达标" : `今日 ${progress.todayWords}/${progress.dailyGoal}`;
+    });
     this.contentEl.querySelectorAll<HTMLElement>(".moxu-goal-today").forEach((node) => {
-      node.textContent = `今日 ${words.toLocaleString()} / ${goal.toLocaleString()}`;
+      node.textContent = label;
     });
     this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-progress").forEach((node) => {
-      node.setAttribute("aria-valuenow", String(Math.min(words, goal)));
-      node.querySelector<HTMLElement>(".moxu-goal-fill")?.style.setProperty("width", `${Math.min(100, words / goal * 100)}%`);
+      node.setAttribute("aria-valuenow", String(Math.min(progress.todayWords, progress.dailyGoal)));
+      node.querySelector<HTMLElement>(".moxu-goal-fill")?.style.setProperty("width", `${Math.min(100, progress.todayWords / progress.dailyGoal * 100)}%`);
     });
   }
 
@@ -1506,13 +1499,48 @@ export class MoxuView extends ItemView {
     format.addEventListener("click", () => new InfoModal(this.app, "数据格式", [
       "作品索引：type: project，含标题、正文文件夹、每日目标，可选目标字数与截止日期。",
       "章节：type: chapter；计划字段 outline / goal / conflict / outcome / information / hook / plannedWordCount，事实字段 summary。",
-      "人物、地点、规则、伏笔、变化都以原生 YAML 属性保存，可直接在 Obsidian 属性面板编辑。",
+      "人物、地点、规则、伏笔、人物变化都以原生 YAML 属性保存，可直接在 Obsidian 属性面板编辑。",
       "所有统计、看板与热力图都由笔记派生；派生数据可删除重建。",
     ]).open());
     // A9：空库首屏只保留三个动作与说明链接，不出现知识库/Agent 入口。
   }
 
-  /** C8：规划/设定/线索/作品共用同一密度控件；窄屏只禁用紧凑，不隐藏入口。 */
+  /**
+   * v0.5 按需展开的 details：未展开时不创建内容 DOM，首次展开才构建。
+   * summary 可带子元素，便于显示计数与状态；toggle 回调用于持久化展开态。
+   */
+  private lazyDetails(
+    parent: HTMLElement,
+    options: {
+      cls: string;
+      summary: (summary: HTMLElement) => void;
+      build: (body: HTMLElement) => void;
+      open?: boolean;
+      bodyCls?: string;
+      onToggle?: (open: boolean) => void;
+      attr?: Record<string, string>;
+    },
+  ): HTMLDetailsElement {
+    const details = parent.createEl("details", { cls: options.cls, attr: options.attr });
+    const summary = details.createEl("summary");
+    options.summary(summary);
+    let built = false;
+    const ensure = () => {
+      if (built) return;
+      built = true;
+      const body = details.createDiv({ cls: options.bodyCls ?? "moxu-fold-body" });
+      options.build(body);
+    };
+    details.open = !!options.open;
+    if (details.open) ensure();
+    details.addEventListener("toggle", () => {
+      options.onToggle?.(details.open);
+      if (details.open) ensure();
+    });
+    return details;
+  }
+
+  /** C8：密度控件保留三档与窄屏禁用语义；v0.5 默认收进工具栏「更多视图操作」details。 */
   private renderDensityControl(parent: HTMLElement): HTMLElement {
     const width = this.contentWidth();
     const narrow = width > 0 && width <= 430;
@@ -1534,10 +1562,9 @@ export class MoxuView extends ItemView {
         },
       });
       button.addEventListener("click", () => {
-        // 跨 430 只更新 button.disabled，不重建节点；不能继续使用渲染时的旧闭包值。
         if (button.disabled) return;
-        // 整页 render 会移除持焦按钮并使焦点落到 BODY；只恢复本次按钮自己的焦点。
         const hadFocus = document.activeElement === button;
+        this.densityMenuOpen = true;
         this.density = id;
         this.renderedDensity = id;
         void this.plugin.setViewPrefs({ listDensity: id });
@@ -1548,6 +1575,37 @@ export class MoxuView extends ItemView {
       });
     }
     return density;
+  }
+
+  /** 工具栏视图菜单：默认只占一个「⋯」入口，展开见列表密度三档。 */
+  private renderToolbarDensityMenu(parent: HTMLElement): HTMLDetailsElement {
+    const details = parent.createEl("details", { cls: "moxu-toolbar-menu", attr: { "data-moxu-view-menu": "true" } });
+    const summary = details.createEl("summary", { cls: "moxu-icon-button", attr: { "aria-label": "更多视图操作", title: "更多视图操作（列表密度）" } });
+    summary.append(icon("more-horizontal", 16));
+    const body = details.createDiv({ cls: "moxu-toolbar-menu-body" });
+    this.renderDensityControl(body);
+    details.open = this.densityMenuOpen;
+    details.addEventListener("toggle", () => { this.densityMenuOpen = details.open; });
+    return details;
+  }
+
+  /** 已有原生 details 的懒建：未展开只保留 summary，首次展开再构建 body。 */
+  private lazyNativeDetails(
+    details: HTMLDetailsElement,
+    open: boolean,
+    build: (body: HTMLElement) => void,
+    bodyCls = "moxu-fold-body",
+  ): void {
+    let built = false;
+    const ensure = () => {
+      if (built) return;
+      built = true;
+      const body = details.createDiv({ cls: bodyCls });
+      build(body);
+    };
+    details.open = open;
+    if (details.open) ensure();
+    details.addEventListener("toggle", () => { if (details.open) ensure(); });
   }
 
   /** 规划页：唯一章节列表 + 右详情；不再同时存在“章节/大纲”两份可编辑列表。 */
@@ -1572,13 +1630,16 @@ export class MoxuView extends ItemView {
         if (caret !== null) next?.setSelectionRange(caret, caret);
       });
     });
-    const arcSelect = toolbar.createEl("select", { cls: "moxu-select", attr: { "aria-label": "按卷筛选" } });
-    arcSelect.createEl("option", { value: "", text: "全部卷" });
-    for (const arc of arcs) arcSelect.createEl("option", { value: arc.path, text: arc.title });
-    arcSelect.value = this.outlineArcFilter;
-    arcSelect.addEventListener("change", () => { this.outlineArcFilter = arcSelect.value; this.render(); });
+    // P-02：只有 1 卷且无筛选时不渲染卷筛选；≥2 卷或筛选态才出现。
+    if (arcs.length >= 2 || this.outlineArcFilter) {
+      const arcSelect = toolbar.createEl("select", { cls: "moxu-select", attr: { "aria-label": "按卷筛选" } });
+      arcSelect.createEl("option", { value: "", text: "全部卷" });
+      for (const arc of arcs) arcSelect.createEl("option", { value: arc.path, text: arc.title });
+      arcSelect.value = this.outlineArcFilter;
+      arcSelect.addEventListener("change", () => { this.outlineArcFilter = arcSelect.value; this.render(); });
+    }
 
-    this.renderDensityControl(toolbar);
+    // P-03：密度收入更多菜单，不在工具栏单独占位。
     const selectButton = toolbar.createEl("button", {
       cls: `moxu-button moxu-toggle ${this.multiSelect ? "is-active" : ""}`,
       text: this.multiSelect ? "退出多选" : "多选",
@@ -1601,14 +1662,23 @@ export class MoxuView extends ItemView {
     toolbar.createEl("button", { cls: "mod-cta", text: "新建章节" })
       .addEventListener("click", () => void this.plugin.createChapter());
     const more = this.iconButton(toolbar, "more-horizontal", "更多规划操作", () => this.planMenu(more));
-    more.addEventListener("click", () => this.planMenu(more));
+    void more;
+    this.renderToolbarDensityMenu(toolbar);
 
-    const premise = parent.createDiv({ cls: "moxu-premise", attr: { tabindex: "0", role: "button", "aria-label": "编辑故事前提" } });
-    premise.createSpan({ cls: "moxu-premise-label", text: "故事前提" });
-    premise.createSpan({ text: project.premise?.trim() || "谁想要什么，被什么阻止？点击补写。" });
-    const editPremise = () => void this.plugin.editPremise();
-    premise.addEventListener("click", editPremise);
-    premise.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); editPremise(); } });
+    // P-06：故事前提默认折叠一行，展开后可读全文并进入编辑。
+    const premiseText = project.premise?.trim() || "";
+    const premise = this.lazyDetails(parent, {
+      cls: "moxu-premise moxu-fold",
+      summary: (summary) => {
+        summary.createSpan({ cls: "moxu-premise-label", text: "故事前提" });
+        summary.createSpan({ cls: "moxu-muted", text: premiseText ? premiseText.split(/\r?\n/)[0].slice(0, 80) : "还没有故事前提，点击补写。" });
+      },
+      build: (body) => {
+        body.createEl("p", { text: premiseText || "谁想要什么，被什么阻止？先补一句，之后再扩展。" });
+        body.createEl("button", { cls: "moxu-link", text: premiseText ? "编辑故事前提" : "补写故事前提" }).addEventListener("click", () => void this.plugin.editPremise());
+      },
+    });
+    premise.setAttribute("data-fold", "premise");
 
     if (!chapters.length && !arcs.length) {
       this.emptyState(parent, {
@@ -1676,29 +1746,45 @@ export class MoxuView extends ItemView {
       groupIndex.get(key)?.chapters.push(chapter);
     }
     const arcFilterActive = !!this.outlineArcFilter;
+    const currentArc = this.currentChapter(chapters)?.arc;
+    const defaultOpenKey = currentArc && groups.some((group) => group.key === currentArc && group.chapters.length)
+      ? currentArc
+      : groups.find((group) => group.chapters.length)?.key;
     for (const group of groups) {
       if (arcFilterActive && group.arcPath !== this.outlineArcFilter) continue;
       if (group.key === "" && !group.chapters.length && arcs.length) continue;
       const subtotal = subtotals.get(group.key);
-      const section = listColumn.createEl("details", { cls: "moxu-plan-group" });
-      section.open = true;
-      const head = section.createEl("summary", { cls: "moxu-plan-group-head" });
-      head.createSpan({ cls: "moxu-plan-group-title", text: group.title });
-      head.createSpan({
-        cls: "moxu-muted",
-        text: subtotal
-          ? `${subtotal.chapterCount} 章 · ${subtotal.actual.toLocaleString()} 字${subtotal.planned > 0 ? ` / 计划 ${subtotal.planned.toLocaleString()}` : " · 未设目标"}${subtotal.unplannedChapters ? ` · ${subtotal.unplannedChapters} 章未设目标` : ""}`
-          : "0 章",
+      const savedOpen = this.planGroupState.get(group.key);
+      const open = savedOpen ?? group.key === defaultOpenKey;
+      // P-09/M14：默认仅展开当前卷（无当前卷则第一卷），其余卷只建 summary。
+      const section = this.lazyDetails(listColumn, {
+        cls: "moxu-plan-group",
+        open,
+        onToggle: (next) => { this.planGroupState.set(group.key, next); },
+        summary: (head) => {
+          head.addClass("moxu-plan-group-head");
+          head.createSpan({ cls: "moxu-plan-group-title", text: group.title });
+          head.createSpan({
+            cls: "moxu-muted",
+            text: subtotal
+              ? `${subtotal.chapterCount} 章 · ${subtotal.actual.toLocaleString()} / ${subtotal.planned > 0 ? subtotal.planned.toLocaleString() : "未设目标"}${subtotal.unplannedChapters ? ` · ${subtotal.unplannedChapters} 章未设目标` : ""}`
+              : "0 章",
+          });
+        },
+        bodyCls: "moxu-plan-group-body",
+        build: (body) => {
+          if (!group.chapters.length) {
+            const empty = body.createDiv({ cls: "moxu-plan-group-empty" });
+            empty.createSpan({ cls: "moxu-muted", text: "本卷还没有章节。" });
+            empty.createEl("button", { cls: "moxu-link", text: "新建到此卷" })
+              .addEventListener("click", () => void this.plugin.createChapter(group.arcPath ? { arcPath: group.arcPath } : {}));
+            return;
+          }
+          const rows = body.createDiv({ cls: "moxu-plan-items", attr: { "data-list": "plan-chapters" } });
+          for (const chapter of group.chapters) this.renderPlanRow(rows, chapter, chapters, visiblePaths);
+        },
       });
-      if (!group.chapters.length) {
-        const empty = section.createDiv({ cls: "moxu-plan-group-empty" });
-        empty.createSpan({ cls: "moxu-muted", text: "本卷还没有章节。" });
-        empty.createEl("button", { cls: "moxu-link", text: "新建到此卷" })
-          .addEventListener("click", () => void this.plugin.createChapter(group.arcPath ? { arcPath: group.arcPath } : {}));
-        continue;
-      }
-      const rows = section.createDiv({ cls: "moxu-plan-items" });
-      for (const chapter of group.chapters) this.renderPlanRow(rows, chapter, chapters, visiblePaths);
+      void section;
     }
 
     // 右详情：宽屏独立列，窄屏跟在该行之后（由布局函数插到列表尾部）。
@@ -1762,7 +1848,7 @@ export class MoxuView extends ItemView {
           title: dragDisabled
             ? this.outlineQuery.trim() || this.outlineArcFilter
               ? "筛选状态下不能拖拽；清除搜索与卷筛选后再排序"
-              : "order 缺失或重复，请先到核对页修复"
+              : "章节顺序缺失或重复，请先到核对页修复"
             : "拖拽调整顺序",
         },
       });
@@ -1791,14 +1877,9 @@ export class MoxuView extends ItemView {
       });
       }
     }
-    row.createSpan({ cls: "moxu-plan-item-order", text: Number.isFinite(chapter.order) ? String(chapter.order) : "—" });
-    const dot = row.createSpan({ cls: `moxu-status-dot status-${chapter.status ?? "unknown"}`, attr: { "aria-hidden": "true", title: statusLabel } });
-    dot.setAttribute("data-status", statusLabel);
-    const outlineDot = row.createSpan({
-      cls: `moxu-outline-dot ${chapter.outline ? "is-filled" : "is-empty"}`,
-      attr: { "aria-hidden": "true", title: chapter.outline ? "已有章纲" : "尚无章纲" },
-    });
-    void outlineDot;
+    // P-10/P-11/P-12/P-15：行内只留排序位置与单一状态按钮；缺章纲用文字标记；不渲染卷名。
+    const position = hasCompleteOrder(all) ? all.findIndex((item) => item.path === chapter.path) + 1 : 0;
+    row.createSpan({ cls: "moxu-plan-item-order", text: position > 0 ? String(position) : "—", attr: { "aria-label": position > 0 ? `第 ${position} 章` : "顺序异常" } });
     const main = row.createDiv({ cls: "moxu-plan-item-main" });
     const title = main.createEl("button", { cls: "moxu-plan-item-title", attr: { title: "打开正文" } });
     // UI32-07：省略号挂在内部 span 上，按钮本身不再 overflow:hidden，
@@ -1827,7 +1908,9 @@ export class MoxuView extends ItemView {
       });
       goalBar.createSpan({ cls: "moxu-goal-fill" }).style.width = `${progress.percent}%`;
     }
-    if (chapter.arc) meta.createSpan({ text: this.plugin.repo.displayTitle(chapter.arc) });
+    if (!chapter.outline?.trim()) {
+      main.createSpan({ cls: "moxu-plan-missing-outline", text: "缺章纲", attr: { "aria-label": "缺章纲" } });
+    }
     const statusButton = row.createEl("button", { cls: `moxu-status status-${chapter.status ?? "unknown"}`, text: statusLabel });
     statusButton.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -1887,59 +1970,12 @@ export class MoxuView extends ItemView {
     const snapshot = this.plugin.snapshot!;
     const header = parent.createDiv({ cls: "moxu-detail-head" });
     header.createEl("h3", { text: chapter.title });
+    const position = hasCompleteOrder(chapters) ? chapters.findIndex((item) => item.path === chapter.path) + 1 : 0;
+    header.createSpan({ cls: "moxu-muted", text: position > 0 ? `第 ${position} 章` : "第 — 章" });
     const close = header.createEl("button", { cls: "moxu-icon-button", attr: { "aria-label": "关闭详情" } });
     close.append(icon("x", 16));
     close.addEventListener("click", () => { this.planDetailOpen = false; this.render(); });
-    const status = parent.createDiv({ cls: "moxu-detail-status" });
-    status.createSpan({ text: `第 ${chapter.order ?? "—"} 章` });
-    status.createSpan({ text: this.statusLabel(chapter.status) });
-    if (chapter.pov) status.createSpan({ text: `视角 ${this.plugin.repo.displayTitle(chapter.pov)}` });
-    if (chapter.arc) status.createSpan({ text: this.plugin.repo.displayTitle(chapter.arc) });
 
-    const goal = wordProgress(chapter.wordCount, chapter.plannedWordCount);
-    const goalBlock = parent.createDiv({ cls: "moxu-detail-goal" });
-    goalBlock.createSpan({ text: goal.hasTarget ? `实际 ${goal.actual} / 计划 ${goal.planned} 字` : `实际 ${goal.actual} 字 · 未设目标` });
-    if (goal.hasTarget) {
-      const bar = goalBlock.createDiv({ cls: "moxu-goal", attr: { role: "progressbar", "aria-label": "本章目标", "aria-valuemin": "0", "aria-valuemax": String(goal.planned), "aria-valuenow": String(goal.actual) } });
-      bar.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, goal.percent)}%`;
-    }
-
-    const context = planningContext(chapter, chapters, snapshot.entities, snapshot.arcs);
-    const sections: Array<{ label: string; value?: string }> = [
-      { label: "章纲", value: chapter.outline },
-      { label: "目标", value: chapter.goal },
-      { label: "冲突", value: chapter.conflict },
-      { label: "反转 / 结果", value: chapter.outcome },
-      { label: "钩子", value: chapter.hook },
-      { label: "实际摘要", value: chapter.summary },
-      { label: "新信息", value: chapter.information },
-    ];
-    const fields = parent.createDiv({ cls: "moxu-detail-fields" });
-    for (const item of sections) {
-      const block = fields.createDiv({ cls: "moxu-detail-field" });
-      block.createEl("h4", { text: item.label });
-      block.createEl("p", { text: item.value?.trim() || "未填写" });
-    }
-    if (context.previous) {
-      const prev = fields.createDiv({ cls: "moxu-detail-field" });
-      prev.createEl("h4", { text: `上一章 · ${context.previous.title}` });
-      prev.createEl("p", { text: context.previous.summary || "上一章还没有实际摘要" });
-    }
-    const changes = snapshot.changes.filter((change) => change.chapter === chapter.path);
-    if (changes.length) {
-      const block = fields.createDiv({ cls: "moxu-detail-field" });
-      block.createEl("h4", { text: `本章人物变化 ${changes.length}` });
-      for (const change of changes) block.createEl("p", { text: [change.choice, change.consequence, change.cost, change.plan].filter(Boolean).join(" · ") || this.plugin.repo.displayTitle(change.path) });
-    }
-    const threads = snapshot.threads.filter((thread) => thread.planted === chapter.path || thread.payoff === chapter.path);
-    if (threads.length) {
-      const block = fields.createDiv({ cls: "moxu-detail-field" });
-      block.createEl("h4", { text: `关联伏笔 ${threads.length}` });
-      for (const thread of threads) {
-        const planted = thread.planted === chapter.path;
-        block.createEl("p", { text: `${planted ? "埋设" : "兑现"} · ${thread.title}` });
-      }
-    }
     const actions = parent.createDiv({ cls: "moxu-detail-actions" });
     actions.createEl("button", { cls: "mod-cta", text: "打开正文" }).addEventListener("click", () => void this.plugin.openChapter(chapter.path));
     actions.createEl("button", { cls: "moxu-button", text: "编辑章纲与目标" }).addEventListener("click", () => void this.plugin.openOutline(chapter));
@@ -1947,6 +1983,57 @@ export class MoxuView extends ItemView {
     if (this.contentWidth() <= 900) {
       const back = actions.createEl("button", { cls: "moxu-link", text: "收起" });
       back.addEventListener("click", () => { this.planDetailOpen = false; this.render(); });
+    }
+
+    const context = planningContext(chapter, chapters, snapshot.entities, snapshot.arcs);
+    const fields = parent.createDiv({ cls: "moxu-detail-fields" });
+    for (const key of CHAPTER_DETAIL_FIELD_ORDER) {
+      const block = fields.createDiv({ cls: "moxu-detail-field" });
+      block.createEl("h4", { text: CHAPTER_FIELD_HEADING[key] });
+      block.createEl("p", { text: chapter[key]?.trim() || "未填写" });
+    }
+    if (context.previous) {
+      // P-19：上一章摘要默认折叠，与写作页前情提要同源。
+      this.lazyDetails(fields, {
+        cls: "moxu-fold moxu-plan-previous",
+        summary: (summary) => { summary.createSpan({ text: `上一章摘要 · ${context.previous!.title}` }); },
+        build: (body) => {
+          body.createEl("p", { text: context.previous!.summary?.trim() || "上一章还没有成稿摘要。" });
+        },
+      });
+    }
+    const changes = snapshot.changes.filter((change) => change.chapter === chapter.path);
+    const threads = snapshot.threads.filter((thread) => thread.planted === chapter.path || thread.payoff === chapter.path);
+    if (changes.length || threads.length) {
+      // P-20：关联信息默认折叠，展开后可跳转线索页对应项。
+      this.lazyDetails(fields, {
+        cls: "moxu-fold moxu-plan-related",
+        summary: (summary) => {
+          summary.createSpan({ text: `人物变化与关联伏笔 · ${changes.length + threads.length}` });
+        },
+        build: (body) => {
+          if (changes.length) {
+            const block = body.createDiv({ cls: "moxu-detail-field" });
+            block.createEl("h4", { text: `本章人物变化 ${changes.length}` });
+            for (const change of changes) {
+              const row = block.createEl("button", {
+                cls: "moxu-link",
+                text: [change.title, changeStatusLabel(change.status)].filter(Boolean).join(" · "),
+              });
+              row.addEventListener("click", () => this.plugin.editChange(change));
+            }
+          }
+          if (threads.length) {
+            const block = body.createDiv({ cls: "moxu-detail-field" });
+            block.createEl("h4", { text: `关联伏笔 ${threads.length}` });
+            for (const thread of threads) {
+              const planted = thread.planted === chapter.path;
+              const row = block.createEl("button", { cls: "moxu-link", text: `${planted ? "埋设" : "兑现"} · ${thread.title}` });
+              row.addEventListener("click", () => this.plugin.editThread(thread));
+            }
+          }
+        },
+      });
     }
   }
 
@@ -2037,6 +2124,21 @@ export class MoxuView extends ItemView {
     });
   }
 
+  /** P-03：列表密度统一收入更多菜单，四页共用 viewPrefs。 */
+  private addDensityMenuItems(menu: Menu): void {
+    for (const [id, label] of [["dense", "列表密度：紧凑"], ["standard", "列表密度：标准"], ["comfy", "列表密度：宽松"]] as const) {
+      menu.addItem((item) => item.setTitle(label)
+        .setChecked(this.density === id)
+        .onClick(() => {
+          if (this.density === id) return;
+          this.density = id;
+          this.renderedDensity = id;
+          void this.plugin.setViewPrefs({ listDensity: id }).then(() => this.render());
+          this.render();
+        }));
+    }
+  }
+
   private planMenu(anchor: HTMLElement) {
     const menu = new Menu();
     menu.addItem((item) => item.setTitle("整理章节顺序（安全模式）").setIcon("sort").onClick(() => {
@@ -2045,6 +2147,8 @@ export class MoxuView extends ItemView {
     }));
     menu.addItem((item) => item.setTitle("新建卷").setIcon("folder-plus").onClick(() => void this.plugin.createArc()));
     menu.addItem((item) => item.setTitle("生成或更新 Bases 视图").setIcon("database").onClick(() => void this.plugin.generateBases()));
+    menu.addSeparator();
+    this.addDensityMenuItems(menu);
     menu.addSeparator();
     menu.addItem((item) => item.setTitle("编辑当前作品属性").setIcon("settings").onClick(() => {
       if (this.plugin.currentProject) void this.plugin.editProject(this.plugin.currentProject);
@@ -2081,14 +2185,11 @@ export class MoxuView extends ItemView {
     menu.showAtPosition(position);
   }
 
-  /** FR-03 / R-01：单一网格 + 7/30 切换；数字行不随网格切换重算。 */
+  /** FR-03 / R-01：单一网格 + 7/30 切换；v0.5 只渲染折叠区正文，外层 details 由作品页统一懒建。 */
   private renderWritingHistory(parent: HTMLElement, project: ProjectRecord) {
-    const box = parent.createEl("details", { cls: "moxu-writing-history" });
-    const summary = box.createEl("summary");
-    summary.createSpan({ cls: "moxu-writing-history-title", text: "写作量" });
+    const box = parent.createDiv({ cls: "moxu-writing-history" });
     const week = this.plugin.averageRecordedWriting(project.path, 7);
     const fortnight = this.plugin.averageRecordedWriting(project.path, 14);
-    summary.createSpan({ cls: "moxu-muted", text: `本设备统计 · 近 14 天日均 ${fortnight.average.toLocaleString()} 字` });
     const body = box.createDiv({ cls: "moxu-writing-history-body" });
     body.createEl("p", {
       cls: "moxu-muted",
@@ -2102,21 +2203,21 @@ export class MoxuView extends ItemView {
     streakText.setAttribute("title", "本设备自然日：今日有记录则含今日；今日未写但昨日有记录时从昨日向前数；任一整日无记录即断。");
     const weekText = numbers.createSpan({
       cls: "moxu-heatmap-stat",
-      text: `近 7 天日均 ${week.average.toLocaleString()} 字`,
+      text: `近 7 天有记录日均 ${week.average.toLocaleString()} 字`,
     });
-    weekText.setAttribute("title", `近 7 个自然日记录字数之和 ÷ 有记录的天数（${week.recordedDays} 天）；没有记录时为 0。`);
+    weekText.setAttribute("title", `按有记录日（words>0）平均，当前有记录 ${week.recordedDays} 天；近 7 个自然日记录字数之和 ÷ 有记录天数，没有记录时为 0。`);
     const fortnightText = numbers.createSpan({
       cls: "moxu-heatmap-stat",
-      text: `近 14 天日均 ${fortnight.average.toLocaleString()} 字`,
+      text: `近 14 天有记录日均 ${fortnight.average.toLocaleString()} 字`,
     });
-    fortnightText.setAttribute("title", `近 14 个自然日记录字数之和 ÷ 有记录的天数（${fortnight.recordedDays} 天）。`);
+    fortnightText.setAttribute("title", `按有记录日（words>0）平均，当前有记录 ${fortnight.recordedDays} 天；没有记录时为 0。`);
     // 本次字数为 0 时不显示速度，避免出现“≈ 0 字/分”。
     if (speed.words > 0) {
       const speedText = numbers.createSpan({
         cls: "moxu-heatmap-stat",
-        text: `本次 ${speed.words.toLocaleString()} 字 / ${Math.max(1, Math.round(speed.elapsedMinutes))} 分钟 ≈ ${speed.wordsPerMinute.toLocaleString()} 字/分`,
+        text: `本次速度约 ${speed.wordsPerMinute.toLocaleString()} 字/分`,
       });
-      speedText.setAttribute("title", "本次字数 ÷ 本次运行分钟；仅本次运行有效，重启归零，不写入任何文件。");
+      speedText.setAttribute("title", `本次 ${speed.words.toLocaleString()} 字 / ${Math.max(1, Math.round(speed.elapsedMinutes))} 分钟；仅本次运行有效，重启归零，不写入任何文件。`);
     }
 
     const toggle = body.createDiv({ cls: "moxu-segmented moxu-heatmap-range", attr: { role: "tablist", "aria-label": "热力图范围" } });
@@ -2301,7 +2402,7 @@ export class MoxuView extends ItemView {
   }
 
   private statusLabel(status: string): string {
-    return STATUS_LABELS[status] ?? status;
+    return chapterStatusLabel(status);
   }
 
   /** 变化检索、人物/状态筛选与清空恢复共用同一套领域检索和排序。 */
@@ -2435,7 +2536,7 @@ export class MoxuView extends ItemView {
     const characters = snapshot.entities.filter((entity) => entity.kind === "character");
     const filters = parent.createDiv({ cls: "moxu-change-filters moxu-change-search-tools" });
     filters.createSpan({ text: "人物" });
-    const select = filters.createEl("select", { attr: { "aria-label": "按人物筛选变化" } });
+    const select = filters.createEl("select", { attr: { "aria-label": "按人物筛选人物变化" } });
     select.createEl("option", { text: "全部人物", value: "" });
     for (const character of characters) {
       select.createEl("option", {
@@ -2458,7 +2559,7 @@ export class MoxuView extends ItemView {
     search.append(icon("search", 14));
     const query = search.createEl("input", {
       cls: "moxu-search",
-      attr: { type: "search", placeholder: "搜索变化标题、字段、来源章或人物…", "aria-label": "搜索变化" },
+      attr: { type: "search", placeholder: "搜索人物变化标题、字段、来源章或人物…", "aria-label": "搜索人物变化" },
     });
     query.value = this.changeQuery;
     query.addEventListener("input", (event) => {
@@ -2475,13 +2576,23 @@ export class MoxuView extends ItemView {
       this.changeShown = 50;
       this.render();
     });
-    const field = filters.createEl("select", { cls: "moxu-select", attr: { "aria-label": "变化检索字段" } });
+    const field = filters.createEl("select", { cls: "moxu-select", attr: { "aria-label": "搜索人物变化字段" } });
     const fieldLabels: Record<ChangeSearchField, string> = {
-      title: "标题", pressure: "压力", options: "可选做法", plan: "计划", choice: "实际选择",
-      inaction: "有意不行动", action: "行动", consequence: "后果", cost: "代价", after: "之后",
-      evidence: "证据", chapterTitle: "来源章标题", characterName: "人物名",
+      title: "标题",
+      pressure: CHANGE_FIELD_LABELS.pressure,
+      options: CHANGE_FIELD_LABELS.options,
+      plan: CHANGE_FIELD_LABELS.plan,
+      choice: CHANGE_FIELD_LABELS.choice,
+      inaction: CHANGE_FIELD_LABELS.inaction,
+      action: CHANGE_FIELD_LABELS.action,
+      consequence: CHANGE_FIELD_LABELS.consequence,
+      cost: CHANGE_FIELD_LABELS.cost,
+      after: CHANGE_FIELD_LABELS.after,
+      evidence: CHANGE_FIELD_LABELS.evidence,
+      chapterTitle: "来源章标题",
+      characterName: "人物名",
     };
-    field.createEl("option", { value: "", text: "全部可检索字段" });
+    field.createEl("option", { value: "", text: "全部可搜索字段" });
     for (const value of CHANGE_SEARCH_TEXT_FIELDS) {
       field.createEl("option", { value, text: fieldLabels[value], attr: this.changeField === value ? { selected: "" } : {} });
     }
@@ -2492,8 +2603,8 @@ export class MoxuView extends ItemView {
       this.changeShown = 50;
       this.render();
     });
-    const status = filters.createEl("select", { cls: "moxu-select", attr: { "aria-label": "变化状态筛选" } });
-    for (const [value, label] of [["all", "全部状态"], ["planned", "计划"], ["actual", "事实"]] as const) {
+    const status = filters.createEl("select", { cls: "moxu-select", attr: { "aria-label": "人物变化状态筛选" } });
+    for (const [value, label] of [["all", "全部状态"], ["planned", changeStatusLabel("planned")], ["actual", changeStatusLabel("actual")]] as const) {
       status.createEl("option", { value, text: label, attr: this.changeStatus === value ? { selected: "" } : {} });
     }
     status.addEventListener("change", () => {
@@ -2502,40 +2613,44 @@ export class MoxuView extends ItemView {
       this.changeShown = 50;
       this.render();
     });
-    filters.createSpan({ cls: "moxu-muted moxu-change-search-help", text: "空格分隔的多个词按 AND，可分别命中不同字段；选定字段后各词须同在该字段。不搜变化正文与未知 YAML。" });
+    // T-06：AND 规则收进提示，不在默认界面占一行说明。
+    const searchRuleNote = "空格分隔的多个词按 AND，可分别命中不同字段；选定字段后各词须同在该字段。不搜人物变化正文与未知 YAML。";
+    filters.setAttribute("title", searchRuleNote);
+    filters.setAttribute("aria-description", searchRuleNote);
+    filters.setAttribute("data-search-rule", searchRuleNote);
 
     const { hasSearch, searched, changes } = this.collectChangeResults(chapters);
     const invalidChanges = snapshot.changes.filter((change) => change.readError || change.parseError);
     if (invalidChanges.length) {
       const warning = parent.createDiv({ cls: "moxu-banner is-warning", attr: { role: "alert" } });
-      warning.createEl("p", { text: `${invalidChanges.length} 条变化未纳入检索；即使结果为 0，也不能说全库没有这个词。` });
+      warning.createEl("p", { text: `${invalidChanges.length} 条人物变化未纳入搜索；即使结果为 0，也不能说全库没有这个词。` });
       const details = warning.createEl("details", { cls: "moxu-invalid-change-details" });
-      details.open = this.invalidChangesExpanded;
       details.createEl("summary", { text: `查看未完成记录 ${invalidChanges.length} 条（完整路径与原因）` });
+      this.lazyNativeDetails(details, this.invalidChangesExpanded, (body) => {
+        for (const change of invalidChanges) {
+          const row = body.createDiv({ cls: "moxu-invalid-change", attr: { "data-path": change.path } });
+          row.createEl("p", { cls: "moxu-invalid-change-title", text: change.title });
+          row.createEl("p", { cls: "moxu-muted moxu-invalid-change-path", text: change.path });
+          row.createEl("p", {
+            cls: "moxu-soft-warning",
+            text: change.readError
+              ? `原因：读取失败：${change.readError}`
+              : `原因：YAML/属性解析失败：${change.parseError ?? "人物变化无法解析"}`,
+          });
+          row.createEl("button", { cls: "moxu-link", text: `打开未完成记录：${change.title}` })
+            .addEventListener("click", () => void this.plugin.openNote(change.path));
+        }
+      }, "moxu-invalid-change-body");
       details.addEventListener("toggle", () => { this.invalidChangesExpanded = details.open; });
-      const body = details.createDiv({ cls: "moxu-invalid-change-body" });
-      for (const change of invalidChanges) {
-        const row = body.createDiv({ cls: "moxu-invalid-change", attr: { "data-path": change.path } });
-        row.createEl("p", { cls: "moxu-invalid-change-title", text: change.title });
-        row.createEl("p", { cls: "moxu-muted moxu-invalid-change-path", text: change.path });
-        row.createEl("p", {
-          cls: "moxu-soft-warning",
-          text: change.readError
-            ? `原因：读取失败：${change.readError}`
-            : `原因：YAML/属性解析失败：${change.parseError ?? "变化记录无法解析"}`,
-        });
-        row.createEl("button", { cls: "moxu-link", text: `打开未完成记录：${change.title}` })
-          .addEventListener("click", () => void this.plugin.openNote(change.path));
-      }
     }
     if (hasSearch) {
-      parent.createEl("p", { cls: "moxu-muted", text: `找到 ${searched.length} 条变化${this.changeCharacter ? " · 已叠加人物显式关系" : ""}${this.changeStatus !== "all" ? ` · 状态${this.changeStatus === "actual" ? "事实" : "计划"}` : ""}${this.changeQuery ? ` · 查询“${this.changeQuery.trim()}”` : ""}` });
+      parent.createEl("p", { cls: "moxu-muted", text: `找到 ${searched.length} 条人物变化${this.changeCharacter ? " · 已叠加人物显式关系" : ""}${this.changeStatus !== "all" ? ` · 状态${changeStatusLabel(this.changeStatus)}` : ""}${this.changeQuery ? ` · 查询“${this.changeQuery.trim()}”` : ""}` });
     }
 
     if (!changes.length) {
       this.emptyState(
         parent,
-        hasSearch ? "当前检索与筛选没有变化记录" : this.changeCharacter ? "这个人物还没有变化记录" : "还没有人物变化记录",
+        hasSearch ? "当前搜索与筛选没有人物变化" : this.changeCharacter ? "这个人物还没有人物变化" : "还没有人物变化",
         hasSearch ? "可清空查询、字段、人物与状态筛选后重试；无效 YAML 或读取失败的变化仍单独列在上方。"
           : "可从本章的一次选择、一次有意不行动或一次认知变化开始。无需填满所有字段，也不必每章都有记录。",
       );
@@ -2549,7 +2664,7 @@ export class MoxuView extends ItemView {
       return;
     }
 
-    const list = parent.createDiv({ cls: `moxu-change-list ${hasSearch ? "is-search-results" : ""}` });
+    const list = parent.createDiv({ cls: `moxu-change-list ${hasSearch ? "is-search-results" : ""}`, attr: { "data-list": "changes" } });
     const visibleChanges = changes.slice(0, this.changeShown);
     const matchesByPath = new Map(searched.map((item) => [item.change.path, item.matches]));
     for (const change of visibleChanges) {
@@ -2562,7 +2677,8 @@ export class MoxuView extends ItemView {
       title.addEventListener("click", () => this.plugin.editChange(change));
       head.createSpan({
         cls: `moxu-change-kind ${change.status === "actual" ? "is-actual" : "is-planned"}`,
-        text: change.status === "actual" ? "成稿事实" : change.status === "planned" ? "计划中" : change.status ? `旧状态：${change.status}` : "未设置状态",
+        text: change.status === "actual" || change.status === "planned" ? changeStatusLabel(change.status)
+          : change.status ? `旧状态：${change.status}` : "未设置状态",
       });
       const source = card.createDiv({ cls: "moxu-change-source" });
       if (change.chapter && !change.chapter.startsWith("missing:") && !change.chapter.startsWith("ambiguous:")) {
@@ -2578,28 +2694,39 @@ export class MoxuView extends ItemView {
         const people = card.createDiv({ cls: "moxu-change-people" });
         for (const reference of change.characters) {
           const name = reference.startsWith("ambiguous:") ? `歧义：${reference.slice("ambiguous:".length)}` : reference.startsWith("missing:") ? reference.slice("missing:".length) : this.plugin.repo.displayTitle(reference);
-          const person = people.createEl("button", { cls: "moxu-chip", text: name, attr: { "aria-label": `只看 ${name} 的变化` } });
+          const person = people.createEl("button", { cls: "moxu-chip", text: name, attr: { "aria-label": `只看 ${name} 的人物变化` } });
           person.addEventListener("click", () => { this.changeCharacter = reference; this.render(); });
         }
       }
 
-      const details = change.status === "actual"
-        ? [
-            ["压力", change.pressure], ["实际选择", change.choice], ["有意不行动", change.inaction],
-            ["可观察行动", change.action], ["直接后果", change.consequence], ["代价", change.cost],
-            ["之后", change.after],
-          ] as const
-        : change.status === "planned"
-          ? [["压力", change.pressure], ["计划", change.plan], ["可选做法", change.options]] as const
-          : [
-              ["压力", change.pressure], ["计划", change.plan], ["实际选择", change.choice],
-              ["直接后果", change.consequence], ["之后", change.after],
-            ] as const;
-      for (const [label, value] of details) {
-        if (!value) continue;
-        const row = card.createDiv({ cls: "moxu-change-detail" });
-        row.createSpan({ text: label });
-        row.createEl("p", { text: value });
+      // T-11：默认只显示核心选择/计划摘要；完整字段明细收进 details，一次点击可达。
+      const coreText = change.status === "planned"
+        ? change.plan
+        : change.status === "actual"
+          ? change.choice || change.inaction || change.action || change.consequence
+          : change.plan || change.choice || change.consequence;
+      if (coreText) {
+        const core = card.createDiv({ cls: "moxu-change-core" });
+        core.createEl("p", { text: coreText });
+      }
+      const allDetails = [
+        ["pressure", change.pressure], ["options", change.options], ["plan", change.plan],
+        ["choice", change.choice], ["inaction", change.inaction], ["action", change.action],
+        ["consequence", change.consequence], ["cost", change.cost], ["after", change.after],
+      ] as const;
+      const filled = allDetails.filter(([, value]) => value);
+      if (filled.length) {
+        this.lazyDetails(card, {
+          cls: "moxu-fold moxu-change-fields",
+          summary: (summary) => { summary.createSpan({ text: "字段明细" }); },
+          build: (body) => {
+            for (const [key, value] of filled) {
+              const row = body.createDiv({ cls: "moxu-change-detail" });
+              row.createSpan({ text: CHANGE_FIELD_LABELS[key] });
+              row.createEl("p", { text: value! });
+            }
+          },
+        });
       }
       if (hasSearch) {
         const matches = matchesByPath.get(change.path) ?? [];
@@ -2635,7 +2762,7 @@ export class MoxuView extends ItemView {
           });
         }
       }
-      if (change.status === "actual") renderReviewRow(card, this.reviewHost(), this.reviewTarget("change-actual", change));
+      if (change.status === "actual") renderReviewChip(card, this.reviewHost(), this.reviewTarget("change-actual", change));
       const actions = card.createDiv({ cls: "moxu-change-actions" });
       actions.createEl("button", { cls: "moxu-link", text: "编辑中文属性" }).addEventListener("click", () => this.plugin.editChange(change));
       if (change.chapter && !change.chapter.startsWith("missing:") && !change.chapter.startsWith("ambiguous:")) {
@@ -2661,13 +2788,13 @@ export class MoxuView extends ItemView {
     }
     if (changes.length > visibleChanges.length) {
       const pager = parent.createDiv({ cls: "moxu-change-pager" });
-      pager.createSpan({ cls: "moxu-muted", text: `已显示 ${visibleChanges.length} / 共 ${changes.length} 条记录` });
+      pager.createSpan({ cls: "moxu-muted", text: `已显示 ${visibleChanges.length} / 共 ${changes.length} 条` });
       pager.createEl("button", { cls: "moxu-button", text: `继续显示剩余 ${changes.length - visibleChanges.length} 条` }).addEventListener("click", () => {
         this.changeShown += 50;
         this.render();
       });
     } else if (changes.length > 50) {
-      parent.createEl("p", { cls: "moxu-muted", text: "已显示当前筛选的全部变化记录", attr: { tabindex: "-1" } });
+      parent.createEl("p", { cls: "moxu-muted", text: "已显示当前筛选的全部人物变化", attr: { tabindex: "-1" } });
     }
     this.scheduleChangeScroll(parent);
   }
@@ -2677,21 +2804,18 @@ export class MoxuView extends ItemView {
     const entities = snapshot.entities;
     const toolbar = parent.createDiv({ cls: "moxu-toolbar moxu-bible-tools" });
     toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "设定" });
-    this.renderDensityControl(toolbar);
     const addEntity = toolbar.createEl("button", { cls: "moxu-button", text: "新建设定" });
     addEntity.prepend(icon("plus", 14));
     addEntity.addEventListener("click", (event) => {
       const menu = new Menu();
-      for (const [kind, label] of [
-        ["character", "人物"], ["background", "故事背景"], ["location", "地点"],
-        ["faction", "势力"], ["item", "物品"], ["rule", "世界规则"],
-      ] as const) {
-        menu.addItem((item) => item.setTitle(label).onClick(() => void this.plugin.createEntity(kind)));
+      for (const kind of ENTITY_KIND_ORDER) {
+        menu.addItem((item) => item.setTitle(ENTITY_KIND_LABELS[kind]).onClick(() => void this.plugin.createEntity(kind)));
       }
       const rect = addEntity.getBoundingClientRect();
       menu.showAtMouseEvent(new MouseEvent("click", { clientX: rect.left, clientY: rect.bottom }));
       event.stopPropagation();
     });
+    this.renderToolbarDensityMenu(toolbar);
 
     if (!entities.length) {
       this.emptyState(parent, {
@@ -2705,19 +2829,15 @@ export class MoxuView extends ItemView {
     }
 
     // 类型 chips（横向滚动） + 搜索 + 视图切换；不新增一级页。
+    // B-02：文案统一 7 类；只渲染有数据的类型 + 全部 N，0 条不占位。
     const chips = parent.createDiv({ cls: "moxu-chip-row", attr: { role: "group", "aria-label": "设定类型" } });
     const kinds: Array<{ kind: string; label: string }> = [
       { kind: "", label: "全部" },
-      { kind: "character", label: "人物" },
-      { kind: "background", label: "背景" },
-      { kind: "location", label: "地点" },
-      { kind: "faction", label: "势力" },
-      { kind: "item", label: "物品" },
-      { kind: "rule", label: "世界规则" },
-      { kind: "entity", label: "其他" },
+      ...ENTITY_KIND_ORDER.map((kind) => ({ kind, label: ENTITY_KIND_LABELS[kind] })),
     ];
     for (const item of kinds) {
       const count = item.kind ? entities.filter((entity) => entity.kind === item.kind).length : entities.length;
+      if (item.kind && count === 0) continue;
       const active = this.bibleKind === item.kind;
       const chip = chips.createEl("button", {
         cls: `moxu-chip ${active ? "is-active" : ""}`,
@@ -2804,60 +2924,61 @@ export class MoxuView extends ItemView {
       });
     }
 
-    // 非人物类型按原卡片分组；人物类型已在上方主从视图呈现，避免重复入口。
-    const groups: { kind: EntityRecord["kind"]; label: string }[] = [
-      { kind: "background", label: "故事背景" },
-      { kind: "location", label: "地点" },
-      { kind: "faction", label: "势力" },
-      { kind: "item", label: "物品" },
-      { kind: "rule", label: "世界规则" },
-      { kind: "entity", label: "其他设定" },
-    ];
-    for (const group of groups) {
-      const items = filtered.filter((entity) => entity.kind === group.kind);
+    // 非人物类型：默认全部折叠，summary 只显示名称+计数；未展开不构建卡片（B-12/B-13）。
+    for (const kind of ENTITY_KIND_ORDER) {
+      if (kind === "character") continue;
+      const items = filtered.filter((entity) => entity.kind === kind);
       if (!items.length) continue;
-      const section = parent.createEl("details", { cls: "moxu-bible-group" });
-      section.open = true;
-      const summary = section.createEl("summary", { cls: "moxu-bible-summary" });
-      summary.createSpan({ text: `${group.label} · ${items.length}` });
-      const grid = section.createDiv({ cls: "moxu-entity-grid" });
-      for (const entity of items) {
-        const card = grid.createEl("article", { cls: "moxu-entity-card" });
-        const head = card.createDiv({ cls: "moxu-entity-card-head" });
-        const open = head.createEl("button", { cls: "moxu-link moxu-entity-title", text: entity.title });
-        open.addEventListener("click", () => void this.plugin.openNote(entity.path));
-        const edit = head.createEl("button", { cls: "moxu-link", text: "编辑要点" });
-        edit.addEventListener("click", () => void this.plugin.editEntity(entity));
-        const detail = entity.desire || entity.rule || entity.summary || entity.state;
-        if (detail) card.createEl("p", { text: detail.slice(0, 180) });
-        const constraints = [
-          entity.fear && `恐惧 ${entity.fear}`,
-          entity.boundary && `边界 ${entity.boundary}`,
-          entity.cost && `代价 ${entity.cost}`,
-          entity.limit && `限制 ${entity.limit}`,
-        ].filter(Boolean);
-        if (constraints.length) {
-          const row = card.createDiv({ cls: "moxu-entity-constraints" });
-          for (const text of constraints.slice(0, 2)) row.createSpan({ text: text!.slice(0, 100) });
-        }
-        const more = card.createEl("details", { cls: "moxu-entity-card-detail" });
-        more.open = this.expandedEntityCards.has(entity.path);
-        more.createEl("summary", { text: "详情与显式引用" });
-        const body = more.createDiv({ cls: "moxu-entity-card-detail-body" });
-        more.addEventListener("toggle", () => {
-          if (more.open) this.expandedEntityCards.add(entity.path);
-          else this.expandedEntityCards.delete(entity.path);
-          if (!more.open || body.childElementCount) return;
-          this.renderEntityDetail(body, entity);
-          const referenceHost = body.createDiv({ cls: "moxu-reference-mount" });
-          this.mountReferencePanel(referenceHost, entity);
-        });
-        if (more.open) {
-          this.renderEntityDetail(body, entity);
-          const referenceHost = body.createDiv({ cls: "moxu-reference-mount" });
-          this.mountReferencePanel(referenceHost, entity);
-        }
-      }
+      const savedOpen = this.bibleGroupState.get(kind);
+      const open = savedOpen ?? (query.length > 0);
+      this.lazyDetails(parent, {
+        cls: "moxu-bible-group",
+        open,
+        onToggle: (next) => { this.bibleGroupState.set(kind, next); },
+        summary: (summary) => {
+          summary.addClass("moxu-bible-summary");
+          summary.createSpan({ text: `${ENTITY_KIND_LABELS[kind]} · ${items.length}` });
+        },
+        bodyCls: "moxu-entity-grid",
+        build: (grid) => {
+          for (const entity of items) {
+            const card = grid.createEl("article", { cls: "moxu-entity-card" });
+            const head = card.createDiv({ cls: "moxu-entity-card-head" });
+            const openNote = head.createEl("button", { cls: "moxu-link moxu-entity-title", text: entity.title });
+            openNote.addEventListener("click", () => void this.plugin.openNote(entity.path));
+            const edit = head.createEl("button", { cls: "moxu-link", text: "编辑要点" });
+            edit.addEventListener("click", () => void this.plugin.editEntity(entity));
+            const detail = entity.desire || entity.rule || entity.summary || entity.state;
+            if (detail) card.createEl("p", { text: detail.slice(0, 180) });
+            const constraints = [
+              entity.fear && `恐惧 ${entity.fear}`,
+              entity.boundary && `边界 ${entity.boundary}`,
+              entity.cost && `代价 ${entity.cost}`,
+              entity.limit && `限制 ${entity.limit}`,
+            ].filter(Boolean);
+            if (constraints.length) {
+              const row = card.createDiv({ cls: "moxu-entity-constraints" });
+              for (const text of constraints.slice(0, 2)) row.createSpan({ text: text!.slice(0, 100) });
+            }
+            // B-14：详情与显式引用默认关闭，展开才构建。
+            this.lazyDetails(card, {
+              cls: "moxu-entity-card-detail",
+              open: this.expandedEntityCards.has(entity.path),
+              onToggle: (next) => {
+                if (next) this.expandedEntityCards.add(entity.path);
+                else this.expandedEntityCards.delete(entity.path);
+              },
+              summary: (summary) => { summary.createSpan({ text: "详情与显式引用" }); },
+              bodyCls: "moxu-entity-card-detail-body",
+              build: (body) => {
+                this.renderEntityDetail(body, entity);
+                const referenceHost = body.createDiv({ cls: "moxu-reference-mount" });
+                this.mountReferencePanel(referenceHost, entity);
+              },
+            });
+          }
+        },
+      });
     }
   }
 
@@ -2889,11 +3010,12 @@ export class MoxuView extends ItemView {
       const meta = row.createDiv({ cls: "moxu-bible-row-meta" });
       meta.createSpan({ text: entity.state?.trim() ? entity.state.slice(0, 40) : "未记录当前状态" });
       const castRow = rowByPath.get(entity.path);
-      if (castRow) meta.createSpan({ cls: "moxu-muted", text: `出场 ${castRow.appearanceCount} 章` });
-      const changes = changesForCharacter(snapshot.changes, entity.path).length;
-      if (changes) meta.createSpan({ cls: "moxu-count", text: String(changes) });
+      const changeCount = changesForCharacter(snapshot.changes, entity.path).length;
+      // B-04：两个计数都带单位与标签，不再用无标签裸徽标。
+      meta.createSpan({ cls: "moxu-muted", text: `出场 ${castRow?.appearanceCount ?? 0} 章 · 人物变化 ${changeCount} 条` });
       row.addEventListener("keydown", (event) => {
         if (event.key === "Enter") { this.selectedBiblePath = entity.path; this.render(); }
+        else if (event.key === " ") { event.preventDefault(); this.selectedBiblePath = entity.path; this.render(); }
       });
     }
 
@@ -2902,64 +3024,116 @@ export class MoxuView extends ItemView {
     if (!entity) return;
     const head = detail.createDiv({ cls: "moxu-detail-head" });
     head.createEl("h3", { text: entity.title });
+    if (entity.aliases?.length) head.createSpan({ cls: "moxu-muted", text: `别名 ${entity.aliases.join("、")}` });
     const open = head.createEl("button", { cls: "moxu-link", text: "打开笔记" });
     open.addEventListener("click", () => void this.plugin.openNote(entity.path));
     const edit = head.createEl("button", { cls: "moxu-link", text: "编辑要点" });
     edit.addEventListener("click", () => void this.plugin.editEntity(entity));
-    const sub = detail.createDiv({ cls: "moxu-detail-status" });
-    sub.createSpan({ text: "人物" });
-    if (entity.aliases?.length) sub.createSpan({ text: `别名 ${entity.aliases.join("、")}` });
-    if (entity.state) sub.createSpan({ text: entity.state });
 
-    this.renderEntityDetail(detail, entity, { review: true });
-    const castRow = rowByPath.get(entity.path);
-    const castBlock = detail.createDiv({ cls: "moxu-detail-field" });
-    castBlock.createEl("h4", { text: "出场分布" });
-    if (castRow) {
-      castBlock.createEl("p", {
-        text: `全书 ${castRow.appearanceCount} 章${castRow.lastAppearance ? ` · 最后出场：${castRow.lastAppearance.title}` : ""}${castRow.absenceCount !== undefined ? ` · 缺席 ${castRow.absenceCount} 章` : ""}`,
+    // B-06/B-07：默认只显示一句话说明与当前状态；复核改为紧凑 chip。
+    const summaryBlock = detail.createDiv({ cls: "moxu-detail-field" });
+    summaryBlock.createEl("h4", { text: CHARACTER_FIELD_LABELS.summary });
+    summaryBlock.createEl("p", { text: entity.summary?.trim() || "未填写", cls: entity.summary?.trim() ? "" : "moxu-muted" });
+    const stateBlock = detail.createDiv({ cls: "moxu-detail-field moxu-character-state" });
+    const stateHead = stateBlock.createDiv({ cls: "moxu-detail-field-head" });
+    stateHead.createEl("h4", { text: CHARACTER_FIELD_LABELS.state });
+    renderReviewChip(stateHead, this.reviewHost(), this.reviewTarget("entity-state", entity));
+    stateBlock.createEl("p", { text: entity.state?.trim() || "未记录当前状态", cls: entity.state?.trim() ? "" : "moxu-muted" });
+
+    const moreFields: Array<[string, string | undefined]> = [
+      [CHARACTER_FIELD_LABELS.desire, entity.desire],
+      [CHARACTER_FIELD_LABELS.fear, entity.fear],
+      [CHARACTER_FIELD_LABELS.flaw, entity.flaw],
+      [CHARACTER_FIELD_LABELS.boundary, entity.boundary],
+      [CHARACTER_FIELD_LABELS.voice, entity.voice],
+    ];
+    const filledMore = moreFields.filter(([, value]) => value);
+    if (filledMore.length) {
+      this.lazyDetails(detail, {
+        cls: "moxu-fold moxu-character-more",
+        summary: (summary) => { summary.createSpan({ text: "更多要点" }); summary.createSpan({ cls: "moxu-count", text: String(filledMore.length) }); },
+        build: (body) => {
+          for (const [label, value] of filledMore) {
+            const block = body.createDiv({ cls: "moxu-detail-field" });
+            block.createEl("h4", { text: label });
+            block.createEl("p", { text: value! });
+          }
+        },
       });
-      const arcRow = castBlock.createDiv({ cls: "moxu-cast-arcs" });
-      for (const arc of castRow.arcCounts) arcRow.createSpan({ cls: "moxu-chip is-static", text: `${arc.arcTitle} ${arc.count}` });
-      const jump = castBlock.createEl("button", { cls: "moxu-link", text: "在出场表中查看" });
-      jump.addEventListener("click", () => { this.bibleSubview = "cast"; this.bibleKind = "character"; this.render(); });
-    } else {
-      castBlock.createEl("p", { cls: "moxu-muted", text: "暂无出场统计。" });
     }
+
+    const castRow = rowByPath.get(entity.path);
+    const castSummary = castRow
+      ? `全书 ${castRow.appearanceCount} 章${castRow.lastAppearance ? ` · 最后 ${castRow.lastAppearance.title}` : ""}${castRow.absenceCount !== undefined ? ` · 缺席 ${castRow.absenceCount} 章` : ""}`
+      : "暂无出场统计";
+    this.lazyDetails(detail, {
+      cls: "moxu-fold moxu-cast-distribution",
+      summary: (summary) => {
+        summary.createSpan({ text: "出场分布" });
+        summary.createSpan({ cls: "moxu-muted", text: castSummary });
+      },
+      build: (body) => {
+        if (!castRow) {
+          body.createEl("p", { cls: "moxu-muted", text: "暂无出场统计。" });
+          return;
+        }
+        body.createEl("p", { text: castSummary });
+        const arcRow = body.createDiv({ cls: "moxu-cast-arcs" });
+        for (const arc of castRow.arcCounts) arcRow.createSpan({ cls: "moxu-chip is-static", text: `${arc.arcTitle} ${arc.count}` });
+        body.createEl("button", { cls: "moxu-link", text: "在出场表中查看" }).addEventListener("click", () => {
+          this.bibleSubview = "cast";
+          this.bibleKind = "character";
+          this.render();
+        });
+      },
+    });
 
     const changes = changesForCharacter(snapshot.changes, entity.path);
     const changeBlock = detail.createDiv({ cls: "moxu-detail-field" });
-    changeBlock.createEl("h4", { text: `变化记录 ${changes.length}` });
+    changeBlock.createEl("h4", { text: `人物变化 ${changes.length} 条` });
     if (!changes.length) {
-      changeBlock.createEl("p", { cls: "moxu-muted", text: "还没有变化记录；变化卡记录“在哪一章、因为什么、从什么变成什么”。" });
+      changeBlock.createEl("p", { cls: "moxu-muted", text: "还没有人物变化；可从本章一次选择、一次不行动或一次认知变化开始记录。" });
+      const record = changeBlock.createEl("button", { cls: "moxu-link", text: "+ 记录人物变化" });
+      record.addEventListener("click", () => void this.plugin.createChange(undefined, entity.path));
     } else {
       for (const change of changes.slice(-3).reverse()) {
         changeBlock.createEl("p", { text: `${[change.choice, change.consequence, change.cost, change.plan].filter(Boolean).join(" · ") || "人物变化"}${change.chapter ? ` · ${this.plugin.repo.displayTitle(change.chapter)}` : ""}` });
       }
     }
     const actions = detail.createDiv({ cls: "moxu-detail-actions" });
-    actions.createEl("button", { cls: "moxu-button", text: "记录变化" }).addEventListener("click", () => void this.plugin.createChange(undefined, entity.path));
-    actions.createEl("button", { cls: "moxu-link", text: "查看全部变化" }).addEventListener("click", () => {
+    actions.createEl("button", { cls: "moxu-button", text: "记录人物变化" }).addEventListener("click", () => void this.plugin.createChange(undefined, entity.path));
+    actions.createEl("button", { cls: "moxu-link", text: "查看全部人物变化" }).addEventListener("click", () => {
       this.changeCharacter = entity.path;
       void this.openMainAt("threads", (view) => { view.threadSubview = "changes"; });
     });
+    // B-10：引用面板自身是默认关闭的原生 details，未展开不构建面板。
     const referenceHost = detail.createDiv({ cls: "moxu-reference-mount" });
     this.mountReferencePanel(referenceHost, entity);
 
-    // 正文摘录：默认收起，按需读取，不进入扫描热路径。
+    // B-11：正文摘录默认收起，点击才读取 240 字；再次点击收起。
     const excerpt = detail.createDiv({ cls: "moxu-entity-excerpt" });
-    const excerptButton = excerpt.createEl("button", { cls: "moxu-link", text: "展开正文摘录" });
+    const excerptButton = excerpt.createEl("button", { cls: "moxu-link", text: "展开正文摘录", attr: { "aria-expanded": "false" } });
+    let excerptText: HTMLElement | undefined;
     excerptButton.addEventListener("click", async () => {
-      excerptButton.disabled = true;
+      if (excerptText) {
+        excerptText.remove();
+        excerptText = undefined;
+        excerptButton.setText("展开正文摘录");
+        excerptButton.setAttribute("aria-expanded", "false");
+        return;
+      }
       const file = this.app.vault.getFileByPath(entity.path);
       if (!file) {
         excerpt.createEl("p", { cls: "moxu-muted", text: "找不到该设定笔记。" });
         return;
       }
+      excerptButton.disabled = true;
       const text = await this.app.vault.cachedRead(file);
+      excerptButton.disabled = false;
       const body = text.replace(/^---[\s\S]*?---\s*/, "").replace(/^#.*$/m, "").trim();
-      excerpt.createEl("p", { cls: "moxu-excerpt", text: body.slice(0, 240) || "正文为空。" });
-      excerptButton.remove();
+      excerptText = excerpt.createEl("p", { cls: "moxu-excerpt", text: body.slice(0, 240) || "正文为空。" });
+      excerptButton.setText("收起正文摘录");
+      excerptButton.setAttribute("aria-expanded", "true");
     });
     void all;
   }
@@ -2994,12 +3168,15 @@ export class MoxuView extends ItemView {
       const notice = parent.createDiv({ cls: "moxu-banner is-info", attr: { role: "status" } });
       for (const warning of matrix.warnings) notice.createEl("p", { text: warning });
     }
-    // UI32-09：图例不再用「·」同时充当分隔符与未出场符号。
-    const legend = parent.createEl("p", {
-      cls: "moxu-muted moxu-cast-legend",
-      text: "● 出场（characters / pov / 正文链接任一）；· 未出场；最后出场与缺席只在 order 完整且不重复时给出",
-    });
-    legend.setAttribute("aria-hidden", "false");
+    // B-15：整行图例移除，改为表头旁可点击/聚焦的「口径」提示（未展开不构建正文）。
+    const legend = parent.createEl("details", { cls: "moxu-cast-legend-hint" });
+    legend.createEl("summary", { text: "口径", attr: { "aria-label": "出场表口径说明" } });
+    this.lazyNativeDetails(legend, false, (body) => {
+      body.createEl("p", {
+        cls: "moxu-muted moxu-cast-legend",
+        text: "● 出场（characters / pov / 正文链接任一）；· 未出场；最后出场与缺席只在 order 完整且不重复时给出",
+      });
+    }, "moxu-cast-legend-body");
 
     // F.4 / D-33：为免 200 章 × 200 人时窄窗还白建约 4 万节点的矩阵，
     // 只建当前容器宽需要的一套；跨 700 时由 syncWidth() 重渲染（两向都正确）。
@@ -3376,7 +3553,7 @@ export class MoxuView extends ItemView {
         title: chapters.length ? "选择一章开始写" : "还没有可写的章节",
         description: chapters.length
           ? "在左侧或上方选择一章，或直接把光标放到某一章正文里；墨序会跟随当前笔记。"
-          : "先新建一章，或把已有正文放进作品的正文文件夹；墨序不要求先写大纲。",
+          : "先新建一章，或把已有正文放进作品的正文文件夹；墨序不要求先写章纲。",
         primary: chapters.length
           ? { label: "打开第一章", onClick: () => void this.plugin.openChapter(chapters[0].path) }
           : { label: "新建章节", onClick: () => void this.plugin.createChapter() },
@@ -3386,17 +3563,18 @@ export class MoxuView extends ItemView {
       return;
     }
     const wrap = parent.createDiv({ cls: "moxu-write" });
+    const writingMode = this.contentEl.classList.contains("is-writing-mode");
 
-    if (!sidebar) {
+    if (!sidebar && !writingMode) {
       const lookup = wrap.createDiv({ cls: "moxu-lookup" });
       lookup.append(icon("search", 14));
       const input = lookup.createEl("input", {
         cls: "moxu-lookup-input",
-        attr: { type: "search", placeholder: "检索本章或全书：人物、章纲、正文…", "aria-label": "正文与资料检索" },
+        attr: { type: "search", placeholder: "搜索本章或全书：人物、地点、规则、章纲、伏笔与正文…", "aria-label": "搜索本章或全书" },
       });
       input.value = this.lookup;
       input.addEventListener("input", () => this.queueLookup(input.value));
-      const scope = lookup.createEl("select", { cls: "moxu-select", attr: { "aria-label": "检索范围" } });
+      const scope = lookup.createEl("select", { cls: "moxu-select", attr: { "aria-label": "搜索范围" } });
       scope.createEl("option", { value: "book", text: "全书" });
       scope.createEl("option", { value: "chapter", text: "仅本章" });
       scope.value = this.lookupScope;
@@ -3412,7 +3590,7 @@ export class MoxuView extends ItemView {
     const rail = grid.createDiv({ cls: "moxu-write-rail moxu-aside" });
     const planning = planningContext(active, chapters, this.plugin.snapshot!.entities, this.plugin.snapshot!.arcs);
     // 页内速查：结果就地替换左栏卡片区，右栏仍保留本章小节与人物，便于边查边写。
-    if (!sidebar && this.lookup.trim()) {
+    if (!sidebar && !writingMode && this.lookup.trim()) {
       this.renderSearchResults(main, this.lookup.trim(), chapters, active);
       this.renderSectionsCard(rail, active);
       this.renderPeopleCard(rail, active);
@@ -3420,8 +3598,19 @@ export class MoxuView extends ItemView {
     }
     this.renderRecapCard(main, active, chapters);
     this.renderPlanCard(main, active);
-    this.renderPreviousCard(main, planning.previous);
+    // W-18：上一章衔接并入前情提要首条，不再渲染独立卡片。
     this.renderSummaryCard(main, active);
+    if (writingMode) {
+      // ST-08 / v0.5 §3.4：写作模式隐藏右栏，但保留全部写作必需卡与折叠行；
+      // 前三卡固定为前情提要/章纲/成稿摘要，其余卡片按折叠行继续可见。
+      this.renderSectionsCard(main, active);
+      this.renderPeopleCard(main, active);
+      this.renderWorldCard(main, active, planning);
+      this.renderChapterThreads(main, active);
+      this.renderChapterChanges(main, active);
+      rail.remove();
+      return;
+    }
     this.renderSectionsCard(rail, active);
     this.renderPeopleCard(rail, active);
     this.renderWorldCard(rail, active, planning);
@@ -3529,9 +3718,11 @@ export class MoxuView extends ItemView {
     next.setAttribute("title", atLast ? "已经是最后一章" : nextResult.target ? `下一章：${nextResult.target.title}` : "下一章");
     next.addEventListener("click", () => navigate("next"));
 
-    const select = top.createEl("select", { cls: "moxu-chapter-select", attr: { "aria-label": "切换章节" } });
+    const fullTitle = [chapter.title, chapter.arc ? this.plugin.repo.displayTitle(chapter.arc) : "", chapter.pov ? `视角 ${this.plugin.repo.displayTitle(chapter.pov)}` : ""].filter(Boolean).join(" · ");
+    const select = top.createEl("select", { cls: "moxu-chapter-select", attr: { "aria-label": `切换章节：${fullTitle}`, title: fullTitle } });
     for (const item of chapters) {
-      select.createEl("option", { text: item.title, value: item.path, attr: item.path === chapter.path ? { selected: "" } : {} });
+      const itemFull = [item.title, item.arc ? this.plugin.repo.displayTitle(item.arc) : "", item.pov ? `视角 ${this.plugin.repo.displayTitle(item.pov)}` : ""].filter(Boolean).join(" · ");
+      select.createEl("option", { text: item.title, value: item.path, attr: { ...(item.path === chapter.path ? { selected: "" } : {}), title: itemFull } });
     }
     select.addEventListener("change", () => {
       if (!this.canLeaveCurrentChapter()) {
@@ -3549,9 +3740,8 @@ export class MoxuView extends ItemView {
     status.addEventListener("click", () => this.statusMenu(status, chapter));
     this.iconButton(top, "more-horizontal", "更多章节操作", () => this.chapterMenu(top, chapter));
 
-    const heading = hero.createDiv({ cls: "moxu-write-heading" });
-    heading.createEl("h2", { text: chapter.title });
-    const meta = heading.createDiv({ cls: "moxu-write-meta" });
+    // W-07/W-08/W-09：标题并入章节下拉；Hero 不渲染独立 h2、所属卷与视角文本。
+    const meta = hero.createDiv({ cls: "moxu-write-meta" });
     const goal = wordProgress(chapter.wordCount, chapter.plannedWordCount);
     if (!goal.hasTarget) {
       const unset = meta.createEl("button", { cls: "moxu-link", text: `${chapter.wordCount.toLocaleString()} 字 · 未设目标` });
@@ -3560,27 +3750,15 @@ export class MoxuView extends ItemView {
     }
     if (chapter.order === undefined) meta.createSpan({ cls: "moxu-soft-warning", text: "按文件名排序" });
     const sidebarHero = this.isSidebarView();
-    const arcTitle = chapter.arc ? this.plugin.snapshot!.arcs.find((item) => item.path === chapter.arc)?.title : undefined;
-    const povTitle = chapter.pov ? this.plugin.repo.displayTitle(chapter.pov) : undefined;
-    if (sidebarHero) {
-      // D-06 / UI32-08：侧栏 320 宽放不下卷/视角，tooltip 挂在可见的章节下拉上，
-      // 不再依赖被裁成 1×1 的 h2（那等于 tooltip 不可达）。
-      const fullTitle = [chapter.title, arcTitle, povTitle ? `视角 ${povTitle}` : ""].filter(Boolean).join(" · ");
-      select.setAttribute("title", fullTitle);
-      select.setAttribute("aria-label", `切换章节：${fullTitle}`);
-    } else {
-      if (arcTitle) meta.createSpan({ text: arcTitle });
-      if (povTitle) meta.createSpan({ text: `视角 ${povTitle}` });
-    }
     const sessionWords = this.plugin.sessionWriting(this.plugin.currentProject?.path ?? "");
     const sessionTarget = Math.max(1, this.plugin.currentProject?.dailyGoal ?? 1);
     let sessionLine: HTMLElement | undefined;
     if (sessionWords > 0) {
       sessionLine = meta.createSpan({ cls: "moxu-write-session" });
-      sessionLine.createSpan({ text: `本次 ${sessionWords.toLocaleString()}` });
+      sessionLine.createSpan({ text: `本次 ${sessionWords.toLocaleString()} 字` });
       const micro = sessionLine.createDiv({ cls: "moxu-progress moxu-session-micro", attr: { role: "progressbar", "aria-label": "本次写作", "aria-valuemin": "0", "aria-valuemax": String(sessionTarget), "aria-valuenow": String(Math.min(sessionWords, sessionTarget)) } });
       micro.createSpan({ cls: "moxu-progress-fill" }).style.width = `${Math.min(100, sessionWords / sessionTarget * 100)}%`;
-      sessionLine.setAttribute("title", "本次运行起累计；进度按作品每日目标折算，仅本次有效。");
+      sessionLine.setAttribute("title", "本次运行起累计；进度按作品每日目标折算，仅本次有效，不写入任何文件。");
     }
     let goalLine: HTMLElement | undefined;
     if (goal.hasTarget) {
@@ -3598,6 +3776,7 @@ export class MoxuView extends ItemView {
         },
       });
       bar.createSpan({ cls: "moxu-progress-fill" }).style.width = `${goal.percent}%`;
+      // W-10/W-12：单一进度条 + 单一可见百分比；超目标只在进度行后缀一次。
       goalLine.createSpan({ text: `${goal.percent}%` });
       if (goal.exceeded > 0) goalLine.createSpan({ cls: "moxu-muted", text: `已超 ${goal.exceeded.toLocaleString()} 字` });
     }
@@ -3633,7 +3812,7 @@ export class MoxuView extends ItemView {
     const outline = actions.createEl("button", { cls: "moxu-button", text: "章纲" });
     outline.prepend(icon("outline", 14));
     outline.addEventListener("click", () => void this.plugin.openOutline(chapter));
-    const change = actions.createEl("button", { cls: "moxu-button", text: "记录变化" });
+    const change = actions.createEl("button", { cls: "moxu-button", text: "记录人物变化" });
     change.addEventListener("click", () => void this.plugin.createChange(chapter));
     const layout = actions.createEl("button", { cls: "moxu-button moxu-secondary-action", text: "排版…" });
     layout.addEventListener("click", () => void this.plugin.openReadingLayout());
@@ -3665,21 +3844,23 @@ export class MoxuView extends ItemView {
       const summary = compact.createEl("summary", { cls: "moxu-recap-compact-head" });
       summary.createSpan({ text: `前情提要 · ${this.recapScope === "recent" ? "最近 10 章" : this.recapScope === "arc" ? "本卷" : "全书"}` });
       summary.createSpan({ cls: "moxu-count", text: String(result.ok ? result.entries.length : 0) });
-      if (!result.ok) {
-        compact.createEl("p", { cls: "moxu-muted", text: result.warning ?? "无法生成前情提要。" });
-      } else if (result.emptyReason) {
-        compact.createEl("p", { cls: "moxu-muted", text: result.emptyReason });
-      } else {
-        const list = compact.createEl("ol", { cls: "moxu-recap-list" });
-        for (const entry of result.entries.slice(-3)) {
-          const row = list.createEl("li", { cls: "moxu-recap-row" });
-          const openButton = row.createEl("button", { cls: "moxu-link", text: `第 ${entry.index} 章 ${entry.title}` });
-          openButton.addEventListener("click", () => this.navigateToChapter(entry.path));
-          row.createEl("p", { cls: entry.hasSummary ? "moxu-recap-summary" : "moxu-muted", text: entry.hasSummary ? entry.summary! : "无摘要" });
+      this.lazyNativeDetails(compact, false, (body) => {
+        if (!result.ok) {
+          body.createEl("p", { cls: "moxu-muted", text: result.warning ?? "无法生成前情提要。" });
+        } else if (result.emptyReason) {
+          body.createEl("p", { cls: "moxu-muted", text: result.emptyReason });
+        } else {
+          const list = body.createEl("ol", { cls: "moxu-recap-list" });
+          for (const entry of [...result.entries].slice(-3).reverse()) {
+            const row = list.createEl("li", { cls: "moxu-recap-row" });
+            const openButton = row.createEl("button", { cls: "moxu-link", text: `第 ${entry.index} 章 ${entry.title}` });
+            openButton.addEventListener("click", () => this.navigateToChapter(entry.path));
+            row.createEl("p", { cls: entry.hasSummary ? "moxu-recap-summary" : "moxu-muted", text: entry.hasSummary ? entry.summary! : "无摘要" });
+          }
         }
-      }
-      compact.createEl("button", { cls: "moxu-link", text: "在写作页展开" })
-        .addEventListener("click", () => void this.openMainAt("write"));
+        body.createEl("button", { cls: "moxu-link", text: "在写作页展开" })
+          .addEventListener("click", () => void this.openMainAt("write"));
+      });
       return;
     }
     const card = parent.createEl("section", { cls: "moxu-panel moxu-recap" });
@@ -3721,7 +3902,8 @@ export class MoxuView extends ItemView {
       card.createEl("p", { cls: "moxu-muted", text: result.emptyReason });
       return;
     }
-    const entries = this.recapExpanded ? result.entries : result.entries.slice(-3);
+    // W-15/W-18：首条承载上一章（最近一章），范围提示保持升序内容但显示倒序。
+    const entries = this.recapExpanded ? [...result.entries].reverse() : [...result.entries].slice(-3).reverse();
     const list = card.createEl("ol", { cls: "moxu-recap-list" });
     for (const entry of entries) {
       const row = list.createEl("li", { cls: "moxu-recap-row" });
@@ -3757,15 +3939,17 @@ export class MoxuView extends ItemView {
       const summary = compact.createEl("summary", { cls: "moxu-recap-compact-head" });
       summary.createSpan({ text: "本章小节" });
       summary.createSpan({ cls: "moxu-count", text: `${parsed.total} 节` });
-      if (!parsed.headings.length) {
-        compact.createEl("p", { cls: "moxu-muted", text: "本章没有 ## 或 ### 小节标题。" });
-        return;
-      }
-      const list = compact.createDiv({ cls: "moxu-section-list" });
-      for (const heading of parsed.headings) {
-        list.createEl("button", { cls: `moxu-section-link level-${heading.level}`, text: heading.text })
-          .addEventListener("click", () => void this.plugin.openChapterAtLine(chapter.path, heading.line));
-      }
+      this.lazyNativeDetails(compact, false, (body) => {
+        if (!parsed.headings.length) {
+          body.createEl("p", { cls: "moxu-muted", text: "本章没有 ## 或 ### 小节标题。" });
+          return;
+        }
+        const list = body.createDiv({ cls: "moxu-section-list" });
+        for (const heading of parsed.headings) {
+          list.createEl("button", { cls: `moxu-section-link level-${heading.level}`, text: heading.text })
+            .addEventListener("click", () => void this.plugin.openChapterAtLine(chapter.path, heading.line));
+        }
+      });
       return;
     }
     if (!parsed.headings.length) {
@@ -3790,7 +3974,7 @@ export class MoxuView extends ItemView {
   private renderPlanCard(parent: HTMLElement, chapter: ChapterRecord) {
     const card = parent.createEl("section", { cls: "moxu-panel moxu-plan" });
     const head = card.createDiv({ cls: "moxu-panel-head" });
-    head.createEl("h3", { text: "本章纲要" });
+    head.createEl("h3", { text: CHAPTER_FIELD_HEADING.outline });
     const actions = head.createDiv({ cls: "moxu-panel-actions" });
     const edit = actions.createEl("button", { cls: "moxu-link", text: chapter.outline ? "就地修改" : "写一句" });
     edit.addEventListener("click", (event) => {
@@ -3802,46 +3986,26 @@ export class MoxuView extends ItemView {
     const outline = card.createEl("p", {
       cls: `moxu-plan-outline ${chapter.outline ? "" : "is-empty"}`,
       text: chapter.outline || "这一章要发生什么？写一句就够；也可以直接开始正文。",
-      attr: { tabindex: "0", "aria-label": "本章纲要，点击就地编辑" },
+      attr: { tabindex: "0", "aria-label": "章纲，点击就地编辑" },
     });
     outline.addEventListener("click", () => this.editOutlineInline(outline, chapter));
     outline.addEventListener("keydown", (event) => {
       if (event.key === "Enter") { event.preventDefault(); this.editOutlineInline(outline, chapter); }
     });
 
-    const fields = [
-      ["目标", chapter.goal],
-      ["阻力", chapter.conflict],
-      ["结果", chapter.outcome],
-      ["钩子", chapter.hook],
-      ["信息", chapter.information],
-    ] as const;
-    const present = fields.filter(([, value]) => value);
-    const use = present.length ? present : fields.slice(0, 3);
+    // W-17 / 裁定 E：标签与规划详情、属性弹窗完全一致；仅显示有值字段，全空回退前三项占位。
+    const allFields = CHAPTER_PLAN_FIELD_ORDER.map((key) => ({ key, label: CHAPTER_FIELD_HEADING[key], value: chapter[key] }));
+    const present = allFields.filter((item) => item.value?.trim());
+    const use = present.length ? present : allFields.slice(0, 3);
     const rows = card.createDiv({ cls: "moxu-plan-rows" });
-    for (const [label, value] of use) {
+    for (const item of use) {
       const row = rows.createDiv({ cls: "moxu-plan-row", attr: { tabindex: "0" } });
-      row.createSpan({ text: label });
-      row.createEl("p", { cls: value ? "" : "moxu-muted", text: value || "尚未填写，点击补充" });
-      const open = () => void this.plugin.editChapterProperties(chapter, label === "目标" ? "goal" : label === "阻力" ? "conflict" : label === "结果" ? "outcome" : label === "钩子" ? "hook" : "information");
+      row.createSpan({ text: item.label });
+      row.createEl("p", { cls: item.value?.trim() ? "" : "moxu-muted", text: item.value?.trim() || "尚未填写，点击补充" });
+      const open = () => void this.plugin.editChapterProperties(chapter, item.key);
       row.addEventListener("click", open);
-      row.addEventListener("keydown", (event) => { if (event.key === "Enter") open(); });
+      row.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); open(); } });
     }
-  }
-
-  private renderPreviousCard(parent: HTMLElement, previous?: { title: string; path: string; summary?: string }) {
-    const card = parent.createEl("section", { cls: "moxu-panel" });
-    const head = card.createDiv({ cls: "moxu-panel-head" });
-    head.createEl("h3", { text: "顺序前一章衔接" });
-    head.createSpan({ cls: "moxu-context-note", text: "仅按当前排序" });
-    if (!previous) {
-      card.createEl("p", { cls: "moxu-muted", text: "这是第一章。" });
-      return;
-    }
-    const link = card.createEl("button", { cls: "moxu-link moxu-previous-link", text: previous.title });
-    link.addEventListener("click", () => this.navigateToChapter(previous.path));
-    if (previous.summary) card.createEl("p", { cls: "moxu-previous-summary", text: previous.summary });
-    else card.createEl("p", { cls: "moxu-muted", text: "上一章没有实际摘要。补一两句“发生了什么、留下什么”，下一章就能直接看到。" });
   }
 
   private reviewHost(): ReviewHost {
@@ -3922,13 +4086,14 @@ export class MoxuView extends ItemView {
     const card = parent.createEl("section", { cls: "moxu-panel" });
     const head = card.createDiv({ cls: "moxu-panel-head" });
     head.createEl("h3", { text: "成稿摘要" });
+    // W-20：三件套整行退役，改为标题旁紧凑复核 chip（点击开复核确认弹窗）。
+    renderReviewChip(head, this.reviewHost(), this.reviewTarget("chapter-summary", chapter));
     const edit = head.createEl("button", { cls: "moxu-link", text: chapter.summary ? "修改" : "补写" });
     edit.addEventListener("click", () => void this.plugin.editChapterProperties(chapter, "summary"));
     card.createEl("p", {
       cls: chapter.summary ? "moxu-summary-text" : "moxu-muted",
       text: chapter.summary || "写完后用一两句记录实际发生什么；它只进入下一章的衔接，不会被当成计划。",
     });
-    renderReviewRow(card, this.reviewHost(), this.reviewTarget("chapter-summary", chapter));
   }
 
   private renderPeopleCard(parent: HTMLElement, chapter: ChapterRecord) {
@@ -3950,12 +4115,19 @@ export class MoxuView extends ItemView {
       .filter((entity): entity is EntityRecord => !!entity);
     if (people.length) {
       card.createDiv({ cls: "moxu-subhead", text: "在场" });
-      for (const person of people) {
+      const shown = this.peopleExpanded ? people : people.slice(0, 8);
+      for (const person of shown) {
         this.renderStateLine(card, person, chapter);
         this.entityDisclosure(card, person);
       }
+      if (people.length > 8) {
+        card.createEl("button", {
+          cls: "moxu-link moxu-people-more",
+          text: this.peopleExpanded ? "收起人物" : `展开全部 ${people.length} 人`,
+        }).addEventListener("click", () => { this.peopleExpanded = !this.peopleExpanded; this.render(); });
+      }
     } else if (chapter.characters.length === 0) {
-      card.createEl("p", { cls: "moxu-muted", text: "在属性中多选在场人物，或直接在正文使用 [[人物名]]。" });
+      card.createEl("p", { cls: "moxu-muted", text: "在属性中多选在场，或直接在正文使用 [[人物名]]。" });
     }
   }
 
@@ -3979,49 +4151,68 @@ export class MoxuView extends ItemView {
   }
 
   private renderWorldCard(parent: HTMLElement, chapter: ChapterRecord, planning: ReturnType<typeof planningContext>) {
-    const card = parent.createEl("section", { cls: "moxu-panel" });
-    const head = card.createDiv({ cls: "moxu-panel-head" });
-    head.createEl("h3", { text: "地点与规则" });
-    const edit = head.createEl("button", { cls: "moxu-link", text: "属性" });
-    edit.addEventListener("click", () => void this.plugin.editChapterProperties(chapter));
-    const location = chapter.location ? this.entityByName(chapter.location) : undefined;
-    if (location) this.entityDisclosure(card, location, "地点");
-    for (const rule of planning.rules) this.entityDisclosure(card, rule);
     const snapshot = this.plugin.snapshot!;
+    const location = chapter.location ? this.entityByName(chapter.location) : undefined;
     const linkedPaths = new Set(chapter.linkedPaths ?? []);
     const linked = snapshot.entities.filter((entity) =>
       entity.kind !== "character"
       && entity.kind !== "rule"
       && entity.path !== location?.path
       && linkedPaths.has(entity.path));
-    for (const entity of linked.slice(0, 5)) this.entityDisclosure(card, entity);
-    if (!location && !planning.rules.length && !linked.length) {
-      card.createEl("p", { cls: "moxu-muted", text: "尚未关联地点或规则。在正文中链接 [[规则名]]，或用属性设置地点。" });
-    }
+    const total = (location ? 1 : 0) + planning.rules.length + linked.length;
+    // W-24：默认折叠行，summary 显示计数；未展开不构建实体细节。
+    this.lazyDetails(parent, {
+      cls: "moxu-panel moxu-fold moxu-world-card",
+      summary: (summary) => {
+        summary.addClass("moxu-panel-head");
+        summary.createSpan({ cls: "moxu-fold-title", text: "地点与规则" });
+        summary.createSpan({ cls: "moxu-count", text: String(total) });
+        summary.createEl("button", { cls: "moxu-link", text: "属性" }).addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          void this.plugin.editChapterProperties(chapter);
+        });
+      },
+      bodyCls: "moxu-world-card-body",
+      build: (card) => {
+        if (location) this.entityDisclosure(card, location, "地点");
+        for (const rule of planning.rules) this.entityDisclosure(card, rule);
+        for (const entity of linked.slice(0, 5)) this.entityDisclosure(card, entity);
+        if (!total) {
+          card.createEl("p", { cls: "moxu-muted", text: "尚未关联地点或规则。在正文中链接 [[规则名]]，或用属性设置地点。" });
+        }
+      },
+    });
   }
 
   private renderChapterThreads(parent: HTMLElement, chapter: ChapterRecord) {
     const card = parent.createEl("section", { cls: "moxu-panel" });
     const head = card.createDiv({ cls: "moxu-panel-head" });
-    head.createEl("h3", { text: "本章伏笔" });
     const related = this.plugin.snapshot!.threads.filter((thread) =>
       thread.planted === chapter.path || thread.payoff === chapter.path);
+    head.createEl("h3", { text: `本章伏笔 ${related.length}` });
     if (!related.length) {
       card.createEl("p", { cls: "moxu-muted", text: "本章还没有登记埋设或兑现的伏笔。" });
       return;
     }
-    head.createSpan({ cls: "moxu-count", text: String(related.length) });
-    for (const thread of related) {
+    const shown = this.threadsExpanded ? related : related.slice(0, 8);
+    for (const thread of shown) {
       const row = card.createDiv({ cls: `moxu-thread-row thread-${thread.status}`, attr: { tabindex: "0" } });
       const top = row.createDiv({ cls: "moxu-thread-row-head" });
       top.createSpan({ cls: "moxu-thread-row-title", text: thread.title });
-      top.createSpan({ cls: `moxu-status status-${thread.status}`, text: THREAD_LABELS[thread.status] ?? thread.status });
+      top.createSpan({ cls: `moxu-status status-${thread.status}`, text: THREAD_LABELS[thread.status] ?? foreshadowStatusLabel(thread.status) });
       if (thread.summary) row.createEl("p", { cls: "moxu-thread-row-text", text: thread.summary });
       const role = thread.planted === chapter.path && thread.payoff === chapter.path ? "埋设与兑现" : thread.planted === chapter.path ? "埋设" : "兑现";
       row.createSpan({ cls: "moxu-thread-row-role", text: role });
       const open = () => this.plugin.editThread(thread);
       row.addEventListener("click", open);
-      row.addEventListener("keydown", (event) => { if (event.key === "Enter") open(); });
+      row.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); open(); } });
+    }
+    if (related.length > 8) {
+      card.createEl("button", {
+        cls: "moxu-link moxu-panel-foot-link",
+        text: this.threadsExpanded ? "收起伏笔" : `展开全部 ${related.length} 条`,
+      }).addEventListener("click", () => { this.threadsExpanded = !this.threadsExpanded; this.render(); });
     }
   }
 
@@ -4029,23 +4220,33 @@ export class MoxuView extends ItemView {
     const snapshot = this.plugin.snapshot!;
     const card = parent.createEl("section", { cls: "moxu-panel" });
     const head = card.createDiv({ cls: "moxu-panel-head" });
-    head.createEl("h3", { text: "本章人物变化" });
+    const changes = snapshot.changes.filter((change) => change.chapter === chapter.path);
+    head.createEl("h3", { text: `本章人物变化 ${changes.length}` });
     const add = head.createEl("button", { cls: "moxu-link", text: "+ 记录" });
     add.addEventListener("click", () => void this.plugin.createChange(chapter));
-    const changes = snapshot.changes.filter((change) => change.chapter === chapter.path);
     if (!changes.length) {
-      card.createEl("p", { cls: "moxu-muted", text: "只列本章记录；计划与成稿事实分开保存。显式 prior 前因不按章节猜测，可在 Agent 上下文包中核对。" });
+      card.createEl("p", { cls: "moxu-muted", text: "只列本章记录；成稿事实与计划中分开保存。显式前因不按章节猜测，可在核对中查看。" });
       return;
     }
-    for (const change of changes) {
+    const shown = this.changesExpanded ? changes : changes.slice(0, 8);
+    for (const change of shown) {
       const row = card.createDiv({ cls: "moxu-change-row", attr: { tabindex: "0" } });
-      row.createSpan({ cls: `moxu-change-kind ${change.status === "actual" ? "is-actual" : "is-planned"}`, text: change.status === "actual" ? "事实" : change.status === "planned" ? "计划" : "未分类" });
+      row.createSpan({
+        cls: `moxu-change-kind ${change.status === "actual" ? "is-actual" : "is-planned"}`,
+        text: change.status === "actual" || change.status === "planned" ? changeStatusLabel(change.status) : "未分类",
+      });
       row.createSpan({ cls: "moxu-change-row-title", text: change.title });
       const open = () => this.plugin.editChange(change);
       row.addEventListener("click", open);
-      row.addEventListener("keydown", (event) => { if (event.key === "Enter") open(); });
+      row.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); open(); } });
     }
-    const all = card.createEl("button", { cls: "moxu-link moxu-panel-foot-link", text: "查看全部变化" });
+    if (changes.length > 8) {
+      card.createEl("button", {
+        cls: "moxu-link moxu-panel-foot-link",
+        text: this.changesExpanded ? "收起人物变化" : `展开全部 ${changes.length} 条`,
+      }).addEventListener("click", () => { this.changesExpanded = !this.changesExpanded; this.render(); });
+    }
+    const all = card.createEl("button", { cls: "moxu-link moxu-panel-foot-link", text: "查看全部人物变化" });
     all.addEventListener("click", () => {
       void this.openMainAt("threads", (view) => { view.threadSubview = "changes"; });
     });
@@ -4058,29 +4259,33 @@ export class MoxuView extends ItemView {
     inputWrap.append(icon("search", 14));
     const input = inputWrap.createEl("input", {
       cls: "moxu-lookup-input",
-      attr: { type: "search", placeholder: "搜索人物、地点、规则、章纲、伏笔与正文", "aria-label": "资料检索" },
+      attr: { type: "search", placeholder: "搜索人物、地点、规则、章纲、伏笔与正文", "aria-label": "搜索资料", title: "只读搜索：点击结果会打开对应笔记或正文位置，不会改动任何内容。" },
     });
     input.value = this.lookup;
     input.addEventListener("input", () => this.queueLookup(input.value));
-    // R-04：28px 范围切换，默认关闭（= 当前作品全部章节）。
+    const activePath = this.app.workspace.getActiveFile()?.path;
+    const hasActiveChapter = !!activePath && chapters.some((chapter) => chapter.path === activePath);
+    // W-02/S-10：范围与主区共用同一状态；无活动章时禁用“仅本章”并说明。
     const scopeButton = inputWrap.createEl("button", {
       cls: `moxu-button moxu-toggle moxu-lookup-scope ${this.lookupScope === "chapter" ? "is-active" : ""}`,
       text: "仅本章",
       attr: {
         "aria-pressed": this.lookupScope === "chapter" ? "true" : "false",
-        "aria-label": "只检索当前活动章",
-        title: "开启后只扫描当前活动章；与核对页的“仅本章”筛选互不影响。",
+        "aria-label": "仅本章",
+        title: hasActiveChapter ? "开启后只搜索当前活动章" : "先打开一章正文，再使用“仅本章”",
       },
     });
+    if (!hasActiveChapter && this.lookupScope !== "chapter") {
+      scopeButton.disabled = true;
+      scopeButton.setAttribute("aria-disabled", "true");
+    }
     scopeButton.addEventListener("click", () => {
+      if (scopeButton.disabled) return;
       if (this.lookupScope === "chapter") {
         this.lookupScope = "book";
         this.render();
         return;
       }
-      // G4 / D-08：只认“活动文件确实是本作品的一章”，不用上次选中章兜底。
-      const activePath = this.app.workspace.getActiveFile()?.path;
-      const hasActiveChapter = !!activePath && chapters.some((chapter) => chapter.path === activePath);
       if (!hasActiveChapter) {
         new Notice("先打开一章正文，再使用“仅本章”。");
         return;
@@ -4088,18 +4293,9 @@ export class MoxuView extends ItemView {
       this.lookupScope = "chapter";
       this.render();
     });
-    const copy = inputWrap.createEl("button", { cls: "moxu-link", text: "主区" });
-    copy.setAttribute("aria-label", "在主区域打开完整工作台");
-    copy.addEventListener("click", () => void this.plugin.activateView());
 
-    if (!this.lookup.trim()) {
-      box.createEl("p", { cls: "moxu-muted moxu-lookup-hint", text: "结果只读：点击条目会打开对应笔记或正文位置，不会改动任何内容。" });
-      const examples = box.createDiv({ cls: "moxu-lookup-examples" });
-      for (const example of ["人名", "地名", "规则词", "章节名"]) {
-        examples.createEl("button", { cls: "moxu-chip is-static", text: example });
-      }
-      return;
-    }
+    // S-11：空查询不渲染示例 chip 与说明段，用途只在占位与 title 中表达。
+    if (!this.lookup.trim()) return;
     this.renderSearchResults(box, this.lookup.trim(), chapters, this.currentChapter(chapters), true);
   }
 
@@ -4110,6 +4306,7 @@ export class MoxuView extends ItemView {
   private renderSearchResults(parent: HTMLElement, query: string, chapters: ChapterRecord[], active: ChapterRecord | undefined, compact = false) {
     const snapshot = this.plugin.snapshot!;
     const lower = query.toLocaleLowerCase();
+    this.searchCompact = compact;
     const results = parent.createDiv({ cls: `moxu-search-results ${compact ? "is-compact" : ""}` });
     const charset = results.createEl("p", { cls: "moxu-muted", text: `搜索“${query}” · 只读结果` });
     charset.setAttribute("aria-live", "polite");
@@ -4120,6 +4317,11 @@ export class MoxuView extends ItemView {
       : [];
     const lastAppearance = new Map(castRows.map((row) => [row.characterPath, row.lastAppearance?.title]));
 
+    // S-12：侧栏资料每组最多 4 条，正文上限 20；主区保持可展开全部。
+    const groupOptions = (fallback: { defaultLimit?: number; maxLimit?: number; truncatedText?: string } = {}) =>
+      compact
+        ? { defaultLimit: 4, maxLimit: fallback.defaultLimit === 4 && fallback.maxLimit ? 20 : 4, truncatedText: fallback.truncatedText }
+        : fallback;
     // 分组容器：五组都无结果时整体替换为一次整页空状态（J1）。
     const groupWrap = results.createDiv({ cls: "moxu-search-groups" });
 
@@ -4185,10 +4387,10 @@ export class MoxuView extends ItemView {
       );
       return {
         total: search.totalMatches,
-        note: search.scope === "chapter" && !active ? "没有活动章节，正文检索已退回全书。" : undefined,
+        note: search.scope === "chapter" && !active ? "没有活动章节，正文搜索已退回全书。" : undefined,
         render: (body, limit) => {
           if (search.reason === "no-chapter") {
-            body.createEl("p", { cls: "moxu-muted", text: "“仅本章”需要先打开一章正文；可切换到全书检索。" });
+            body.createEl("p", { cls: "moxu-muted", text: "“仅本章”需要先打开一章正文；可切换到全书搜索。" });
             return;
           }
           let shown = 0;
@@ -4213,11 +4415,11 @@ export class MoxuView extends ItemView {
             }
           }
           if (!search.groups.length) {
-            body.createEl("p", { cls: "moxu-muted", text: search.reason === "empty-query" ? "输入关键词开始检索。" : "正文里没有字面命中；代码块与 YAML 不计入。若想搜设定或章纲，请看上方分组。" });
+            body.createEl("p", { cls: "moxu-muted", text: search.reason === "empty-query" ? "输入关键词开始搜索。" : "正文里没有字面命中；代码块与 YAML 不计入。若想搜设定或章纲，请看上方分组。" });
           }
         },
       };
-    }, { defaultLimit: 4, maxLimit: 20 });
+    }, groupOptions({ defaultLimit: 4, maxLimit: 20 }));
 
     this.searchGroup(groupWrap, "卷", () => {
       const arcs = snapshot.arcs.filter((arc) => [arc.title, arc.goal, arc.conflict, arc.outcome].filter(Boolean).join(" ").toLocaleLowerCase().includes(lower));
@@ -4258,7 +4460,7 @@ export class MoxuView extends ItemView {
       groupWrap.remove();
       this.emptyState(results, {
         title: `没有找到“${query}”`,
-        description: "可换关键词或缩小范围；正文检索只做字面匹配，代码块与 YAML 不计入。",
+        description: "可换关键词或缩小范围；正文搜索只做字面匹配，代码块与 YAML 不计入。",
         primary: { label: "在全书搜索", onClick: () => this.openNativeSearch(query) },
         secondary: { label: "清除输入", onClick: () => { this.lookup = ""; this.render(); } },
       });
@@ -4376,7 +4578,10 @@ export class MoxuView extends ItemView {
     if (group.note) head.createSpan({ cls: "moxu-muted", text: group.note });
     const collapsed = options.defaultLimit ?? 4;
     const expanded = this.lookupExpanded.has(label);
-    const limit = expanded ? options.maxLimit ?? 200 : collapsed;
+    const compactLimit = this.searchCompact
+      ? (options.maxLimit && options.maxLimit > 4 ? Math.min(options.maxLimit, 20) : 4)
+      : undefined;
+    const limit = expanded ? compactLimit ?? options.maxLimit ?? 200 : collapsed;
     group.render(section, limit);
     if (!expanded && group.total > limit) {
       section.createEl("button", {
@@ -4440,16 +4645,16 @@ export class MoxuView extends ItemView {
   }
   private renderEntityDetail(detail: HTMLElement, entity: EntityRecord, options: { review?: boolean; references?: boolean } = {}) {
     const fields: [string, string | undefined][] = [
-      ["摘要", entity.summary],
-      ["最新状态（可能晚于本章）", entity.state],
-      ["欲望", entity.desire],
-      ["恐惧", entity.fear],
-      ["误判", entity.flaw],
-      ["边界", entity.boundary],
-      ["语言", entity.voice],
-      ["规则", entity.rule],
-      ["限制", entity.limit],
-      ["代价", entity.cost],
+      [CHARACTER_FIELD_LABELS.summary, entity.summary],
+      [CHARACTER_FIELD_LABELS.state, entity.state],
+      [CHARACTER_FIELD_LABELS.desire, entity.desire],
+      [CHARACTER_FIELD_LABELS.fear, entity.fear],
+      [CHARACTER_FIELD_LABELS.flaw, entity.flaw],
+      [CHARACTER_FIELD_LABELS.boundary, entity.boundary],
+      [CHARACTER_FIELD_LABELS.voice, entity.voice],
+      ["核心规则", entity.rule],
+      ["边界 / 限制", entity.limit],
+      ["使用代价", entity.cost],
     ];
     const values = fields.filter(([, value]) => value);
     if (values.length || options.review) {
@@ -4457,16 +4662,16 @@ export class MoxuView extends ItemView {
       for (const [label, value] of values) {
         list.createSpan({ cls: "moxu-kv-label", text: label });
         list.createEl("p", { cls: "moxu-kv-value", text: value! });
-        if (options.review && label === "最新状态（可能晚于本章）") {
+        if (options.review && label === CHARACTER_FIELD_LABELS.state) {
           const reviewCell = list.createDiv({ cls: "moxu-kv-review" });
           reviewCell.style.gridColumn = "2";
-          renderReviewRow(reviewCell, this.reviewHost(), this.reviewTarget("entity-state", entity));
+          renderReviewChip(reviewCell, this.reviewHost(), this.reviewTarget("entity-state", entity));
         }
       }
       if (options.review && !entity.state) {
         const label = list.createSpan({ cls: "moxu-kv-label", text: "复核" });
         const reviewCell = list.createDiv({ cls: "moxu-kv-review" });
-        renderReviewRow(reviewCell, this.reviewHost(), this.reviewTarget("entity-state", entity));
+        renderReviewChip(reviewCell, this.reviewHost(), this.reviewTarget("entity-state", entity));
         void label;
       }
     }
@@ -4654,24 +4859,29 @@ export class MoxuView extends ItemView {
   private renderThreads(parent: HTMLElement) {
     const snapshot = this.plugin.snapshot!;
     const chapters = this.latestChapters();
-    const issues = this.issues();
     const toolbar = parent.createDiv({ cls: "moxu-toolbar" });
     toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "线索" });
-    this.renderDensityControl(toolbar);
     const seg = toolbar.createDiv({ cls: "moxu-segmented", attr: { role: "tablist", "aria-label": "线索子视图" } });
-    const counts: Record<ThreadSubview, number> = {
-      foreshadow: snapshot.threads.length,
-      changes: snapshot.changes.length,
-      checks: issues.length,
+    const counts: Partial<Record<ThreadSubview, string>> = {
+      foreshadow: `${snapshot.threads.length}`,
+      changes: `${snapshot.changes.length}`,
+      checks: undefined,
     };
     for (const meta of THREAD_SUBVIEW_META) {
       const active = this.threadSubview === meta.id;
       const button = seg.createEl("button", {
         cls: `moxu-segment ${active ? "is-active" : ""}`,
-        attr: { role: "tab", "aria-selected": active ? "true" : "false", tabindex: active ? "0" : "-1", "data-subview": meta.id },
+        attr: {
+          role: "tab",
+          "aria-selected": active ? "true" : "false",
+          tabindex: active ? "0" : "-1",
+          "data-subview": meta.id,
+          "aria-label": counts[meta.id] !== undefined ? `${meta.label}，${counts[meta.id]} 条` : meta.label,
+        },
       });
       button.createSpan({ text: meta.label });
-      button.createSpan({ cls: "moxu-count", text: String(counts[meta.id]) });
+      // T-01：核对不显示混用的问题数；伏笔/人物变化计数=全部条目。
+      if (counts[meta.id] !== undefined) button.createSpan({ cls: "moxu-count", text: counts[meta.id]!, attr: { "aria-hidden": "true" } });
       button.addEventListener("click", () => {
         this.preserveCurrentScroll();
         this.clearNavigationReturn();
@@ -4681,6 +4891,7 @@ export class MoxuView extends ItemView {
       });
     }
     this.bindRoving(seg, "data-subview");
+    this.renderToolbarDensityMenu(toolbar);
 
     if (this.threadSubview === "foreshadow") {
       const views = toolbar.createDiv({ cls: "moxu-segmented moxu-segmented-small", attr: { role: "group", "aria-label": "伏笔视图" } });
@@ -4703,7 +4914,7 @@ export class MoxuView extends ItemView {
       add.prepend(icon("plus", 14));
       add.addEventListener("click", () => void this.plugin.createForeshadow());
     } else if (this.threadSubview === "changes") {
-      const add = toolbar.createEl("button", { cls: "mod-cta", text: "新变化" });
+      const add = toolbar.createEl("button", { cls: "mod-cta", text: "新建人物变化" });
       add.prepend(icon("plus", 14));
       add.addEventListener("click", () => void this.plugin.createChange());
     } else {
@@ -4763,7 +4974,10 @@ export class MoxuView extends ItemView {
         if (dragged) this.confirmThreadMove(dragged, column.status);
       });
       if (!column.cards.length) body.createEl("p", { cls: "moxu-muted moxu-thread-column-empty", text: "拖动卡片到这里" });
-      for (const cardView of column.cards) {
+      // T-04/M27：每列默认最多 8 张卡，超出通过“查看全部 N”一次点击展开。
+      const expanded = this.threadBoardExpanded.has(column.status);
+      const shownCards = expanded ? column.cards : column.cards.slice(0, 8);
+      for (const cardView of shownCards) {
         const thread = cardView.thread;
         const card = body.createEl("article", {
           cls: `moxu-thread-card thread-${column.status}`,
@@ -4799,6 +5013,16 @@ export class MoxuView extends ItemView {
           }
           const rect = card.getBoundingClientRect();
           menu.showAtMouseEvent(new MouseEvent("click", { clientX: rect.left + 12, clientY: rect.top + 12 }));
+        });
+      }
+      if (column.cards.length > 8 && !expanded) {
+        body.createEl("button", {
+          cls: "moxu-link moxu-thread-column-more",
+          text: `查看全部 ${column.cards.length}`,
+          attr: { "aria-label": `${column.label} 共 ${column.cards.length} 条，查看全部` },
+        }).addEventListener("click", () => {
+          this.threadBoardExpanded.add(column.status);
+          this.render();
         });
       }
     }
@@ -4850,263 +5074,278 @@ export class MoxuView extends ItemView {
     }
   }
 
-  /** 作品页：进度、历史、统计、模板、Bases、高级与设置；替代散落的“知识”一级页。 */
+  /** 作品页：进度独有指标 + 7 个默认折叠区；折叠内容首次展开才构建。 */
   private renderProject(parent: HTMLElement, chapters: ChapterRecord[]) {
     const snapshot = this.plugin.snapshot!;
     const project = this.plugin.currentProject!;
     const book = projectProgress(chapters, project);
-    const todayWords = this.plugin.todayWords(project.path);
-    const sessionWords = this.plugin.sessionWriting(project.path);
-    const dailyGoal = Math.max(1, project.dailyGoal);
+    const quota = projectDailyQuota(chapters, project, dateKey(new Date()));
+    const behind = domainBehindDays(this.plugin.recentWriting(project.path, 7).slice(0, -1), project.dailyGoal);
     const toolbar = parent.createDiv({ cls: "moxu-toolbar" });
     toolbar.createEl("h2", { cls: "moxu-toolbar-title", text: "作品" });
-    this.renderDensityControl(toolbar);
-    toolbar.createEl("button", { cls: "moxu-button", text: "编辑目标" }).addEventListener("click", () => void this.plugin.editProject(project));
+    // J-01：工具栏只保留单一「作品设置」入口；密度进视图菜单。
     toolbar.createEl("button", { cls: "moxu-button", text: "作品设置" }).addEventListener("click", () => void this.plugin.editProject(project));
+    this.renderToolbarDensityMenu(toolbar);
 
     const wrap = parent.createDiv({ cls: "moxu-project" });
-    const main = wrap.createDiv({ cls: "moxu-project-main" });
-    const aside = wrap.createDiv({ cls: "moxu-project-aside" });
+    const main = wrap.createDiv({ cls: "moxu-project-main", attr: { "data-list": "project-sections" } });
 
-    const progress = main.createEl("section", { cls: "moxu-panel" });
+    // J-02/J-03/J-04/J-05：只展示作品页独有指标，不重复页头的全书/今日/本次与第二条进度条。
+    const progress = main.createEl("section", { cls: "moxu-panel moxu-project-progress-panel" });
     const head = progress.createDiv({ cls: "moxu-panel-head" });
-    head.createEl("h3", { text: "进度" });
+    head.createEl("h3", { text: "进度与目标" });
     head.createSpan({ cls: "moxu-context-note", text: "只读：全部来自作品索引与章节属性" });
-    const metrics = progress.createDiv({ cls: "moxu-project-metrics" });
-    const metric = (label: string, value: string, hint?: string, cls = "") => {
-      const card = metrics.createDiv({ cls: `moxu-project-metric ${cls}`.trim() });
-      card.createEl("strong", { text: value });
-      card.createSpan({ text: label });
-      if (hint) card.setAttribute("title", hint);
-    };
-    metric("全书实际", `${book.actual.toLocaleString()} 字`);
-    metric("全书目标", book.wordTarget ? `${book.wordTarget.toLocaleString()} 字` : "未设", "作品索引的 wordTarget；只读展示，不写入章节。");
-    metric("计划合计", `${book.planned.toLocaleString()} 字`);
-    // R-09：两套形态都渲染，用容器查询在 ≤430 切换，缩放时即时联动（P3 UI31-09）。
-    metric("今日", `${todayWords.toLocaleString()} / ${dailyGoal.toLocaleString()}`, "每日目标来自作品索引；历史只存在本机 data.json。", "moxu-metric-session");
-    metric("本次", this.plugin.settings.viewPrefs.showSessionGoal ? `${sessionWords.toLocaleString()} 字` : "已隐藏", "本次运行起累计，关闭 Obsidian 即归零。", "moxu-metric-session");
-    const merged = progress.createDiv({ cls: "moxu-compact-today" });
-    merged.createSpan({ text: todayWords.toLocaleString() });
-    merged.createSpan({ text: "·", attr: { "aria-hidden": "true" } });
-    merged.createSpan({ text: sessionWords.toLocaleString() });
-    const note = `今日 ${todayWords.toLocaleString()} 字，目标 ${dailyGoal.toLocaleString()} 字；本次 ${sessionWords.toLocaleString()} 字。本设备统计，本次运行结束即归零。`;
-    merged.setAttribute("title", note);
-    merged.setAttribute("aria-label", note);
-    if (book.dailyQuota) metric("今日需写", `${book.dailyQuota.toLocaleString()} 字`, "剩余目标 ÷ 剩余天数，向上取整到百位。");
-    if (book.deadline) metric(book.overdueDays ? `已逾期 ${book.overdueDays} 天` : `剩余 ${book.daysLeft ?? 0} 天`, book.deadline);
-    // F1 / R-10：逾期时作品页给出与 Header 同源的“已逾期 N 天 · 还需 X 字”。
-    if (book.overdueDays) {
-      const overdue = progress.createEl("p", { cls: "moxu-overdue-note", text: `已逾期 ${book.overdueDays} 天 · 还需 ${(book.targetRemaining ?? 0).toLocaleString()} 字` });
+
+    const plannedLine = progress.createEl("p", { cls: "moxu-project-progress-line" });
+    plannedLine.createSpan({ text: `计划合计 ${book.planned.toLocaleString()} 字` });
+    if (quota.deadline) {
+      plannedLine.createSpan({ text: ` · 截止 ${quota.deadline}` });
+      if (quota.overdueDays) plannedLine.createSpan({ text: ` · 剩余 0 天` });
+      else if (quota.daysLeft !== undefined) plannedLine.createSpan({ text: ` · 剩余 ${quota.daysLeft} 天` });
+    }
+    if (book.unplannedChapters) plannedLine.createSpan({ cls: "moxu-muted", text: ` · ${book.unplannedChapters} 章未设目标` });
+
+    const remainingLine = progress.createEl("p", { cls: "moxu-project-progress-line moxu-project-remaining" });
+    if (quota.status === "no-target") {
+      const unset = remainingLine.createEl("button", { cls: "moxu-link", text: "未设全书目标，点此填写" });
+      unset.addEventListener("click", () => void this.plugin.editProject(project));
+    } else if (quota.status === "reached") {
+      const text = (quota.targetExceeded ?? 0) > 0
+        ? `已超出目标 ${(quota.targetExceeded ?? 0).toLocaleString()} 字`
+        : "已达成全书目标";
+      remainingLine.createSpan({ text });
+    } else if (quota.status === "overdue") {
+      const overdue = remainingLine.createSpan({
+        text: `已逾期 ${quota.overdueDays ?? 0} 天 · 还需 ${(quota.targetRemaining ?? 0).toLocaleString()} 字`,
+      });
       overdue.setAttribute("title", "截止日期已过；按作品索引的目标与章节实际计算，不显示负数配额。");
-    }
-    if (book.unplannedChapters) metric("未设目标", `${book.unplannedChapters} 章`);
-    if (book.wordTarget) {
-      const bar = progress.createDiv({ cls: "moxu-progress moxu-project-progress", attr: { role: "progressbar", "aria-label": "全书目标进度", "aria-valuemin": "0", "aria-valuemax": String(book.wordTarget), "aria-valuenow": String(Math.min(book.actual, book.wordTarget)), "aria-valuetext": `${Math.round(book.actual / book.wordTarget * 100)}%` } });
-      bar.createSpan({ cls: "moxu-progress-fill" }).style.width = `${Math.min(100, Math.round(book.actual / book.wordTarget * 100))}%`;
-      progress.createEl("p", { cls: "moxu-muted", text: book.targetRemaining && book.targetRemaining > 0
-        ? `还需 ${book.targetRemaining.toLocaleString()} 字${book.dailyQuota && !book.overdueDays ? `，按剩余天数约 ${book.dailyQuota.toLocaleString()} 字/天` : ""}。`
-        : `已超出目标 ${(book.targetExceeded ?? 0).toLocaleString()} 字；目标只作参考。` });
     } else {
-      progress.createEl("button", { cls: "moxu-link", text: "未设全书目标？点此填写" }).addEventListener("click", () => void this.plugin.editProject(project));
+      const remaining = quota.targetRemaining ?? 0;
+      const hasQuota = quota.status === "active" && quota.dailyQuota !== undefined;
+      const label = hasQuota
+        ? `还需 ${remaining.toLocaleString()} 字 · 按截止日折算约 ${(quota.dailyQuota ?? 0).toLocaleString()} 字/天`
+        : `还需 ${remaining.toLocaleString()} 字`;
+      const node = remainingLine.createSpan({ text: label });
+      const quotaTitle = hasQuota
+        ? "全书剩余目标 ÷ 距截止日剩余天数，向上取整到百位；与每日目标无关，仅作截止日折算提示。"
+        : "全书目标来自作品索引的 wordTarget；只读展示，不写入章节。";
+      node.setAttribute("title", quotaTitle);
+      remainingLine.setAttribute("title", quotaTitle);
+      if (quota.status === "invalid-deadline") {
+        remainingLine.createSpan({ cls: "moxu-soft-warning", text: " · 截止日无法解析" });
+      }
     }
+    if (behind > 0) {
+      const line = progress.createEl("p", { cls: "moxu-project-behind" });
+      const node = line.createSpan({ text: `近 6 天落后 ${behind} 天` });
+      node.setAttribute("title", `按每日目标 ${Math.max(0, project.dailyGoal).toLocaleString()} 字，统计今日之前 6 个完整自然日的欠账并向上取整为天数；无记录日按 0 字计；只提示，不扣减任何数据。`);
+    }
+    const openProjectSection = (key: string): boolean => this.projectSectionOpen.has(`project:${key}`);
+    const projectFold = (
+      key: string,
+      summaryText: string,
+      className: string,
+      build: (body: HTMLElement) => void,
+      summaryCount?: string,
+    ) => this.lazyDetails(main, {
+      cls: `moxu-panel moxu-project-section moxu-fold ${className}`,
+      open: openProjectSection(key),
+      onToggle: (next) => {
+        if (next) this.projectSectionOpen.add(`project:${key}`);
+        else this.projectSectionOpen.delete(`project:${key}`);
+      },
+      summary: (summary) => {
+        summary.addClass("moxu-panel-head");
+        summary.createSpan({ cls: "moxu-fold-title", text: summaryText });
+        if (summaryCount) summary.createSpan({ cls: "moxu-muted", text: summaryCount });
+      },
+      build,
+    });
+
+    // 1) 按卷小计：无卷时不渲染。
     const arcSubtotals = arcWordSubtotals(chapters, snapshot.arcs);
     if (arcSubtotals.length) {
-      const arcs = progress.createEl("details", { cls: "moxu-project-arcs" });
-      arcs.createEl("summary", { text: `按卷小计（${arcSubtotals.length} 卷）` });
-      const list = arcs.createDiv({ cls: "moxu-project-arc-list" });
-      for (const row of arcSubtotals) {
-        const line = list.createDiv({ cls: "moxu-project-arc-row", attr: { "data-density": this.renderedDensity } });
-        line.createSpan({ text: row.arcTitle });
-        line.createSpan({ cls: "moxu-muted", text: `${row.chapterCount} 章 · ${row.actual.toLocaleString()} / ${row.planned.toLocaleString()} 字${row.unplannedChapters ? ` · ${row.unplannedChapters} 章未设目标` : ""}` });
-      }
+      projectFold("arcs", PROJECT_FOLD_SUMMARIES[0], "moxu-project-arcs", (body) => {
+        const list = body.createDiv({ cls: "moxu-project-arc-list" });
+        for (const row of arcSubtotals) {
+          const line = list.createDiv({ cls: "moxu-project-arc-row", attr: { "data-density": this.renderedDensity } });
+          line.createSpan({ text: row.arcTitle });
+          line.createSpan({ cls: "moxu-muted", text: `${row.chapterCount} 章 · ${row.actual.toLocaleString()} / ${row.planned > 0 ? row.planned.toLocaleString() : "未设目标"} 字${row.unplannedChapters ? ` · ${row.unplannedChapters} 章未设目标` : ""}` });
+        }
+      }, `${arcSubtotals.length} 卷`);
     }
 
-    // 写作历史：默认折叠，沿用既有热区组件。
-    const history = main.createEl("details", { cls: "moxu-panel moxu-project-section" });
-    history.createEl("summary", { cls: "moxu-panel-head", text: "写作历史（最近 30 天）" });
-    this.renderWritingHistory(history, project);
-
-    // 轻量统计：全部派生，不写文件、无图表库。
-    const stats = main.createEl("details", { cls: "moxu-panel moxu-project-section" });
-    stats.createEl("summary", { cls: "moxu-panel-head", text: "统计" });
-    const active = this.currentChapter(chapters);
-    const selectionWords = this.selectionWords();
-    stats.createEl("p", {
-      cls: "moxu-muted moxu-stats-selection",
-      text: active
-        ? `选区字数：${selectionWords > 0 ? `${selectionWords.toLocaleString()} 字（当前选区）` : "未选择"} / 全章 ${active.wordCount.toLocaleString()} 字`
-        : "还没有章节可比对选区字数。",
+    // 2) 写作历史（最近 30 天）：summary 只写范围，展开才构建热力图与统计。
+    projectFold("history", PROJECT_FOLD_SUMMARIES[1], "moxu-writing-history", (body) => {
+      this.renderWritingHistory(body, project);
     });
-    if (!chapters.length) {
-      this.emptyState(stats, {
-        title: "还没有可统计的章节",
-        description: "统计只汇总已有章节的字数、对话与出场；先写一章，数据会随保存自动更新。",
-        primary: { label: "新建章节", onClick: () => void this.plugin.createChapter() },
+
+    // 3) 统计：选区行 / 独有 chips / 状态分布 / 每章表 / 出场表链接；默认不构建。
+    projectFold("stats", PROJECT_FOLD_SUMMARIES[2], "moxu-project-stats", (body) => {
+      const active = this.currentChapter(chapters);
+      const selectionWords = this.selectionWords();
+      body.createEl("p", {
+        cls: "moxu-muted moxu-stats-selection",
+        text: active
+          ? `选区字数：${selectionWords > 0 ? `${selectionWords.toLocaleString()} 字（当前选区）` : "未选择"} / 全章 ${active.wordCount.toLocaleString()} 字`
+          : "还没有章节可比对选区字数。",
       });
-    }
-    const characters = snapshot.entities.filter((entity) => entity.kind === "character");
-    const data = projectStats(chapters, characters, snapshot.arcs, this.plugin.settings.countMode);
-    const summary = stats.createDiv({ cls: "moxu-stats-chips" });
-    for (const [label, value] of [
-      ["总字数", data.totalWords.toLocaleString()],
-      ["计划合计", data.totalPlannedWords.toLocaleString()],
-      ["对话占比", `${Math.round(data.dialogueRatio * 100)}%`],
-      ["阅读时长", `约 ${data.readingMinutes} 分钟`],
-      ["章数", String(data.chapters.length)],
-    ] as const) summary.createSpan({ cls: "moxu-chip is-static", text: `${label} ${value}` });
-    const statusDist = stats.createDiv({ cls: "moxu-status-dist" });
-    const statusTotal = Math.max(1, data.statusDistribution.reduce((sum, item) => sum + item.count, 0));
-    for (const item of data.statusDistribution) {
-      const row = statusDist.createDiv({ cls: "moxu-status-dist-row", attr: { "data-density": this.renderedDensity } });
-      row.createSpan({ cls: "moxu-status-dist-label", text: item.label });
-      const track = row.createDiv({ cls: "moxu-status-dist-track", attr: { role: "img", "aria-label": `${item.label} ${item.count} 章` } });
-      track.createSpan({ cls: "moxu-status-dist-fill" }).style.width = `${Math.round(item.count / statusTotal * 100)}%`;
-      row.createSpan({ cls: "moxu-status-dist-count", text: String(item.count) });
-    }
-    if (data.chapters.length) {
-      const tableWrap = stats.createDiv({ cls: "moxu-stats-table-wrap", attr: { tabindex: "0", role: "region", "aria-label": "每章统计，可横向滚动" } });
-      const table = tableWrap.createEl("table", { cls: "moxu-stats-table" });
-      const header = table.createEl("thead").createEl("tr");
-      for (const label of ["章节", "实际", "计划", "差", "对话占比", "阅读"]) header.createEl("th", { text: label, attr: { scope: "col" } });
-      const body = table.createEl("tbody");
-      for (const row of data.chapters) {
-        const tr = body.createEl("tr");
-        tr.createEl("td", { text: row.title });
-        tr.createEl("td", { text: row.wordCount.toLocaleString() });
-        tr.createEl("td", { text: row.plannedWordCount !== undefined ? row.plannedWordCount.toLocaleString() : "—" });
-        tr.createEl("td", { text: row.difference !== undefined ? `${row.difference > 0 ? "+" : ""}${row.difference.toLocaleString()}` : "—" });
-        tr.createEl("td", { text: `${Math.round(row.dialogueRatio * 100)}%` });
-        tr.createEl("td", { text: `${row.readingMinutes} 分钟` });
+      if (!chapters.length) {
+        this.emptyState(body, {
+          title: "还没有可统计的章节",
+          description: "统计只汇总已有章节的字数、对话与出场；先写一章，数据会随保存自动更新。",
+          primary: { label: "新建章节", onClick: () => void this.plugin.createChapter() },
+        });
+        return;
       }
-    }
-    if (characters.length && chapters.length) {
-      const castHead = stats.createEl("h4", { cls: "moxu-subhead", text: "人物出场分布（与出场表同源）" });
-      castHead.setAttribute("title", "只统计章节 characters、pov 与正文已解析链接；不推断未链接姓名。");
-      const matrix = buildCastMatrix(chapters, characters, snapshot.arcs);
-      if (matrix.rows.length) {
-        const castTable = stats.createDiv({ cls: "moxu-cast-table-wrap is-stats" }).createEl("table", { cls: "moxu-cast-table moxu-stats-cast" });
-        const head = castTable.createEl("thead").createEl("tr");
-        head.createEl("th", { cls: "moxu-cast-name-col", text: "人物", attr: { scope: "col" } });
-        for (const arc of matrix.arcs) head.createEl("th", { text: arc.arcTitle, attr: { scope: "col" } });
-        head.createEl("th", { text: "最后出场", attr: { scope: "col" } });
-        head.createEl("th", { text: "缺席", attr: { scope: "col" } });
-        const body = castTable.createEl("tbody");
-        for (const row of matrix.rows) {
-          const tr = body.createEl("tr");
-          tr.createEl("th", { cls: "moxu-cast-name-col", text: row.title, attr: { scope: "row" } });
-          for (const arc of matrix.arcs) {
-            const count = row.arcCounts.find((item) => item.arcPath === arc.arcPath)?.count ?? 0;
-            tr.createEl("td", { cls: count ? "" : "moxu-muted", text: count ? String(count) : "—" });
-          }
-          tr.createEl("td", { cls: "moxu-muted", text: row.lastAppearance?.title ?? "—" });
-          tr.createEl("td", { cls: "moxu-muted", text: row.absenceCount !== undefined ? String(row.absenceCount) : "—" });
+      const characters = snapshot.entities.filter((entity) => entity.kind === "character");
+      const data = projectStats(chapters, characters, snapshot.arcs, this.plugin.settings.countMode);
+      // J-09：chips 只保留统计视图独有指标，不再重复实际字数/计划合计/章数。
+      const summary = body.createDiv({ cls: "moxu-stats-chips" });
+      for (const [label, value] of [
+        ["对话占比", `${Math.round(data.dialogueRatio * 100)}%`],
+        ["阅读时长", `约 ${data.readingMinutes} 分钟`],
+      ] as const) summary.createSpan({ cls: "moxu-chip is-static", text: `${label} ${value}` });
+      const statusDist = body.createDiv({ cls: "moxu-status-dist" });
+      const statusTotal = Math.max(1, data.statusDistribution.reduce((sum, item) => sum + item.count, 0));
+      for (const item of data.statusDistribution) {
+        const row = statusDist.createDiv({ cls: "moxu-status-dist-row", attr: { "data-density": this.renderedDensity } });
+        row.createSpan({ cls: "moxu-status-dist-label", text: item.label });
+        const track = row.createDiv({ cls: "moxu-status-dist-track", attr: { role: "img", "aria-label": `${item.label} ${item.count} 章` } });
+        track.createSpan({ cls: "moxu-status-dist-fill" }).style.width = `${Math.round(item.count / statusTotal * 100)}%`;
+        row.createSpan({ cls: "moxu-status-dist-count", text: String(item.count) });
+      }
+      if (data.chapters.length) {
+        const tableWrap = body.createDiv({ cls: "moxu-stats-table-wrap", attr: { tabindex: "0", role: "region", "aria-label": "每章统计，可横向滚动" } });
+        const table = tableWrap.createEl("table", { cls: "moxu-stats-table" });
+        const header = table.createEl("thead").createEl("tr");
+        for (const label of ["章节", "实际", "计划", "差", "对话占比", "阅读"]) header.createEl("th", { text: label, attr: { scope: "col" } });
+        const tbody = table.createEl("tbody");
+        for (const row of data.chapters) {
+          const tr = tbody.createEl("tr");
+          tr.createEl("td", { text: row.title });
+          tr.createEl("td", { text: row.wordCount.toLocaleString() });
+          tr.createEl("td", { text: row.plannedWordCount !== undefined ? row.plannedWordCount.toLocaleString() : "—" });
+          tr.createEl("td", { text: row.difference !== undefined ? `${row.difference > 0 ? "+" : ""}${row.difference.toLocaleString()}` : "—" });
+          tr.createEl("td", { text: `${Math.round(row.dialogueRatio * 100)}%` });
+          tr.createEl("td", { text: `${row.readingMinutes} 分钟` });
         }
       }
-    } else if (chapters.length) {
-      stats.createEl("p", { cls: "moxu-muted", text: "还没有人物，暂无出场分布；新建人物后这里会与出场表同源统计。" });
-    }
-
-    // 模板：只影响新建；未知字段在新建预览中提示且不写入。
-    const templates = main.createEl("section", { cls: "moxu-panel moxu-project-section" });
-    const templateHead = templates.createDiv({ cls: "moxu-panel-head" });
-    templateHead.createEl("h3", { text: "新建模板" });
-    templateHead.createSpan({ cls: "moxu-context-note", text: "只影响新建，不改已有文件" });
-    if (TEMPLATE_KINDS.every((kind) => !this.plugin.settings.templates[kind])) {
-      const empty = templates.createDiv({ cls: "moxu-banner is-info", attr: { role: "status" } });
-      empty.createEl("p", { text: "还没有自定义模板。模板只影响新建文件，不改变已有笔记。" });
-      const actions = empty.createDiv({ cls: "moxu-inline-actions" });
-      actions.createEl("button", { cls: "moxu-button", text: "编辑章节模板" }).addEventListener("click", () => {
-        const row = templates.querySelector<HTMLElement>('[data-template-kind="chapter"]');
-        row?.querySelector<HTMLButtonElement>(".moxu-link")?.click();
-      });
-      actions.createEl("button", { cls: "moxu-button", text: "了解字段说明" }).addEventListener("click", () => {
-        new InfoModal(this.app, "模板字段说明", [
-          "每行一个 YAML 字段，例如 status: draft 或 characters: [\"[[林澈]]\"]。",
-          "只允许该类型 schema 内字段；type/title/order 由新建流程决定，模板不能覆盖。",
-          "未知字段在新建预览中列出并忽略，不写入 YAML。",
-          "空模板等于默认 schema，不产生空字段。",
-        ]).open();
-      });
-    }
-    const templateList = templates.createDiv({ cls: "moxu-template-list" });
-    for (const kind of TEMPLATE_KINDS) {
-      const preview = this.plugin.templatePreview(kind);
-      const row = templateList.createDiv({ cls: "moxu-template-row", attr: { "data-template-kind": kind, "data-density": this.renderedDensity } });
-      const info = row.createDiv({ cls: "moxu-template-info" });
-      info.createSpan({ cls: "moxu-template-kind", text: TEMPLATE_LABELS[kind] });
-      info.createSpan({
-        cls: "moxu-muted",
-        text: preview.empty ? "未设置模板（使用默认字段）"
-          : preview.error ? `模板无法解析：${preview.error}`
-            : `${preview.fields.length} 个字段${preview.ignoredKeys.length ? ` · 忽略 ${preview.ignoredKeys.length} 个未知字段` : ""}`,
-      });
-      const actions = row.createDiv({ cls: "moxu-template-actions" });
-      actions.createEl("button", { cls: "moxu-link", text: preview.empty ? "设置" : "编辑" }).addEventListener("click", () => {
-        new TextPromptModal(
-          this.app,
-          `编辑${TEMPLATE_LABELS[kind]}模板`,
-          "每行一个 YAML 字段，例如：status: draft",
-          this.plugin.settings.templates[kind] ?? "",
-          async (value) => { await this.plugin.saveTemplate(kind, value); this.render(); },
-          true,
-          () => this.plugin.promptPreviewFor(kind),
-        ).open();
-      });
-      if (!preview.empty) {
-        actions.createEl("button", { cls: "moxu-link", text: "恢复默认" }).addEventListener("click", () => {
-          new ConfirmModal(this.app, `恢复${TEMPLATE_LABELS[kind]}默认模板`, "只清除 data.json 中的模板文本，不改任何笔记。", "恢复默认", async () => {
-            await this.plugin.saveTemplate(kind, "");
-            this.render();
-          }).open();
+      // J-11：不再重复人物出场矩阵，只保留一次点击的入口。
+      if (characters.length && chapters.length) {
+        body.createEl("button", { cls: "moxu-link moxu-stats-cast-link", text: "在设定·出场表查看" }).addEventListener("click", () => {
+          this.tab = "bible";
+          this.bibleSubview = "cast";
+          this.bibleKind = "character";
+          this.tabTouched = true;
+          this.render();
         });
       }
-    }
-    templates.createEl("p", { cls: "moxu-muted", text: "模板只允许 schema 内字段；未知字段会在新建预览中列出并忽略，不会被写入 YAML。" });
-
-    // Bases：原生视图，只生成/更新索引。
-    const bases = main.createEl("section", { cls: "moxu-panel moxu-project-section" });
-    const baseHead = bases.createDiv({ cls: "moxu-panel-head" });
-    baseHead.createEl("h3", { text: "Bases 视图" });
-    baseHead.createSpan({ cls: "moxu-context-note", text: "原生属性驱动，不引入自定义皮肤" });
-    bases.createEl("p", { cls: "moxu-muted", text: "生成或更新作品内的章节、人物、伏笔与变化总览。只写 .base 文件与说明，不改笔记属性。" });
-    bases.createEl("button", { cls: "moxu-button", text: "生成或更新 Bases" }).addEventListener("click", () => void this.plugin.generateBases());
-
-    // 高级：知识库与 Agent 相关低频动作，折叠收纳。
-    const advanced = main.createEl("details", { cls: "moxu-panel moxu-project-section moxu-project-advanced" });
-    advanced.open = this.projectAdvancedOpen;
-    advanced.addEventListener("toggle", () => { this.projectAdvancedOpen = advanced.open; });
-    advanced.createEl("summary", { cls: "moxu-panel-head", text: "高级（知识库、规则与 Agent）" });
-    advanced.createEl("p", { cls: "moxu-muted", text: "低频只读工具：扫描、重建索引、生成 Agent 契约。派生数据都在 _moxu 下，可删除重建；不会自动搬运或改写你的笔记。" });
-    this.renderKnowledge(advanced);
-
-    // 侧栏：口径与设置
-    const rules = aside.createEl("section", { cls: "moxu-panel" });
-    rules.createEl("h3", { text: "口径" });
-    const list = rules.createEl("ul", { cls: "moxu-project-notes" });
-    for (const text of [
-      "目标只来自作品索引与章节属性，界面不自己记目标。",
-      "今日字数只统计本机记录；换设备不会合并。",
-      "对话占比按中文引号内字数 ÷ 正文字数，代码块不计。",
-      "阅读时长按 300 字/分钟估算。",
-      "出场只认章节 characters、pov 与正文已解析链接。",
-    ]) list.createEl("li", { text });
-    const settingsCard = aside.createEl("section", { cls: "moxu-panel" });
-    settingsCard.createEl("h3", { text: "设置" });
-    const followRow = settingsCard.createDiv({ cls: "moxu-switch-row" });
-    const followLabel = followRow.createEl("label", { cls: "moxu-switch-label" });
-    followLabel.createSpan({ cls: "moxu-switch-title", text: "跟随当前笔记" });
-    const follow = followLabel.createEl("input", { attr: { type: "checkbox", role: "switch" } });
-    follow.checked = this.plugin.settings.followActiveNote;
-    follow.addEventListener("change", () => {
-      void this.plugin.setFollowActiveNote(follow.checked).then(() => this.render());
     });
-    settingsCard.createEl("button", { cls: "moxu-button", text: "更多设置…" }).addEventListener("click", () => {
-      // 打开插件设置页中的“墨序”标签。
-      const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } }).setting;
-      setting?.open();
-      setting?.openTabById("moxu-writing");
+
+    // 4) 新建模板：默认折叠，空模板提示只在展开内出现。
+    projectFold("templates", PROJECT_FOLD_SUMMARIES[3], "moxu-project-templates", (body) => {
+      body.createEl("p", { cls: "moxu-muted", text: "只影响新建，不改已有文件；模板只允许 schema 内字段，未知字段会被忽略。" });
+      if (TEMPLATE_KINDS.every((kind) => !this.plugin.settings.templates[kind])) {
+        const empty = body.createDiv({ cls: "moxu-banner is-info", attr: { role: "status" } });
+        empty.createEl("p", { text: "还没有自定义模板。模板只影响新建文件，不改变已有笔记。" });
+        const actions = empty.createDiv({ cls: "moxu-inline-actions" });
+        actions.createEl("button", { cls: "moxu-button", text: "了解字段说明" }).addEventListener("click", () => {
+          new InfoModal(this.app, "模板字段说明", [
+            "每行一个 YAML 字段，例如 status: draft 或 characters: [\"[[林澈]]\"]。",
+            "只允许该类型 schema 内字段；type/title/order 由新建流程决定，模板不能覆盖。",
+            "未知字段在新建预览中列出并忽略，不写入 YAML。",
+            "空模板等于默认 schema，不产生空字段。",
+          ]).open();
+        });
+      }
+      const templateList = body.createDiv({ cls: "moxu-template-list" });
+      for (const kind of TEMPLATE_KINDS) {
+        const preview = this.plugin.templatePreview(kind);
+        const row = templateList.createDiv({ cls: "moxu-template-row", attr: { "data-template-kind": kind, "data-density": this.renderedDensity } });
+        const info = row.createDiv({ cls: "moxu-template-info" });
+        info.createSpan({ cls: "moxu-template-kind", text: TEMPLATE_LABELS[kind] });
+        info.createSpan({
+          cls: "moxu-muted",
+          text: preview.empty ? "未设置模板（使用默认字段）"
+            : preview.error ? `模板无法解析：${preview.error}`
+              : `${preview.fields.length} 个字段${preview.ignoredKeys.length ? ` · 忽略 ${preview.ignoredKeys.length} 个未知字段` : ""}`,
+        });
+        const actions = row.createDiv({ cls: "moxu-template-actions" });
+        actions.createEl("button", { cls: "moxu-link", text: preview.empty ? "设置" : "编辑" }).addEventListener("click", () => {
+          new TextPromptModal(
+            this.app,
+            `编辑${TEMPLATE_LABELS[kind]}模板`,
+            "每行一个 YAML 字段，例如：status: draft",
+            this.plugin.settings.templates[kind] ?? "",
+            async (value) => { await this.plugin.saveTemplate(kind, value); this.render(); },
+            true,
+            () => this.plugin.promptPreviewFor(kind),
+          ).open();
+        });
+        if (!preview.empty) {
+          actions.createEl("button", { cls: "moxu-link", text: "恢复默认" }).addEventListener("click", () => {
+            new ConfirmModal(this.app, `恢复${TEMPLATE_LABELS[kind]}默认模板`, "只清除 data.json 中的模板文本，不改任何笔记。", "恢复默认", async () => {
+              await this.plugin.saveTemplate(kind, "");
+              this.render();
+            }).open();
+          });
+        }
+      }
+      body.createEl("p", { cls: "moxu-muted", text: "模板只允许 schema 内字段；未知字段会在新建预览中列出并忽略，不会被写入 YAML。" });
+    });
+
+    // 5) 作品维护（Bases）：低频维护动作。
+    projectFold("maintenance", PROJECT_FOLD_SUMMARIES[4], "moxu-project-bases", (body) => {
+      body.createEl("p", { cls: "moxu-muted", text: "生成或更新作品内的章节、人物、伏笔与人物变化总览。只写 .base 文件与说明，不改笔记属性。" });
+      body.createEl("button", { cls: "moxu-button", text: "生成或更新 Bases" }).addEventListener("click", () => void this.plugin.generateBases());
+    });
+
+    // 6) 高级（知识库）：未展开不扫描、不构建指标与列表。
+    if (this.projectAdvancedOpen) this.projectSectionOpen.add("project:advanced");
+    projectFold("advanced", PROJECT_FOLD_SUMMARIES[5], "moxu-project-advanced", (body) => {
+      body.createEl("p", { cls: "moxu-muted", text: "低频只读工具：扫描、重建索引、生成 Agent 契约。派生数据都在 _moxu 下，可删除重建；不会自动搬运或改写你的笔记。" });
+      this.renderKnowledge(body);
+    });
+
+    // 7) 口径说明：原 5 条口径 + 页脚口径 + 设置入口；不再出现“更多设置…”。
+    projectFold("notes", PROJECT_FOLD_SUMMARIES[6], "moxu-project-notes-fold", (body) => {
+      const list = body.createEl("ul", { cls: "moxu-project-notes" });
+      for (const text of [
+        "目标只来自作品索引与章节属性，界面不自己记目标。",
+        "今日字数只统计本机记录；换设备不会合并。",
+        "对话占比按中文引号内字数 ÷ 正文字数，代码块不计。",
+        "阅读时长按 300 字/分钟估算。",
+        "出场只认章节 characters、pov 与正文已解析链接。",
+        "文件即真相：计划与事实分开保存，正文不被改写；只提醒，不自动改稿。",
+        "书籍、知识库派生数据可删除重建；不会上传或同步到网络。",
+      ]) list.createEl("li", { text });
+      const settingsCard = body.createDiv({ cls: "moxu-project-settings" });
+      settingsCard.createEl("h4", { text: "设置" });
+      const followRow = settingsCard.createDiv({ cls: "moxu-switch-row" });
+      const followLabel = followRow.createEl("label", { cls: "moxu-switch-label" });
+      followLabel.createSpan({ cls: "moxu-switch-title", text: "跟随当前笔记" });
+      const follow = followLabel.createEl("input", { attr: { type: "checkbox", role: "switch", "aria-label": "跟随当前笔记所在作品" } });
+      follow.checked = this.plugin.settings.followActiveNote;
+      follow.addEventListener("change", () => {
+        void this.plugin.setFollowActiveNote(follow.checked).then(() => this.render());
+      });
+      settingsCard.createEl("button", { cls: "moxu-button", text: "插件设置" }).addEventListener("click", () => {
+        const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } }).setting;
+        setting?.open();
+        setting?.openTabById("moxu-writing");
+      });
+      settingsCard.createEl("button", { cls: "moxu-link", text: "了解数据格式" }).addEventListener("click", () => {
+        new InfoModal(this.app, "数据格式与口径", [
+          "作品索引：type: project，含标题、正文文件夹、每日目标、全书目标与截止日期。",
+          "每日目标与截止日折算互相独立：页头显示「今日 X / Y」，作品页显示还需与按截止日折算。",
+          "章节：type: chapter；计划字段 outline / goal / conflict / outcome / information / hook，事实字段 summary。",
+          "所有统计与派生数据都由笔记生成，可删除重建；不写回正文。",
+        ]).open();
+      });
     });
   }
+
   private renderKnowledge(parent: HTMLElement) {
     const result = this.plugin.knowledgeResult;
     const toolbar = parent.createDiv({ cls: "moxu-toolbar" });
