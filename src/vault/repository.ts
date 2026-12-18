@@ -58,6 +58,93 @@ export interface VaultSnapshot {
   invalid: VaultIssue[];
 }
 
+export type SnapshotRecordBucket = "chapter" | "foreshadow" | "entity" | "arc" | "change" | "none";
+
+export type SnapshotFileChangeKind = "modify" | "create" | "delete" | "rename";
+
+export interface SnapshotFileChange {
+  /** 新路径；删除事件只需 oldPath。 */
+  path?: string;
+  /** 改名前的旧路径。 */
+  oldPath?: string;
+  kind?: SnapshotFileChangeKind;
+}
+
+export type SnapshotFileChangeInput = string | SnapshotFileChange;
+
+export interface SnapshotRefreshOptions {
+  /** 强制全量重载（回退开关）。 */
+  forceFull?: boolean;
+  /** 单次覆盖全局增量开关；false 等同于 forceFull。 */
+  incremental?: boolean;
+  /** 变更文件使用 vault.read 读取；默认 cachedRead。 */
+  freshReads?: boolean;
+  signal?: AbortSignal;
+}
+
+export interface SnapshotRefreshResult {
+  snapshot: VaultSnapshot;
+  mode: "incremental" | "full";
+  /** 增量时实际重新读取的路径；全量回退时为全项目文件路径。 */
+  refreshedPaths: string[];
+  /** 未重读而直接复用的项目文件数。 */
+  reusedPaths: number;
+  /** 内容签名未变化时为 true，此时复用原快照对象/记录引用。 */
+  unchanged: boolean;
+  /** 全量回退原因（force-full / no-baseline / read-error / vault-signature-mismatch 等）。 */
+  fallbackReason?: string;
+}
+
+type SnapshotRecord = ChapterRecord | ForeshadowRecord | EntityRecord | ArcRecord | ChangeRecord;
+
+interface ParsedSnapshotFile {
+  path: string;
+  raw?: string;
+  fm: Record<string, unknown>;
+  parsedFromRaw: boolean;
+  consistentRaw?: string;
+  contentSha256?: string;
+  metadataSha256?: string;
+  wordCount?: number;
+  bodyLinks?: { targets: string[]; links: string[] };
+  parseError?: string;
+  readError?: string;
+  usedNativeFallback: boolean;
+  recordType?: string;
+  chapterLike: boolean;
+  mtime: number;
+  size: number;
+  ctime?: number;
+}
+
+interface FileSnapshotEntry {
+  path: string;
+  bucket: SnapshotRecordBucket;
+  record?: SnapshotRecord;
+  invalid?: VaultIssue;
+  parsed: ParsedSnapshotFile;
+}
+
+interface SnapshotState {
+  projectPath: string;
+  folder: string;
+  chapterFolder: string;
+  includeBodies: boolean;
+  entries: Map<string, FileSnapshotEntry>;
+  order: string[];
+  signature: string;
+  signatureInputsKey: string;
+  projectSignature: string;
+  snapshot: VaultSnapshot;
+}
+
+class SnapshotRefreshFallbackError extends Error {
+  constructor(public reason: string, detail?: string) {
+    super(detail ? `${reason}: ${detail}` : reason);
+    this.name = "SnapshotRefreshFallbackError";
+  }
+}
+
 export interface PropertyBatchTarget {
   path: string;
   /** 批量写入必须提供完整内容哈希；只校验 YAML 会漏掉并发正文修改。 */
@@ -96,7 +183,11 @@ function errorMessage(error: unknown): string {
 }
 
 export class NovelRepository {
-  constructor(private app: App) {}
+  private incrementalRefreshEnabled: boolean;
+
+  constructor(private app: App, options: { incrementalRefresh?: boolean } = {}) {
+    this.incrementalRefreshEnabled = options.incrementalRefresh !== false;
+  }
 
   private get vault() { return this.app.vault; }
   private get metadata() { return this.app.metadataCache; }
@@ -118,19 +209,79 @@ export class NovelRepository {
     bodyLinks: { targets: string[]; links: string[] };
   }>();
   private linkNameIndex?: Map<string, number>;
+  /** 每个 vault Markdown 路径贡献的规范化链接名；用于增量更新歧义计数。 */
+  private linkNameOwners = new Map<string, string[]>();
   private snapshotResultSignature?: string;
   private snapshotResult?: VaultSnapshot;
+  private snapshotState?: SnapshotState;
+  private snapshotGeneration = 0;
   private propertyBatchQueue: Promise<unknown> = Promise.resolve();
+
+  /** 全量回退开关：关闭后 refreshSnapshotFiles 一律走全量 loadSnapshot。 */
+  setIncrementalRefreshEnabled(enabled: boolean): void {
+    this.incrementalRefreshEnabled = enabled;
+  }
+
+  isIncrementalRefreshEnabled(): boolean {
+    return this.incrementalRefreshEnabled;
+  }
+
+  private fileLinkNames(file: TFile): string[] {
+    const names = [file.basename, ...normalizeStringList(this.metadata.getFileCache(file)?.frontmatter?.aliases)];
+    return [...new Set(names.map(normalizeLinkName).filter(Boolean))];
+  }
 
   private rebuildLinkNameIndex(): void {
     const index = new Map<string, number>();
+    const owners = new Map<string, string[]>();
     for (const file of this.vault.getMarkdownFiles()) {
-      const names = [file.basename, ...normalizeStringList(this.metadata.getFileCache(file)?.frontmatter?.aliases)];
-      for (const name of new Set(names.map(normalizeLinkName).filter(Boolean))) {
+      const names = this.fileLinkNames(file);
+      owners.set(file.path, names);
+      for (const name of names) {
         index.set(name, (index.get(name) ?? 0) + 1);
       }
     }
     this.linkNameIndex = index;
+    this.linkNameOwners = owners;
+  }
+
+  /**
+   * 按事件路径增量维护全局 link-name 计数。
+   * 返回 true 表示某个链接名或 vault 路径集合发生变化，需要重新解析项目内已有点/正文链接。
+   */
+  private updateLinkNameIndex(allFiles: readonly TFile[], changedPaths: ReadonlySet<string>): boolean {
+    if (!this.linkNameIndex) this.linkNameIndex = new Map();
+    const index = this.linkNameIndex;
+    const fileByPath = new Map(allFiles.map((file) => [file.path, file]));
+    const previousPaths = new Set(this.linkNameOwners.keys());
+    const affected = new Set<string>(changedPaths);
+    for (const path of previousPaths) {
+      if (!fileByPath.has(path)) affected.add(path);
+    }
+    for (const file of allFiles) {
+      if (!previousPaths.has(file.path)) affected.add(file.path);
+    }
+    let changed = false;
+    for (const path of affected) {
+      const file = fileByPath.get(path);
+      const oldNames = this.linkNameOwners.get(path) ?? [];
+      const newNames = file ? this.fileLinkNames(file) : [];
+      const pathPresenceChanged = Boolean(file) !== previousPaths.has(path);
+      const sameNames = oldNames.length === newNames.length && oldNames.every((name, i) => name === newNames[i]);
+      if (sameNames && !pathPresenceChanged) continue;
+      changed = true;
+      if (!sameNames) {
+        for (const name of oldNames) {
+          const count = (index.get(name) ?? 0) - 1;
+          if (count > 0) index.set(name, count);
+          else index.delete(name);
+        }
+        for (const name of newNames) index.set(name, (index.get(name) ?? 0) + 1);
+      }
+      if (file) this.linkNameOwners.set(path, newNames);
+      else this.linkNameOwners.delete(path);
+    }
+    return changed;
   }
 
   private isAmbiguousShortLink(target: string): boolean {
@@ -385,270 +536,51 @@ export class NovelRepository {
     return projects;
   }
 
-  async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false, signal?: AbortSignal): Promise<VaultSnapshot> {
-    const throwIfAborted = () => {
-      if (signal?.aborted) throw new DOMException("快照读取已取消", "AbortError");
-    };
-    throwIfAborted();
-    this.rebuildLinkNameIndex();
-    const chapters: ChapterRecord[] = [];
-    const entities: EntityRecord[] = [];
-    const threads: ForeshadowRecord[] = [];
-    const arcs: ArcRecord[] = [];
-    const changes: ChangeRecord[] = [];
-    const invalid: VaultSnapshot["invalid"] = [];
-    const files = this.vault.getMarkdownFiles().filter((file) =>
+  private snapshotProjectFiles(allFiles: readonly TFile[], project: ProjectRecord): TFile[] {
+    return allFiles.filter((file) =>
       file.path !== project.path && (
         this.isInside(file.path, project.folder) ||
         this.isInside(file.path, project.chapterFolder)
       ),
     );
+  }
 
-    this.snapshotRawCache.retainOnly(new Set(files.map((file) => file.path)));
-    const versionBeforeAll = files.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
-    const nativeFallback = new Map<string, Record<string, unknown>>();
-    await Promise.all(files.map(async (file) => {
-      throwIfAborted();
-      let raw: string | undefined;
-      let parsed: Record<string, unknown> | null = null;
-      let parsedFromRaw = false;
-      let parseError: string | undefined;
-      let readError: string | undefined;
-      let usedNativeFallback = false;
-      const versionBefore = file.stat.mtime;
-      let cachedHashes: { contentSha256: string; metadataSha256?: string; wordCount: number; bodyLinks?: { targets: string[]; links: string[] } } | undefined;
-      try {
-        raw = includeBodies ? await (freshReads ? this.vault.read(file) : this.vault.cachedRead(file)) : "";
-        throwIfAborted();
-        if (file.stat.mtime !== versionBefore) {
-          throw new Error("读取期间文件发生变化；为避免把旧内容用于写入保护，已要求重新刷新。");
-        }
-        const cached = this.snapshotRawCache.get(file.path, raw);
-        if (cached) {
-          parsed = cached.fm;
-          parsedFromRaw = true;
-          if (file.stat.mtime === versionBefore) {
-            // Hash reuse is valid because raw matched the exact previous string.
-            cachedHashes = cached;
-          }
-        } else {
-          parsed = parseFrontmatterForRead(raw, nativeYamlParser());
-          parsedFromRaw = true;
-        }
-      } catch (error) {
-        throwIfAborted();
-        const message = error instanceof Error ? error.message : String(error);
-        if (raw === undefined) {
-          readError = message;
-        } else if (message.startsWith("读取期间")) {
-          readError = message;
-        } else {
-          parseError = message;
-        }
-        parsed = this.frontmatter(file);
-        usedNativeFallback = true;
-      }
-
-      // A successful raw read is the complete source for scalar fields,
-      // including a genuinely absent frontmatter ({}). Only failed reads or
-      // parse attempts may fall back to Obsidian's metadata cache.
-      const fm = parsedFromRaw ? parsed ?? {} : this.frontmatter(file);
-      if (usedNativeFallback) nativeFallback.set(file.path, fm);
-      const consistentRaw = includeBodies && raw !== undefined && file.stat.mtime === versionBefore ? raw : undefined;
-      const contentSha256 = consistentRaw !== undefined ? (cachedHashes?.contentSha256 ?? sha256Hex(consistentRaw)) : undefined;
-      let metadataSha256: string | undefined = cachedHashes?.metadataSha256;
-      if (consistentRaw !== undefined && metadataSha256 === undefined) {
-        try { metadataSha256 = sha256Hex(metadataPrefix(consistentRaw)); }
-        catch { metadataSha256 = contentSha256; }
-      }
-      const declaredType = parseError ? declaredTypeFromUnsafeRaw(raw) : undefined;
-      const recordType = scalarString(fm.type) ?? declaredType;
-      const chapterLike = isChapterNote(recordType, file.path, project.chapterFolder);
-      const extractedBodyLinks = consistentRaw !== undefined && chapterLike
-        ? cachedHashes?.bodyLinks ?? this.extractBodyLinkTargets(consistentRaw)
-        : undefined;
-      if (consistentRaw !== undefined && contentSha256 && parsedFromRaw && !cachedHashes) {
-        const wordCount = raw ? countWords(raw) : 0;
-        this.snapshotRawCache.set(file.path, consistentRaw, {
-          fm, contentSha256, metadataSha256, wordCount,
-          bodyLinks: extractedBodyLinks ?? { targets: [], links: [] },
-        });
-      }
-      const type = recordType;
-      const resolveProperty = (value: unknown): string | undefined => {
-        const resolved = this.resolveLink(value, file.path);
-        if (resolved || !linkTarget(value)) return resolved;
-        return `missing:${linkTarget(value)}`;
-      };
-      const isChapter = isChapterNote(type, file.path, project.chapterFolder);
-      // An opening `---` with no closing line may simply be a horizontal rule
-      // at the start of the prose. The manuscript extractor preserves it as
-      // body; do not block export merely because it looked like YAML at first.
-      if (parseError?.startsWith("frontmatter 缺少单独的 --- 结束行")) parseError = undefined;
-      if (isChapter && parseError) invalid.push({ path: file.path, message: parseError });
-      if (isChapter && this.isInside(file.path, project.chapterFolder)) {
-        const relationForm = this.relationForm(file, fm, ["pov", "characters", "location", "arc"]);
-        // Extraction is raw-addressed; destination and ambiguity checks still
-        // run against the current vault on every refresh.
-        const bodyLinks = this.resolveBodyLinks(raw, file.path, extractedBodyLinks);
-        const links = bodyLinks.links;
-        const cacheLinks = this.metadata.getFileCache(file)?.links ?? [];
-        const bodyTargetSet = new Set(links);
-        const unresolved = cacheLinks
-          .filter((link) => bodyTargetSet.has(wikilinkTarget(link.link || link.original)))
-          .filter((link) => !this.metadata.getFirstLinkpathDest(link.link, file.path))
-          .map((link) => link.displayText ?? link.original);
-        chapters.push({
-          path: file.path,
-          title: scalarString(fm.title) ?? file.basename,
-          order: finiteOrder(fm.order),
-          status: scalarString(fm.status) ?? "draft",
-          pov: resolveProperty(fm.pov),
-          characters: normalizeStringList(fm.characters).map((value) => resolveProperty(value) ?? linkTarget(value)),
-          location: resolveProperty(fm.location),
-          summary: scalarString(fm.summary),
-          outline: scalarString(fm.outline),
-          goal: scalarString(fm.goal),
-          conflict: scalarString(fm.conflict),
-          outcome: scalarString(fm.outcome),
-          hook: scalarString(fm.hook),
-          unsupportedProperties: unsupportedTextProperties(fm),
-          arc: resolveProperty(fm.arc),
-          information: scalarString(fm.information),
-          plannedWordCount: finiteOrder(fm.plannedWordCount),
-          links,
-          linkedPaths: bodyLinks.linkedPaths,
-          ambiguousLinks: bodyLinks.ambiguousLinks,
-          unresolvedLinks: [...new Set(unresolved)],
-          wordCount: raw ? (cachedHashes?.wordCount ?? countWords(raw)) : 0,
-          body: raw ?? "",
-          readError,
-          parseError: isChapter && parseError ? parseError : undefined,
-          bodySha256: consistentRaw && !parseError
-            ? (() => { const body = reviewBodyFromRaw(consistentRaw); return body.ok ? `sha256:${sha256Hex(body.body)}` : undefined; })()
-            : undefined,
-          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
-          frontmatter: fm,
-          ...relationForm,
-          mtime: versionBefore,
-          size: file.stat.size,
-          contentSha256,
-          metadataSha256,
-        });
-      } else if (type === "foreshadow") {
-        const relationForm = this.relationForm(file, fm, ["planted", "payoff"]);
-        threads.push({
-          path: file.path,
-          title: scalarString(fm.title) ?? file.basename,
-          status: scalarString(fm.status) ?? "open",
-          planted: this.resolveLink(fm.planted, file.path),
-          payoff: this.resolveLink(fm.payoff, file.path),
-          deadline: scalarString(fm.deadline),
-          links: extractWikilinks(raw ?? ""),
-          summary: scalarString(fm.summary),
-          frontmatter: fm,
-          ...relationForm,
-          mtime: versionBefore,
-          contentSha256,
-          metadataSha256,
-          readError,
-          parseError,
-          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
-        });
-      } else if (type === "character" || type === "location" || type === "background" || type === "entity" || type === "faction" || type === "item" || type === "rule") {
-        entities.push({
-          path: file.path,
-          title: scalarString(fm.title) ?? file.basename,
-          kind: type,
-          aliases: normalizeStringList(fm.aliases),
-          summary: scalarString(fm.summary),
-          state: scalarString(fm.state),
-          desire: scalarString(fm.desire),
-          fear: scalarString(fm.fear),
-          flaw: scalarString(fm.flaw),
-          boundary: scalarString(fm.boundary),
-          voice: scalarString(fm.voice),
-          rule: scalarString(fm.rule),
-          cost: scalarString(fm.cost),
-          limit: scalarString(fm.limit),
-          status: scalarString(fm.status),
-          unsupportedProperties: unsupportedTextProperties(fm),
-          frontmatter: fm,
-          mtime: versionBefore,
-          links: extractWikilinks(raw ?? ""),
-          contentSha256,
-          metadataSha256,
-          readError,
-          parseError,
-          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
-        });
-      } else if (type === "arc") {
-        arcs.push({
-          path: file.path,
-          title: scalarString(fm.title) ?? file.basename,
-          order: finiteOrder(fm.order),
-          goal: scalarString(fm.goal),
-          conflict: scalarString(fm.conflict),
-          outcome: scalarString(fm.outcome),
-          status: scalarString(fm.status) ?? "planned",
-          unsupportedProperties: unsupportedTextProperties(fm, ["goal", "conflict", "outcome"]),
-          frontmatter: fm,
-          mtime: versionBefore,
-          links: extractWikilinks(raw ?? ""),
-          contentSha256,
-          metadataSha256,
-          readError,
-          parseError,
-          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
-        });
-      } else if (type === "change") {
-        const relationForm = this.relationForm(file, fm, ["chapter", "characters", "prior"]);
-        const chapter = resolveProperty(fm.chapter);
-        const characters = normalizeStringList(fm.characters).map((value) => resolveProperty(value) ?? linkTarget(value));
-        const prior = normalizeStringList(fm.prior).map((value) => resolveProperty(value) ?? `missing:${linkTarget(value)}`);
-        changes.push({
-          path: file.path,
-          title: scalarString(fm.title) ?? file.basename,
-          status: scalarString(fm.status) ?? "",
-          chapter,
-          evidence: scalarString(fm.evidence),
-          characters,
-          pressure: scalarString(fm.pressure),
-          options: scalarString(fm.options),
-          plan: scalarString(fm.plan),
-          choice: scalarString(fm.choice),
-          inaction: scalarString(fm.inaction),
-          action: scalarString(fm.action),
-          consequence: scalarString(fm.consequence),
-          cost: scalarString(fm.cost),
-          after: scalarString(fm.after),
-          prior,
-          unsupportedProperties: unsupportedTextProperties(fm),
-          frontmatter: fm,
-          ...relationForm,
-          mtime: versionBefore,
-          links: extractWikilinks(raw ?? ""),
-          contentSha256,
-          metadataSha256,
-          readError,
-          parseError,
-          fileCreatedTime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
-        });
-      }
-    }));
-
-    throwIfAborted();
-    const nativeLinks = files.map((file) => [
+  private nativeLinksValue(files: readonly TFile[]): unknown {
+    return files.map((file) => [
       file.path,
       this.metadata.getFileCache(file)?.links?.map((link) => [link.link, link.original, link.displayText]),
     ]);
-    // Short-link ambiguity depends on every Markdown basename and alias,
-    // including notes outside this project. Include the global name index.
-    const globalLinkNames = [...(this.linkNameIndex ?? new Map<string, number>())].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-    const signature = signatureJson([
+  }
+
+  private allVaultFilesValue(allFiles: readonly TFile[]): unknown {
+    return allFiles.map((file) => [
+      file.path, file.stat.mtime, file.stat.size, this.metadata.getFileCache(file)?.frontmatter?.aliases,
+    ]);
+  }
+
+  private vaultFilesSignature(allFiles: readonly TFile[]): string {
+    return signatureJson(this.allVaultFilesValue(allFiles));
+  }
+
+  private computeSnapshotSignature(
+    project: ProjectRecord,
+    includeBodies: boolean,
+    versionBeforeAll: ReadonlyArray<readonly [string, number, number]>,
+    nativeLinks: unknown,
+    globalLinkNames: ReadonlyArray<readonly [string, number]>,
+    nativeFallback: ReadonlyArray<readonly [string, Record<string, unknown>]>,
+    allVaultFiles: unknown,
+    chapters: readonly ChapterRecord[],
+    entities: readonly EntityRecord[],
+    threads: readonly ForeshadowRecord[],
+    arcs: readonly ArcRecord[],
+    changes: readonly ChangeRecord[],
+    invalid: readonly VaultIssue[],
+  ): string {
+    return signatureJson([
       projectSignatureRecord(project),
-      includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, [...nativeFallback.entries()],
-      this.vault.getMarkdownFiles().map((file) => [file.path, file.stat.mtime, file.stat.size, this.metadata.getFileCache(file)?.frontmatter?.aliases]),
+      includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback,
+      allVaultFiles,
       chapters.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
       entities.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
       threads.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
@@ -656,18 +588,704 @@ export class NovelRepository {
       changes.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
       invalid,
     ]);
-    if (!freshReads && this.snapshotResultSignature === signature && this.snapshotResult) {
-      // Project discovery may carry fresh optional content hashes even when
-      // chapter/entity results are unchanged. Keep those write-guard values
-      // current without rebuilding the large record arrays.
-      return { ...this.snapshotResult, project };
+  }
+
+  /** 读取并解析单个文件；只做文件级派生，不解析跨文件链接，供全量与增量共用。 */
+  private async parseSnapshotFile(
+    file: TFile,
+    project: ProjectRecord,
+    includeBodies: boolean,
+    freshReads: boolean,
+  ): Promise<ParsedSnapshotFile> {
+    let raw: string | undefined;
+    let parsed: Record<string, unknown> | null = null;
+    let parsedFromRaw = false;
+    let parseError: string | undefined;
+    let readError: string | undefined;
+    let usedNativeFallback = false;
+    const versionBefore = file.stat.mtime;
+    let cachedHashes: {
+      fm: Record<string, unknown>;
+      contentSha256: string;
+      metadataSha256?: string;
+      wordCount: number;
+      bodyLinks?: { targets: string[]; links: string[] };
+    } | undefined;
+    try {
+      raw = includeBodies ? await (freshReads ? this.vault.read(file) : this.vault.cachedRead(file)) : "";
+      if (file.stat.mtime !== versionBefore) {
+        throw new Error("读取期间文件发生变化；为避免把旧内容用于写入保护，已要求重新刷新。");
+      }
+      const cached = this.snapshotRawCache.get(file.path, raw);
+      if (cached) {
+        parsed = cached.fm;
+        parsedFromRaw = true;
+        cachedHashes = cached;
+      } else {
+        parsed = parseFrontmatterForRead(raw, nativeYamlParser());
+        parsedFromRaw = true;
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (raw === undefined) readError = message;
+      else if (message.startsWith("读取期间")) readError = message;
+      else parseError = message;
+      parsed = this.frontmatter(file);
+      usedNativeFallback = true;
     }
-    const snapshot = { project, chapters, entities, threads, arcs, changes, invalid };
+    // 成功的原文读取才是标量字段的完整来源；只有读取/解析失败才回退 Obsidian 元数据缓存。
+    const fm = parsedFromRaw ? parsed ?? {} : this.frontmatter(file);
+    const consistentRaw = includeBodies && raw !== undefined && file.stat.mtime === versionBefore ? raw : undefined;
+    const contentSha256 = consistentRaw !== undefined ? (cachedHashes?.contentSha256 ?? sha256Hex(consistentRaw)) : undefined;
+    let metadataSha256: string | undefined = cachedHashes?.metadataSha256;
+    if (consistentRaw !== undefined && metadataSha256 === undefined) {
+      try { metadataSha256 = sha256Hex(metadataPrefix(consistentRaw)); }
+      catch { metadataSha256 = contentSha256; }
+    }
+    const declaredType = parseError ? declaredTypeFromUnsafeRaw(raw) : undefined;
+    const recordType = scalarString(fm.type) ?? declaredType;
+    const chapterLike = isChapterNote(recordType, file.path, project.chapterFolder);
+    const extractedBodyLinks = consistentRaw !== undefined && chapterLike
+      ? cachedHashes?.bodyLinks ?? this.extractBodyLinkTargets(consistentRaw)
+      : undefined;
+    let wordCount = cachedHashes?.wordCount;
+    if (consistentRaw !== undefined && contentSha256 && parsedFromRaw && !cachedHashes) {
+      // 一次统计后写入原文缓存；后续相同原文不再重复解析/计数/提取链接。
+      wordCount = raw ? countWords(raw) : 0;
+      this.snapshotRawCache.set(file.path, consistentRaw, {
+        fm, contentSha256, metadataSha256, wordCount,
+        bodyLinks: extractedBodyLinks ?? { targets: [], links: [] },
+      });
+    }
+    return {
+      path: file.path,
+      raw,
+      fm,
+      parsedFromRaw,
+      consistentRaw,
+      contentSha256,
+      metadataSha256,
+      wordCount,
+      bodyLinks: extractedBodyLinks,
+      parseError,
+      readError,
+      usedNativeFallback,
+      recordType,
+      chapterLike,
+      mtime: versionBefore,
+      size: file.stat.size,
+      ctime: Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined,
+    };
+  }
+
+  /** 由已解析的文件级派生与当前跨文件解析结果构建记录；不读盘、不再解析 YAML。 */
+  private buildSnapshotRecord(
+    file: TFile,
+    parsed: ParsedSnapshotFile,
+    project: ProjectRecord,
+  ): { bucket: SnapshotRecordBucket; record?: SnapshotRecord; invalid?: VaultIssue } {
+    let parseError = parsed.parseError;
+    const type = parsed.recordType;
+    const fm = parsed.fm;
+    const raw = parsed.raw;
+    const contentSha256 = parsed.contentSha256;
+    const metadataSha256 = parsed.metadataSha256;
+    const readError = parsed.readError;
+    const versionBefore = parsed.mtime;
+    const isChapter = parsed.chapterLike;
+    // 开头单独的 --- 可能只是正文水平线；已有既有处理保持兼容。
+    if (parseError?.startsWith("frontmatter 缺少单独的 --- 结束行")) parseError = undefined;
+    const invalid = isChapter && parseError ? { path: file.path, message: parseError } : undefined;
+    const resolveProperty = (value: unknown): string | undefined => {
+      const resolved = this.resolveLink(value, file.path);
+      if (resolved || !linkTarget(value)) return resolved;
+      return `missing:${linkTarget(value)}`;
+    };
+    if (isChapter && this.isInside(file.path, project.chapterFolder)) {
+      const relationForm = this.relationForm(file, fm, ["pov", "characters", "location", "arc"]);
+      // 提取按原文寻址；目标与歧义判断每次刷新都基于当前 vault 重算。
+      const bodyLinks = this.resolveBodyLinks(raw, file.path, parsed.bodyLinks);
+      const links = bodyLinks.links;
+      const cacheLinks = this.metadata.getFileCache(file)?.links ?? [];
+      const bodyTargetSet = new Set(links);
+      const unresolved = cacheLinks
+        .filter((link) => bodyTargetSet.has(wikilinkTarget(link.link || link.original)))
+        .filter((link) => !this.metadata.getFirstLinkpathDest(link.link, file.path))
+        .map((link) => link.displayText ?? link.original);
+      const record: ChapterRecord = {
+        path: file.path,
+        title: scalarString(fm.title) ?? file.basename,
+        order: finiteOrder(fm.order),
+        status: scalarString(fm.status) ?? "draft",
+        pov: resolveProperty(fm.pov),
+        characters: normalizeStringList(fm.characters).map((value) => resolveProperty(value) ?? linkTarget(value)),
+        location: resolveProperty(fm.location),
+        summary: scalarString(fm.summary),
+        outline: scalarString(fm.outline),
+        goal: scalarString(fm.goal),
+        conflict: scalarString(fm.conflict),
+        outcome: scalarString(fm.outcome),
+        hook: scalarString(fm.hook),
+        unsupportedProperties: unsupportedTextProperties(fm),
+        arc: resolveProperty(fm.arc),
+        information: scalarString(fm.information),
+        plannedWordCount: finiteOrder(fm.plannedWordCount),
+        links,
+        linkedPaths: bodyLinks.linkedPaths,
+        ambiguousLinks: bodyLinks.ambiguousLinks,
+        unresolvedLinks: [...new Set(unresolved)],
+        wordCount: raw ? (parsed.wordCount ?? countWords(raw)) : 0,
+        body: raw ?? "",
+        readError,
+        parseError: parseError,
+        bodySha256: parsed.consistentRaw && !parseError
+          ? (() => { const body = reviewBodyFromRaw(parsed.consistentRaw); return body.ok ? `sha256:${sha256Hex(body.body)}` : undefined; })()
+          : undefined,
+        fileCreatedTime: parsed.ctime,
+        frontmatter: fm,
+        ...relationForm,
+        mtime: versionBefore,
+        size: parsed.size,
+        contentSha256,
+        metadataSha256,
+      };
+      return { bucket: "chapter", record, invalid };
+    }
+    if (type === "foreshadow") {
+      const relationForm = this.relationForm(file, fm, ["planted", "payoff"]);
+      const record: ForeshadowRecord = {
+        path: file.path,
+        title: scalarString(fm.title) ?? file.basename,
+        status: scalarString(fm.status) ?? "open",
+        planted: this.resolveLink(fm.planted, file.path),
+        payoff: this.resolveLink(fm.payoff, file.path),
+        deadline: scalarString(fm.deadline),
+        links: extractWikilinks(raw ?? ""),
+        summary: scalarString(fm.summary),
+        frontmatter: fm,
+        ...relationForm,
+        mtime: versionBefore,
+        contentSha256,
+        metadataSha256,
+        readError,
+        parseError,
+        fileCreatedTime: parsed.ctime,
+      };
+      return { bucket: "foreshadow", record, invalid };
+    }
+    if (type === "character" || type === "location" || type === "background" || type === "entity" || type === "faction" || type === "item" || type === "rule") {
+      const record: EntityRecord = {
+        path: file.path,
+        title: scalarString(fm.title) ?? file.basename,
+        kind: type,
+        aliases: normalizeStringList(fm.aliases),
+        summary: scalarString(fm.summary),
+        state: scalarString(fm.state),
+        desire: scalarString(fm.desire),
+        fear: scalarString(fm.fear),
+        flaw: scalarString(fm.flaw),
+        boundary: scalarString(fm.boundary),
+        voice: scalarString(fm.voice),
+        rule: scalarString(fm.rule),
+        cost: scalarString(fm.cost),
+        limit: scalarString(fm.limit),
+        status: scalarString(fm.status),
+        unsupportedProperties: unsupportedTextProperties(fm),
+        frontmatter: fm,
+        mtime: versionBefore,
+        links: extractWikilinks(raw ?? ""),
+        contentSha256,
+        metadataSha256,
+        readError,
+        parseError,
+        fileCreatedTime: parsed.ctime,
+      };
+      return { bucket: "entity", record, invalid };
+    }
+    if (type === "arc") {
+      const record: ArcRecord = {
+        path: file.path,
+        title: scalarString(fm.title) ?? file.basename,
+        order: finiteOrder(fm.order),
+        goal: scalarString(fm.goal),
+        conflict: scalarString(fm.conflict),
+        outcome: scalarString(fm.outcome),
+        status: scalarString(fm.status) ?? "planned",
+        unsupportedProperties: unsupportedTextProperties(fm, ["goal", "conflict", "outcome"]),
+        frontmatter: fm,
+        mtime: versionBefore,
+        links: extractWikilinks(raw ?? ""),
+        contentSha256,
+        metadataSha256,
+        readError,
+        parseError,
+        fileCreatedTime: parsed.ctime,
+      };
+      return { bucket: "arc", record, invalid };
+    }
+    if (type === "change") {
+      const relationForm = this.relationForm(file, fm, ["chapter", "characters", "prior"]);
+      const chapter = resolveProperty(fm.chapter);
+      const characters = normalizeStringList(fm.characters).map((value) => resolveProperty(value) ?? linkTarget(value));
+      const prior = normalizeStringList(fm.prior).map((value) => resolveProperty(value) ?? `missing:${linkTarget(value)}`);
+      const record: ChangeRecord = {
+        path: file.path,
+        title: scalarString(fm.title) ?? file.basename,
+        status: scalarString(fm.status) ?? "",
+        chapter,
+        evidence: scalarString(fm.evidence),
+        characters,
+        pressure: scalarString(fm.pressure),
+        options: scalarString(fm.options),
+        plan: scalarString(fm.plan),
+        choice: scalarString(fm.choice),
+        inaction: scalarString(fm.inaction),
+        action: scalarString(fm.action),
+        consequence: scalarString(fm.consequence),
+        cost: scalarString(fm.cost),
+        after: scalarString(fm.after),
+        prior,
+        unsupportedProperties: unsupportedTextProperties(fm),
+        frontmatter: fm,
+        ...relationForm,
+        mtime: versionBefore,
+        links: extractWikilinks(raw ?? ""),
+        contentSha256,
+        metadataSha256,
+        readError,
+        parseError,
+        fileCreatedTime: parsed.ctime,
+      };
+      return { bucket: "change", record, invalid };
+    }
+    return { bucket: "none", invalid };
+  }
+
+  private alignEntriesWithSnapshot(
+    outcomes: ReadonlyArray<{ file: TFile; parsed: ParsedSnapshotFile; built: { bucket: SnapshotRecordBucket; record?: SnapshotRecord; invalid?: VaultIssue } }>,
+    snapshot: VaultSnapshot,
+  ): Map<string, FileSnapshotEntry> {
+    const recordsByPath = new Map<string, SnapshotRecord>();
+    for (const record of snapshot.chapters) recordsByPath.set(record.path, record);
+    for (const record of snapshot.entities) recordsByPath.set(record.path, record);
+    for (const record of snapshot.threads) recordsByPath.set(record.path, record);
+    for (const record of snapshot.arcs) recordsByPath.set(record.path, record);
+    for (const record of snapshot.changes) recordsByPath.set(record.path, record);
+    const invalidByPath = new Map(snapshot.invalid.map((issue) => [issue.path, issue]));
+    const entries = new Map<string, FileSnapshotEntry>();
+    for (const outcome of outcomes) {
+      entries.set(outcome.file.path, {
+        path: outcome.file.path,
+        bucket: outcome.built.bucket,
+        record: recordsByPath.get(outcome.file.path) ?? outcome.built.record,
+        invalid: invalidByPath.get(outcome.file.path) ?? outcome.built.invalid,
+        parsed: outcome.parsed,
+      });
+    }
+    return entries;
+  }
+
+  async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false, signal?: AbortSignal): Promise<VaultSnapshot> {
+    const throwIfAborted = () => {
+      if (signal?.aborted) throw new DOMException("快照读取已取消", "AbortError");
+    };
+    throwIfAborted();
+    this.rebuildLinkNameIndex();
+    const files = this.snapshotProjectFiles(this.vault.getMarkdownFiles(), project);
+    this.snapshotRawCache.retainOnly(new Set(files.map((file) => file.path)));
+    const versionBeforeAll = files.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
+    const outcomes = await Promise.all(files.map(async (file) => {
+      throwIfAborted();
+      const parsed = await this.parseSnapshotFile(file, project, includeBodies, freshReads);
+      throwIfAborted();
+      const built = this.buildSnapshotRecord(file, parsed, project);
+      return { file, parsed, built };
+    }));
+    throwIfAborted();
+    const nativeLinks = this.nativeLinksValue(files);
+    // 短链歧义依赖全库 Markdown basename 与 aliases，包括作品外笔记。
+    const globalLinkNames = [...(this.linkNameIndex ?? new Map<string, number>())]
+      .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    const allVaultFiles = this.allVaultFilesValue(this.vault.getMarkdownFiles());
+    // 热全量无变化快速路径：原文/版本/元数据/链接名全部一致时不重建记录、不序列化大签名。
+    if (!freshReads && this.snapshotState) {
+      const previousState = this.snapshotState;
+      const hasNativeFallback = outcomes.some((outcome) => outcome.parsed.usedNativeFallback);
+      const sameOrder = previousState.order.length === files.length
+        && files.every((file, index) => previousState.order[index] === file.path);
+      if (!hasNativeFallback
+        && sameOrder
+        && previousState.projectPath === project.path
+        && previousState.folder === project.folder
+        && previousState.chapterFolder === project.chapterFolder
+        && previousState.includeBodies === includeBodies
+        && previousState.signatureInputsKey === signatureJson([
+          projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, [], allVaultFiles,
+        ])
+        && outcomes.every(({ file, parsed }) => {
+          const entry = previousState.entries.get(file.path);
+          if (!entry) return false;
+          const previous = entry.parsed;
+          return previous.raw === parsed.raw
+            && previous.consistentRaw === parsed.consistentRaw
+            && previous.contentSha256 === parsed.contentSha256
+            && previous.metadataSha256 === parsed.metadataSha256
+            && previous.wordCount === parsed.wordCount
+            && previous.parseError === parsed.parseError
+            && previous.readError === parsed.readError
+            && previous.usedNativeFallback === parsed.usedNativeFallback
+            && previous.mtime === parsed.mtime
+            && previous.size === parsed.size
+            && previous.ctime === parsed.ctime;
+        })) {
+        const sameProject = signatureJson(project) === previousState.projectSignature;
+        const snapshot = sameProject ? previousState.snapshot : { ...previousState.snapshot, project };
+        if (!sameProject) {
+          this.snapshotState = { ...previousState, projectSignature: signatureJson(project), snapshot };
+        }
+        this.snapshotResultSignature = previousState.signature;
+        this.snapshotResult = snapshot;
+        return snapshot;
+      }
+    }
+    const chapters: ChapterRecord[] = [];
+    const entities: EntityRecord[] = [];
+    const threads: ForeshadowRecord[] = [];
+    const arcs: ArcRecord[] = [];
+    const changes: ChangeRecord[] = [];
+    const invalid: VaultSnapshot["invalid"] = [];
+    const nativeFallback: Array<[string, Record<string, unknown>]> = [];
+    for (const outcome of outcomes) {
+      if (outcome.parsed.usedNativeFallback) nativeFallback.push([outcome.file.path, outcome.parsed.fm]);
+      if (outcome.built.invalid) invalid.push(outcome.built.invalid);
+      const record = outcome.built.record;
+      if (!record) continue;
+      switch (outcome.built.bucket) {
+        case "chapter": chapters.push(record as ChapterRecord); break;
+        case "entity": entities.push(record as EntityRecord); break;
+        case "foreshadow": threads.push(record as ForeshadowRecord); break;
+        case "arc": arcs.push(record as ArcRecord); break;
+        case "change": changes.push(record as ChangeRecord); break;
+        default: break;
+      }
+    }
+    const signature = this.computeSnapshotSignature(
+      project, includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+      chapters, entities, threads, arcs, changes, invalid,
+    );
+    if (!freshReads && this.snapshotResultSignature === signature && this.snapshotResult) {
+      // 项目发现可能只更新可选的写入保护哈希；保留旧记录数组与引用。
+      const snapshot = { ...this.snapshotResult, project };
+      const previousState = this.snapshotState;
+      if (previousState && previousState.projectPath === project.path
+        && previousState.folder === project.folder && previousState.chapterFolder === project.chapterFolder
+        && previousState.includeBodies === includeBodies && previousState.signature === signature) {
+        this.snapshotState = { ...previousState, projectSignature: signatureJson(project), snapshot };
+      } else {
+        this.snapshotState = {
+          projectPath: project.path,
+          folder: project.folder,
+          chapterFolder: project.chapterFolder,
+          includeBodies,
+          entries: this.alignEntriesWithSnapshot(outcomes, snapshot),
+          order: files.map((file) => file.path),
+          signature,
+          signatureInputsKey: signatureJson([
+            projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+          ]),
+          projectSignature: signatureJson(project),
+          snapshot,
+        };
+      }
+      return snapshot;
+    }
+    const snapshot: VaultSnapshot = { project, chapters, entities, threads, arcs, changes, invalid };
     if (!freshReads) {
       this.snapshotResultSignature = signature;
       this.snapshotResult = snapshot;
     }
+    const entries = new Map<string, FileSnapshotEntry>();
+    for (const outcome of outcomes) {
+      entries.set(outcome.file.path, {
+        path: outcome.file.path,
+        bucket: outcome.built.bucket,
+        record: outcome.built.record,
+        invalid: outcome.built.invalid,
+        parsed: outcome.parsed,
+      });
+    }
+    this.snapshotState = {
+      projectPath: project.path,
+      folder: project.folder,
+      chapterFolder: project.chapterFolder,
+      includeBodies,
+      entries,
+      order: files.map((file) => file.path),
+      signature,
+      signatureInputsKey: signatureJson([
+        projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+      ]),
+      projectSignature: signatureJson(project),
+      snapshot,
+    };
+    this.snapshotGeneration += 1;
     return snapshot;
+  }
+
+  private normalizeRefreshPaths(changes: readonly SnapshotFileChangeInput[]): Set<string> {
+    const paths = new Set<string>();
+    for (const change of changes) {
+      if (typeof change === "string") {
+        const path = change.trim();
+        if (path) paths.add(path);
+        continue;
+      }
+      for (const value of [change.path, change.oldPath]) {
+        if (typeof value === "string" && value.trim()) paths.add(value.trim());
+      }
+    }
+    return paths;
+  }
+
+  private async performIncrementalRefresh(
+    project: ProjectRecord,
+    eventPaths: ReadonlySet<string>,
+    options: SnapshotRefreshOptions,
+    state: SnapshotState,
+  ): Promise<SnapshotRefreshResult> {
+    const throwIfAborted = () => {
+      if (options.signal?.aborted) throw new DOMException("快照刷新已取消", "AbortError");
+    };
+    throwIfAborted();
+    if (eventPaths.has(project.path)) throw new SnapshotRefreshFallbackError("project-index-changed");
+    const generation = this.snapshotGeneration;
+    const allFilesBefore = this.vault.getMarkdownFiles();
+    const projectFilesBefore = this.snapshotProjectFiles(allFilesBefore, project);
+    const projectFileByPath = new Map(projectFilesBefore.map((file) => [file.path, file]));
+    const currentProjectPaths = new Set(projectFilesBefore.map((file) => file.path));
+    const vaultSignatureBefore = this.vaultFilesSignature(allFilesBefore);
+    const versionBeforeAll = projectFilesBefore.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
+
+    // 事件路径 + 当前文件集合/stat 差异共同决定重读集合，caller 漏事件也不会漏更新。
+    const changed = new Set(eventPaths);
+    for (const path of state.entries.keys()) {
+      if (!currentProjectPaths.has(path)) changed.add(path);
+    }
+    for (const path of currentProjectPaths) {
+      if (!state.entries.has(path)) changed.add(path);
+    }
+    for (const file of projectFilesBefore) {
+      const entry = state.entries.get(file.path);
+      if (entry && (entry.parsed.mtime !== file.stat.mtime || entry.parsed.size !== file.stat.size)) {
+        changed.add(file.path);
+      }
+    }
+    for (const path of changed) {
+      if (path === project.path) throw new SnapshotRefreshFallbackError("project-index-changed");
+    }
+
+    const linkIndexChanged = this.updateLinkNameIndex(allFilesBefore, changed);
+    const entries = new Map(state.entries);
+    const refreshedPaths = new Set<string>();
+    const readFresh = Boolean(options.freshReads);
+    const loadProjectFile = async (file: TFile) => {
+      throwIfAborted();
+      const parsed = await this.parseSnapshotFile(file, project, true, readFresh);
+      throwIfAborted();
+      if (parsed.readError) throw new SnapshotRefreshFallbackError("read-error", parsed.readError);
+      const built = this.buildSnapshotRecord(file, parsed, project);
+      entries.set(file.path, {
+        path: file.path,
+        bucket: built.bucket,
+        record: built.record,
+        invalid: built.invalid,
+        parsed,
+      });
+      refreshedPaths.add(file.path);
+    };
+
+    for (const path of changed) {
+      if (path === project.path) continue;
+      const file = projectFileByPath.get(path);
+      if (file) {
+        await loadProjectFile(file);
+      } else if (entries.has(path)) {
+        entries.delete(path);
+        this.snapshotRawCache.delete(path);
+        refreshedPaths.add(path);
+      }
+    }
+    // 保底：当前项目内每个文件都必须有对应条目。
+    for (const file of projectFilesBefore) {
+      if (!entries.has(file.path)) await loadProjectFile(file);
+    }
+    for (const path of [...entries.keys()]) {
+      if (!currentProjectPaths.has(path)) {
+        entries.delete(path);
+        this.snapshotRawCache.delete(path);
+      }
+    }
+
+    // 链接名/路径集合变化会影响已有记录的关系/正文链接解析；复用已解析正文，
+    // 只重建受解析结果影响的记录，不重新读盘或重复解析 YAML。
+    if (linkIndexChanged) {
+      for (const file of projectFilesBefore) {
+        if (refreshedPaths.has(file.path)) continue;
+        const entry = entries.get(file.path);
+        if (!entry) continue;
+        if (entry.bucket !== "chapter" && entry.bucket !== "foreshadow" && entry.bucket !== "change") continue;
+        const built = this.buildSnapshotRecord(file, entry.parsed, project);
+        entries.set(file.path, {
+          path: file.path,
+          bucket: built.bucket,
+          record: built.record,
+          invalid: built.invalid,
+          parsed: entry.parsed,
+        });
+      }
+    }
+
+    throwIfAborted();
+    // 刷新期间 vault 文件集合/版本/元数据缓存签名若变化，回退全量，不返回混合状态。
+    const allFilesAfter = this.vault.getMarkdownFiles();
+    if (this.vaultFilesSignature(allFilesAfter) !== vaultSignatureBefore) {
+      throw new SnapshotRefreshFallbackError("vault-signature-mismatch");
+    }
+    if (this.snapshotGeneration !== generation || this.snapshotState !== state) {
+      throw new SnapshotRefreshFallbackError("concurrent-refresh");
+    }
+
+    const chapters: ChapterRecord[] = [];
+    const entities: EntityRecord[] = [];
+    const threads: ForeshadowRecord[] = [];
+    const arcs: ArcRecord[] = [];
+    const changes: ChangeRecord[] = [];
+    const invalid: VaultIssue[] = [];
+    const nativeFallback: Array<[string, Record<string, unknown>]> = [];
+    for (const file of projectFilesBefore) {
+      const entry = entries.get(file.path);
+      if (!entry) continue;
+      if (entry.parsed.usedNativeFallback) nativeFallback.push([file.path, entry.parsed.fm]);
+      if (entry.invalid) invalid.push(entry.invalid);
+      if (!entry.record) continue;
+      switch (entry.bucket) {
+        case "chapter": chapters.push(entry.record as ChapterRecord); break;
+        case "entity": entities.push(entry.record as EntityRecord); break;
+        case "foreshadow": threads.push(entry.record as ForeshadowRecord); break;
+        case "arc": arcs.push(entry.record as ArcRecord); break;
+        case "change": changes.push(entry.record as ChangeRecord); break;
+        default: break;
+      }
+    }
+    const nativeLinks = this.nativeLinksValue(projectFilesBefore);
+    const globalLinkNames = [...(this.linkNameIndex ?? new Map<string, number>())]
+      .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    const allVaultFiles = this.allVaultFilesValue(allFilesBefore);
+    const signature = this.computeSnapshotSignature(
+      project, true, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+      chapters, entities, threads, arcs, changes, invalid,
+    );
+    let reusedPaths = 0;
+    for (const path of entries.keys()) {
+      if (!refreshedPaths.has(path)) reusedPaths += 1;
+    }
+
+    if (signature === state.signature && state.snapshot) {
+      // 内容签名一致：沿用旧快照与旧记录引用（不把新对象交给派生缓存）。
+      const sameProject = signatureJson(project) === state.projectSignature;
+      const snapshot = sameProject ? state.snapshot : { ...state.snapshot, project };
+      if (!sameProject) {
+        this.snapshotState = { ...state, projectSignature: signatureJson(project), snapshot };
+      }
+      return {
+        snapshot,
+        mode: "incremental",
+        refreshedPaths: [...refreshedPaths],
+        reusedPaths,
+        unchanged: true,
+      };
+    }
+
+    const snapshot: VaultSnapshot = { project, chapters, entities, threads, arcs, changes, invalid };
+    this.snapshotResultSignature = signature;
+    this.snapshotResult = snapshot;
+    this.snapshotState = {
+      projectPath: project.path,
+      folder: project.folder,
+      chapterFolder: project.chapterFolder,
+      includeBodies: true,
+      entries,
+      order: projectFilesBefore.map((file) => file.path),
+      signature,
+      signatureInputsKey: signatureJson([
+        projectSignatureRecord(project), true, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+      ]),
+      projectSignature: signatureJson(project),
+      snapshot,
+    };
+    this.snapshotRawCache.retainOnly(new Set(projectFilesBefore.map((file) => file.path)));
+    this.snapshotGeneration += 1;
+    return {
+      snapshot,
+      mode: "incremental",
+      refreshedPaths: [...refreshedPaths],
+      reusedPaths,
+      unchanged: false,
+    };
+  }
+
+  /**
+   * 单文件/多文件增量刷新：只重读事件涉及的项目文件，复用未变记录引用；
+   * 任一读取失败、并发签名变化或前置条件不满足时记录日志并回退全量 loadSnapshot。
+   */
+  async refreshSnapshotFiles(
+    project: ProjectRecord,
+    changes: readonly SnapshotFileChangeInput[] = [],
+    options: SnapshotRefreshOptions = {},
+  ): Promise<SnapshotRefreshResult> {
+    const eventPaths = this.normalizeRefreshPaths(changes);
+    const fullFallback = async (reason: string): Promise<SnapshotRefreshResult> => {
+      const snapshot = await this.loadSnapshot(project, true, Boolean(options.freshReads), options.signal);
+      const refreshedPaths = this.snapshotState?.order ?? [];
+      return {
+        snapshot,
+        mode: "full",
+        refreshedPaths: [...refreshedPaths],
+        reusedPaths: 0,
+        unchanged: false,
+        fallbackReason: reason,
+      };
+    };
+    if (!this.incrementalRefreshEnabled || options.forceFull || options.incremental === false) {
+      const reason = options.forceFull ? "force-full" : "incremental-disabled";
+      return fullFallback(reason);
+    }
+    const state = this.snapshotState;
+    if (!state) return fullFallback("no-baseline");
+    if (!state.includeBodies) return fullFallback("include-bodies-required");
+    if (state.projectPath !== project.path || state.folder !== project.folder || state.chapterFolder !== project.chapterFolder) {
+      return fullFallback("project-scope-changed");
+    }
+    if (eventPaths.has(project.path)) return fullFallback("project-index-changed");
+    try {
+      return await this.performIncrementalRefresh(project, eventPaths, options, state);
+    } catch (error) {
+      if ((error instanceof DOMException && error.name === "AbortError") || options.signal?.aborted) throw error;
+      const reason = error instanceof SnapshotRefreshFallbackError
+        ? error.reason
+        : `incremental-error: ${errorMessage(error)}`;
+      console.warn(`Moxu: 快照增量刷新失败，已回退全量重载（${reason}）`, error);
+      return fullFallback(reason);
+    }
+  }
+
+  /** 单文件刷新便捷入口；Git/外部修改事件只需传路径。 */
+  async refreshSnapshotFile(
+    project: ProjectRecord,
+    path: string,
+    options: SnapshotRefreshOptions = {},
+  ): Promise<SnapshotRefreshResult> {
+    return this.refreshSnapshotFiles(project, [path], options);
   }
 
   async updateProperty(
