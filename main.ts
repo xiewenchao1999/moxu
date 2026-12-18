@@ -1,5 +1,10 @@
 import { Notice, Plugin, TFile, TFolder, WorkspaceLeaf } from "obsidian";
-import { NovelRepository, type VaultSnapshot } from "./src/vault/repository";
+import {
+  NovelRepository,
+  type SnapshotFileChangeInput,
+  type SnapshotRefreshOptions,
+  type VaultSnapshot,
+} from "./src/vault/repository";
 import { KnowledgeRepository, refreshKnowledgeArtifacts as refreshKnowledgeArtifactsSafely } from "./src/vault/knowledge-repository";
 import { SensitiveWordStore, type SensitiveListLoad } from "./src/vault/sensitive-store";
 import type { KnowledgeScanResult, Vocabulary } from "./src/knowledge/types";
@@ -105,6 +110,20 @@ function hasBlockingOverlay(): boolean {
     .some((el) => el.isConnected && el.getClientRects().length > 0);
 }
 
+export type HydrationStatus = "idle" | "hydrating" | "ready" | "error";
+
+/** W3：视图经此入口做增量快照刷新；回退全量时带 fallbackReason 供单条提示。 */
+export interface IncrementalSnapshotOutcome {
+  snapshot?: VaultSnapshot;
+  mode?: "incremental" | "full";
+  unchanged?: boolean;
+  refreshedPaths?: string[];
+  reusedPaths?: number;
+  fallbackReason?: string;
+  /** 并发全量重载/切项目已取代本批次，视图应丢弃结果。 */
+  stale?: boolean;
+}
+
 export default class MoxuPlugin extends Plugin {
   override settings: MoxuSettings = { ...DEFAULT_SETTINGS };
   repo!: NovelRepository;
@@ -115,6 +134,10 @@ export default class MoxuPlugin extends Plugin {
   projects: ProjectRecord[] = [];
   currentProject?: ProjectRecord;
   snapshot?: VaultSnapshot;
+  /** H4：冷启动先渲染壳再水合；状态只保存在内存。 */
+  private hydrationStatus: HydrationStatus = "idle";
+  private hydrationError?: string;
+  private hydrationWaiters: Array<() => void> = [];
   private projectListeners = new Set<(reason?: "project-switch") => void>();
   private wordTracker = new SessionWordTracker();
   private wordQueues = new Map<string, Promise<void>>();
@@ -148,6 +171,8 @@ export default class MoxuPlugin extends Plugin {
 
   override async onload() {
     await this.loadSettings();
+    // 设置读取完成即进入水合阶段：恢复的工作台可以先画壳与骨架，不用等快照。
+    this.setHydrationStatus("hydrating");
     this.repo = new NovelRepository(this.app);
     this.knowledge = new KnowledgeRepository(this.app, this.repo);
     this.sensitiveStore = new SensitiveWordStore(this.app);
@@ -848,14 +873,119 @@ export default class MoxuPlugin extends Plugin {
     return modal.result;
   }
 
-  async initializeProjects() {
-    this.projects = await this.repo.findProjects();
-    this.currentProject = this.projects.find((p) => p.path === this.settings.activeProject) ?? this.projects[0];
-    if (this.currentProject) {
-      this.settings.activeProject = this.currentProject.path;
-      await this.reloadSnapshot();
+  getHydrationStatus(): HydrationStatus {
+    return this.hydrationStatus;
+  }
+
+  isHydrating(): boolean {
+    return this.hydrationStatus === "hydrating" || this.hydrationStatus === "idle";
+  }
+
+  getHydrationError(): string | undefined {
+    return this.hydrationError;
+  }
+
+  /** H4：冷启动壳在数据到达前先按上次作品位置显示名称，不显示 0/0 或假空态。 */
+  hydrationProjectHint(): { path?: string; title?: string } {
+    if (this.currentProject) return { path: this.currentProject.path, title: this.currentProject.title };
+    const active = this.settings?.activeProject;
+    if (active) {
+      return { path: active, title: active.split("/").pop()?.replace(/\.md$/i, "") ?? active };
     }
-    this.notifyProjectChanged();
+    const activeFile = this.app?.workspace?.getActiveFile?.()?.path;
+    if (activeFile) {
+      return { title: activeFile.split("/").pop()?.replace(/\.md$/i, "") ?? activeFile };
+    }
+    return {};
+  }
+
+  waitForHydration(): Promise<void> {
+    if (!this.isHydrating()) return Promise.resolve();
+    this.hydrationWaiters ??= [];
+    return new Promise((resolve) => { this.hydrationWaiters.push(resolve); });
+  }
+
+  private setHydrationStatus(status: HydrationStatus, error?: string): void {
+    this.hydrationStatus = status;
+    if (status === "error") this.hydrationError = error;
+    else if (status !== "hydrating") this.hydrationError = undefined;
+    if (status !== "hydrating" && status !== "idle") {
+      this.hydrationWaiters ??= [];
+      const waiters = this.hydrationWaiters.splice(0);
+      for (const resolve of waiters) resolve();
+    }
+  }
+
+  async initializeProjects() {
+    this.setHydrationStatus("hydrating");
+    try {
+      this.projects = await this.repo.findProjects();
+      this.currentProject = this.projects.find((p) => p.path === this.settings.activeProject) ?? this.projects[0];
+      if (this.currentProject) {
+        this.settings.activeProject = this.currentProject.path;
+        await this.reloadSnapshot();
+      }
+      this.setHydrationStatus("ready");
+      this.notifyProjectChanged();
+    } catch (error) {
+      this.setHydrationStatus("error", error instanceof Error ? error.message : String(error));
+      this.notifyProjectChanged();
+      throw error;
+    }
+  }
+
+  /**
+   * H3：vault 事件经 350ms 去抖后走增量刷新；未变记录保持对象引用，
+   * 读取失败/签名不一致时由仓库回退全量并把 fallbackReason 返回给视图。
+   */
+  async refreshSnapshotFromChanges(
+    changes: readonly SnapshotFileChangeInput[],
+    options: SnapshotRefreshOptions = {},
+  ): Promise<IncrementalSnapshotOutcome> {
+    const project = this.currentProject;
+    if (!project) return {};
+    const request = this.snapshotGate.begin(project.path);
+    let targetProject = project;
+    const touchesProject = changes.some((change) =>
+      typeof change === "string"
+        ? change === project.path
+        : change.path === project.path || change.oldPath === project.path);
+    if (touchesProject) {
+      const discovered = await this.repo.findProjects([project.path]);
+      if (!this.snapshotGate.isCurrent(project.path, request) || this.currentProject?.path !== project.path) {
+        return { stale: true };
+      }
+      const freshProject = discovered.find((item) => item.path === project.path);
+      if (!freshProject) {
+        this.currentProject = undefined;
+        this.snapshot = undefined;
+        this.notifyProjectChanged("project-switch");
+        return {};
+      }
+      targetProject = freshProject;
+      this.currentProject = freshProject;
+      this.projects = this.projects.map((item) => item.path === freshProject.path ? freshProject : item);
+    }
+    const result = await this.repo.refreshSnapshotFiles(targetProject, changes, options);
+    if (!this.snapshotGate.isCurrent(targetProject.path, request) || this.currentProject?.path !== targetProject.path) {
+      return { stale: true };
+    }
+    const previousPaths = new Set(this.snapshot?.chapters.map((chapter) => chapter.path) ?? []);
+    this.snapshot = result.snapshot;
+    this.currentProject = result.snapshot.project;
+    this.projects = this.projects.map((item) =>
+      item.path === result.snapshot.project.path ? result.snapshot.project : item);
+    for (const chapter of result.snapshot.chapters) {
+      if (!previousPaths.has(chapter.path)) this.wordTracker.update(chapter.path, chapter.wordCount);
+    }
+    return {
+      snapshot: result.snapshot,
+      mode: result.mode,
+      unchanged: result.unchanged,
+      refreshedPaths: result.refreshedPaths,
+      reusedPaths: result.reusedPaths,
+      ...(result.fallbackReason ? { fallbackReason: result.fallbackReason } : {}),
+    };
   }
 
   /** Project switches invalidate every inline outline editor in every view. */

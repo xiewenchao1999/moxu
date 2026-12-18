@@ -1,6 +1,6 @@
 import { ItemView, Menu, Notice, TFile, WorkspaceLeaf, setTooltip } from "obsidian";
 import type MoxuPlugin from "../../main";
-import type { VaultSnapshot } from "../vault/repository";
+import type { SnapshotFileChange, VaultSnapshot } from "../vault/repository";
 import { analyzeContinuity, planReorder } from "../domain/continuity";
 import { hasCompleteOrder, sortChapters } from "../domain/manuscript";
 import {
@@ -154,6 +154,50 @@ interface RowFocusSnapshot {
   returnFocus?: string;
 }
 
+/** H3：一次增量刷新相对旧快照的差异；用于判断 keyed 更新范围。 */
+interface SnapshotDelta {
+  any: boolean;
+  changedPaths: Set<string>;
+  addedPaths: Set<string>;
+  removedPaths: Set<string>;
+  chaptersChanged: boolean;
+  entitiesChanged: boolean;
+  threadsChanged: boolean;
+  changesChanged: boolean;
+  arcsChanged: boolean;
+  invalidChanged: boolean;
+  projectChanged: boolean;
+  chapterStructureChanged: boolean;
+  entitiesStructureChanged: boolean;
+}
+
+interface PlanGroupHandle {
+  key: string;
+  arcPath?: string;
+  section: HTMLDetailsElement;
+  list?: VirtualList<ChapterRecord>;
+}
+
+interface PlanListHandle {
+  listColumn: HTMLElement;
+  groups: Map<string, PlanGroupHandle>;
+  groupKeys: string;
+}
+
+interface BibleListHandle {
+  list: VirtualList<EntityRecord>;
+  detail: HTMLElement;
+  selectedPath?: string;
+}
+
+interface ChangeListHandle {
+  host: HTMLElement;
+  list: VirtualList<import("../domain/changes").ChangeRecord>;
+  hasSearch: boolean;
+  visible: import("../domain/changes").ChangeRecord[];
+  changesTotal: number;
+}
+
 /** V047-D01：进入检索/筛选前的变化列表现场，仅保存在当前视图内存。 */
 interface ChangeSearchReturnState {
   query: string;
@@ -274,6 +318,14 @@ export class MoxuView extends ItemView {
   private referenceStates = new Map<string, ReferencePanelState>();
   private referenceOpenRequested = new Set<string>();
   private checks: ChecksController;
+  /** H3：当前渲染登记的虚拟列表/页面句柄，供 keyed 局部更新复用。 */
+  private planListHandle?: PlanListHandle;
+  private bibleListHandle?: BibleListHandle;
+  private changeListHandle?: ChangeListHandle;
+  /** H3：事件去抖收集的变更；同一批次只发一条回退提示。 */
+  private pendingFileChanges = new Map<string, SnapshotFileChange>();
+  private incrementalBusy = false;
+  private hydrationTabResolved = false;
   private focusChapterPath?: string;
   private confirmedChapterPath?: string;
   private navigationQueue: Promise<void> = Promise.resolve();
@@ -518,17 +570,42 @@ export class MoxuView extends ItemView {
     this.registerEvent(this.app.vault.on("modify", (file) => {
       if (!(file instanceof TFile) || !this.isRelevant(file.path)) return;
       this.noteExcerpts.delete(file.path);
-      // 活动章/行内编辑也更新快照；refresh(false) 不重建写作 DOM，
-      // 核对控制器只在新鲜度变化时局部重绘并禁用旧结果忽略。
-      this.scheduleRefresh();
+      // H3：只收集路径/旧路径/kind，350ms 去抖后增量刷新；不再每次全量重载。
+      this.collectFileChange({ path: file.path, kind: "modify" });
     }));
-    this.registerEvent(this.app.vault.on("rename", () => { this.noteExcerpts.clear(); this.scheduleRefresh(); }));
-    this.registerEvent(this.app.vault.on("create", () => this.scheduleRefresh()));
-    this.registerEvent(this.app.vault.on("delete", () => { this.noteExcerpts.clear(); this.scheduleRefresh(); }));
+    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
+      const path = file instanceof TFile ? file.path : (file as { path?: string } | undefined)?.path;
+      const previous = typeof oldPath === "string" ? oldPath : undefined;
+      const relevant = (path && this.isRelevant(path)) || (previous && this.isRelevant(previous));
+      if (!relevant) return;
+      this.noteExcerpts.clear();
+      this.collectFileChange({ ...(path ? { path } : {}), ...(previous ? { oldPath: previous } : {}), kind: "rename" });
+    }));
+    this.registerEvent(this.app.vault.on("create", (file) => {
+      if (!(file instanceof TFile) || !this.isRelevant(file.path)) return;
+      this.collectFileChange({ path: file.path, kind: "create" });
+    }));
+    this.registerEvent(this.app.vault.on("delete", (file) => {
+      const path = file instanceof TFile ? file.path : (file as { path?: string } | undefined)?.path;
+      if (!path || !this.isRelevant(path)) return;
+      this.noteExcerpts.clear();
+      this.collectFileChange({ path, kind: "delete" });
+    }));
     if (typeof ResizeObserver !== "undefined") {
       this.resizeObserver = new ResizeObserver(() => this.syncWidth());
       this.resizeObserver.observe(this.contentEl);
       this.register(() => this.resizeObserver?.disconnect());
+    }
+    // H4：先画固定几何壳与骨架（有快照时即完整渲染），再等快照水合。
+    this.render();
+    if (this.closed) return;
+    const status = this.plugin.getHydrationStatus?.();
+    if (this.plugin.snapshot && this.plugin.currentProject && status === "ready") return;
+    if (!this.plugin.snapshot && this.plugin.isHydrating?.() === true) {
+      await this.plugin.waitForHydration?.();
+      // 水合完成通常会经 onProjectChanged 触发渲染；仅当壳仍是水合态时补一次渲染，避免二次重建丢焦点。
+      if (!this.closed && this.contentEl.querySelector(".moxu-shell[data-shell-status='hydrating']")) this.render();
+      return;
     }
     await this.refresh();
   }
@@ -635,9 +712,666 @@ export class MoxuView extends ItemView {
     });
   }
 
+  private collectFileChange(change: SnapshotFileChange): void {
+    this.pendingFileChanges ??= new Map();
+    const key = `${change.kind ?? "modify"}|${change.path ?? ""}|${change.oldPath ?? ""}`;
+    this.pendingFileChanges.set(key, change);
+    this.scheduleRefresh();
+  }
+
   private scheduleRefresh() {
     clearTimeout(this.refreshTimer);
-    this.refreshTimer = setTimeout(() => void this.refresh(false), 350);
+    this.refreshTimer = setTimeout(() => void this.flushFileChanges(), 350);
+  }
+
+  /** H3：去抖批次只调用一次增量刷新；回退原因只提示一条。 */
+  private async flushFileChanges(): Promise<void> {
+    if (this.closed) return;
+    this.pendingFileChanges ??= new Map();
+    const changes = [...this.pendingFileChanges.values()];
+    this.pendingFileChanges.clear();
+    if (!changes.length) return;
+    if (this.busy || this.incrementalBusy) {
+      for (const change of changes) {
+        this.pendingFileChanges.set(`${change.kind ?? "modify"}|${change.path ?? ""}|${change.oldPath ?? ""}`, change);
+      }
+      this.scheduleRefresh();
+      return;
+    }
+    if (!this.plugin.snapshot || !this.plugin.currentProject) return;
+    const previous = this.plugin.snapshot;
+    const incremental = (this.plugin as unknown as {
+      refreshSnapshotFromChanges?: (
+        changes: readonly SnapshotFileChange[],
+      ) => Promise<{
+        snapshot?: VaultSnapshot;
+        stale?: boolean;
+        fallbackReason?: string;
+      }>;
+    }).refreshSnapshotFromChanges;
+    if (typeof incremental !== "function") {
+      // 兼容既有轻量测试桩：没有增量入口时保持原静默刷新路径。
+      await this.refresh(false);
+      return;
+    }
+    this.incrementalBusy = true;
+    try {
+      const outcome = await incremental.call(this.plugin, changes);
+      if (this.closed || outcome?.stale) return;
+      if (outcome?.fallbackReason) this.notifyRefreshFallback(outcome.fallbackReason);
+      const snapshot = outcome?.snapshot ?? this.plugin.snapshot;
+      this.project = this.plugin.currentProject;
+      if (snapshot) this.checks?.updateSnapshot(snapshot);
+      if (snapshot && previous !== snapshot) this.applySnapshotDelta(previous, snapshot, changes);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      const reason = error instanceof Error ? error.message : String(error);
+      this.notifyRefreshFallback(`incremental-error: ${reason}`);
+      const snapshot = await this.plugin.reloadSnapshot().catch(() => undefined);
+      if (!this.closed && snapshot) {
+        this.project = this.plugin.currentProject;
+        this.checks?.updateSnapshot(snapshot);
+        this.applySnapshotDelta(previous, snapshot, changes);
+      }
+    } finally {
+      this.incrementalBusy = false;
+    }
+  }
+
+  private notifyRefreshFallback(reason: string): void {
+    const labels: Record<string, string> = {
+      "read-error": "变更文件读取失败",
+      "vault-signature-mismatch": "读取期间 vault 再次变化",
+      "concurrent-refresh": "并发刷新已取消本次增量",
+      "project-index-changed": "作品索引发生变化",
+      "project-scope-changed": "作品范围发生变化",
+      "no-baseline": "尚未建立快照基线",
+      "incremental-disabled": "增量刷新已关闭",
+      "force-full": "已强制全量刷新",
+      "include-bodies-required": "需要正文快照",
+    };
+    const detail = labels[reason] ?? (reason.startsWith("incremental-error") ? "增量刷新异常" : "未知原因");
+    new Notice(`外部修改未能增量同步，已回退全量重载（${detail}：${reason}）。`, 9000);
+  }
+
+  /** 页面内容分区渲染（主视图/侧栏/页签共用）；壳与滚动容器由调用方保留。 */
+  private paintPageContent(page: HTMLElement, chapters: ChapterRecord[]): void {
+    const sidebar = this.isSidebarView();
+    if (this.plugin.pluginData.isBlocked) {
+      const dataAlert = page.createDiv({ cls: "moxu-banner is-warning moxu-data-blocked-alert", attr: { role: "alert" } });
+      dataAlert.createEl("p", { text: "插件数据暂时无法读取；复核标记、设置与忽略项不能保存。请先备份或修复 data.json。Markdown 的查看与编辑不受影响。" });
+      dataAlert.createEl("button", { cls: "moxu-button", text: "重新读取" }).addEventListener("click", () => {
+        void this.plugin.reloadPluginData().then(() => this.render()).catch((error) => new Notice(error instanceof Error ? error.message : String(error), 10000));
+      });
+    }
+    if (sidebar) {
+      if (this.companionTab === "lookup") this.renderLookupPage(page, chapters);
+      else if (this.companionTab === "more") this.renderCompanionMore(page);
+      else this.renderWrite(page, chapters, true);
+    } else if (this.tab === "write") this.renderWrite(page, chapters);
+    else if (this.tab === "plan") this.renderPlan(page, chapters);
+    else if (this.tab === "bible") this.renderBible(page);
+    else if (this.tab === "threads") this.renderThreads(page);
+    else this.renderProject(page, chapters);
+  }
+
+  /** H3：只重建当前页内容分区，保留页头/页签/页脚与滚动容器。 */
+  private rebuildCurrentPage(): boolean {
+    const snapshot = this.plugin.snapshot;
+    const page = this.contentEl?.querySelector<HTMLElement>(".moxu-main .moxu-page");
+    if (!page || !snapshot) return false;
+    this.virtualLists ??= new Set();
+    this.virtualLists.clear();
+    this.changeResultsHost = undefined;
+    this.planListHandle = undefined;
+    this.bibleListHandle = undefined;
+    this.changeListHandle = undefined;
+    page.empty();
+    this.paintPageContent(page, sortChapters(snapshot.chapters));
+    return true;
+  }
+
+  private snapshotRecordsDiffer(previous: unknown, next: unknown): boolean {
+    if (previous === next) return false;
+    if (!previous || !next || typeof previous !== "object" || typeof next !== "object") return true;
+    const left = previous as Record<string, unknown>;
+    const right = next as Record<string, unknown>;
+    const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+    for (const key of keys) {
+      if (JSON.stringify(left[key]) !== JSON.stringify(right[key])) return true;
+    }
+    return false;
+  }
+
+  private computeSnapshotDelta(
+    previous: VaultSnapshot,
+    next: VaultSnapshot,
+    changes: readonly SnapshotFileChange[],
+  ): SnapshotDelta {
+    const delta: SnapshotDelta = {
+      any: false,
+      changedPaths: new Set<string>(),
+      addedPaths: new Set<string>(),
+      removedPaths: new Set<string>(),
+      chaptersChanged: false,
+      entitiesChanged: false,
+      threadsChanged: false,
+      changesChanged: false,
+      arcsChanged: false,
+      invalidChanged: false,
+      projectChanged: false,
+      chapterStructureChanged: false,
+      entitiesStructureChanged: false,
+    };
+    const diffBucket = (
+      oldList: ReadonlyArray<{ path: string }>,
+      newList: ReadonlyArray<{ path: string }>,
+    ): { changed: boolean; added: number; removed: number; changedPaths: Set<string> } => {
+      const oldMap = new Map(oldList.map((item) => [item.path, item]));
+      const newMap = new Map(newList.map((item) => [item.path, item]));
+      let added = 0;
+      let removed = 0;
+      let changed = false;
+      const changedPaths = new Set<string>();
+      for (const [path, record] of newMap) {
+        const before = oldMap.get(path);
+        if (!before) {
+          added += 1;
+          changed = true;
+          changedPaths.add(path);
+          delta.addedPaths.add(path);
+          continue;
+        }
+        if (this.snapshotRecordsDiffer(before, record)) {
+          changed = true;
+          changedPaths.add(path);
+        }
+      }
+      for (const path of oldMap.keys()) {
+        if (!newMap.has(path)) {
+          removed += 1;
+          changed = true;
+          changedPaths.add(path);
+          delta.removedPaths.add(path);
+        }
+      }
+      for (const path of changedPaths) delta.changedPaths.add(path);
+      return { changed, added, removed, changedPaths };
+    };
+
+    const chapterDiff = diffBucket(previous.chapters, next.chapters);
+    delta.chaptersChanged = chapterDiff.changed;
+    if (chapterDiff.changed) {
+      const oldByPath = new Map(previous.chapters.map((item) => [item.path, item]));
+      const newByPath = new Map(next.chapters.map((item) => [item.path, item]));
+      const oldOrder = sortChapters(previous.chapters).map((item) => item.path);
+      const newOrder = sortChapters(next.chapters).map((item) => item.path);
+      const orderChanged = oldOrder.length !== newOrder.length
+        || oldOrder.some((path, index) => path !== newOrder[index]);
+      let groupChanged = false;
+      for (const [path, record] of newByPath) {
+        const before = oldByPath.get(path);
+        if (!before || before.order !== record.order || before.arc !== record.arc) {
+          groupChanged = true;
+          break;
+        }
+      }
+      delta.chapterStructureChanged = chapterDiff.added > 0 || chapterDiff.removed > 0 || orderChanged || groupChanged;
+    }
+    const entityDiff = diffBucket(previous.entities, next.entities);
+    delta.entitiesChanged = entityDiff.changed;
+    if (entityDiff.changed) {
+      const oldByPath = new Map(previous.entities.map((item) => [item.path, item]));
+      let kindChanged = entityDiff.added > 0 || entityDiff.removed > 0;
+      if (!kindChanged) {
+        for (const record of next.entities) {
+          const before = oldByPath.get(record.path);
+          if (before && before.kind !== record.kind) { kindChanged = true; break; }
+        }
+      }
+      delta.entitiesStructureChanged = kindChanged;
+    }
+    delta.threadsChanged = diffBucket(previous.threads, next.threads).changed;
+    delta.changesChanged = diffBucket(previous.changes, next.changes).changed;
+    delta.arcsChanged = diffBucket(previous.arcs, next.arcs).changed;
+    delta.invalidChanged = this.snapshotRecordsDiffer(previous.invalid, next.invalid);
+    delta.projectChanged = this.snapshotRecordsDiffer(
+      { ...previous.project, contentSha256: undefined, metadataSha256: undefined },
+      { ...next.project, contentSha256: undefined, metadataSha256: undefined },
+    );
+    for (const change of changes) {
+      for (const path of [change.path, change.oldPath]) {
+        if (path) delta.changedPaths.add(path);
+      }
+    }
+    delta.any = delta.chaptersChanged || delta.entitiesChanged || delta.threadsChanged
+      || delta.changesChanged || delta.arcsChanged || delta.invalidChanged || delta.projectChanged
+      || delta.changedPaths.size > 0;
+    return delta;
+  }
+
+  /** H3：刷新后按 keyed 更新页头/页签与当前页；不重建壳，不闪骨架。 */
+  private applySnapshotDelta(
+    previous: VaultSnapshot,
+    next: VaultSnapshot,
+    changes: readonly SnapshotFileChange[],
+  ): void {
+    const delta = this.computeSnapshotDelta(previous, next, changes);
+    if (!delta.any) return;
+    const project = this.plugin.currentProject;
+    if (!project) return;
+    this.project = project;
+    const root = this.contentEl;
+    if (!root?.querySelector?.(".moxu-shell")) {
+      this.render();
+      return;
+    }
+    if (root.querySelector(".moxu-shell[data-shell-status='hydrating']")) {
+      this.render();
+      return;
+    }
+    this.patchHeaderAndTabs(next, project, delta);
+    // 行内章纲草稿或拖拽预览期间不改内容区，只更新快照与页头；关闭后下次渲染自然带新数据。
+    if (this.inlineEditingPath || this.reorderPreview) return;
+    const focus = this.captureFocus();
+    const rowFocus = this.captureRowFocus();
+    const scroller = root.querySelector<HTMLElement>(".moxu-main");
+    const scrollTop = scroller?.scrollTop;
+    try {
+      const patched = this.patchCurrentPage(next, delta);
+      if (!patched) this.rebuildCurrentPage();
+    } catch (error) {
+      console.warn("Moxu: keyed 局部更新失败，改为重建当前页内容区", error);
+      this.rebuildCurrentPage();
+    }
+    if (scroller?.isConnected && scrollTop !== undefined) scroller.scrollTop = scrollTop;
+    this.restoreFocus(focus);
+    if (!this.navigationReturn) this.restoreRowFocus(rowFocus);
+    this.syncVirtualLists(this.contentEl.querySelector<HTMLElement>(".moxu-main"));
+  }
+
+  private patchHeaderAndTabs(snapshot: VaultSnapshot, project: ProjectRecord, delta: SnapshotDelta): void {
+    const root = this.contentEl;
+    const header = root.querySelector<HTMLElement>(".moxu-header");
+    if (!header) return;
+    const chapters = sortChapters(snapshot.chapters);
+    const book = projectProgress(chapters, project);
+    const targetValue = book.wordTarget
+      ? `${book.actual.toLocaleString()} / ${book.wordTarget.toLocaleString()} 字`
+      : `${book.actual.toLocaleString()} 字`;
+    const select = header.querySelector<HTMLSelectElement>(".moxu-project-select");
+    if (select && (delta.projectChanged || select.value !== project.path)) {
+      const options = this.plugin.projects.length ? this.plugin.projects : [project];
+      const signature = options.map((item) => `${item.path}:${item.title}`).join("|");
+      if (select.dataset.moxuProjectSignature !== signature) {
+        select.replaceChildren();
+        for (const item of options) {
+          const option = document.createElement("option");
+          option.textContent = item.title;
+          option.value = item.path;
+          if (item.path === project.path) option.selected = true;
+          select.append(option);
+        }
+        select.dataset.moxuProjectSignature = signature;
+      }
+      select.value = project.path;
+    }
+    const bookStat = header.querySelector<HTMLElement>(".moxu-book-stat");
+    const bookValue = bookStat?.querySelector<HTMLElement>(".moxu-stat-value");
+    if (bookValue) {
+      bookValue.textContent = targetValue;
+      bookValue.setAttribute(
+        "title",
+        book.wordTarget
+          ? `作品索引的 wordTarget：${book.wordTarget.toLocaleString()} 字，只读展示`
+          : "作品尚未设置全书目标；点击“作品设置”可填写目标字数。",
+      );
+    }
+    if (bookStat) {
+      let bar = bookStat.querySelector<HTMLElement>(".moxu-book-progress");
+      if (book.wordTarget) {
+        if (!bar) {
+          bar = bookStat.createDiv({ cls: "moxu-progress moxu-book-progress" });
+          bar.createSpan({ cls: "moxu-progress-fill" });
+        }
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-label", "全书目标进度");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", String(book.wordTarget));
+        bar.setAttribute("aria-valuenow", String(Math.min(book.actual, book.wordTarget)));
+        bar.setAttribute("aria-valuetext", `${Math.round(book.actual / book.wordTarget * 100)}%`);
+        const fill = bar.querySelector<HTMLElement>(".moxu-progress-fill");
+        if (fill) fill.style.width = `${Math.min(100, Math.round(book.actual / book.wordTarget * 100))}%`;
+      } else {
+        bar?.remove();
+      }
+    }
+    const todayWords = this.plugin.todayWords(project.path);
+    const daily = dailyGoalProgress(project.dailyGoal, todayWords);
+    this.updateTodayWords(project.path, todayWords);
+    const compact = header.querySelector<HTMLElement>(".moxu-compact-stats");
+    if (compact) {
+      const first = compact.querySelector<HTMLElement>("span");
+      if (first) first.textContent = targetValue;
+      if (!daily) compact.querySelectorAll(".moxu-today-text, .moxu-today-progress").forEach((node) => node.remove());
+    }
+    if (daily && !header.querySelector(".moxu-header-today")) {
+      const titleGroup = header.querySelector<HTMLElement>(".moxu-title-group");
+      if (titleGroup) {
+        const todayStat = titleGroup.createSpan({
+          cls: "moxu-header-today moxu-goal-today",
+          text: daily.met
+            ? `今日 ${daily.todayWords.toLocaleString()} / ${daily.dailyGoal.toLocaleString()} · 今日已达标`
+            : `今日 ${daily.todayWords.toLocaleString()} / ${daily.dailyGoal.toLocaleString()}`,
+        });
+        this.applyTodayStatsNote(todayStat);
+      }
+    } else if (!daily) {
+      header.querySelector(".moxu-header-today")?.remove();
+    }
+    if (!this.isSidebarView()) {
+      const nav = root.querySelector<HTMLElement>(".moxu-tabs");
+      if (nav) {
+        const threadCount = snapshot.threads.length + snapshot.changes.length;
+        const counts: Partial<Record<Tab, string>> = {
+          plan: chapters.length ? `${chapters.length} 章` : undefined,
+          bible: snapshot.entities.length ? `${snapshot.entities.length} 条` : undefined,
+          threads: threadCount ? `${threadCount} 条` : undefined,
+        };
+        for (const id of TOOL_TABS) {
+          const button = nav.querySelector<HTMLElement>(`.moxu-tab[data-tab="${id}"]`);
+          if (!button) continue;
+          const meta = TAB_META[id];
+          const count = counts[id];
+          button.setAttribute("aria-label", count !== undefined ? `${meta.label}，${count}` : meta.label);
+          let badge = button.querySelector<HTMLElement>(".moxu-count");
+          if (count === undefined) {
+            badge?.remove();
+          } else if (!badge) {
+            badge = document.createElement("span");
+            badge.className = "moxu-count";
+            badge.setAttribute("aria-hidden", "true");
+            badge.textContent = count;
+            button.append(badge);
+          } else {
+            badge.textContent = count;
+          }
+        }
+      }
+    }
+  }
+
+  private patchCurrentPage(next: VaultSnapshot, delta: SnapshotDelta): boolean {
+    if (this.isSidebarView()) return this.rebuildCurrentPage();
+    if (this.tab === "plan") return this.patchPlanPage(next, delta);
+    if (this.tab === "bible") return this.patchBiblePage(next, delta);
+    if (this.tab === "threads") {
+      if (this.threadSubview === "checks") return true;
+      if (this.threadSubview === "changes") return this.patchChangesPage(next, delta);
+      return this.rebuildCurrentPage();
+    }
+    if (this.tab === "write") {
+      const activeAffected = this.currentChapter(sortChapters(next.chapters));
+      if (!delta.chaptersChanged && !delta.entitiesChanged && !delta.threadsChanged && !delta.changesChanged && !delta.projectChanged) return true;
+      void activeAffected;
+      return this.rebuildCurrentPage();
+    }
+    if (delta.chaptersChanged || delta.arcsChanged || delta.projectChanged || delta.threadsChanged || delta.entitiesChanged || delta.changesChanged) {
+      return this.rebuildCurrentPage();
+    }
+    return true;
+  }
+
+  private patchPlanPage(next: VaultSnapshot, delta: SnapshotDelta): boolean {
+    if (!delta.chaptersChanged && !delta.arcsChanged && !delta.projectChanged) return true;
+    const handle = this.planListHandle;
+    if (!handle || !handle.listColumn?.isConnected) return false;
+    const chapters = sortChapters(next.chapters);
+    const buckets = this.buildPlanGroupBuckets(next.arcs, chapters, filterOutlineChapters(chapters, this.outlineQuery, this.outlineArcFilter));
+    const filtered = filterOutlineChapters(chapters, this.outlineQuery, this.outlineArcFilter);
+    const filterActive = !!this.outlineQuery.trim() || !!this.outlineArcFilter;
+    const visibleGroupKeys = buckets.groups
+      .filter((group) => !(filterActive && group.arcPath !== this.outlineArcFilter))
+      .filter((group) => !(group.key === "" && !group.chapters.length && next.arcs.length))
+      .map((group) => group.key)
+      .sort()
+      .join("|");
+    if (delta.chapterStructureChanged || delta.arcsChanged || delta.projectChanged
+      || (filterActive && delta.chaptersChanged) || !filtered.length
+      || visibleGroupKeys !== handle.groupKeys) {
+      return false;
+    }
+    const visiblePaths = filtered.map((chapter) => chapter.path);
+    for (const [key, groupHandle] of handle.groups) {
+      const bucket = buckets.groupsByKey.get(key);
+      const items = bucket?.chapters ?? [];
+      const summary = groupHandle.section.querySelector<HTMLElement>("summary");
+      const muted = summary?.querySelector<HTMLElement>(".moxu-muted");
+      if (muted) muted.textContent = this.planGroupSummaryText(buckets.subtotals.get(key));
+      if (!groupHandle.list) continue;
+      groupHandle.list.setRenderer((chapter) => this.buildPlanRow(chapter, chapters, visiblePaths));
+      groupHandle.list.updateItems(items, { changedKeys: delta.changedPaths });
+    }
+    const selected = this.selectedChapterForDetail(chapters);
+    const details = this.contentEl.querySelectorAll<HTMLElement>(".moxu-plan-detail");
+    for (const detail of details) {
+      if (!selected) continue;
+      detail.empty();
+      detail.classList.remove("is-placeholder");
+      this.renderPlanDetail(detail, selected, chapters);
+    }
+    return true;
+  }
+
+  private planGroupSummaryText(subtotal: ReturnType<typeof arcWordSubtotals>[number] | undefined): string {
+    return subtotal
+      ? `${subtotal.chapterCount} 章 · ${subtotal.actual.toLocaleString()} / ${subtotal.planned > 0 ? subtotal.planned.toLocaleString() : "未设目标"}${subtotal.unplannedChapters ? ` · ${subtotal.unplannedChapters} 章未设目标` : ""}`
+      : "0 章";
+  }
+
+  private buildPlanGroupBuckets(
+    arcs: VaultSnapshot["arcs"],
+    chapters: ChapterRecord[],
+    filtered: ChapterRecord[],
+  ) {
+    const groups: Array<{ key: string; title: string; arcPath?: string; chapters: ChapterRecord[] }> = [];
+    const subtotals = new Map(arcWordSubtotals(chapters, arcs).map((row) => [row.arcPath ?? "", row]));
+    for (const arc of arcs) {
+      groups.push({ key: arc.path, title: arc.title, arcPath: arc.path, chapters: [] });
+    }
+    groups.push({ key: "", title: "未分卷", chapters: [] });
+    const groupsByKey = new Map(groups.map((group) => [group.key, group]));
+    for (const chapter of filtered) {
+      const key = chapter.arc && groupsByKey.has(chapter.arc) ? chapter.arc : "";
+      groupsByKey.get(key)?.chapters.push(chapter);
+    }
+    return { groups, groupsByKey, subtotals };
+  }
+
+  private patchChangesPage(next: VaultSnapshot, delta: SnapshotDelta): boolean {
+    if (!(delta.changesChanged || delta.chaptersChanged || delta.entitiesChanged || delta.arcsChanged || delta.invalidChanged)) return true;
+    const host = this.changeResultsHost;
+    if (!host || !host.isConnected) return false;
+    const chapters = sortChapters(next.chapters);
+    const handle = this.changeListHandle;
+    const hasFilter = !!this.changeQuery.trim() || !!this.changeField || this.changeStatus !== "all" || !!this.changeCharacter;
+    const { hasSearch, changes } = this.collectChangeResults(chapters);
+    if (!handle || !handle.list.isConnected() || hasFilter || hasSearch || delta.invalidChanged) {
+      this.paintChangeResults(host, chapters);
+      return true;
+    }
+    const visible = changes.slice(0, this.changeShown);
+    if (changes.length !== handle.changesTotal || handle.visible.length !== visible.length
+      || handle.visible.some((change, index) => change.path !== visible[index]?.path)) {
+      this.paintChangeResults(host, chapters);
+      return true;
+    }
+    const changesByPath = new Map(next.changes.map((change) => [change.path, change]));
+    handle.list.setRenderer((change) => this.buildChangeCard(change, false, [], changesByPath));
+    handle.list.updateItems(visible, {
+      changedKeys: delta.changedPaths,
+      rerenderAll: delta.chaptersChanged || delta.entitiesChanged || delta.arcsChanged,
+    });
+    handle.visible = visible;
+    return true;
+  }
+
+  private patchBiblePage(next: VaultSnapshot, delta: SnapshotDelta): boolean {
+    if (!(delta.entitiesChanged || delta.chaptersChanged || delta.changesChanged || delta.arcsChanged)) return true;
+    if (this.bibleSubview !== "cards" || delta.entitiesStructureChanged) return false;
+    const handle = this.bibleListHandle;
+    if (!handle || !handle.list.isConnected() || !handle.detail?.isConnected) return false;
+    const changedEntityPaths = [...delta.changedPaths];
+    const nonCharacterChanged = next.entities.some((entity) => entity.kind !== "character" && changedEntityPaths.includes(entity.path));
+    if (nonCharacterChanged) return false;
+    const query = this.bibleFilter.trim().toLocaleLowerCase();
+    const filtered = next.entities.filter((entity) => {
+      if (this.bibleKind && entity.kind !== this.bibleKind) return false;
+      if (!query) return true;
+      return [entity.title, entity.summary, entity.state, entity.desire, entity.fear, entity.boundary, entity.rule, entity.limit, entity.cost, ...(entity.aliases ?? [])]
+        .filter(Boolean).join(" ").toLocaleLowerCase().includes(query);
+    });
+    const characters = filtered.filter((entity) => entity.kind === "character");
+    if (!characters.length) return false;
+    const chapters = this.latestChapters();
+    const matrix = buildCastMatrix(chapters, characters, next.arcs);
+    const rowByPath = new Map(matrix.rows.map((row) => [row.characterPath, row]));
+    const sorted = [...characters].sort((a, b) => {
+      if (this.bibleSort === "name") return a.title.localeCompare(b.title, "zh-CN");
+      if (this.bibleSort === "modified") return b.mtime - a.mtime;
+      return (rowByPath.get(b.path)?.appearanceCount ?? 0) - (rowByPath.get(a.path)?.appearanceCount ?? 0);
+    });
+    const selectedPath = this.selectedBiblePath && characters.some((entity) => entity.path === this.selectedBiblePath)
+      ? this.selectedBiblePath
+      : sorted[0]?.path;
+    handle.list.setRenderer((entity) => this.buildBibleRow(entity, selectedPath, rowByPath, next));
+    handle.list.updateItems(sorted, {
+      changedKeys: delta.changedPaths,
+      rerenderAll: delta.chaptersChanged || delta.changesChanged || delta.arcsChanged,
+    });
+    const selected = sorted.find((entity) => entity.path === selectedPath);
+    if (!selected) return false;
+    if (selected.path !== handle.selectedPath || delta.chaptersChanged || delta.changesChanged || delta.arcsChanged
+      || delta.changedPaths.has(selected.path)) {
+      handle.detail.empty();
+      this.renderCharacterDetail(handle.detail, selected, next, rowByPath);
+    }
+    this.bibleListHandle = { list: handle.list, detail: handle.detail, selectedPath };
+    return true;
+  }
+
+  /** H4：冷启动固定几何壳 + 静态骨架；不显示 0/0、0 章、未设目标或欢迎假空态。 */
+  private renderHydratingShell(root: HTMLElement): void {
+    const sidebar = this.isSidebarView();
+    this.contentEl.toggleClass("moxu-view-sidebar", sidebar);
+    const width = root.clientWidth || this.contentWidth();
+    this.renderedDensity = effectiveDensity(this.density, width);
+    root.setAttribute("aria-busy", "true");
+    root.dataset.status = "hydrating";
+    root.setAttribute("aria-label", "墨序写作台");
+    const shell = root.createDiv({
+      cls: "moxu-shell",
+      attr: { "data-shell-status": "hydrating", "data-status": "hydrating", "aria-busy": "true" },
+    });
+    if (this.contentEl.classList.contains("is-writing-mode")) {
+      const exit = shell.createDiv({ cls: "moxu-exit-bar" });
+      const button = exit.createEl("button", {
+        cls: "moxu-link",
+        text: "退出写作模式 · Esc",
+        attr: { "aria-keyshortcuts": "Escape" },
+      });
+      button.addEventListener("click", () => this.plugin.exitWritingMode());
+    }
+    const header = shell.createEl("header", { cls: "moxu-header" });
+    const titleRow = header.createDiv({ cls: "moxu-title-row" });
+    const titleGroup = titleRow.createDiv({ cls: "moxu-title-group" });
+    titleGroup.append(icon("book", 18));
+    const hint = this.plugin.hydrationProjectHint?.() ?? {
+      title: this.plugin.currentProject?.title
+        ?? this.plugin.settings?.activeProject?.split("/").pop()?.replace(/\.md$/i, ""),
+    };
+    const select = titleGroup.createEl("select", { cls: "moxu-project-select", attr: { "aria-label": "切换作品" } });
+    select.createEl("option", { text: hint?.title || "正在读取作品…", value: hint?.path ?? "" });
+    select.disabled = true;
+    const bookStat = titleGroup.createDiv({ cls: "moxu-book-stat" });
+    bookStat.createSpan({ cls: "moxu-stat-label", text: "全书" });
+    bookStat.createSpan({ cls: "moxu-stat-value moxu-skeleton-stat", attr: { "aria-hidden": "true" } });
+    const actions = titleRow.createDiv({ cls: "moxu-header-actions" });
+    if (sidebar) this.iconButton(actions, "layout", "在主区域打开完整工作台", () => void this.plugin.activateView());
+    if (!sidebar) {
+      const writing = actions.createEl("button", { cls: "moxu-button moxu-writing-button", attr: { disabled: "true" } });
+      writing.append(icon("pen", 14));
+      writing.createSpan({ text: "写作模式" });
+    }
+    this.iconButton(actions, "refresh", "刷新", () => void this.refresh());
+    this.iconButton(actions, "more-horizontal", "作品与更多操作", () => undefined);
+    header.createDiv({ cls: "moxu-compact-stats" });
+    const nav = shell.createEl("nav", {
+      cls: `moxu-tabs ${sidebar ? "is-companion-tabs" : ""}`,
+      attr: { role: "tablist", "aria-label": sidebar ? "写作伴侣区域" : "写作台视图" },
+    });
+    if (sidebar) {
+      this.renderCompanionNav(nav);
+    } else {
+      for (const id of TOOL_TABS) {
+        this.renderTabButton(nav, id, this.tab === id, undefined, () => {
+          this.preserveCurrentScroll?.();
+          if (id !== this.tab) this.clearNavigationReturn();
+          this.tab = id;
+          this.tabTouched = true;
+          this.lookup = "";
+          this.render();
+        });
+      }
+      this.bindRoving(nav, "data-tab");
+    }
+    const content = shell.createEl("main", { cls: "moxu-main" });
+    const listPage = !sidebar && this.tab !== "write";
+    const page = content.createDiv({
+      cls: `moxu-page ${sidebar ? "is-companion-page" : ""} ${listPage ? "is-list-page" : ""}`,
+      attr: {
+        "data-density": this.renderedDensity,
+        style: `--moxu-row-height:${densityRowHeight(this.renderedDensity)}px`,
+        ...(sidebar ? {} : { id: `moxu-panel-${this.tab}`, role: "tabpanel", "aria-labelledby": `moxu-tab-${this.tab}` }),
+      },
+    });
+    page.createEl("p", {
+      cls: "moxu-skeleton-status",
+      text: "正在读取作品数据…",
+      attr: { role: "status", "aria-live": "polite" },
+    });
+    const skeleton = page.createDiv({
+      cls: "moxu-skeleton moxu-skeleton-list",
+      attr: { "aria-hidden": "true", role: "presentation", tabindex: "-1" },
+    });
+    const rowHeight = densityRowHeight(this.renderedDensity);
+    skeleton.style.setProperty("--moxu-skeleton-row-height", `${rowHeight}px`);
+    skeleton.setAttribute("data-skeleton-rows", "10");
+    for (let index = 0; index < 10; index += 1) {
+      const row = skeleton.createDiv({
+        cls: "moxu-skeleton-row",
+        attr: { "data-skeleton-row": String(index + 1), "data-density": this.renderedDensity },
+      });
+      const bar = row.createDiv({ cls: "moxu-skeleton-bar" });
+      bar.style.setProperty("--moxu-skeleton-bar-width", `${index % 3 === 0 ? 42 : index % 3 === 1 ? 64 : 52}%`);
+    }
+    shell.createEl("footer", { cls: "moxu-footer" });
+  }
+
+  private renderHydrationError(root: HTMLElement, message: string): void {
+    root.dataset.status = "error";
+    const wrap = root.createDiv({ cls: "moxu-empty moxu-hydration-error" });
+    wrap.append(icon("alert-triangle", 24));
+    wrap.createEl("h2", { text: "暂时无法读取作品" });
+    wrap.createEl("p", { text: `快照读取失败：${message}` });
+    wrap.createEl("button", { cls: "moxu-button", text: "重新读取" }).addEventListener("click", () => {
+      const plugin = this.plugin as unknown as { initializeProjects?: () => Promise<void> };
+      if (typeof plugin.initializeProjects === "function") {
+        void plugin.initializeProjects().then(() => { if (!this.closed) this.render(); }).catch((error) => this.renderError(error));
+      } else {
+        void this.refresh();
+      }
+    });
   }
 
   private isRelevant(path: string): boolean {
@@ -854,6 +1588,10 @@ export class MoxuView extends ItemView {
     }
     const focus = this.captureFocus();
     const rowFocus = this.captureRowFocus();
+    const skeletonEl = typeof document !== "undefined" ? root.querySelector<HTMLElement>(".moxu-skeleton") : null;
+    const activeElement = typeof document !== "undefined" ? document.activeElement : null;
+    const skeletonFocused = !!skeletonEl && !!activeElement
+      && (skeletonEl === activeElement || skeletonEl.contains(activeElement));
     const activeBeforeRender = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
     const restoreBatchApply = this.batchFocusRestoreUntil > Date.now()
       && (activeBeforeRender === document.body || activeBeforeRender === document.documentElement
@@ -869,15 +1607,38 @@ export class MoxuView extends ItemView {
     this.virtualLists ??= new Set();
     this.virtualLists.clear();
     this.changeResultsHost = undefined;
+    this.planListHandle = undefined;
+    this.bibleListHandle = undefined;
+    this.changeListHandle = undefined;
     root.empty();
     root.toggleClass("is-compact", this.compact);
     root.setAttribute("aria-label", "墨序写作台");
+    root.removeAttribute("aria-busy");
+    root.dataset.status = "ready";
     const snapshot = this.plugin.snapshot;
     const project = this.plugin.currentProject;
     if (!project || !snapshot) {
+      const hydrationState = this.plugin.getHydrationStatus?.() ?? (this.plugin.isHydrating?.() ? "hydrating" : "ready");
+      if (hydrationState === "hydrating" || hydrationState === "idle") {
+        this.renderHydratingShell(root);
+        this.renderedScrollKey = this.scrollKey();
+        return;
+      }
+      if (hydrationState === "error") {
+        this.renderHydrationError(root, this.plugin.getHydrationError?.() ?? "未知错误");
+        this.renderedScrollKey = this.scrollKey();
+        return;
+      }
       this.renderWelcome(root);
       this.renderedScrollKey = this.scrollKey();
       return;
+    }
+    if (!this.hydrationTabResolved) {
+      this.hydrationTabResolved = true;
+      if (!this.tabTouched && !this.isSidebarView()) {
+        const activePath = this.app?.workspace?.getActiveFile?.()?.path;
+        this.tab = activePath && snapshot.chapters.some((chapter) => chapter.path === activePath) ? "write" : "plan";
+      }
     }
 
     this.project = project;
@@ -894,7 +1655,7 @@ export class MoxuView extends ItemView {
       ? `${book.actual.toLocaleString()} / ${book.wordTarget.toLocaleString()} 字`
       : `${book.actual.toLocaleString()} 字`;
 
-    const shell = root.createDiv({ cls: "moxu-shell", attr: { "data-shell-status": "ready" } });
+    const shell = root.createDiv({ cls: "moxu-shell", attr: { "data-shell-status": "ready", "data-status": "ready" } });
 
     // D-09：退出条只属于持有 .is-writing-mode 的视图（写作模式宿主）；
     // 侧栏等其它 moxu 视图即使全局写作模式开启也不得渲染，否则退出后无人清理。
@@ -1015,22 +1776,7 @@ export class MoxuView extends ItemView {
         ...(sidebar ? {} : { id: `moxu-panel-${this.tab}`, role: "tabpanel", "aria-labelledby": `moxu-tab-${this.tab}` }),
       },
     });
-    if (this.plugin.pluginData.isBlocked) {
-      const dataAlert = page.createDiv({ cls: "moxu-banner is-warning moxu-data-blocked-alert", attr: { role: "alert" } });
-      dataAlert.createEl("p", { text: "插件数据暂时无法读取；复核标记、设置与忽略项不能保存。请先备份或修复 data.json。Markdown 的查看与编辑不受影响。" });
-      dataAlert.createEl("button", { cls: "moxu-button", text: "重新读取" }).addEventListener("click", () => {
-        void this.plugin.reloadPluginData().then(() => this.render()).catch((error) => new Notice(error instanceof Error ? error.message : String(error), 10000));
-      });
-    }
-    if (sidebar) {
-      if (this.companionTab === "lookup") this.renderLookupPage(page, chapters);
-      else if (this.companionTab === "more") this.renderCompanionMore(page);
-      else this.renderWrite(page, chapters, true);
-    } else if (this.tab === "write") this.renderWrite(page, chapters);
-    else if (this.tab === "plan") this.renderPlan(page, chapters);
-    else if (this.tab === "bible") this.renderBible(page);
-    else if (this.tab === "threads") this.renderThreads(page);
-    else this.renderProject(page, chapters);
+    this.paintPageContent(page, chapters);
 
     const footer = shell.createEl("footer", { cls: "moxu-footer" });
     // G-11/G-12/G-13：页脚只保留条件选区字数；口径归作品页/信息弹窗，作品设置归三处保留入口。
@@ -1075,6 +1821,20 @@ export class MoxuView extends ItemView {
       this.focusNavigationFallback(invalid);
     }
     this.restoreReferenceMentionFocus();
+    if (skeletonFocused && typeof document !== "undefined") {
+      const active = document.activeElement;
+      if (!active || active === document.body || active === document.documentElement) {
+        const target = this.contentEl.querySelector<HTMLElement>(
+          ".moxu-tab.is-active, .moxu-main button, .moxu-main input, .moxu-main select, .moxu-main summary, .moxu-main [tabindex='0']",
+        );
+        if (target) {
+          if (!target.hasAttribute("tabindex") && !/^(BUTTON|INPUT|SELECT|SUMMARY|A)$/.test(target.tagName)) {
+            target.setAttribute("tabindex", "-1");
+          }
+          target.focus({ preventScroll: true });
+        }
+      }
+    }
     this.renderedScrollKey = nextKey;
     if (typeof requestAnimationFrame === "function") {
       requestAnimationFrame(() => {
@@ -1797,7 +2557,6 @@ export class MoxuView extends ItemView {
     }
 
     const filtered = filterOutlineChapters(chapters, this.outlineQuery, this.outlineArcFilter);
-    const visiblePaths = filtered.map((chapter) => chapter.path);
     const listWrap = parent.createDiv({ cls: "moxu-plan-workspace" });
     // D-19：拖拽与 Alt+↑/↓ 的等价说明，供读屏经 aria-describedby 读取。
     listWrap.createSpan({
@@ -1839,18 +2598,17 @@ export class MoxuView extends ItemView {
     }
 
     // 按卷分组；空卷也出现，避免“卷在作品里但规划看不到”。
-    const groups: Array<{ key: string; title: string; arcPath?: string; chapters: ChapterRecord[] }> = [];
-    const subtotals = new Map(arcWordSubtotals(chapters, arcs).map((row) => [row.arcPath ?? "", row]));
-    for (const arc of arcs) {
-      groups.push({ key: arc.path, title: arc.title, arcPath: arc.path, chapters: [] });
-    }
-    groups.push({ key: "", title: "未分卷", chapters: [] });
-    const groupIndex = new Map(groups.map((group) => [group.key, group]));
-    for (const chapter of filtered) {
-      const key = chapter.arc && groupIndex.has(chapter.arc) ? chapter.arc : "";
-      groupIndex.get(key)?.chapters.push(chapter);
-    }
+    const { groups, subtotals } = this.buildPlanGroupBuckets(arcs, chapters, filtered);
     const arcFilterActive = !!this.outlineArcFilter;
+    const visibleGroups = groups
+      .filter((group) => !(arcFilterActive && group.arcPath !== this.outlineArcFilter))
+      .filter((group) => !(group.key === "" && !group.chapters.length && arcs.length));
+    const planHandle: PlanListHandle = {
+      listColumn,
+      groups: new Map(),
+      groupKeys: visibleGroups.map((group) => group.key).sort().join("|"),
+    };
+    this.planListHandle = planHandle;
     const currentArc = this.currentChapter(chapters)?.arc;
     const defaultOpenKey = currentArc && groups.some((group) => group.key === currentArc && group.chapters.length)
       ? currentArc
@@ -1863,6 +2621,7 @@ export class MoxuView extends ItemView {
       const subtotal = subtotals.get(group.key);
       const savedOpen = this.planGroupState.get(group.key);
       const open = savedOpen ?? group.key === defaultOpenKey;
+      let builtList: VirtualList<ChapterRecord> | undefined;
       // P-09/M14：默认仅展开当前卷（无当前卷则第一卷），其余卷只建 summary。
       const section = this.lazyDetails(listColumn, {
         cls: "moxu-plan-group",
@@ -1873,14 +2632,19 @@ export class MoxuView extends ItemView {
           head.createSpan({ cls: "moxu-plan-group-title", text: group.title });
           head.createSpan({
             cls: "moxu-muted",
-            text: subtotal
-              ? `${subtotal.chapterCount} 章 · ${subtotal.actual.toLocaleString()} / ${subtotal.planned > 0 ? subtotal.planned.toLocaleString() : "未设目标"}${subtotal.unplannedChapters ? ` · ${subtotal.unplannedChapters} 章未设目标` : ""}`
-              : "0 章",
+            text: this.planGroupSummaryText(subtotal),
           });
         },
         bodyCls: "moxu-plan-group-body",
         build: (body) => {
-          if (!group.chapters.length) {
+          // 懒建时读取最新快照，避免折叠卷在增量刷新后展开仍显示旧章节。
+          const liveSnapshot = this.plugin.snapshot ?? snapshot;
+          const liveChapters = sortChapters(liveSnapshot.chapters);
+          const liveFiltered = filterOutlineChapters(liveChapters, this.outlineQuery, this.outlineArcFilter);
+          const liveBuckets = this.buildPlanGroupBuckets(liveSnapshot.arcs, liveChapters, liveFiltered);
+          const liveItems = liveBuckets.groupsByKey.get(group.key)?.chapters ?? group.chapters;
+          const liveVisiblePaths = liveFiltered.map((chapter) => chapter.path);
+          if (!liveItems.length) {
             const empty = body.createDiv({ cls: "moxu-plan-group-empty" });
             empty.createSpan({ cls: "moxu-muted", text: "本卷还没有章节。" });
             empty.createEl("button", { cls: "moxu-link", text: "新建到此卷" })
@@ -1891,22 +2655,29 @@ export class MoxuView extends ItemView {
           // H2：只挂载可见行 + overscan；200 章 ≤48 行、500 章 ≤56 行。
           const list = new VirtualList<ChapterRecord>({
             container: rows,
-            items: group.chapters,
+            items: liveItems,
             keyOf: (chapter) => chapter.path,
-            render: (chapter) => this.buildPlanRow(chapter, chapters, visiblePaths),
+            render: (chapter) => this.buildPlanRow(chapter, liveChapters, liveVisiblePaths),
             rowHeight: densityRowHeight(this.renderedDensity),
-            maxMounted: chapters.length > 300 ? 56 : 48,
+            maxMounted: liveChapters.length > 300 ? 56 : 48,
             fallbackRows: 24,
             overscan: 6,
           });
           this.registerVirtualList(list);
-          if (narrow && !this.multiSelect && this.planDetailOpen && selected && group.chapters.some((chapter) => chapter.path === selected.path)) {
+          builtList = list;
+          const liveSelected = this.selectedChapterForDetail(liveChapters);
+          if (narrow && !this.multiSelect && this.planDetailOpen && liveSelected && liveItems.some((chapter) => chapter.path === liveSelected.path)) {
             const inline = body.createDiv({ cls: "moxu-plan-detail is-inline" });
-            this.renderPlanDetail(inline, selected, chapters);
+            this.renderPlanDetail(inline, liveSelected, liveChapters);
           }
         },
       });
-      void section;
+      planHandle.groups.set(group.key, {
+        key: group.key,
+        arcPath: group.arcPath,
+        section,
+        ...(builtList ? { list: builtList } : {}),
+      });
     }
 
     // 右详情：宽屏独立列，窄屏在所属卷列表下方按需展开。
@@ -2664,6 +3435,7 @@ export class MoxuView extends ItemView {
   }
 
   private renderChangesBody(parent: HTMLElement, chapters: ChapterRecord[]) {
+    this.changeListHandle = undefined;
     const snapshot = this.plugin.snapshot!;
     const characters = snapshot.entities.filter((entity) => entity.kind === "character");
     const filters = parent.createDiv({ cls: "moxu-change-filters moxu-change-search-tools" });
@@ -2760,6 +3532,7 @@ export class MoxuView extends ItemView {
   /** H5：变化结果区独立重绘；卡片列表虚拟化挂载 ≤20 张，分页与筛选语义不变。 */
   private paintChangeResults(host: HTMLElement, chapters: ChapterRecord[]) {
     host.empty();
+    this.changeListHandle = undefined;
     const snapshot = this.plugin.snapshot!;
     const { hasSearch, searched, changes } = this.collectChangeResults(chapters);
     const invalidChanges = snapshot.changes.filter((change) => change.readError || change.parseError);
@@ -2822,6 +3595,7 @@ export class MoxuView extends ItemView {
       overscan: 2,
     });
     this.registerVirtualList(list);
+    this.changeListHandle = { host, list, hasSearch, visible: visibleChanges, changesTotal: changes.length };
     if (changes.length > visibleChanges.length) {
       const pager = host.createDiv({ cls: "moxu-change-pager" });
       pager.createSpan({ cls: "moxu-muted", text: `已显示 ${visibleChanges.length} / 共 ${changes.length} 条` });
@@ -3175,7 +3949,19 @@ export class MoxuView extends ItemView {
 
     const detail = workspace.createDiv({ cls: "moxu-bible-detail" });
     const entity = sorted.find((item) => item.path === selectedPath);
+    this.bibleListHandle = { list, detail, selectedPath };
     if (!entity) return;
+    this.renderCharacterDetail(detail, entity, snapshot, rowByPath);
+    void all;
+  }
+
+  /** H3：右侧人物详情独立构建，keyed 刷新只重绘受影响详情，不动左侧列表容器。 */
+  private renderCharacterDetail(
+    detail: HTMLElement,
+    entity: EntityRecord,
+    snapshot: VaultSnapshot,
+    rowByPath: Map<string, import("../domain/cast-matrix").CastRow>,
+  ): void {
     const head = detail.createDiv({ cls: "moxu-detail-head" });
     head.createEl("h3", { text: entity.title });
     if (entity.aliases?.length) head.createSpan({ cls: "moxu-muted", text: `别名 ${entity.aliases.join("、")}` });
@@ -3289,7 +4075,6 @@ export class MoxuView extends ItemView {
       excerptButton.setText("收起正文摘录");
       excerptButton.setAttribute("aria-expanded", "true");
     });
-    void all;
   }
 
   private buildBibleRow(

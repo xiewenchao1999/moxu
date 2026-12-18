@@ -25,6 +25,7 @@ body,
   --moxu-radius-control: max(7px, var(--radius-s, 7px));
   --moxu-radius-panel: max(9px, var(--radius-m, 9px));
   --moxu-radius-hero: max(14px, var(--radius-l, 14px));
+  --moxu-skeleton: var(--background-modifier-border);
 }
 
 .moxu-view {
@@ -213,6 +214,7 @@ body,
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   padding: 16px;
 }
 
@@ -7037,6 +7039,45 @@ body,
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* H4：冷启动固定几何骨架（静态、无扫光；行高由 --moxu-skeleton-row-height 对齐最终列表）。 */
+:is(.moxu-view, .modal) .moxu-skeleton-status {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: var(--moxu-fs-sm);
+}
+
+:is(.moxu-view, .modal) .moxu-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+:is(.moxu-view, .modal) .moxu-skeleton-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--moxu-skeleton-row-height, 44px);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--moxu-line);
+}
+
+:is(.moxu-view, .modal) .moxu-skeleton-bar {
+  display: block;
+  width: var(--moxu-skeleton-bar-width, 60%);
+  height: 13px;
+  border-radius: var(--moxu-radius-control);
+  background: var(--moxu-skeleton);
+}
+
+:is(.moxu-view, .modal) .moxu-skeleton-stat {
+  display: inline-block;
+  width: 120px;
+  height: 13px;
+  vertical-align: middle;
+  border-radius: 4px;
+  background: var(--moxu-skeleton);
 }
 
 :is(.moxu-view, .modal) .moxu-toolbar-menu {

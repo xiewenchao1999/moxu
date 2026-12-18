@@ -55,6 +55,46 @@ export class VirtualList<T> {
     return this.options.container.isConnected;
   }
 
+  /**
+   * H3：快照增量刷新后按 key 局部更新。
+   * 未变 key 的已挂载行保留原节点；changedKeys 指定的行与新增行按当前 renderer 重建。
+   */
+  updateItems(
+    items: readonly T[],
+    options: { changedKeys?: Iterable<string>; rerenderAll?: boolean } = {},
+  ): void {
+    const changed = options.changedKeys ? new Set(options.changedKeys) : undefined;
+    const rerenderAll = !!options.rerenderAll;
+    this.options.items = items;
+    const itemByKey = new Map(items.map((item) => [this.options.keyOf(item), item]));
+    const focusIntent = this.captureFocus();
+    for (const [key, node] of [...this.nodes]) {
+      if (!rerenderAll && !changed?.has(key)) continue;
+      const item = itemByKey.get(key);
+      if (!item) {
+        node.remove();
+        this.nodes.delete(key);
+        continue;
+      }
+      const next = this.options.render(item);
+      next.dataset.virtualKey = key;
+      node.replaceWith(next);
+      this.nodes.set(key, next);
+    }
+    this.sync(true);
+    this.restoreFocus(focusIntent, this.nodes);
+  }
+
+  /** 刷新 renderer（例如搜索匹配/标题映射变化）后，配合 updateItems 重建改动行。 */
+  setRenderer(render: (item: T) => HTMLElement): void {
+    this.options.render = render;
+  }
+
+  /** 只刷新当前已挂载的指定 key 行。 */
+  refreshKeys(keys: Iterable<string>): void {
+    this.updateItems(this.options.items, { changedKeys: keys });
+  }
+
   /** 若目标行当前不在窗口内（焦点返回/定位），先把它纳入挂载范围。 */
   revealKey(key: string): void {
     this.pinnedKey = key;
@@ -255,6 +295,7 @@ export class VirtualList<T> {
     container.dataset.virtualEnd = String(end);
     container.dataset.virtualTotal = String(total);
     container.dataset.virtualMounted = String(desiredNodes.length);
+    container.dataset.virtualRowHeight = `${rowHeight}px`;
     this.range = { start, end };
     if (this.pinnedKey && this.nodes.has(this.pinnedKey)) this.pinnedKey = undefined;
     this.restoreFocus(focusIntent, this.nodes);
