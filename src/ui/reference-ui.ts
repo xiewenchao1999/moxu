@@ -84,27 +84,24 @@ export interface ReferenceContext {
   allMarkdownPaths: readonly string[];
 }
 
-const indexCache = new WeakMap<VaultSnapshot, { projectPath: string; pathsKey: string; index: ReturnType<typeof buildReferenceIndexFromSnapshot> }>();
-
+/**
+ * H5：直接使用领域层按内容指纹缓存的引用索引，不再维护 WeakMap<snapshot>/路径键。
+ * 刷新快照后未变实体仍命中缓存；覆盖分类仍按当前 vault 路径计算。
+ */
 function referenceIndex(snapshot: VaultSnapshot, project: ProjectRecord, allMarkdownPaths: readonly string[]) {
-  const pathsKey = allMarkdownPaths.join("\n");
-  const cached = indexCache.get(snapshot);
-  if (cached?.projectPath === project.path && cached.pathsKey === pathsKey) return cached.index;
   const files = classifyReferenceFiles(snapshot, {
     projectPath: project.path,
     projectFolder: project.folder,
     chapterFolder: project.chapterFolder,
     allMarkdownPaths,
   });
-  const index = buildReferenceIndexFromSnapshot(snapshot, {
+  return buildReferenceIndexFromSnapshot(snapshot, {
     unrecognizedNotes: files.unrecognizedNotes,
     outOfScope: {
       files: files.outOfScopeFiles,
       sourceTypes: ["foreshadow", "arc", "other-entity-references", "change-body-wikilink", "prior-downstream"],
     },
   });
-  indexCache.set(snapshot, { projectPath: project.path, pathsKey, index });
-  return index;
 }
 
 export function entityReferenceCount(snapshot: VaultSnapshot, project: ProjectRecord, entity: EntityRecord, allMarkdownPaths: readonly string[]): number {
@@ -246,11 +243,15 @@ function rerenderReferencePanel(
   restoreReferenceFocus(container, focusIntent);
 }
 
-function orderedReferenceEntries(context: ReferenceContext): ReferenceEntry[] {
+function orderedReferenceEntries(
+  context: ReferenceContext,
+  prebuilt?: { index: ReturnType<typeof buildReferenceIndexFromSnapshot>; order: ReturnType<typeof chapterOrderContext> },
+): ReferenceEntry[] {
   const { snapshot, project, entity } = context;
-  const index = referenceIndex(snapshot, project, context.allMarkdownPaths);
+  const index = prebuilt?.index ?? referenceIndex(snapshot, project, context.allMarkdownPaths);
+  const order = prebuilt?.order ?? chapterOrderContext(snapshot.chapters);
   const chaptersByPath = new Map(snapshot.chapters.map((chapter) => [chapter.path, chapter]));
-  const { duplicateOrders, positions: sourcePositions } = chapterOrderContext(snapshot.chapters);
+  const { duplicateOrders, positions: sourcePositions } = order;
   const sourceForEntry = (entry: ReferenceEntry) =>
     entry.chapterPath ? chaptersByPath.get(entry.chapterPath) : undefined;
   const orderForEntry = (entry: ReferenceEntry) => {
@@ -275,7 +276,9 @@ function orderedReferenceEntries(context: ReferenceContext): ReferenceEntry[] {
 
 /** 返回前核对筛选、批次和可见记录身份；索引变化时不得套用旧滚动。 */
 export function referenceResultSignature(context: ReferenceContext, state: ReferencePanelState): string {
-  const all = orderedReferenceEntries(context);
+  const index = referenceIndex(context.snapshot, context.project, context.allMarkdownPaths);
+  const order = chapterOrderContext(context.snapshot.chapters);
+  const all = orderedReferenceEntries(context, { index, order });
   const visible = all.filter((entry) => state.type === "all" || entry.recordType === state.type)
     .filter((entry) => state.reason === "all" || entry.reasons.includes(state.reason))
     .slice(0, state.shown);
@@ -293,8 +296,9 @@ function renderReferencePanelContents(
   container.empty();
   const { snapshot, project, entity, actions } = context;
   const index = referenceIndex(snapshot, project, context.allMarkdownPaths);
-  const { duplicateOrders } = chapterOrderContext(snapshot.chapters);
-  const all = orderedReferenceEntries(context);
+  const order = chapterOrderContext(snapshot.chapters);
+  const { duplicateOrders } = order;
+  const all = orderedReferenceEntries(context, { index, order });
   const availableReasons = new Set(all.flatMap((entry) => entry.reasons));
   const filtered = all.filter((entry) => state.type === "all" || entry.recordType === state.type)
     .filter((entry) => state.reason === "all" || entry.reasons.includes(state.reason));
@@ -454,11 +458,13 @@ function renderReferencePanelContents(
     { type: "chapter", title: `章节 ${types[1].count}` },
     { type: "change", title: `变化 ${types[2].count}` },
   ];
+  const groupEls = new Map<"chapter" | "change", HTMLElement>();
   for (const group of groups) {
     const entries = visible.filter((entry) => entry.recordType === group.type);
     if (!entries.length || (state.type !== "all" && state.type !== group.type)) continue;
-    const groupEl = body.createDiv({ cls: "moxu-reference-group" });
+    const groupEl = body.createDiv({ cls: "moxu-reference-group", attr: { "data-reference-group": group.type } });
     groupEl.createEl("h4", { text: group.title });
+    groupEls.set(group.type, groupEl);
     for (const entry of entries) {
       if (entry.recordType === "chapter") renderChapterReference(groupEl, entry, chapters.get(entry.path), context, duplicateOrders);
       else renderChangeReference(groupEl, entry, changes.get(entry.path), chapters, context, duplicateOrders);
@@ -466,15 +472,41 @@ function renderReferencePanelContents(
   }
 
   const footer = body.createDiv({ cls: "moxu-reference-pager" });
-  footer.createSpan({ cls: "moxu-muted", text: `已显示 ${visible.length} / 共 ${filtered.length} 条筛选记录${filtered.length !== all.length ? `（全部 ${all.length}）` : ""}` });
+  const footerText = footer.createSpan({ cls: "moxu-muted", text: `已显示 ${visible.length} / 共 ${filtered.length} 条筛选记录${filtered.length !== all.length ? `（全部 ${all.length}）` : ""}` });
   if (visible.length < filtered.length) {
     const more = footer.createEl("button", { cls: "moxu-button", text: `继续显示剩余 ${filtered.length - visible.length} 条` });
     more.addEventListener("click", () => {
+      // H5：继续显示时按 key 追加新条目，不重建已挂载的引用卡与筛选控件。
+      const previous = state.shown;
       state.shown += PAGE_SIZE;
-      renderReferencePanel(container, context, state);
-      const buttons = container.querySelectorAll<HTMLButtonElement>(".moxu-reference-pager button");
-      if (state.shown < filtered.length) buttons[buttons.length - 1]?.focus();
-      else container.querySelector<HTMLElement>(".moxu-reference-pager-status")?.focus();
+      const nextVisible = filtered.slice(0, state.shown);
+      const added = nextVisible.slice(previous);
+      const existing = new Set([...body.querySelectorAll<HTMLElement>("[data-reference-key]")]
+        .map((node) => node.dataset.referenceKey));
+      for (const entry of added) {
+        const key = `${entry.recordType}:${entry.path}`;
+        if (existing.has(key)) continue;
+        const type = entry.recordType;
+        let groupEl = groupEls.get(type);
+        if (!groupEl) {
+          groupEl = body.createDiv({ cls: "moxu-reference-group", attr: { "data-reference-group": type } });
+          groupEl.createEl("h4", { text: type === "chapter" ? `章节 ${types[1].count}` : `变化 ${types[2].count}` });
+          body.insertBefore(groupEl, footer);
+          groupEls.set(type, groupEl);
+        }
+        if (entry.recordType === "chapter") renderChapterReference(groupEl, entry, chapters.get(entry.path), context, duplicateOrders);
+        else renderChangeReference(groupEl, entry, changes.get(entry.path), chapters, context, duplicateOrders);
+        existing.add(key);
+      }
+      footerText.textContent = `已显示 ${nextVisible.length} / 共 ${filtered.length} 条筛选记录${filtered.length !== all.length ? `（全部 ${all.length}）` : ""}`;
+      if (nextVisible.length < filtered.length) {
+        more.textContent = `继续显示剩余 ${filtered.length - nextVisible.length} 条`;
+        more.focus();
+      } else {
+        more.remove();
+        const done = footer.createSpan({ cls: "moxu-muted moxu-reference-pager-status", text: "已显示当前筛选的全部记录", attr: { tabindex: "-1" } });
+        done.focus();
+      }
     });
   } else {
     const done = footer.createSpan({ cls: "moxu-muted moxu-reference-pager-status", text: "已显示当前筛选的全部记录", attr: { tabindex: "-1" } });
@@ -490,7 +522,7 @@ function reasonChips(row: HTMLElement, entry: ReferenceEntry) {
 }
 
 function renderChapterReference(parent: HTMLElement, entry: ReferenceEntry, chapter: ChapterRecord | undefined, context: ReferenceContext, duplicateOrders: ReadonlySet<number>) {
-  const card = parent.createEl("article", { cls: "moxu-reference-entry" });
+  const card = parent.createEl("article", { cls: "moxu-reference-entry", attr: { "data-reference-key": `chapter:${entry.path}` } });
   const head = card.createDiv({ cls: "moxu-reference-entry-head" });
   head.createSpan({ cls: "moxu-reference-order", text: chapterOrderLabel(chapter, entry, duplicateOrders) });
   const focus = `reference-chapter:${entry.path}`;
@@ -557,7 +589,7 @@ function renderChangeReference(
   context: ReferenceContext,
   duplicateOrders: ReadonlySet<number>,
 ) {
-  const card = parent.createEl("article", { cls: "moxu-reference-entry" });
+  const card = parent.createEl("article", { cls: "moxu-reference-entry", attr: { "data-reference-key": `change:${entry.path}` } });
   const head = card.createDiv({ cls: "moxu-reference-entry-head" });
   head.createSpan({ cls: `moxu-change-kind ${change?.status === "actual" ? "is-actual" : "is-planned"}`, text: change?.status === "actual" ? "actual" : change?.status === "planned" ? "planned" : change?.status || "旧状态" });
   const title = head.createEl("button", { cls: "moxu-link moxu-reference-entry-title", text: entry.title });
