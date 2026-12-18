@@ -1,0 +1,818 @@
+{
+  "schema": "moxu-v0419-c8-pointer-focus/v1",
+  "startedAt": "2026-12-18T03:49:27.690Z",
+  "cases": [
+    {
+      "label": "obsidian/plan/pointer",
+      "before": {
+        "label": "obsidian/plan/pointer",
+        "phase": "before",
+        "width": 700,
+        "hasFocus": true,
+        "density": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑"
+        },
+        "denseDisabled": false,
+        "overflow": 0
+      },
+      "sequence": [
+        {
+          "label": "obsidian/plan/pointer",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/plan/pointer",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/plan/pointer",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/plan/pointer",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/plan/pointer",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "label": "obsidian/bible/pointer",
+      "before": {
+        "label": "obsidian/bible/pointer",
+        "phase": "before",
+        "width": 700,
+        "hasFocus": true,
+        "density": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑"
+        },
+        "denseDisabled": false,
+        "overflow": 0
+      },
+      "sequence": [
+        {
+          "label": "obsidian/bible/pointer",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/bible/pointer",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/bible/pointer",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/bible/pointer",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/bible/pointer",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "label": "obsidian/threads/pointer",
+      "before": {
+        "label": "obsidian/threads/pointer",
+        "phase": "before",
+        "width": 700,
+        "hasFocus": true,
+        "density": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑"
+        },
+        "denseDisabled": false,
+        "overflow": 0
+      },
+      "sequence": [
+        {
+          "label": "obsidian/threads/pointer",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/threads/pointer",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/threads/pointer",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/threads/pointer",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/threads/pointer",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "label": "obsidian/project/pointer",
+      "before": {
+        "label": "obsidian/project/pointer",
+        "phase": "before",
+        "width": 700,
+        "hasFocus": true,
+        "density": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑"
+        },
+        "denseDisabled": false,
+        "overflow": 0
+      },
+      "sequence": [
+        {
+          "label": "obsidian/project/pointer",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/project/pointer",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/project/pointer",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/project/pointer",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "obsidian/project/pointer",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "label": "moonstone/plan/pointer",
+      "before": {
+        "label": "moonstone/plan/pointer",
+        "phase": "before",
+        "width": 700,
+        "hasFocus": true,
+        "density": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑"
+        },
+        "denseDisabled": false,
+        "overflow": 0
+      },
+      "sequence": [
+        {
+          "label": "moonstone/plan/pointer",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/plan/pointer",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/plan/pointer",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/plan/pointer",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/plan/pointer",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "label": "moonstone/bible/pointer",
+      "before": {
+        "label": "moonstone/bible/pointer",
+        "phase": "before",
+        "width": 700,
+        "hasFocus": true,
+        "density": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑"
+        },
+        "denseDisabled": false,
+        "overflow": 0
+      },
+      "sequence": [
+        {
+          "label": "moonstone/bible/pointer",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/bible/pointer",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/bible/pointer",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/bible/pointer",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/bible/pointer",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "label": "moonstone/threads/pointer",
+      "before": {
+        "label": "moonstone/threads/pointer",
+        "phase": "before",
+        "width": 700,
+        "hasFocus": true,
+        "density": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑"
+        },
+        "denseDisabled": false,
+        "overflow": 0
+      },
+      "sequence": [
+        {
+          "label": "moonstone/threads/pointer",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/threads/pointer",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/threads/pointer",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/threads/pointer",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/threads/pointer",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "label": "moonstone/project/pointer",
+      "before": {
+        "label": "moonstone/project/pointer",
+        "phase": "before",
+        "width": 700,
+        "hasFocus": true,
+        "density": "dense",
+        "varHeight": "32px",
+        "samePage": true,
+        "active": {
+          "tag": "BUTTON",
+          "density": "dense",
+          "text": "紧凑"
+        },
+        "denseDisabled": false,
+        "overflow": 0
+      },
+      "sequence": [
+        {
+          "label": "moonstone/project/pointer",
+          "phase": "700",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "dense",
+            "text": "紧凑"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/project/pointer",
+          "phase": "380",
+          "width": 380,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/project/pointer",
+          "phase": "430",
+          "width": 430,
+          "hasFocus": true,
+          "density": "standard",
+          "varHeight": "44px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": true,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/project/pointer",
+          "phase": "431",
+          "width": 431,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        },
+        {
+          "label": "moonstone/project/pointer",
+          "phase": "700-return",
+          "width": 700,
+          "hasFocus": true,
+          "density": "dense",
+          "varHeight": "32px",
+          "samePage": true,
+          "active": {
+            "tag": "BUTTON",
+            "density": "standard",
+            "text": "标准"
+          },
+          "denseDisabled": false,
+          "overflow": 0
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "invalid": [],
+  "passed": true,
+  "finishedAt": "2026-12-18T03:50:08.813Z"
+}

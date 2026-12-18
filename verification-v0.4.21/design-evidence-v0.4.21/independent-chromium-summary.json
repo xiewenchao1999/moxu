@@ -1,0 +1,1316 @@
+{
+  "source": "independentChromiumProbe of v0.4.21 tests/v0421-accessibility.test.ts (temp copy, no repo change)",
+  "geometry": [
+    {
+      "tag": "dark/sidebar-169",
+      "root": {
+        "clientWidth": 169,
+        "scrollWidth": 169
+      },
+      "main": {
+        "clientWidth": 159,
+        "scrollWidth": 159,
+        "left": 0,
+        "right": 169
+      },
+      "select": {
+        "width": 80,
+        "height": 24,
+        "visible": true
+      },
+      "clipped": [],
+      "controlsTotal": 30,
+      "docOverflow": 0,
+      "topChildren": [
+        {
+          "cls": "moxu-chapter-nav",
+          "x": 12,
+          "w": 49,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "moxu-chapter-select",
+          "x": 67,
+          "w": 80,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "status-draft",
+          "x": 12,
+          "w": 36,
+          "h": 24,
+          "y": 159
+        },
+        {
+          "cls": "moxu-icon-button",
+          "x": 54,
+          "w": 24,
+          "h": 24,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "tag": "dark/sidebar-320",
+      "root": {
+        "clientWidth": 320,
+        "scrollWidth": 320
+      },
+      "main": {
+        "clientWidth": 310,
+        "scrollWidth": 310,
+        "left": 0,
+        "right": 320
+      },
+      "select": {
+        "width": 159,
+        "height": 24,
+        "visible": true
+      },
+      "clipped": [],
+      "controlsTotal": 30,
+      "docOverflow": 0,
+      "topChildren": [
+        {
+          "cls": "moxu-chapter-nav",
+          "x": 12,
+          "w": 49,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "moxu-chapter-select",
+          "x": 67,
+          "w": 159,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "status-draft",
+          "x": 232,
+          "w": 36,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "moxu-icon-button",
+          "x": 274,
+          "w": 24,
+          "h": 24,
+          "y": 129
+        }
+      ]
+    },
+    {
+      "tag": "dark/main-169",
+      "root": {
+        "clientWidth": 169,
+        "scrollWidth": 170
+      },
+      "main": {
+        "clientWidth": 159,
+        "scrollWidth": 159,
+        "left": 0,
+        "right": 169
+      },
+      "select": {
+        "width": 58,
+        "height": 24,
+        "visible": true
+      },
+      "clipped": [],
+      "controlsTotal": 39,
+      "docOverflow": 0,
+      "topChildren": [
+        {
+          "cls": "moxu-chapter-nav",
+          "x": 23,
+          "w": 49,
+          "h": 24,
+          "y": 215
+        },
+        {
+          "cls": "moxu-chapter-select",
+          "x": 78,
+          "w": 58,
+          "h": 24,
+          "y": 215
+        },
+        {
+          "cls": "status-draft",
+          "x": 23,
+          "w": 36,
+          "h": 24,
+          "y": 245
+        },
+        {
+          "cls": "moxu-icon-button",
+          "x": 65,
+          "w": 24,
+          "h": 24,
+          "y": 245
+        }
+      ]
+    },
+    {
+      "tag": "light/sidebar-169",
+      "root": {
+        "clientWidth": 169,
+        "scrollWidth": 169
+      },
+      "main": {
+        "clientWidth": 159,
+        "scrollWidth": 159,
+        "left": 0,
+        "right": 169
+      },
+      "select": {
+        "width": 80,
+        "height": 24,
+        "visible": true
+      },
+      "clipped": [],
+      "controlsTotal": 30,
+      "docOverflow": 0,
+      "topChildren": [
+        {
+          "cls": "moxu-chapter-nav",
+          "x": 12,
+          "w": 49,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "moxu-chapter-select",
+          "x": 67,
+          "w": 80,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "status-draft",
+          "x": 12,
+          "w": 36,
+          "h": 24,
+          "y": 159
+        },
+        {
+          "cls": "moxu-icon-button",
+          "x": 54,
+          "w": 24,
+          "h": 24,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "tag": "light/sidebar-320",
+      "root": {
+        "clientWidth": 320,
+        "scrollWidth": 320
+      },
+      "main": {
+        "clientWidth": 310,
+        "scrollWidth": 310,
+        "left": 0,
+        "right": 320
+      },
+      "select": {
+        "width": 159,
+        "height": 24,
+        "visible": true
+      },
+      "clipped": [],
+      "controlsTotal": 30,
+      "docOverflow": 0,
+      "topChildren": [
+        {
+          "cls": "moxu-chapter-nav",
+          "x": 12,
+          "w": 49,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "moxu-chapter-select",
+          "x": 67,
+          "w": 159,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "status-draft",
+          "x": 232,
+          "w": 36,
+          "h": 24,
+          "y": 129
+        },
+        {
+          "cls": "moxu-icon-button",
+          "x": 274,
+          "w": 24,
+          "h": 24,
+          "y": 129
+        }
+      ]
+    },
+    {
+      "tag": "light/main-169",
+      "root": {
+        "clientWidth": 169,
+        "scrollWidth": 170
+      },
+      "main": {
+        "clientWidth": 159,
+        "scrollWidth": 159,
+        "left": 0,
+        "right": 169
+      },
+      "select": {
+        "width": 58,
+        "height": 24,
+        "visible": true
+      },
+      "clipped": [],
+      "controlsTotal": 39,
+      "docOverflow": 0,
+      "topChildren": [
+        {
+          "cls": "moxu-chapter-nav",
+          "x": 23,
+          "w": 49,
+          "h": 24,
+          "y": 215
+        },
+        {
+          "cls": "moxu-chapter-select",
+          "x": 78,
+          "w": 58,
+          "h": 24,
+          "y": 215
+        },
+        {
+          "cls": "status-draft",
+          "x": 23,
+          "w": 36,
+          "h": 24,
+          "y": 245
+        },
+        {
+          "cls": "moxu-icon-button",
+          "x": 65,
+          "w": 24,
+          "h": 24,
+          "y": 245
+        }
+      ]
+    }
+  ],
+  "focusRing": [
+    {
+      "tag": "dark/700/plan",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/plan",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/plan",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/plan",
+      "selector": ".moxu-plan-tools .moxu-search",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/plan",
+      "selector": ".moxu-plan-tools .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/plan",
+      "selector": ".moxu-plan-tools [data-moxu-batch-toggle]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/plan",
+      "selector": ".moxu-plan-tools .mod-cta",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/bible",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/bible",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/bible",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/bible",
+      "selector": ".moxu-bible-tools .moxu-button",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/bible",
+      "selector": ".moxu-bible-controls .moxu-bible-search",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/bible",
+      "selector": ".moxu-bible-controls .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/bible",
+      "selector": ".moxu-bible-controls .moxu-segmented .moxu-segment[tabindex='0']",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/threads",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/threads",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/threads",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/threads",
+      "selector": ".moxu-toolbar .moxu-segmented .moxu-segment[tabindex='0']",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/threads",
+      "selector": ".moxu-toolbar .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/threads",
+      "selector": ".moxu-toolbar .mod-cta",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/project",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/project",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/project",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/700/project",
+      "selector": ".moxu-toolbar .moxu-button",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/plan",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/plan",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/plan",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/plan",
+      "selector": ".moxu-plan-tools .moxu-search",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/plan",
+      "selector": ".moxu-plan-tools .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/plan",
+      "selector": ".moxu-plan-tools [data-moxu-batch-toggle]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/plan",
+      "selector": ".moxu-plan-tools .mod-cta",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/bible",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/bible",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/bible",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/bible",
+      "selector": ".moxu-bible-tools .moxu-button",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/bible",
+      "selector": ".moxu-bible-controls .moxu-bible-search",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/bible",
+      "selector": ".moxu-bible-controls .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/bible",
+      "selector": ".moxu-bible-controls .moxu-segmented .moxu-segment[tabindex='0']",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/threads",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/threads",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/threads",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/threads",
+      "selector": ".moxu-toolbar .moxu-segmented .moxu-segment[tabindex='0']",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/threads",
+      "selector": ".moxu-toolbar .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/threads",
+      "selector": ".moxu-toolbar .mod-cta",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/project",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/project",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/project",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(155, 115, 255) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "dark/380/project",
+      "selector": ".moxu-toolbar .moxu-button",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(155, 115, 255)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/plan",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/plan",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/plan",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/plan",
+      "selector": ".moxu-plan-tools .moxu-search",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/plan",
+      "selector": ".moxu-plan-tools .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/plan",
+      "selector": ".moxu-plan-tools [data-moxu-batch-toggle]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/plan",
+      "selector": ".moxu-plan-tools .mod-cta",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/bible",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/bible",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/bible",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/bible",
+      "selector": ".moxu-bible-tools .moxu-button",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/bible",
+      "selector": ".moxu-bible-controls .moxu-bible-search",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/bible",
+      "selector": ".moxu-bible-controls .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/bible",
+      "selector": ".moxu-bible-controls .moxu-segmented .moxu-segment[tabindex='0']",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/threads",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/threads",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/threads",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/threads",
+      "selector": ".moxu-toolbar .moxu-segmented .moxu-segment[tabindex='0']",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/threads",
+      "selector": ".moxu-toolbar .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/threads",
+      "selector": ".moxu-toolbar .mod-cta",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/700/project",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/project",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/project",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/700/project",
+      "selector": ".moxu-toolbar .moxu-button",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/plan",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/plan",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/plan",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/plan",
+      "selector": ".moxu-plan-tools .moxu-search",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/plan",
+      "selector": ".moxu-plan-tools .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/plan",
+      "selector": ".moxu-plan-tools [data-moxu-batch-toggle]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/plan",
+      "selector": ".moxu-plan-tools .mod-cta",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/bible",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/bible",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/bible",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/bible",
+      "selector": ".moxu-bible-tools .moxu-button",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/bible",
+      "selector": ".moxu-bible-controls .moxu-bible-search",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/bible",
+      "selector": ".moxu-bible-controls .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/bible",
+      "selector": ".moxu-bible-controls .moxu-segmented .moxu-segment[tabindex='0']",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/threads",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/threads",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/threads",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/threads",
+      "selector": ".moxu-toolbar .moxu-segmented .moxu-segment[tabindex='0']",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/threads",
+      "selector": ".moxu-toolbar .moxu-select",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/threads",
+      "selector": ".moxu-toolbar .mod-cta",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    },
+    {
+      "tag": "light/380/project",
+      "selector": ".moxu-density [data-density=\"dense\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/project",
+      "selector": ".moxu-density [data-density=\"standard\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/project",
+      "selector": ".moxu-density [data-density=\"comfy\"]",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "-2px",
+      "boxShadow": "rgb(138, 92, 245) 0px 0px 0px 2px inset",
+      "clip": false
+    },
+    {
+      "tag": "light/380/project",
+      "selector": ".moxu-toolbar .moxu-button",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(138, 92, 245)",
+      "outlineOffset": "1px",
+      "boxShadow": "none",
+      "clip": false
+    }
+  ],
+  "searchApi": null,
+  "hero": {
+    "dark/sidebar-169": {
+      "hero": 100,
+      "top": 54,
+      "heading": 16,
+      "meta": 16,
+      "actions": 26,
+      "main": 365
+    },
+    "dark/sidebar-320": {
+      "hero": 70,
+      "top": 24,
+      "heading": 16,
+      "meta": 16,
+      "actions": 26,
+      "main": 693
+    },
+    "dark/main-169": {
+      "hero": 296,
+      "top": 54,
+      "heading": 94,
+      "meta": 68,
+      "actions": 130,
+      "main": 296
+    },
+    "note": "169px 侧栏顶行换为两行，Hero 100px（320px 为 70px）；主视图 169px Hero 296px；列表 32/44/56 行高变量未改。明暗数值一致。"
+  },
+  "contrast": {
+    "darkRing_rgb(155,115,255)": {
+      "vsPrimary(30,30,30)": 4.99,
+      "vsSecondary(40,40,40)": 4.42,
+      "vsHoverOnPrimary(46,46,46)": 4.07,
+      "vsHoverOnSecondary(54,54,54)": 3.62
+    },
+    "lightRing_rgb(138,92,245)": {
+      "vsPrimary(255,255,255)": 4.26,
+      "vsSecondary(246,246,246)": 3.94,
+      "vsHoverOnPrimary(240,240,240)": 3.74,
+      "vsHoverOnSecondary(232,232,232)": 3.48
+    },
+    "note": "按 WCAG 相对亮度估算；焦点指示为非文本 UI 组件，3:1 为目标；实际主题以 Obsidian 计算色为准。"
+  }
+}

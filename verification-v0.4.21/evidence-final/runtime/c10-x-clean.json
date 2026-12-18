@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-12-18T03:56:48.682Z",
+  "cases": [
+    {
+      "label": "first-clean-x",
+      "info": {
+        "x": 356.59375,
+        "y": 132.1875,
+        "hit": "path.[object SVGAnimatedString]"
+      },
+      "state": {
+        "titles": [],
+        "count": 0,
+        "discard": false
+      }
+    },
+    {
+      "label": "first-dirty-x",
+      "info": {
+        "x": 356.59375,
+        "y": 132.1875,
+        "hit": "path.[object SVGAnimatedString]"
+      },
+      "state": {
+        "titles": [
+          "整理章节顺序"
+        ],
+        "count": 1,
+        "discard": true
+      }
+    },
+    {
+      "label": "second-clean-x",
+      "info": {
+        "x": 356.59375,
+        "y": 313.875,
+        "hit": "path.[object SVGAnimatedString]"
+      },
+      "state": {
+        "titles": [
+          "整理章节顺序"
+        ],
+        "count": 1,
+        "discard": false
+      }
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "finishedAt": "2026-12-18T03:56:54.936Z"
+}

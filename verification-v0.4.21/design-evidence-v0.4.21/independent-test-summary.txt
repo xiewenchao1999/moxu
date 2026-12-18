@@ -1,0 +1,10 @@
+checked_at: 2026-12-18T11:22:45+08:00
+candidate: v0.4.21-fix HEAD b049996463257813926c472b4a6f9b95874f09912705b08ae104ae633605e7c2 tree 046c46e9ce0399c566bbe9a5752e39b715103585911cc5edba400e4c05e72f7c
+artifacts: main.js 5e8a2bfa... (identical to v0.4.20); styles.css a96d5a8f...; manifest.json 2ad16718... (0.4.21)
+independent npm ci: PASS
+independent tsc --noEmit: PASS
+independent npm test: 84 files / 872 tests passed
+new v0421 accessibility test: 5/5 passed (Chromium geometry + focus ring)
+v0.4.20 baseline with new tests: 4 failed / 1 passed (sidebar select 16x24, main select 8x24, main 159->220 overflow, density outline:none)
+src/** and main.ts diff vs v0.4.20: 0 lines; main.js byte-identical to v0.4.20
+example-vault copies match root artifacts: yes

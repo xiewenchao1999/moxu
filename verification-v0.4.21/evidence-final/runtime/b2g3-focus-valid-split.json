@@ -1,0 +1,535 @@
+{
+  "schema": "moxu-v0415-b2g3-focus-valid-split/v1",
+  "startedAt": "2026-12-18T03:58:29.908Z",
+  "cases": [
+    {
+      "kind": "main",
+      "activation": "mouse",
+      "theme": "dark",
+      "placed": {
+        "line": 19,
+        "ch": 0,
+        "scrollTop": 0
+      },
+      "before": {
+        "label": "before",
+        "at": "2026-12-18T03:58:32.291Z",
+        "activeFile": "雾港/正文/第1章 雨夜归港.md",
+        "leaves": [
+          {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "w": 406,
+            "h": 722,
+            "visible": true,
+            "hasFocus": true,
+            "selection": {
+              "cursor": {
+                "line": 19,
+                "ch": 0
+              },
+              "anchor": {
+                "line": 19,
+                "ch": 0
+              },
+              "head": {
+                "line": 19,
+                "ch": 0
+              },
+              "cm": {
+                "anchor": 387,
+                "head": 387
+              },
+              "scrollTop": 0,
+              "scrollLeft": 0
+            }
+          }
+        ],
+        "active": {
+          "tag": "DIV",
+          "cls": "cm-content cm-lineWrapping",
+          "insideMarkdown": true,
+          "insideMoxu": false,
+          "connected": true
+        },
+        "documentHasFocus": true
+      },
+      "samples": [
+        {
+          "label": "main-mouse-dark-0",
+          "at": "2026-12-18T03:58:32.430Z",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "leaves": [
+            {
+              "path": "雾港/正文/第1章 雨夜归港.md",
+              "w": 406,
+              "h": 722,
+              "visible": true,
+              "hasFocus": true,
+              "selection": {
+                "cursor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "anchor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "head": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "cm": {
+                  "anchor": 387,
+                  "head": 387
+                },
+                "scrollTop": 0,
+                "scrollLeft": 0
+              }
+            }
+          ],
+          "active": {
+            "tag": "DIV",
+            "cls": "cm-content cm-lineWrapping",
+            "insideMarkdown": true,
+            "insideMoxu": false,
+            "connected": true
+          },
+          "documentHasFocus": true
+        },
+        {
+          "label": "main-mouse-dark-30",
+          "at": "2026-12-18T03:58:32.459Z",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "leaves": [
+            {
+              "path": "雾港/正文/第1章 雨夜归港.md",
+              "w": 406,
+              "h": 722,
+              "visible": true,
+              "hasFocus": true,
+              "selection": {
+                "cursor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "anchor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "head": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "cm": {
+                  "anchor": 387,
+                  "head": 387
+                },
+                "scrollTop": 0,
+                "scrollLeft": 0
+              }
+            }
+          ],
+          "active": {
+            "tag": "DIV",
+            "cls": "cm-content cm-lineWrapping",
+            "insideMarkdown": true,
+            "insideMoxu": false,
+            "connected": true
+          },
+          "documentHasFocus": true
+        },
+        {
+          "label": "main-mouse-dark-120",
+          "at": "2026-12-18T03:58:32.550Z",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "leaves": [
+            {
+              "path": "雾港/正文/第1章 雨夜归港.md",
+              "w": 406,
+              "h": 722,
+              "visible": true,
+              "hasFocus": true,
+              "selection": {
+                "cursor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "anchor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "head": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "cm": {
+                  "anchor": 387,
+                  "head": 387
+                },
+                "scrollTop": 0,
+                "scrollLeft": 0
+              }
+            }
+          ],
+          "active": {
+            "tag": "DIV",
+            "cls": "cm-content cm-lineWrapping",
+            "insideMarkdown": true,
+            "insideMoxu": false,
+            "connected": true
+          },
+          "documentHasFocus": true
+        },
+        {
+          "label": "main-mouse-dark-800",
+          "at": "2026-12-18T03:58:33.230Z",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "leaves": [
+            {
+              "path": "雾港/正文/第1章 雨夜归港.md",
+              "w": 406,
+              "h": 722,
+              "visible": true,
+              "hasFocus": true,
+              "selection": {
+                "cursor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "anchor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "head": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "cm": {
+                  "anchor": 387,
+                  "head": 387
+                },
+                "scrollTop": 0,
+                "scrollLeft": 0
+              }
+            }
+          ],
+          "active": {
+            "tag": "DIV",
+            "cls": "cm-content cm-lineWrapping",
+            "insideMarkdown": true,
+            "insideMoxu": false,
+            "connected": true
+          },
+          "documentHasFocus": true
+        }
+      ],
+      "pass": true,
+      "cursorPreserved": true,
+      "scrollPreserved": true,
+      "geometry": {
+        "main": {
+          "main": {
+            "w": 406,
+            "h": 722
+          },
+          "sidebar": {
+            "w": 169,
+            "h": 760
+          }
+        }
+      }
+    },
+    {
+      "kind": "sidebar",
+      "activation": "enter",
+      "theme": "light",
+      "placed": {
+        "line": 19,
+        "ch": 0,
+        "scrollTop": 0
+      },
+      "before": {
+        "label": "before",
+        "at": "2026-12-18T03:58:34.705Z",
+        "activeFile": "雾港/正文/第1章 雨夜归港.md",
+        "leaves": [
+          {
+            "path": "雾港/正文/第1章 雨夜归港.md",
+            "w": 406,
+            "h": 722,
+            "visible": true,
+            "hasFocus": true,
+            "selection": {
+              "cursor": {
+                "line": 19,
+                "ch": 0
+              },
+              "anchor": {
+                "line": 19,
+                "ch": 0
+              },
+              "head": {
+                "line": 19,
+                "ch": 0
+              },
+              "cm": {
+                "anchor": 387,
+                "head": 387
+              },
+              "scrollTop": 0,
+              "scrollLeft": 0
+            }
+          }
+        ],
+        "active": {
+          "tag": "DIV",
+          "cls": "cm-content cm-lineWrapping",
+          "insideMarkdown": true,
+          "insideMoxu": false,
+          "connected": true
+        },
+        "documentHasFocus": true
+      },
+      "samples": [
+        {
+          "label": "sidebar-enter-light-0",
+          "at": "2026-12-18T03:58:34.806Z",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "leaves": [
+            {
+              "path": "雾港/正文/第1章 雨夜归港.md",
+              "w": 406,
+              "h": 722,
+              "visible": true,
+              "hasFocus": true,
+              "selection": {
+                "cursor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "anchor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "head": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "cm": {
+                  "anchor": 387,
+                  "head": 387
+                },
+                "scrollTop": 0,
+                "scrollLeft": 0
+              }
+            }
+          ],
+          "active": {
+            "tag": "DIV",
+            "cls": "cm-content cm-lineWrapping",
+            "insideMarkdown": true,
+            "insideMoxu": false,
+            "connected": true
+          },
+          "documentHasFocus": true
+        },
+        {
+          "label": "sidebar-enter-light-30",
+          "at": "2026-12-18T03:58:34.836Z",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "leaves": [
+            {
+              "path": "雾港/正文/第1章 雨夜归港.md",
+              "w": 406,
+              "h": 722,
+              "visible": true,
+              "hasFocus": true,
+              "selection": {
+                "cursor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "anchor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "head": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "cm": {
+                  "anchor": 387,
+                  "head": 387
+                },
+                "scrollTop": 0,
+                "scrollLeft": 0
+              }
+            }
+          ],
+          "active": {
+            "tag": "DIV",
+            "cls": "cm-content cm-lineWrapping",
+            "insideMarkdown": true,
+            "insideMoxu": false,
+            "connected": true
+          },
+          "documentHasFocus": true
+        },
+        {
+          "label": "sidebar-enter-light-120",
+          "at": "2026-12-18T03:58:34.927Z",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "leaves": [
+            {
+              "path": "雾港/正文/第1章 雨夜归港.md",
+              "w": 406,
+              "h": 722,
+              "visible": true,
+              "hasFocus": true,
+              "selection": {
+                "cursor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "anchor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "head": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "cm": {
+                  "anchor": 387,
+                  "head": 387
+                },
+                "scrollTop": 0,
+                "scrollLeft": 0
+              }
+            }
+          ],
+          "active": {
+            "tag": "DIV",
+            "cls": "cm-content cm-lineWrapping",
+            "insideMarkdown": true,
+            "insideMoxu": false,
+            "connected": true
+          },
+          "documentHasFocus": true
+        },
+        {
+          "label": "sidebar-enter-light-800",
+          "at": "2026-12-18T03:58:35.608Z",
+          "activeFile": "雾港/正文/第1章 雨夜归港.md",
+          "leaves": [
+            {
+              "path": "雾港/正文/第1章 雨夜归港.md",
+              "w": 406,
+              "h": 722,
+              "visible": true,
+              "hasFocus": true,
+              "selection": {
+                "cursor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "anchor": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "head": {
+                  "line": 19,
+                  "ch": 0
+                },
+                "cm": {
+                  "anchor": 387,
+                  "head": 387
+                },
+                "scrollTop": 0,
+                "scrollLeft": 0
+              }
+            }
+          ],
+          "active": {
+            "tag": "DIV",
+            "cls": "cm-content cm-lineWrapping",
+            "insideMarkdown": true,
+            "insideMoxu": false,
+            "connected": true
+          },
+          "documentHasFocus": true
+        }
+      ],
+      "pass": true,
+      "cursorPreserved": true,
+      "scrollPreserved": true,
+      "geometry": {
+        "main": {
+          "main": {
+            "w": 406,
+            "h": 722
+          },
+          "sidebar": {
+            "w": 169,
+            "h": 760
+          }
+        }
+      }
+    }
+  ],
+  "g3": [
+    {
+      "kind": "main",
+      "nonbody": {
+        "text": "打开正文",
+        "visible": true
+      },
+      "body": {
+        "text": "回到光标",
+        "visible": true
+      },
+      "pass": true,
+      "method": "同一Markdown叶切换活动文件以核验CTA；未点击打开正文，不把既有导航遮挡墨序误记为光标缺陷。"
+    },
+    {
+      "kind": "sidebar",
+      "nonbody": {
+        "text": "打开正文",
+        "visible": true
+      },
+      "body": {
+        "text": "回到光标",
+        "visible": true
+      },
+      "pass": true,
+      "method": "同一Markdown叶切换活动文件以核验CTA；未点击打开正文，不把既有导航遮挡墨序误记为光标缺陷。"
+    }
+  ],
+  "failures": [],
+  "invalidDrivers": [
+    "b2g3-driver-invalid-1.json",
+    "b2g3-driver-invalid-2.json",
+    "b2g3-driver-invalid-3.json"
+  ],
+  "installedVersion": "0.4.21",
+  "layout": {
+    "main": [
+      {
+        "w": 406,
+        "h": 722
+      }
+    ],
+    "md": [
+      {
+        "path": "雾港/正文/第1章 雨夜归港.md",
+        "w": 406,
+        "h": 722
+      }
+    ],
+    "side": {
+      "w": 169
+    }
+  },
+  "passed": true,
+  "finishedAt": "2026-12-18T03:58:35.898Z"
+}

@@ -1,0 +1,314 @@
+{
+  "schema": "moxu-v0421-segment-enter-focus/v1",
+  "startedAt": "2026-12-18T04:03:53.595Z",
+  "cases": [
+    {
+      "label": "obsidian/bible",
+      "target": "active-tab",
+      "before": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-segment is-active",
+          "text": "卡片",
+          "fv": true,
+          "focus": true,
+          "outline": "solid",
+          "w": "2px",
+          "c": "rgb(85, 85, 85)",
+          "offset": "-2px"
+        },
+        "bibleSub": "cards",
+        "threadSub": "foreshadow",
+        "hasFocus": true
+      },
+      "after": {
+        "active": {
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+          "text": "墨序写作台 - moxu-v0421-vault - Obs",
+          "fv": false,
+          "focus": false,
+          "outline": "none",
+          "w": "3px",
+          "c": "rgb(218, 218, 218)",
+          "offset": "0px"
+        },
+        "bibleSub": "cards",
+        "threadSub": "foreshadow",
+        "hasFocus": true
+      },
+      "pass": false
+    },
+    {
+      "label": "obsidian/bible",
+      "target": "inactive-tab-arrow",
+      "before": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-segment is-active",
+          "text": "出场表",
+          "fv": true,
+          "focus": true,
+          "outline": "solid",
+          "w": "2px",
+          "c": "rgb(85, 85, 85)",
+          "offset": "-2px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "foreshadow",
+        "hasFocus": true
+      },
+      "after": {
+        "active": {
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+          "text": "墨序写作台 - moxu-v0421-vault - Obs",
+          "fv": false,
+          "focus": false,
+          "outline": "none",
+          "w": "3px",
+          "c": "rgb(218, 218, 218)",
+          "offset": "0px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "foreshadow",
+        "hasFocus": true
+      },
+      "pass": false
+    },
+    {
+      "label": "obsidian/threads",
+      "target": "active-tab",
+      "before": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-segment is-active",
+          "text": "伏笔2",
+          "fv": true,
+          "focus": true,
+          "outline": "solid",
+          "w": "2px",
+          "c": "rgb(85, 85, 85)",
+          "offset": "-2px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "foreshadow",
+        "hasFocus": true
+      },
+      "after": {
+        "active": {
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+          "text": "墨序写作台 - moxu-v0421-vault - Obs",
+          "fv": false,
+          "focus": false,
+          "outline": "none",
+          "w": "3px",
+          "c": "rgb(218, 218, 218)",
+          "offset": "0px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "foreshadow",
+        "hasFocus": true
+      },
+      "pass": false
+    },
+    {
+      "label": "obsidian/threads",
+      "target": "inactive-tab-arrow",
+      "before": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-segment is-active",
+          "text": "变化3",
+          "fv": true,
+          "focus": true,
+          "outline": "solid",
+          "w": "2px",
+          "c": "rgb(85, 85, 85)",
+          "offset": "-2px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "changes",
+        "hasFocus": true
+      },
+      "after": {
+        "active": {
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+          "text": "墨序写作台 - moxu-v0421-vault - Obs",
+          "fv": false,
+          "focus": false,
+          "outline": "none",
+          "w": "3px",
+          "c": "rgb(218, 218, 218)",
+          "offset": "0px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "changes",
+        "hasFocus": true
+      },
+      "pass": false
+    },
+    {
+      "label": "moonstone/bible",
+      "target": "active-tab",
+      "before": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-segment is-active",
+          "text": "卡片",
+          "fv": true,
+          "focus": true,
+          "outline": "solid",
+          "w": "2px",
+          "c": "rgb(189, 189, 189)",
+          "offset": "-2px"
+        },
+        "bibleSub": "cards",
+        "threadSub": "changes",
+        "hasFocus": true
+      },
+      "after": {
+        "active": {
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+          "text": "墨序写作台 - moxu-v0421-vault - Obs",
+          "fv": false,
+          "focus": false,
+          "outline": "none",
+          "w": "3px",
+          "c": "rgb(34, 34, 34)",
+          "offset": "0px"
+        },
+        "bibleSub": "cards",
+        "threadSub": "changes",
+        "hasFocus": true
+      },
+      "pass": false
+    },
+    {
+      "label": "moonstone/bible",
+      "target": "inactive-tab-arrow",
+      "before": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-segment is-active",
+          "text": "出场表",
+          "fv": true,
+          "focus": true,
+          "outline": "solid",
+          "w": "2px",
+          "c": "rgb(189, 189, 189)",
+          "offset": "-2px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "changes",
+        "hasFocus": true
+      },
+      "after": {
+        "active": {
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+          "text": "墨序写作台 - moxu-v0421-vault - Obs",
+          "fv": false,
+          "focus": false,
+          "outline": "none",
+          "w": "3px",
+          "c": "rgb(34, 34, 34)",
+          "offset": "0px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "changes",
+        "hasFocus": true
+      },
+      "pass": false
+    },
+    {
+      "label": "moonstone/threads",
+      "target": "active-tab",
+      "before": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-segment is-active",
+          "text": "伏笔2",
+          "fv": true,
+          "focus": true,
+          "outline": "solid",
+          "w": "2px",
+          "c": "rgb(189, 189, 189)",
+          "offset": "-2px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "foreshadow",
+        "hasFocus": true
+      },
+      "after": {
+        "active": {
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+          "text": "墨序写作台 - moxu-v0421-vault - Obs",
+          "fv": false,
+          "focus": false,
+          "outline": "none",
+          "w": "3px",
+          "c": "rgb(34, 34, 34)",
+          "offset": "0px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "foreshadow",
+        "hasFocus": true
+      },
+      "pass": false
+    },
+    {
+      "label": "moonstone/threads",
+      "target": "inactive-tab-arrow",
+      "before": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "moxu-segment is-active",
+          "text": "变化3",
+          "fv": true,
+          "focus": true,
+          "outline": "solid",
+          "w": "2px",
+          "c": "rgb(189, 189, 189)",
+          "offset": "-2px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "changes",
+        "hasFocus": true
+      },
+      "after": {
+        "active": {
+          "tag": "BODY",
+          "cls": "mod-linux is-frameless is-hidden-frameless obsidian-app styled-scrollbars show-i",
+          "text": "墨序写作台 - moxu-v0421-vault - Obs",
+          "fv": false,
+          "focus": false,
+          "outline": "none",
+          "w": "3px",
+          "c": "rgb(34, 34, 34)",
+          "offset": "0px"
+        },
+        "bibleSub": "cast",
+        "threadSub": "changes",
+        "hasFocus": true
+      },
+      "pass": false
+    }
+  ],
+  "failures": [
+    "obsidian/bible active-tab after=BODY",
+    "obsidian/bible inactive-tab after=BODY",
+    "obsidian/threads active-tab after=BODY",
+    "obsidian/threads inactive-tab after=BODY",
+    "moonstone/bible active-tab after=BODY",
+    "moonstone/bible inactive-tab after=BODY",
+    "moonstone/threads active-tab after=BODY",
+    "moonstone/threads inactive-tab after=BODY"
+  ],
+  "passed": false,
+  "finishedAt": "2026-12-18T04:04:03.377Z"
+}

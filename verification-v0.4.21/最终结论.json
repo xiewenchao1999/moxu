@@ -1,0 +1,323 @@
+{
+  "schema": "moxu-v0421-final-archive-verdict/v1",
+  "generatedAt": "2026-12-18T04:10:55.921Z",
+  "version": "0.4.21",
+  "candidate": {
+    "branch": "v0.4.21-fix",
+    "head": "b049996463257813926c472b4a6f9b95874f09912705b08ae104ae633605e7c2",
+    "tree": "046c46e9ce0399c566bbe9a5752e39b715103585911cc5edba400e4c05e72f7c",
+    "baselineV0420": "b1d5a21c6f5bcc424b36e8047fd548e379f5f627ef8708ae445dea5655423190",
+    "obsidian": "1.15.1",
+    "mainJsSha256": "5e8a2bfa7db2d992dbe6bdd61127600fb6e643260a6c6351c497e9d946743f47",
+    "stylesSha256": "a96d5a8fa53aa9a363c19a89736cbd40ce85209890d9ae899786c1f79e0ed843",
+    "manifestSha256": "2ad16718baf0931dbc67e1ed129c953a29b3feb03271e00823fd5ae7d230026d"
+  },
+  "P0": 0,
+  "P1": 0,
+  "P2": 3,
+  "openP2": [
+    "V0421-FOCUS-RING-MOUSE-FALSE",
+    "V0421-FOCUS-RING-CONTRAST",
+    "V0421-SEGMENT-ENTER-FOCUS-BODY"
+  ],
+  "defects": [
+    {
+      "id": "V0421-FOCUS-RING-MOUSE-FALSE",
+      "severity": "P2",
+      "title": "鼠标点击密度/分段按钮仍显示焦点环（:focus 误显）",
+      "status": "OPEN",
+      "evidence": "runtime/v0421-focus-ring-real.json"
+    },
+    {
+      "id": "V0421-FOCUS-RING-CONTRAST",
+      "severity": "P2",
+      "title": "真实 Obsidian 主题令牌焦点环对比度不足（1.74–2.29:1 < 3:1）",
+      "status": "OPEN",
+      "evidence": "runtime/v0421-focus-ring-real.json"
+    },
+    {
+      "id": "V0421-SEGMENT-ENTER-FOCUS-BODY",
+      "severity": "P2",
+      "title": "相邻分段页签 Enter/方向键切换后焦点落 BODY",
+      "status": "OPEN",
+      "evidence": "runtime/v0421-segment-enter-focus.json"
+    }
+  ],
+  "productDefectGatePassed": false,
+  "P2Scope": "v0.4.21 必关焦点环/分段可达性发现3个开放P2；侧栏169px命中区与C8/I5等回归通过。历史P3、43 D-R、49历史D-E、环境与性能延期不混入P2。",
+  "SIDEBAR_169_CLOSED": true,
+  "C8_SELECTION_DYNAMIC_SUMMARY_CLOSED": true,
+  "FOCUS_RING_CLOSED": false,
+  "C8_REQUIRED_SCOPE_CLOSED": true,
+  "testSignoff": "NOT_SIGNED_OPEN_P2",
+  "uiDesign": {
+    "status": "AUTO_RETURNED_TO_NEEDS_ADJUSTMENT_BY_UI_CONDITION",
+    "source": "设计验收-v0.4.21.md",
+    "finalArchiveSignoff": false,
+    "note": "UI 报告为‘通过（带逐项残留），同意归档’，但明确以测试实机复验为并行条件，并写明若发现P0/P1/P2或24px/焦点环反例自动回到需调整；本轮发现3个P2，故最终设计验收未成立。"
+  },
+  "g7ArchiveAcceptance": {
+    "formallySignedByRequirement": true,
+    "source": "归档残留接受表-v0.4.21.md",
+    "conditionTestPassMet": false,
+    "note": "需求工程师2026-12-18已正式签署G7；但归档条件要求v0.4.21测试复验通过且无未授权P2，本轮未满足。"
+  },
+  "archiveAllowed": false,
+  "archiveSatisfied": false,
+  "finalDesignAcceptance": false,
+  "archiveGate": "OPEN_P2_FOCUS_RING_MOUSE_CONTRAST_SEGMENT_ENTER; UI_FINAL_SIGNATURE_AUTO_RETURNED",
+  "verdict": "NOT_ARCHIVABLE_THREE_OPEN_FOCUS_RING_P2",
+  "sidebar": {
+    "status": "CLOSED_REAL_OBSIDIAN_169",
+    "cases": 4,
+    "failures": [],
+    "dragAttempt": {
+      "size": 169,
+      "width": 169,
+      "win": {
+        "x": 170,
+        "y": 81
+      },
+      "handle": {
+        "x": 855,
+        "y": 0,
+        "w": 3,
+        "h": 800
+      },
+      "target": 169,
+      "actual": {
+        "size": 200,
+        "width": 200
+      }
+    },
+    "note": "真实 X11 拖拽被 Obsidian 钳制在 200px；169px 使用同一真实 Obsidian 的 rightSplit.setSize(169) 复验（宿主最小宽度限制，非插件样式）。",
+    "mdZero": true,
+    "newDataKeys": []
+  },
+  "focusRing": {
+    "status": "OPEN_P2",
+    "densityTotal": 40,
+    "densityOk": 40,
+    "enterTotal": 40,
+    "enterOk": 40,
+    "adjacentTotal": 28,
+    "adjacentOk": 24,
+    "clipped": 0,
+    "groupNotVisible": 0,
+    "mouseRingObservations": 16,
+    "contrastMin": 1.74,
+    "contrastMax": 2.29,
+    "segmentEnterCases": 8,
+    "segmentEnterBody": 8
+  },
+  "C8_SELECTION": {
+    "status": "CLOSED_REAL_OBSIDIAN_32",
+    "cases": 32,
+    "focusRestored": 32,
+    "tabPathPass": 32,
+    "mdZero": true,
+    "newDataKeys": []
+  },
+  "C8_DYNAMIC_430": {
+    "status": "CLOSED_REAL_24",
+    "focusEnter": 16,
+    "pointer": 8,
+    "sequenceSamples": 80
+  },
+  "C8_SUMMARY": {
+    "status": "CLOSED_REAL_18",
+    "samples": 18,
+    "dense": "18.140625px/1行/clamp1",
+    "standardComfy": "36.28125px/2行/clamp2"
+  },
+  "I5": {
+    "status": "CLOSED_SPECIFIED_REAL_48_ORIGINAL5_REDRAW",
+    "scenarios": 48,
+    "waitSamples": 240,
+    "waitFocusPass": true,
+    "retrySuccess": 24,
+    "firstSuccess": 24,
+    "original5Close": {
+      "total": 4,
+      "passed": 4,
+      "failed": []
+    },
+    "redrawPass": true,
+    "early": true,
+    "keyboardCases": 6
+  },
+  "C10": {
+    "status": "SPECIFIED_CLOSE_CHAIN_PASS_EXISTING_P3",
+    "cases": 14,
+    "rawFailures": 2,
+    "focusFailures": [
+      "success-closed 焦点未回有效 Moxu 控件",
+      "failure-retry-success 焦点未回有效 Moxu 控件"
+    ],
+    "cleanX": true
+  },
+  "C6": {
+    "status": "CLOSED_THIRD_BEFORE_WRITE_LIMITED_R",
+    "passed": 1,
+    "total": 1,
+    "mdZero": true,
+    "dataAddedPaths": [],
+    "focusBodyTransitions": 0
+  },
+  "D04": {
+    "status": "CLOSED_V0421_REAL_T7V1L1",
+    "T": 7,
+    "V": 1,
+    "L": 1,
+    "remaining": 0,
+    "complete": true,
+    "mdZero": true
+  },
+  "D03C": {
+    "status": "CLOSED_V0421_REAL_R52",
+    "r52": true,
+    "batch52": true,
+    "orderPreserved": true,
+    "focusPreserved": true,
+    "deleted": 51,
+    "finalMdZero": true
+  },
+  "FR": {
+    "status": "FR27_28_PROJECT_3_OF_3",
+    "fr27": true,
+    "fr28": true,
+    "completedPaths": 3,
+    "mentions": 7,
+    "mdZero": true
+  },
+  "B2G3": {
+    "status": "TWO_REPRESENTATIVES_PASS",
+    "passed": true,
+    "cases": 2
+  },
+  "automation": {
+    "npmCi": "PASS",
+    "defaultParallel": "5/5 PASS; 84 files / 872 tests",
+    "serial": "PASS; 84/872",
+    "tsc": "PASS",
+    "build": "PASS_SHA_UNCHANGED",
+    "targetedNew5": "5/5",
+    "related7Files": "116/116",
+    "patches": "BOTH_APPLY_WRITE_TREE_MATCH",
+    "bundle": "VERIFY_CLONE_HEAD_TREE_MATCH",
+    "devSha256": "8/8"
+  },
+  "assertion169": {
+    "total": 169,
+    "uniqueIds": 169,
+    "D_R43": 43,
+    "D_E49Historical": 49,
+    "D_E49": {
+      "carryHistorical": 38,
+      "migrated": 11
+    },
+    "latestCounts": {
+      "CARRY_HISTORICAL_STATUS": 97,
+      "SPECIFIED_PASS_OTHERS_P3_D_E": 2,
+      "D-R_ACCEPTED_UNVERIFIED_NOT_PASS": 43,
+      "SPECIFIED_REAL_REPRESENTATIVE_PASS": 2,
+      "SPECIFIED_PASS_UI_SIGNED": 1,
+      "SPECIFIED_CLOSED_THIRD_BEFORE_WRITE_REAL_LIMITED_R": 1,
+      "SPECIFIED_CLOSED_C8_SELECTION_DYNAMIC430_SUMMARY": 1,
+      "SPECIFIED_CLOSE_CHAIN_PASS_EXISTING_P3_FOCUS_RETURN": 1,
+      "FAIL_KNOWN_P3_RESIDUE": 1,
+      "KNOWN_DEVIATION_LIMITED_EXEMPTION": 1,
+      "OPEN_P2_FOCUS_RING_AND_SEGMENT_ENTER": 1,
+      "SPECIFIED_PASS_RECOVERY_LIMIT": 1,
+      "SPECIFIED_CLOSED_REAL_48_ORIGINAL5_REDRAW": 1,
+      "SPECIFIED_WINDOW_WIDTH40_SIDEBAR169_CLOSED": 1,
+      "SIDEBAR169_CLOSED_C8_I5_CLOSED_FOCUS_RING_P2_OPEN": 1,
+      "R_SIGNED_WITH_LIMITS": 13,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    }
+  },
+  "core37": {
+    "total": 37,
+    "counts": {
+      "CARRY_HISTORICAL_STATUS": 26,
+      "R_SIGNED_WITH_LIMITS": 10,
+      "FUNCTIONAL_R_PERFORMANCE_DEFERRED": 1
+    }
+  },
+  "signedR": [
+    "L4",
+    "L6",
+    "L44",
+    "L47",
+    "L49",
+    "L53"
+  ],
+  "signedRScope": "沿用既有需求限定R并由本轮全量/定点与真实主链证据承接；不是所有故障矩阵、实体和入口全部通过。",
+  "windowMatrix": {
+    "widthRows": 40,
+    "widths": [
+      336,
+      656,
+      1056,
+      1556
+    ],
+    "widthFailures": [],
+    "sidebar169Cases": 4,
+    "os44": "未重跑完整OS 44行/六主题；按用户2026-12-18已签范围外记录，v0.4.21实测宽度40+169侧栏/主视图",
+    "environment": "Snap/F11/2560×1440/280–315/旧I5视口/读屏/六主题/完整笛卡尔按已签范围外记录，不写通过"
+  },
+  "performance": {
+    "L56Functional": "R_WITH_LIMITS",
+    "certified": false,
+    "deferred": true,
+    "ownerPlan": "v0.5.0 / 2027-01-31",
+    "note": "性能未认证延期，按用户范围外记录，不阻断归档但不是通过。"
+  },
+  "restoration": {
+    "mdCount": 22,
+    "matchesOriginalExampleVault": true,
+    "changed": [],
+    "added": [],
+    "missing": [],
+    "chapter10OrderRestored": "40",
+    "densityPreferenceRestored": "standard"
+  },
+  "remainingHardItems": [
+    {
+      "item": "V0421-FOCUS-RING-MOUSE-FALSE",
+      "owner": "插件开发工程师；UI复核；需求确认",
+      "minimumAction": "移除鼠标点击误显路径（保留键盘 :focus-visible 环；或按用户口径只在键盘焦点显示），重跑16组鼠标+40组键盘矩阵。"
+    },
+    {
+      "item": "V0421-FOCUS-RING-CONTRAST",
+      "owner": "UI设计师；插件开发工程师；需求工程师",
+      "minimumAction": "真实 Obsidian 默认主题焦点令牌仅1.74–2.29:1；改用满足3:1的主题令牌/颜色并复测，或由需求/UI书面裁定接受并改G7口径。"
+    },
+    {
+      "item": "V0421-SEGMENT-ENTER-FOCUS-BODY",
+      "owner": "插件开发工程师；测试复验",
+      "minimumAction": "修复相邻分段页签 Enter/方向键切换后焦点落 BODY（保存/恢复目标页签或内容焦点），补8组回归；该行为为既有JS，非styles.css引入。"
+    },
+    {
+      "item": "UI最终签字重新出具",
+      "owner": "UI设计师",
+      "minimumAction": "按设计验收-v0.4.21自动回退条款，将结论改为需调整或在新候选修复后重新出具正式通过/同意归档。"
+    },
+    {
+      "item": "归档/G7与环境性能记录",
+      "owner": "需求+UI+团队助理",
+      "minimumAction": "保持G7正式签署与43 D-R/49历史D-E（38承接+11迁移）口径；性能/环境/窗口按已签范围外记录，不得写通过。"
+    }
+  ],
+  "reports": [
+    "实机验证报告.md",
+    "缺陷清单.md",
+    "断言覆盖表.md",
+    "累计收口表.md",
+    "M1-M3-37项收口表.md",
+    "v0.4.21可达性关闭证据.md",
+    "最终结论.json",
+    "SHA256SUMS"
+  ],
+  "evidenceDir": "evidence-final"
+}

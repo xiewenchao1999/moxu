@@ -1,0 +1,196 @@
+{
+  "startedAt": "2026-12-18T03:58:36.097Z",
+  "failures": [],
+  "before": {
+    "at": "2026-12-18T03:58:37.721Z",
+    "count": 22,
+    "combined": "89359c912128caf0531691b2cbf61222a5da9bccd6f5f86039a1e253e38aaa11",
+    "map": {
+      "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+      "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+      "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+      "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+      "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+      "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+      "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+      "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+      "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+      "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+      "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+      "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+      "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+      "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+      "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+      "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+      "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+      "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+      "雾港/正文/第10章 潮声之外.md": "4ccfe293d2fe62bf8174691ea229d8dbabae5c8e30e41fa161c67d29e0992751",
+      "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+      "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+      "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+    }
+  },
+  "point": {
+    "x": 1335.5,
+    "y": 579.859375,
+    "w": 59,
+    "h": 30,
+    "hit": "BUTTON.moxu-link moxu-review-button",
+    "text": "标记已复核"
+  },
+  "modalAfterClick": {
+    "exists": true,
+    "title": "复核这个版本",
+    "text": "复核这个版本\n复核《林澈》\n\n只记录相关字段与来源正文的版本指纹、复核时间；不保存摘要或正文，不修改 YAML。\n\n仅核对 state / status 字段；未验证任何章节正文，也不会更新 valid_as_of。\n\n仅复核 state / status 字段；未验证任何章节正文。\n\n取消\n确认已复核",
+    "buttons": [
+      "取消",
+      "确认已复核"
+    ],
+    "allModals": [
+      "复核这个版本"
+    ]
+  },
+  "receipt": {
+    "items": {
+      "雾港/人物/林澈.md": {
+        "version": 1,
+        "fingerprintVersion": 1,
+        "kind": "entity-state",
+        "reviewedAt": "2026-12-18T03:58:38.579Z",
+        "fileCreatedTime": 0,
+        "fieldsHash": "sha256:b057d729cae503bf5ea4009e822006850b63f37b82b7835968c65acd889428f6",
+        "mode": "fields-only",
+        "bodySources": []
+      }
+    },
+    "row": "当前版本已复核\n12/18 11:58 · 仅字段 · 未验证正文\n重新复核",
+    "notices": [
+      "已记录当前复核版本；不会修改 Markdown 或 YAML。"
+    ]
+  },
+  "fr27Pass": true,
+  "afterReview": {
+    "at": "2026-12-18T03:58:39.527Z",
+    "count": 22,
+    "combined": "89359c912128caf0531691b2cbf61222a5da9bccd6f5f86039a1e253e38aaa11",
+    "map": {
+      "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+      "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+      "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+      "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+      "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+      "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+      "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+      "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+      "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+      "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+      "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+      "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+      "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+      "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+      "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+      "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+      "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+      "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+      "雾港/正文/第10章 潮声之外.md": "4ccfe293d2fe62bf8174691ea229d8dbabae5c8e30e41fa161c67d29e0992751",
+      "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+      "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+      "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+    }
+  },
+  "mdDiff": {
+    "changed": [],
+    "missing": [],
+    "added": [],
+    "countBefore": 22,
+    "countAfter": 22,
+    "combinedBefore": "89359c912128caf0531691b2cbf61222a5da9bccd6f5f86039a1e253e38aaa11",
+    "combinedAfter": "89359c912128caf0531691b2cbf61222a5da9bccd6f5f86039a1e253e38aaa11",
+    "zeroDiff": true
+  },
+  "scopeToggle": {
+    "clicked": true,
+    "onlyChapter": false,
+    "pressed": "true"
+  },
+  "scan": {
+    "coverage": {
+      "status": "complete",
+      "scope": "project",
+      "statusByScope": {
+        "declared": "complete",
+        "project": "complete"
+      },
+      "completedChapterPaths": [
+        "雾港/正文/第2章 空白的一页.md",
+        "雾港/正文/第1章 雨夜归港.md",
+        "雾港/正文/第10章 潮声之外.md"
+      ],
+      "pendingChapterPaths": [],
+      "failedChapterPaths": [],
+      "pendingRules": [],
+      "incompleteBatches": [],
+      "failures": [],
+      "scannedAt": "2026-12-18T03:58:39.975Z"
+    },
+    "counts": [
+      "共 T=0 条 · 当前筛选 V=0 条 · 已显示 L=0 条 · 剩余 0 条",
+      "共 T=7 条 · 当前筛选 V=7 条 · 已显示 L=7 条 · 剩余 0 条"
+    ],
+    "mentions": 7
+  },
+  "fr28Pass": true,
+  "after": {
+    "at": "2026-12-18T03:58:40.795Z",
+    "count": 22,
+    "combined": "89359c912128caf0531691b2cbf61222a5da9bccd6f5f86039a1e253e38aaa11",
+    "map": {
+      "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+      "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+      "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+      "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+      "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+      "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+      "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+      "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+      "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+      "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+      "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+      "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+      "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+      "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+      "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+      "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+      "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+      "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+      "雾港/正文/第10章 潮声之外.md": "4ccfe293d2fe62bf8174691ea229d8dbabae5c8e30e41fa161c67d29e0992751",
+      "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+      "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+      "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+    }
+  },
+  "finalDiff": {
+    "changed": [],
+    "missing": [],
+    "added": [],
+    "countBefore": 22,
+    "countAfter": 22,
+    "combinedBefore": "89359c912128caf0531691b2cbf61222a5da9bccd6f5f86039a1e253e38aaa11",
+    "combinedAfter": "89359c912128caf0531691b2cbf61222a5da9bccd6f5f86039a1e253e38aaa11",
+    "zeroDiff": true
+  },
+  "passed": true,
+  "cleanup": {
+    "targets": [
+      "雾港/人物/林澈.md"
+    ],
+    "remaining": {}
+  },
+  "finishedAt": "2026-12-18T03:58:40.805Z",
+  "assertionCorrection": {
+    "reason": "旧脚本读取coverage.completed数值；实际契约只有completedChapterPaths。按路径数组计数，并增加scope/project及pending/failed/incompleteBatches为空。",
+    "completedPaths": 3,
+    "mentions": 7,
+    "mentionNote": "本轮全作品实际可见提及节点7；不把提及数当作3/3完成路径。"
+  }
+}

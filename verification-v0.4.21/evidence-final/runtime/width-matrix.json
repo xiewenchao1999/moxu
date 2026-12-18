@@ -1,0 +1,1288 @@
+{
+  "startedAt": "2026-12-18T04:02:04.644Z",
+  "rows": [
+    {
+      "requested": 380,
+      "theme": "obsidian",
+      "tab": "plan",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "obsidian",
+      "tab": "bible",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 326,
+        "scrollWidth": 326,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "obsidian",
+      "tab": "threads",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "obsidian",
+      "tab": "project",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 326,
+        "scrollWidth": 326,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "obsidian",
+      "tab": "write",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 326,
+        "scrollWidth": 326,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "moonstone",
+      "tab": "plan",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "moonstone",
+      "tab": "bible",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 326,
+        "scrollWidth": 326,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "moonstone",
+      "tab": "threads",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "moonstone",
+      "tab": "project",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 326,
+        "scrollWidth": 326,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 380,
+      "theme": "moonstone",
+      "tab": "write",
+      "inner": [
+        380,
+        800
+      ],
+      "view": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "rect": {
+          "width": 336,
+          "height": 721.953125,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "main": {
+        "clientWidth": 326,
+        "scrollWidth": 326,
+        "rect": {
+          "width": 336,
+          "height": 581.90625,
+          "left": 44,
+          "right": 380
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "obsidian",
+      "tab": "plan",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "obsidian",
+      "tab": "bible",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 646,
+        "scrollWidth": 646,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "obsidian",
+      "tab": "threads",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "obsidian",
+      "tab": "project",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 646,
+        "scrollWidth": 646,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "obsidian",
+      "tab": "write",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 646,
+        "scrollWidth": 646,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "moonstone",
+      "tab": "plan",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "moonstone",
+      "tab": "bible",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 646,
+        "scrollWidth": 646,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "moonstone",
+      "tab": "threads",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "moonstone",
+      "tab": "project",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 646,
+        "scrollWidth": 646,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 700,
+      "theme": "moonstone",
+      "tab": "write",
+      "inner": [
+        700,
+        900
+      ],
+      "view": {
+        "clientWidth": 656,
+        "scrollWidth": 656,
+        "rect": {
+          "width": 656,
+          "height": 821.734375,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "main": {
+        "clientWidth": 646,
+        "scrollWidth": 646,
+        "rect": {
+          "width": 656,
+          "height": 688.6875,
+          "left": 44,
+          "right": 700
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "obsidian",
+      "tab": "plan",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "obsidian",
+      "tab": "bible",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1046,
+        "scrollWidth": 1046,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "obsidian",
+      "tab": "threads",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "obsidian",
+      "tab": "project",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1046,
+        "scrollWidth": 1046,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "obsidian",
+      "tab": "write",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1046,
+        "scrollWidth": 1046,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "moonstone",
+      "tab": "plan",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "moonstone",
+      "tab": "bible",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1046,
+        "scrollWidth": 1046,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "moonstone",
+      "tab": "threads",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "moonstone",
+      "tab": "project",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1046,
+        "scrollWidth": 1046,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1100,
+      "theme": "moonstone",
+      "tab": "write",
+      "inner": [
+        1100,
+        900
+      ],
+      "view": {
+        "clientWidth": 1056,
+        "scrollWidth": 1056,
+        "rect": {
+          "width": 1056,
+          "height": 821.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "main": {
+        "clientWidth": 1046,
+        "scrollWidth": 1046,
+        "rect": {
+          "width": 1056,
+          "height": 705.734375,
+          "left": 44,
+          "right": 1100
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "obsidian",
+      "tab": "plan",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "obsidian",
+      "tab": "bible",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1546,
+        "scrollWidth": 1546,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "obsidian",
+      "tab": "threads",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "obsidian",
+      "tab": "project",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1546,
+        "scrollWidth": 1546,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "obsidian",
+      "tab": "write",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1546,
+        "scrollWidth": 1546,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "moonstone",
+      "tab": "plan",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "moonstone",
+      "tab": "bible",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1546,
+        "scrollWidth": 1546,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "moonstone",
+      "tab": "threads",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "moonstone",
+      "tab": "project",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1546,
+        "scrollWidth": 1546,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    },
+    {
+      "requested": 1600,
+      "theme": "moonstone",
+      "tab": "write",
+      "inner": [
+        1600,
+        1000
+      ],
+      "view": {
+        "clientWidth": 1556,
+        "scrollWidth": 1556,
+        "rect": {
+          "width": 1556,
+          "height": 921.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "main": {
+        "clientWidth": 1546,
+        "scrollWidth": 1546,
+        "rect": {
+          "width": 1556,
+          "height": 805.5625,
+          "left": 44,
+          "right": 1600
+        }
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "density": "comfy"
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "finishedAt": "2026-12-18T04:02:22.112Z"
+}

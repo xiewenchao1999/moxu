@@ -1,0 +1,2220 @@
+{
+  "schema": "moxu-v0414-c6-i5-real-v2/v1",
+  "startedAt": "2026-12-18T04:03:03.213Z",
+  "vault": "/tmp/moxu-v0421-vault",
+  "only": "i5",
+  "cases": [
+    {
+      "name": "I5-Esc-with-fresh-failure",
+      "cfg": {
+        "failCall": 3,
+        "afterWrite": false
+      },
+      "startedAt": "2026-12-18T04:03:06.339Z",
+      "selectionBefore": {
+        "selected": [
+          "雾港/正文/C6批测章01.md",
+          "雾港/正文/C6批测章02.md",
+          "雾港/正文/C6批测章03.md",
+          "雾港/正文/C6批测章04.md",
+          "雾港/正文/C6批测章05.md"
+        ],
+        "size": 5,
+        "multi": true,
+        "query": "C6批测章",
+        "arcFilter": "",
+        "status": "final",
+        "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+      },
+      "beforeConfirm": {
+        "label": "before",
+        "at": "2026-12-18T04:03:10.383Z",
+        "exists": true,
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\nC6批测章01\t状态\tdraft → final\nC6批测章02\t状态\tdraft → final\nC6批测章03\t状态\tdraft → final\nC6批测章04\t状态\tdraft → final\nC6批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "rowText": [
+          "C6批测章01\t状态\tdraft → final",
+          "C6批测章02\t状态\tdraft → final",
+          "C6批测章03\t状态\tdraft → final",
+          "C6批测章04\t状态\tdraft → final",
+          "C6批测章05\t状态\tdraft → final"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 640.96875,
+            "y": 511.25,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 698.984375,
+            "y": 511.25,
+            "width": 76.015625,
+            "height": 30
+          }
+        ],
+        "alert": {
+          "display": "none",
+          "text": "",
+          "role": "alert",
+          "live": "assertive",
+          "atomic": "false",
+          "tabindex": 0,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "selection": {
+          "selected": [
+            "雾港/正文/C6批测章01.md",
+            "雾港/正文/C6批测章02.md",
+            "雾港/正文/C6批测章03.md",
+            "雾港/正文/C6批测章04.md",
+            "雾港/正文/C6批测章05.md"
+          ],
+          "size": 5,
+          "multi": true,
+          "query": "C6批测章",
+          "arcFilter": "",
+          "status": "final",
+          "arc": "",
+          "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "insideModal": true,
+          "connected": true,
+          "x": 698.984375,
+          "y": 511.25,
+          "width": 76.015625,
+          "height": 30
+        },
+        "viewWidth": 980,
+        "viewHeight": 722,
+        "documentHasFocus": true
+      },
+      "beforeHash": {
+        "at": "2026-12-18T04:03:10.417Z",
+        "count": 27,
+        "combined": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "map": {
+          "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+          "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+          "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+          "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+          "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+          "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+          "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+          "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+          "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+          "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+          "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+          "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+          "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+          "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+          "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+          "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+          "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+          "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+          "雾港/正文/C6批测章01.md": "dfa6bed62356641ab03304ded51c03bcefcd9387e025ec8fefa8234c99482861",
+          "雾港/正文/C6批测章02.md": "468ded1dbb9b1b481ea73c002c75dc807a046b88ca52ad39c30b54d435b0c404",
+          "雾港/正文/C6批测章03.md": "36be0c2917e87bacf45f3a8be262a2a965e3f56e8679d763fa8bf190134a333f",
+          "雾港/正文/C6批测章04.md": "4e325e47e31ead8114637feb48aa2c48c5489eab2f0a10cd5588e71ad681762b",
+          "雾港/正文/C6批测章05.md": "5d43210d45b2fa1387e1966b401a659bde92ee599f2fd414db0802ad22e82b29",
+          "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+          "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+          "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+          "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+        }
+      },
+      "beforeData": {
+        "exists": true,
+        "sha256": "e35b4d446734af6e7334ee8d931d80bcc234c180bdbaad2d51f319b35fec9afc",
+        "keys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "allPaths": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "reviewReceipts.雾港/雾港.md",
+          "reviewReceipts.雾港/雾港.md.items",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "viewPrefs.listDensity",
+          "viewPrefs.reader",
+          "viewPrefs.reader.followTheme",
+          "viewPrefs.reader.indent",
+          "viewPrefs.reader.lineHeight",
+          "viewPrefs.reader.paraGap",
+          "viewPrefs.showSessionGoal",
+          "viewPrefs.sidebarTab",
+          "writingHistory"
+        ],
+        "raw": "{\n  \"overdueThreshold\": 8,\n  \"defaultDailyGoal\": 1000,\n  \"countMode\": \"mixed\",\n  \"activeProject\": \"雾港/雾港.md\",\n  \"followActiveNote\": true,\n  \"autoOpenCompanion\": false,\n  \"viewPrefs\": {\n    \"listDensity\": \"standard\",\n    \"sidebarTab\": \"write\",\n    \"showSessionGoal\": true,\n    \"reader\": {\n      \"lineHeight\": 1.75,\n      \"paraGap\": 0.6,\n      \"indent\": 2,\n      \"followTheme\": true\n    }\n  },\n  \"templates\": {},\n  \"writingHistory\": {},\n  \"proofreadIgnores\": [],\n  \"sensitiveIgnored\": [],\n  \"reviewReceipts\": {\n    \"雾港/雾港.md\": {\n      \"items\": {}\n    }\n  }\n}"
+      },
+      "focus": {
+        "kind": "failure",
+        "installedAt": 2469167.0999999996,
+        "started": true,
+        "samples": [
+          {
+            "delay": 0,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 0
+          },
+          {
+            "delay": 30,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 30.100000000558794
+          },
+          {
+            "delay": 120,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 120.30000000074506
+          },
+          {
+            "delay": 800,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 800.3000000007451
+          }
+        ],
+        "transitions": [
+          {
+            "at": 17.40000000037253,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true
+          }
+        ],
+        "bodyTransitions": 0,
+        "interval": 11597,
+        "observer": {},
+        "fallback": 11598,
+        "t0": 2470097.0999999996
+      },
+      "failureModal": {
+        "label": "failure",
+        "at": "2026-12-18T04:03:12.553Z",
+        "exists": true,
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/C6批测章03.md\n持续失败注入\n章节\t字段\t旧值 → 新值\nC6批测章01\t状态\tdraft → final\nC6批测章02\t状态\tdraft → final\nC6批测章03\t状态\tdraft → final\nC6批测章04\t状态\tdraft → final\nC6批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "rowText": [
+          "C6批测章01\t状态\tdraft → final",
+          "C6批测章02\t状态\tdraft → final",
+          "C6批测章03\t状态\tdraft → final",
+          "C6批测章04\t状态\tdraft → final",
+          "C6批测章05\t状态\tdraft → final"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 640.96875,
+            "y": 583.21875,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 698.984375,
+            "y": 583.21875,
+            "width": 76.015625,
+            "height": 30
+          }
+        ],
+        "alert": {
+          "display": "block",
+          "text": "批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/C6批测章03.md\n持续失败注入",
+          "role": "alert",
+          "live": "assertive",
+          "atomic": "false",
+          "tabindex": 0,
+          "x": 249,
+          "y": 246.71875,
+          "width": 524,
+          "height": 131.9375
+        },
+        "selection": {
+          "selected": [
+            "雾港/正文/C6批测章01.md",
+            "雾港/正文/C6批测章02.md",
+            "雾港/正文/C6批测章03.md",
+            "雾港/正文/C6批测章04.md",
+            "雾港/正文/C6批测章05.md"
+          ],
+          "size": 5,
+          "multi": true,
+          "query": "C6批测章",
+          "arcFilter": "",
+          "status": "final",
+          "arc": "",
+          "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "insideModal": true,
+          "connected": true,
+          "x": 640.96875,
+          "y": 583.21875,
+          "width": 50.015625,
+          "height": 30
+        },
+        "viewWidth": 980,
+        "viewHeight": 722,
+        "documentHasFocus": true
+      },
+      "afterHash": {
+        "at": "2026-12-18T04:03:12.567Z",
+        "count": 27,
+        "combined": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "map": {
+          "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+          "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+          "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+          "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+          "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+          "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+          "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+          "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+          "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+          "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+          "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+          "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+          "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+          "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+          "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+          "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+          "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+          "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+          "雾港/正文/C6批测章01.md": "dfa6bed62356641ab03304ded51c03bcefcd9387e025ec8fefa8234c99482861",
+          "雾港/正文/C6批测章02.md": "468ded1dbb9b1b481ea73c002c75dc807a046b88ca52ad39c30b54d435b0c404",
+          "雾港/正文/C6批测章03.md": "36be0c2917e87bacf45f3a8be262a2a965e3f56e8679d763fa8bf190134a333f",
+          "雾港/正文/C6批测章04.md": "4e325e47e31ead8114637feb48aa2c48c5489eab2f0a10cd5588e71ad681762b",
+          "雾港/正文/C6批测章05.md": "5d43210d45b2fa1387e1966b401a659bde92ee599f2fd414db0802ad22e82b29",
+          "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+          "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+          "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+          "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+        }
+      },
+      "afterData": {
+        "exists": true,
+        "sha256": "e35b4d446734af6e7334ee8d931d80bcc234c180bdbaad2d51f319b35fec9afc",
+        "keys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "allPaths": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "reviewReceipts.雾港/雾港.md",
+          "reviewReceipts.雾港/雾港.md.items",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "viewPrefs.listDensity",
+          "viewPrefs.reader",
+          "viewPrefs.reader.followTheme",
+          "viewPrefs.reader.indent",
+          "viewPrefs.reader.lineHeight",
+          "viewPrefs.reader.paraGap",
+          "viewPrefs.showSessionGoal",
+          "viewPrefs.sidebarTab",
+          "writingHistory"
+        ],
+        "raw": "{\n  \"overdueThreshold\": 8,\n  \"defaultDailyGoal\": 1000,\n  \"countMode\": \"mixed\",\n  \"activeProject\": \"雾港/雾港.md\",\n  \"followActiveNote\": true,\n  \"autoOpenCompanion\": false,\n  \"viewPrefs\": {\n    \"listDensity\": \"standard\",\n    \"sidebarTab\": \"write\",\n    \"showSessionGoal\": true,\n    \"reader\": {\n      \"lineHeight\": 1.75,\n      \"paraGap\": 0.6,\n      \"indent\": 2,\n      \"followTheme\": true\n    }\n  },\n  \"templates\": {},\n  \"writingHistory\": {},\n  \"proofreadIgnores\": [],\n  \"sensitiveIgnored\": [],\n  \"reviewReceipts\": {\n    \"雾港/雾港.md\": {\n      \"items\": {}\n    }\n  }\n}"
+      },
+      "mdDiff": {
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "countBefore": 27,
+        "countAfter": 27,
+        "combinedBefore": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "combinedAfter": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "zeroDiff": true
+      },
+      "dataDiff": {
+        "shaChanged": false,
+        "addedRootKeys": [],
+        "removedRootKeys": [],
+        "addedAnyPaths": [],
+        "removedAnyPaths": [],
+        "beforeKeys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "afterKeys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ]
+      },
+      "calls": [],
+      "processCalls": [],
+      "externalPath": null,
+      "stable": true,
+      "alert": true,
+      "focusValid": true,
+      "expectedPath": "雾港/正文/C6批测章03.md",
+      "pathShown": true,
+      "noNewDataKeys": true,
+      "expectedDiff": true,
+      "passed": true,
+      "close": {
+        "method": "Esc",
+        "probe": {
+          "kind": "close",
+          "installedAt": 2471554.9000000004,
+          "started": true,
+          "samples": [
+            {
+              "delay": 0,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 0
+            },
+            {
+              "delay": 30,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 30.200000000186265
+            },
+            {
+              "delay": 120,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 124.30000000074506
+            },
+            {
+              "delay": 800,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 804.3000000007451
+            }
+          ],
+          "transitions": [
+            {
+              "at": 2,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true
+            }
+          ],
+          "bodyTransitions": 0,
+          "interval": 11607,
+          "observer": {},
+          "fallback": 11608,
+          "t0": 2471566.0999999996
+        },
+        "after": {
+          "label": "after-Esc",
+          "at": "2026-12-18T04:03:14.071Z",
+          "exists": false,
+          "rowText": [],
+          "buttons": [],
+          "alert": null,
+          "selection": {
+            "selected": [
+              "雾港/正文/C6批测章01.md",
+              "雾港/正文/C6批测章02.md",
+              "雾港/正文/C6批测章03.md",
+              "雾港/正文/C6批测章04.md",
+              "雾港/正文/C6批测章05.md"
+            ],
+            "size": 5,
+            "multi": true,
+            "query": "C6批测章",
+            "arcFilter": "",
+            "status": "final",
+            "arc": "",
+            "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "应用到已选",
+            "cls": "mod-cta moxu-batch-apply",
+            "insideModal": false,
+            "connected": true,
+            "x": 497.578125,
+            "y": 709.375,
+            "width": 89.015625,
+            "height": 30
+          },
+          "viewWidth": 980,
+          "viewHeight": 722,
+          "documentHasFocus": true
+        },
+        "modalClosed": true,
+        "focusValid": true,
+        "stableAnchor": true,
+        "passed": true
+      }
+    },
+    {
+      "name": "I5-X-with-fresh-failure",
+      "cfg": {
+        "failCall": 3,
+        "afterWrite": false
+      },
+      "startedAt": "2026-12-18T04:03:14.281Z",
+      "selectionBefore": {
+        "selected": [
+          "雾港/正文/C6批测章01.md",
+          "雾港/正文/C6批测章02.md",
+          "雾港/正文/C6批测章03.md",
+          "雾港/正文/C6批测章04.md",
+          "雾港/正文/C6批测章05.md"
+        ],
+        "size": 5,
+        "multi": true,
+        "query": "C6批测章",
+        "arcFilter": "",
+        "status": "final",
+        "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+      },
+      "beforeConfirm": {
+        "label": "before",
+        "at": "2026-12-18T04:03:18.284Z",
+        "exists": true,
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\nC6批测章01\t状态\tdraft → final\nC6批测章02\t状态\tdraft → final\nC6批测章03\t状态\tdraft → final\nC6批测章04\t状态\tdraft → final\nC6批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "rowText": [
+          "C6批测章01\t状态\tdraft → final",
+          "C6批测章02\t状态\tdraft → final",
+          "C6批测章03\t状态\tdraft → final",
+          "C6批测章04\t状态\tdraft → final",
+          "C6批测章05\t状态\tdraft → final"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 640.96875,
+            "y": 511.25,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 698.984375,
+            "y": 511.25,
+            "width": 76.015625,
+            "height": 30
+          }
+        ],
+        "alert": {
+          "display": "none",
+          "text": "",
+          "role": "alert",
+          "live": "assertive",
+          "atomic": "false",
+          "tabindex": 0,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "selection": {
+          "selected": [
+            "雾港/正文/C6批测章01.md",
+            "雾港/正文/C6批测章02.md",
+            "雾港/正文/C6批测章03.md",
+            "雾港/正文/C6批测章04.md",
+            "雾港/正文/C6批测章05.md"
+          ],
+          "size": 5,
+          "multi": true,
+          "query": "C6批测章",
+          "arcFilter": "",
+          "status": "final",
+          "arc": "",
+          "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "insideModal": true,
+          "connected": true,
+          "x": 698.984375,
+          "y": 511.25,
+          "width": 76.015625,
+          "height": 30
+        },
+        "viewWidth": 980,
+        "viewHeight": 722,
+        "documentHasFocus": true
+      },
+      "beforeHash": {
+        "at": "2026-12-18T04:03:18.305Z",
+        "count": 27,
+        "combined": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "map": {
+          "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+          "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+          "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+          "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+          "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+          "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+          "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+          "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+          "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+          "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+          "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+          "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+          "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+          "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+          "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+          "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+          "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+          "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+          "雾港/正文/C6批测章01.md": "dfa6bed62356641ab03304ded51c03bcefcd9387e025ec8fefa8234c99482861",
+          "雾港/正文/C6批测章02.md": "468ded1dbb9b1b481ea73c002c75dc807a046b88ca52ad39c30b54d435b0c404",
+          "雾港/正文/C6批测章03.md": "36be0c2917e87bacf45f3a8be262a2a965e3f56e8679d763fa8bf190134a333f",
+          "雾港/正文/C6批测章04.md": "4e325e47e31ead8114637feb48aa2c48c5489eab2f0a10cd5588e71ad681762b",
+          "雾港/正文/C6批测章05.md": "5d43210d45b2fa1387e1966b401a659bde92ee599f2fd414db0802ad22e82b29",
+          "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+          "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+          "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+          "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+        }
+      },
+      "beforeData": {
+        "exists": true,
+        "sha256": "e35b4d446734af6e7334ee8d931d80bcc234c180bdbaad2d51f319b35fec9afc",
+        "keys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "allPaths": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "reviewReceipts.雾港/雾港.md",
+          "reviewReceipts.雾港/雾港.md.items",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "viewPrefs.listDensity",
+          "viewPrefs.reader",
+          "viewPrefs.reader.followTheme",
+          "viewPrefs.reader.indent",
+          "viewPrefs.reader.lineHeight",
+          "viewPrefs.reader.paraGap",
+          "viewPrefs.showSessionGoal",
+          "viewPrefs.sidebarTab",
+          "writingHistory"
+        ],
+        "raw": "{\n  \"overdueThreshold\": 8,\n  \"defaultDailyGoal\": 1000,\n  \"countMode\": \"mixed\",\n  \"activeProject\": \"雾港/雾港.md\",\n  \"followActiveNote\": true,\n  \"autoOpenCompanion\": false,\n  \"viewPrefs\": {\n    \"listDensity\": \"standard\",\n    \"sidebarTab\": \"write\",\n    \"showSessionGoal\": true,\n    \"reader\": {\n      \"lineHeight\": 1.75,\n      \"paraGap\": 0.6,\n      \"indent\": 2,\n      \"followTheme\": true\n    }\n  },\n  \"templates\": {},\n  \"writingHistory\": {},\n  \"proofreadIgnores\": [],\n  \"sensitiveIgnored\": [],\n  \"reviewReceipts\": {\n    \"雾港/雾港.md\": {\n      \"items\": {}\n    }\n  }\n}"
+      },
+      "focus": {
+        "kind": "failure",
+        "installedAt": 2477051.9000000004,
+        "started": true,
+        "samples": [
+          {
+            "delay": 0,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 0
+          },
+          {
+            "delay": 30,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 30.09999999962747
+          },
+          {
+            "delay": 120,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 120.5
+          },
+          {
+            "delay": 800,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 800.5999999996275
+          }
+        ],
+        "transitions": [
+          {
+            "at": 21.299999999813735,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true
+          }
+        ],
+        "bodyTransitions": 0,
+        "interval": 11705,
+        "observer": {},
+        "fallback": 11706,
+        "t0": 2477981.7
+      },
+      "failureModal": {
+        "label": "failure",
+        "at": "2026-12-18T04:03:20.458Z",
+        "exists": true,
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/C6批测章03.md\n持续失败注入\n章节\t字段\t旧值 → 新值\nC6批测章01\t状态\tdraft → final\nC6批测章02\t状态\tdraft → final\nC6批测章03\t状态\tdraft → final\nC6批测章04\t状态\tdraft → final\nC6批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "rowText": [
+          "C6批测章01\t状态\tdraft → final",
+          "C6批测章02\t状态\tdraft → final",
+          "C6批测章03\t状态\tdraft → final",
+          "C6批测章04\t状态\tdraft → final",
+          "C6批测章05\t状态\tdraft → final"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 640.96875,
+            "y": 583.21875,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 698.984375,
+            "y": 583.21875,
+            "width": 76.015625,
+            "height": 30
+          }
+        ],
+        "alert": {
+          "display": "block",
+          "text": "批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/C6批测章03.md\n持续失败注入",
+          "role": "alert",
+          "live": "assertive",
+          "atomic": "false",
+          "tabindex": 0,
+          "x": 249,
+          "y": 246.71875,
+          "width": 524,
+          "height": 131.9375
+        },
+        "selection": {
+          "selected": [
+            "雾港/正文/C6批测章01.md",
+            "雾港/正文/C6批测章02.md",
+            "雾港/正文/C6批测章03.md",
+            "雾港/正文/C6批测章04.md",
+            "雾港/正文/C6批测章05.md"
+          ],
+          "size": 5,
+          "multi": true,
+          "query": "C6批测章",
+          "arcFilter": "",
+          "status": "final",
+          "arc": "",
+          "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "insideModal": true,
+          "connected": true,
+          "x": 640.96875,
+          "y": 583.21875,
+          "width": 50.015625,
+          "height": 30
+        },
+        "viewWidth": 980,
+        "viewHeight": 722,
+        "documentHasFocus": true
+      },
+      "afterHash": {
+        "at": "2026-12-18T04:03:20.473Z",
+        "count": 27,
+        "combined": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "map": {
+          "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+          "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+          "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+          "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+          "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+          "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+          "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+          "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+          "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+          "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+          "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+          "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+          "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+          "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+          "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+          "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+          "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+          "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+          "雾港/正文/C6批测章01.md": "dfa6bed62356641ab03304ded51c03bcefcd9387e025ec8fefa8234c99482861",
+          "雾港/正文/C6批测章02.md": "468ded1dbb9b1b481ea73c002c75dc807a046b88ca52ad39c30b54d435b0c404",
+          "雾港/正文/C6批测章03.md": "36be0c2917e87bacf45f3a8be262a2a965e3f56e8679d763fa8bf190134a333f",
+          "雾港/正文/C6批测章04.md": "4e325e47e31ead8114637feb48aa2c48c5489eab2f0a10cd5588e71ad681762b",
+          "雾港/正文/C6批测章05.md": "5d43210d45b2fa1387e1966b401a659bde92ee599f2fd414db0802ad22e82b29",
+          "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+          "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+          "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+          "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+        }
+      },
+      "afterData": {
+        "exists": true,
+        "sha256": "e35b4d446734af6e7334ee8d931d80bcc234c180bdbaad2d51f319b35fec9afc",
+        "keys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "allPaths": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "reviewReceipts.雾港/雾港.md",
+          "reviewReceipts.雾港/雾港.md.items",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "viewPrefs.listDensity",
+          "viewPrefs.reader",
+          "viewPrefs.reader.followTheme",
+          "viewPrefs.reader.indent",
+          "viewPrefs.reader.lineHeight",
+          "viewPrefs.reader.paraGap",
+          "viewPrefs.showSessionGoal",
+          "viewPrefs.sidebarTab",
+          "writingHistory"
+        ],
+        "raw": "{\n  \"overdueThreshold\": 8,\n  \"defaultDailyGoal\": 1000,\n  \"countMode\": \"mixed\",\n  \"activeProject\": \"雾港/雾港.md\",\n  \"followActiveNote\": true,\n  \"autoOpenCompanion\": false,\n  \"viewPrefs\": {\n    \"listDensity\": \"standard\",\n    \"sidebarTab\": \"write\",\n    \"showSessionGoal\": true,\n    \"reader\": {\n      \"lineHeight\": 1.75,\n      \"paraGap\": 0.6,\n      \"indent\": 2,\n      \"followTheme\": true\n    }\n  },\n  \"templates\": {},\n  \"writingHistory\": {},\n  \"proofreadIgnores\": [],\n  \"sensitiveIgnored\": [],\n  \"reviewReceipts\": {\n    \"雾港/雾港.md\": {\n      \"items\": {}\n    }\n  }\n}"
+      },
+      "mdDiff": {
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "countBefore": 27,
+        "countAfter": 27,
+        "combinedBefore": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "combinedAfter": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "zeroDiff": true
+      },
+      "dataDiff": {
+        "shaChanged": false,
+        "addedRootKeys": [],
+        "removedRootKeys": [],
+        "addedAnyPaths": [],
+        "removedAnyPaths": [],
+        "beforeKeys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "afterKeys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ]
+      },
+      "calls": [],
+      "processCalls": [],
+      "externalPath": null,
+      "stable": true,
+      "alert": true,
+      "focusValid": true,
+      "expectedPath": "雾港/正文/C6批测章03.md",
+      "pathShown": true,
+      "noNewDataKeys": true,
+      "expectedDiff": true,
+      "passed": true,
+      "close": {
+        "method": "X",
+        "probe": {
+          "kind": "close",
+          "installedAt": 2479459.4000000004,
+          "started": true,
+          "samples": [
+            {
+              "delay": 0,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 0
+            },
+            {
+              "delay": 30,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 30.09999999962747
+            },
+            {
+              "delay": 120,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 120.79999999981374
+            },
+            {
+              "delay": 800,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 800.7999999998137
+            }
+          ],
+          "transitions": [
+            {
+              "at": 1.099999999627471,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true
+            }
+          ],
+          "bodyTransitions": 0,
+          "interval": 11715,
+          "observer": {},
+          "fallback": 11716,
+          "t0": 2479478.9000000004
+        },
+        "after": {
+          "label": "after-X",
+          "at": "2026-12-18T04:03:21.989Z",
+          "exists": false,
+          "rowText": [],
+          "buttons": [],
+          "alert": null,
+          "selection": {
+            "selected": [
+              "雾港/正文/C6批测章01.md",
+              "雾港/正文/C6批测章02.md",
+              "雾港/正文/C6批测章03.md",
+              "雾港/正文/C6批测章04.md",
+              "雾港/正文/C6批测章05.md"
+            ],
+            "size": 5,
+            "multi": true,
+            "query": "C6批测章",
+            "arcFilter": "",
+            "status": "final",
+            "arc": "",
+            "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "应用到已选",
+            "cls": "mod-cta moxu-batch-apply",
+            "insideModal": false,
+            "connected": true,
+            "x": 497.578125,
+            "y": 709.375,
+            "width": 89.015625,
+            "height": 30
+          },
+          "viewWidth": 980,
+          "viewHeight": 722,
+          "documentHasFocus": true
+        },
+        "modalClosed": true,
+        "focusValid": true,
+        "stableAnchor": true,
+        "passed": true
+      }
+    },
+    {
+      "name": "I5-backdrop-with-fresh-failure",
+      "cfg": {
+        "failCall": 3,
+        "afterWrite": false
+      },
+      "startedAt": "2026-12-18T04:03:22.273Z",
+      "selectionBefore": {
+        "selected": [
+          "雾港/正文/C6批测章01.md",
+          "雾港/正文/C6批测章02.md",
+          "雾港/正文/C6批测章03.md",
+          "雾港/正文/C6批测章04.md",
+          "雾港/正文/C6批测章05.md"
+        ],
+        "size": 5,
+        "multi": true,
+        "query": "C6批测章",
+        "arcFilter": "",
+        "status": "final",
+        "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+      },
+      "beforeConfirm": {
+        "label": "before",
+        "at": "2026-12-18T04:03:26.298Z",
+        "exists": true,
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\nC6批测章01\t状态\tdraft → final\nC6批测章02\t状态\tdraft → final\nC6批测章03\t状态\tdraft → final\nC6批测章04\t状态\tdraft → final\nC6批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "rowText": [
+          "C6批测章01\t状态\tdraft → final",
+          "C6批测章02\t状态\tdraft → final",
+          "C6批测章03\t状态\tdraft → final",
+          "C6批测章04\t状态\tdraft → final",
+          "C6批测章05\t状态\tdraft → final"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 640.96875,
+            "y": 511.25,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 698.984375,
+            "y": 511.25,
+            "width": 76.015625,
+            "height": 30
+          }
+        ],
+        "alert": {
+          "display": "none",
+          "text": "",
+          "role": "alert",
+          "live": "assertive",
+          "atomic": "false",
+          "tabindex": 0,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "selection": {
+          "selected": [
+            "雾港/正文/C6批测章01.md",
+            "雾港/正文/C6批测章02.md",
+            "雾港/正文/C6批测章03.md",
+            "雾港/正文/C6批测章04.md",
+            "雾港/正文/C6批测章05.md"
+          ],
+          "size": 5,
+          "multi": true,
+          "query": "C6批测章",
+          "arcFilter": "",
+          "status": "final",
+          "arc": "",
+          "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "insideModal": true,
+          "connected": true,
+          "x": 698.984375,
+          "y": 511.25,
+          "width": 76.015625,
+          "height": 30
+        },
+        "viewWidth": 980,
+        "viewHeight": 722,
+        "documentHasFocus": true
+      },
+      "beforeHash": {
+        "at": "2026-12-18T04:03:26.317Z",
+        "count": 27,
+        "combined": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "map": {
+          "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+          "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+          "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+          "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+          "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+          "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+          "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+          "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+          "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+          "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+          "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+          "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+          "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+          "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+          "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+          "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+          "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+          "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+          "雾港/正文/C6批测章01.md": "dfa6bed62356641ab03304ded51c03bcefcd9387e025ec8fefa8234c99482861",
+          "雾港/正文/C6批测章02.md": "468ded1dbb9b1b481ea73c002c75dc807a046b88ca52ad39c30b54d435b0c404",
+          "雾港/正文/C6批测章03.md": "36be0c2917e87bacf45f3a8be262a2a965e3f56e8679d763fa8bf190134a333f",
+          "雾港/正文/C6批测章04.md": "4e325e47e31ead8114637feb48aa2c48c5489eab2f0a10cd5588e71ad681762b",
+          "雾港/正文/C6批测章05.md": "5d43210d45b2fa1387e1966b401a659bde92ee599f2fd414db0802ad22e82b29",
+          "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+          "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+          "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+          "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+        }
+      },
+      "beforeData": {
+        "exists": true,
+        "sha256": "e35b4d446734af6e7334ee8d931d80bcc234c180bdbaad2d51f319b35fec9afc",
+        "keys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "allPaths": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "reviewReceipts.雾港/雾港.md",
+          "reviewReceipts.雾港/雾港.md.items",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "viewPrefs.listDensity",
+          "viewPrefs.reader",
+          "viewPrefs.reader.followTheme",
+          "viewPrefs.reader.indent",
+          "viewPrefs.reader.lineHeight",
+          "viewPrefs.reader.paraGap",
+          "viewPrefs.showSessionGoal",
+          "viewPrefs.sidebarTab",
+          "writingHistory"
+        ],
+        "raw": "{\n  \"overdueThreshold\": 8,\n  \"defaultDailyGoal\": 1000,\n  \"countMode\": \"mixed\",\n  \"activeProject\": \"雾港/雾港.md\",\n  \"followActiveNote\": true,\n  \"autoOpenCompanion\": false,\n  \"viewPrefs\": {\n    \"listDensity\": \"standard\",\n    \"sidebarTab\": \"write\",\n    \"showSessionGoal\": true,\n    \"reader\": {\n      \"lineHeight\": 1.75,\n      \"paraGap\": 0.6,\n      \"indent\": 2,\n      \"followTheme\": true\n    }\n  },\n  \"templates\": {},\n  \"writingHistory\": {},\n  \"proofreadIgnores\": [],\n  \"sensitiveIgnored\": [],\n  \"reviewReceipts\": {\n    \"雾港/雾港.md\": {\n      \"items\": {}\n    }\n  }\n}"
+      },
+      "focus": {
+        "kind": "failure",
+        "installedAt": 2485062.8,
+        "started": true,
+        "samples": [
+          {
+            "delay": 0,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 0.10000000055879354
+          },
+          {
+            "delay": 30,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 30.100000000558794
+          },
+          {
+            "delay": 120,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 120.70000000018626
+          },
+          {
+            "delay": 800,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 800.7000000001863
+          }
+        ],
+        "transitions": [
+          {
+            "at": 31.700000000186265,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true
+          }
+        ],
+        "bodyTransitions": 0,
+        "interval": 11812,
+        "observer": {},
+        "fallback": 11813,
+        "t0": 2485992.3
+      },
+      "failureModal": {
+        "label": "failure",
+        "at": "2026-12-18T04:03:28.465Z",
+        "exists": true,
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/C6批测章03.md\n持续失败注入\n章节\t字段\t旧值 → 新值\nC6批测章01\t状态\tdraft → final\nC6批测章02\t状态\tdraft → final\nC6批测章03\t状态\tdraft → final\nC6批测章04\t状态\tdraft → final\nC6批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "rowText": [
+          "C6批测章01\t状态\tdraft → final",
+          "C6批测章02\t状态\tdraft → final",
+          "C6批测章03\t状态\tdraft → final",
+          "C6批测章04\t状态\tdraft → final",
+          "C6批测章05\t状态\tdraft → final"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 640.96875,
+            "y": 583.21875,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 698.984375,
+            "y": 583.21875,
+            "width": 76.015625,
+            "height": 30
+          }
+        ],
+        "alert": {
+          "display": "block",
+          "text": "批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/C6批测章03.md\n持续失败注入",
+          "role": "alert",
+          "live": "assertive",
+          "atomic": "false",
+          "tabindex": 0,
+          "x": 249,
+          "y": 246.71875,
+          "width": 524,
+          "height": 131.9375
+        },
+        "selection": {
+          "selected": [
+            "雾港/正文/C6批测章01.md",
+            "雾港/正文/C6批测章02.md",
+            "雾港/正文/C6批测章03.md",
+            "雾港/正文/C6批测章04.md",
+            "雾港/正文/C6批测章05.md"
+          ],
+          "size": 5,
+          "multi": true,
+          "query": "C6批测章",
+          "arcFilter": "",
+          "status": "final",
+          "arc": "",
+          "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "insideModal": true,
+          "connected": true,
+          "x": 640.96875,
+          "y": 583.21875,
+          "width": 50.015625,
+          "height": 30
+        },
+        "viewWidth": 980,
+        "viewHeight": 722,
+        "documentHasFocus": true
+      },
+      "afterHash": {
+        "at": "2026-12-18T04:03:28.485Z",
+        "count": 27,
+        "combined": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "map": {
+          "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+          "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+          "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+          "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+          "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+          "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+          "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+          "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+          "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+          "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+          "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+          "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+          "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+          "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+          "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+          "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+          "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+          "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+          "雾港/正文/C6批测章01.md": "dfa6bed62356641ab03304ded51c03bcefcd9387e025ec8fefa8234c99482861",
+          "雾港/正文/C6批测章02.md": "468ded1dbb9b1b481ea73c002c75dc807a046b88ca52ad39c30b54d435b0c404",
+          "雾港/正文/C6批测章03.md": "36be0c2917e87bacf45f3a8be262a2a965e3f56e8679d763fa8bf190134a333f",
+          "雾港/正文/C6批测章04.md": "4e325e47e31ead8114637feb48aa2c48c5489eab2f0a10cd5588e71ad681762b",
+          "雾港/正文/C6批测章05.md": "5d43210d45b2fa1387e1966b401a659bde92ee599f2fd414db0802ad22e82b29",
+          "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+          "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+          "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+          "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+        }
+      },
+      "afterData": {
+        "exists": true,
+        "sha256": "e35b4d446734af6e7334ee8d931d80bcc234c180bdbaad2d51f319b35fec9afc",
+        "keys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "allPaths": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "reviewReceipts.雾港/雾港.md",
+          "reviewReceipts.雾港/雾港.md.items",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "viewPrefs.listDensity",
+          "viewPrefs.reader",
+          "viewPrefs.reader.followTheme",
+          "viewPrefs.reader.indent",
+          "viewPrefs.reader.lineHeight",
+          "viewPrefs.reader.paraGap",
+          "viewPrefs.showSessionGoal",
+          "viewPrefs.sidebarTab",
+          "writingHistory"
+        ],
+        "raw": "{\n  \"overdueThreshold\": 8,\n  \"defaultDailyGoal\": 1000,\n  \"countMode\": \"mixed\",\n  \"activeProject\": \"雾港/雾港.md\",\n  \"followActiveNote\": true,\n  \"autoOpenCompanion\": false,\n  \"viewPrefs\": {\n    \"listDensity\": \"standard\",\n    \"sidebarTab\": \"write\",\n    \"showSessionGoal\": true,\n    \"reader\": {\n      \"lineHeight\": 1.75,\n      \"paraGap\": 0.6,\n      \"indent\": 2,\n      \"followTheme\": true\n    }\n  },\n  \"templates\": {},\n  \"writingHistory\": {},\n  \"proofreadIgnores\": [],\n  \"sensitiveIgnored\": [],\n  \"reviewReceipts\": {\n    \"雾港/雾港.md\": {\n      \"items\": {}\n    }\n  }\n}"
+      },
+      "mdDiff": {
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "countBefore": 27,
+        "countAfter": 27,
+        "combinedBefore": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "combinedAfter": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "zeroDiff": true
+      },
+      "dataDiff": {
+        "shaChanged": false,
+        "addedRootKeys": [],
+        "removedRootKeys": [],
+        "addedAnyPaths": [],
+        "removedAnyPaths": [],
+        "beforeKeys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "afterKeys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ]
+      },
+      "calls": [],
+      "processCalls": [],
+      "externalPath": null,
+      "stable": true,
+      "alert": true,
+      "focusValid": true,
+      "expectedPath": "雾港/正文/C6批测章03.md",
+      "pathShown": true,
+      "noNewDataKeys": true,
+      "expectedDiff": true,
+      "passed": true,
+      "close": {
+        "method": "backdrop",
+        "probe": {
+          "kind": "close",
+          "installedAt": 2487513.0999999996,
+          "started": true,
+          "samples": [
+            {
+              "delay": 0,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 0
+            },
+            {
+              "delay": 30,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 30.100000000558794
+            },
+            {
+              "delay": 120,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 124.80000000074506
+            },
+            {
+              "delay": 800,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 804.9000000003725
+            }
+          ],
+          "transitions": [
+            {
+              "at": 12.600000000558794,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true
+            }
+          ],
+          "bodyTransitions": 0,
+          "interval": 11822,
+          "observer": {},
+          "fallback": 11823,
+          "t0": 2487538.5999999996
+        },
+        "after": {
+          "label": "after-backdrop",
+          "at": "2026-12-18T04:03:29.938Z",
+          "exists": false,
+          "rowText": [],
+          "buttons": [],
+          "alert": null,
+          "selection": {
+            "selected": [
+              "雾港/正文/C6批测章01.md",
+              "雾港/正文/C6批测章02.md",
+              "雾港/正文/C6批测章03.md",
+              "雾港/正文/C6批测章04.md",
+              "雾港/正文/C6批测章05.md"
+            ],
+            "size": 5,
+            "multi": true,
+            "query": "C6批测章",
+            "arcFilter": "",
+            "status": "final",
+            "arc": "",
+            "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "应用到已选",
+            "cls": "mod-cta moxu-batch-apply",
+            "insideModal": false,
+            "connected": true,
+            "x": 497.578125,
+            "y": 709.375,
+            "width": 89.015625,
+            "height": 30
+          },
+          "viewWidth": 980,
+          "viewHeight": 722,
+          "documentHasFocus": true
+        },
+        "modalClosed": true,
+        "focusValid": true,
+        "stableAnchor": true,
+        "passed": true
+      }
+    },
+    {
+      "name": "I5-cancel-with-fresh-failure",
+      "cfg": {
+        "failCall": 3,
+        "afterWrite": false
+      },
+      "startedAt": "2026-12-18T04:03:30.185Z",
+      "selectionBefore": {
+        "selected": [
+          "雾港/正文/C6批测章01.md",
+          "雾港/正文/C6批测章02.md",
+          "雾港/正文/C6批测章03.md",
+          "雾港/正文/C6批测章04.md",
+          "雾港/正文/C6批测章05.md"
+        ],
+        "size": 5,
+        "multi": true,
+        "query": "C6批测章",
+        "arcFilter": "",
+        "status": "final",
+        "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+      },
+      "beforeConfirm": {
+        "label": "before",
+        "at": "2026-12-18T04:03:34.222Z",
+        "exists": true,
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n章节\t字段\t旧值 → 新值\nC6批测章01\t状态\tdraft → final\nC6批测章02\t状态\tdraft → final\nC6批测章03\t状态\tdraft → final\nC6批测章04\t状态\tdraft → final\nC6批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "rowText": [
+          "C6批测章01\t状态\tdraft → final",
+          "C6批测章02\t状态\tdraft → final",
+          "C6批测章03\t状态\tdraft → final",
+          "C6批测章04\t状态\tdraft → final",
+          "C6批测章05\t状态\tdraft → final"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 640.96875,
+            "y": 511.25,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 698.984375,
+            "y": 511.25,
+            "width": 76.015625,
+            "height": 30
+          }
+        ],
+        "alert": {
+          "display": "none",
+          "text": "",
+          "role": "alert",
+          "live": "assertive",
+          "atomic": "false",
+          "tabindex": 0,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "selection": {
+          "selected": [
+            "雾港/正文/C6批测章01.md",
+            "雾港/正文/C6批测章02.md",
+            "雾港/正文/C6批测章03.md",
+            "雾港/正文/C6批测章04.md",
+            "雾港/正文/C6批测章05.md"
+          ],
+          "size": 5,
+          "multi": true,
+          "query": "C6批测章",
+          "arcFilter": "",
+          "status": "final",
+          "arc": "",
+          "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "确认写入",
+          "cls": "mod-cta",
+          "insideModal": true,
+          "connected": true,
+          "x": 698.984375,
+          "y": 511.25,
+          "width": 76.015625,
+          "height": 30
+        },
+        "viewWidth": 980,
+        "viewHeight": 722,
+        "documentHasFocus": true
+      },
+      "beforeHash": {
+        "at": "2026-12-18T04:03:34.238Z",
+        "count": 27,
+        "combined": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "map": {
+          "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+          "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+          "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+          "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+          "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+          "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+          "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+          "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+          "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+          "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+          "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+          "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+          "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+          "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+          "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+          "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+          "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+          "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+          "雾港/正文/C6批测章01.md": "dfa6bed62356641ab03304ded51c03bcefcd9387e025ec8fefa8234c99482861",
+          "雾港/正文/C6批测章02.md": "468ded1dbb9b1b481ea73c002c75dc807a046b88ca52ad39c30b54d435b0c404",
+          "雾港/正文/C6批测章03.md": "36be0c2917e87bacf45f3a8be262a2a965e3f56e8679d763fa8bf190134a333f",
+          "雾港/正文/C6批测章04.md": "4e325e47e31ead8114637feb48aa2c48c5489eab2f0a10cd5588e71ad681762b",
+          "雾港/正文/C6批测章05.md": "5d43210d45b2fa1387e1966b401a659bde92ee599f2fd414db0802ad22e82b29",
+          "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+          "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+          "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+          "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+        }
+      },
+      "beforeData": {
+        "exists": true,
+        "sha256": "e35b4d446734af6e7334ee8d931d80bcc234c180bdbaad2d51f319b35fec9afc",
+        "keys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "allPaths": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "reviewReceipts.雾港/雾港.md",
+          "reviewReceipts.雾港/雾港.md.items",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "viewPrefs.listDensity",
+          "viewPrefs.reader",
+          "viewPrefs.reader.followTheme",
+          "viewPrefs.reader.indent",
+          "viewPrefs.reader.lineHeight",
+          "viewPrefs.reader.paraGap",
+          "viewPrefs.showSessionGoal",
+          "viewPrefs.sidebarTab",
+          "writingHistory"
+        ],
+        "raw": "{\n  \"overdueThreshold\": 8,\n  \"defaultDailyGoal\": 1000,\n  \"countMode\": \"mixed\",\n  \"activeProject\": \"雾港/雾港.md\",\n  \"followActiveNote\": true,\n  \"autoOpenCompanion\": false,\n  \"viewPrefs\": {\n    \"listDensity\": \"standard\",\n    \"sidebarTab\": \"write\",\n    \"showSessionGoal\": true,\n    \"reader\": {\n      \"lineHeight\": 1.75,\n      \"paraGap\": 0.6,\n      \"indent\": 2,\n      \"followTheme\": true\n    }\n  },\n  \"templates\": {},\n  \"writingHistory\": {},\n  \"proofreadIgnores\": [],\n  \"sensitiveIgnored\": [],\n  \"reviewReceipts\": {\n    \"雾港/雾港.md\": {\n      \"items\": {}\n    }\n  }\n}"
+      },
+      "focus": {
+        "kind": "failure",
+        "installedAt": 2492983.4000000004,
+        "started": true,
+        "samples": [
+          {
+            "delay": 0,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 0
+          },
+          {
+            "delay": 30,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 30.09999999962747
+          },
+          {
+            "delay": 120,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 121
+          },
+          {
+            "delay": 800,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true,
+            "atMs": 801.0999999996275
+          }
+        ],
+        "transitions": [
+          {
+            "at": 33.299999999813735,
+            "tag": "BUTTON",
+            "cls": "",
+            "text": "取消",
+            "insideModal": true,
+            "connected": true
+          }
+        ],
+        "bodyTransitions": 0,
+        "interval": 11923,
+        "observer": {},
+        "fallback": 11924,
+        "t0": 2493912.7
+      },
+      "failureModal": {
+        "label": "failure",
+        "at": "2026-12-18T04:03:36.377Z",
+        "exists": true,
+        "title": "批量修改 5 章",
+        "text": "批量修改 5 章\n\n只写入“状态”这一列，其余属性与正文不动。当前处于筛选状态，仅影响已选章节。\n\n批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/C6批测章03.md\n持续失败注入\n章节\t字段\t旧值 → 新值\nC6批测章01\t状态\tdraft → final\nC6批测章02\t状态\tdraft → final\nC6批测章03\t状态\tdraft → final\nC6批测章04\t状态\tdraft → final\nC6批测章05\t状态\tdraft → final\n取消\n确认写入",
+        "rows": 5,
+        "rowText": [
+          "C6批测章01\t状态\tdraft → final",
+          "C6批测章02\t状态\tdraft → final",
+          "C6批测章03\t状态\tdraft → final",
+          "C6批测章04\t状态\tdraft → final",
+          "C6批测章05\t状态\tdraft → final"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "cls": "",
+            "disabled": false,
+            "x": 640.96875,
+            "y": 583.21875,
+            "width": 50.015625,
+            "height": 30
+          },
+          {
+            "text": "确认写入",
+            "cls": "mod-cta",
+            "disabled": false,
+            "x": 698.984375,
+            "y": 583.21875,
+            "width": 76.015625,
+            "height": 30
+          }
+        ],
+        "alert": {
+          "display": "block",
+          "text": "批量写入失败，未记为成功\n\n已确认成功 0 章，失败 1 章。选择、影响范围和预览已保留；不会自动重试，请按以下路径与原因处理。\n\n第3行 · 雾港/正文/C6批测章03.md\n持续失败注入",
+          "role": "alert",
+          "live": "assertive",
+          "atomic": "false",
+          "tabindex": 0,
+          "x": 249,
+          "y": 246.71875,
+          "width": 524,
+          "height": 131.9375
+        },
+        "selection": {
+          "selected": [
+            "雾港/正文/C6批测章01.md",
+            "雾港/正文/C6批测章02.md",
+            "雾港/正文/C6批测章03.md",
+            "雾港/正文/C6批测章04.md",
+            "雾港/正文/C6批测章05.md"
+          ],
+          "size": 5,
+          "multi": true,
+          "query": "C6批测章",
+          "arcFilter": "",
+          "status": "final",
+          "arc": "",
+          "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "cls": "",
+          "insideModal": true,
+          "connected": true,
+          "x": 640.96875,
+          "y": 583.21875,
+          "width": 50.015625,
+          "height": 30
+        },
+        "viewWidth": 980,
+        "viewHeight": 722,
+        "documentHasFocus": true
+      },
+      "afterHash": {
+        "at": "2026-12-18T04:03:36.391Z",
+        "count": 27,
+        "combined": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "map": {
+          "校对样例/校对样例.md": "90c71c85ef9d7cd1c116376330c0d452a795a2349fc0179d5cbc4694593a7e3c",
+          "校对样例/正文/第1章 标点.md": "c4b2c2c5fc7ae11e15f4d7a82b67ec1211784f2b6c209c52bb1c892632579d24",
+          "校对样例/正文/第2章 半角符号.md": "21cbe85439621190b2d63c2c505420fd6be08069a057620117917eb665653ac2",
+          "校对样例/正文/第3章 重复词.md": "a13a46ee642ed46ffe2f4ffd01fc32c868282608e48f651df0a2692fe616212e",
+          "零属性旧稿/旧稿.md": "c9762749f0da3b30b489299f663e07680df18cc038ed48899b16537d16ff0688",
+          "零属性旧稿/第一章 没有YAML.md": "aa66e5190e2711a83f46ab2c992f74678f39092fd02e21903a07432cee03c78a",
+          "零属性旧稿/第二章-续.md": "2f894a9bcfa62864dc863635fbd7a2eb6e04b93bd7101f597d7d509cfc6752be",
+          "雾港/世界观/旧印规则.md": "2aff73339c97dd93e56c33f18f07e718d4eece79488e741d2b879dc9f25ca190",
+          "雾港/世界观/潮灾与封港.md": "348fd143ebe628be19e245c350fd7d689c9a9b766c6f8f79510bf34c752662af",
+          "雾港/人物/林澈.md": "f443abe448f9f2d69cf8413deb4676fbd071bcaf73fe4ca8ea4a2f93bbb6993b",
+          "雾港/人物/阿照.md": "b67381f8134c6571dcdb339df43b8a232d20327627b95c974ec75b2ded7cf9db",
+          "雾港/伏笔/ missing-letter.md": "75751cb74b13889a4b773c78ef3a35d981dc95fbcc05fe6a59ca6a06a2a604d3",
+          "雾港/伏笔/值守日期.md": "e0967841552370290973fb02403aa3b5e0931c22fbbbc0533cc3f5e4c49cc2ce",
+          "雾港/卷弧/第一卷 潮起.md": "ea6c2f1a13a69048e401920f0d7d48bf1e728c435f8e0900f26a9d7e75421570",
+          "雾港/变化/林澈决定查阅旧册.md": "ed487bb77b36c592e13bd47636e8dd996b9af47b6de691cbf4d9dd2c6998472f",
+          "雾港/变化/第10章准备说出真相.md": "48a83c3fe72033caf050ec6bb33e7b8b3fe9897c376d893796df852b1f441f5e",
+          "雾港/变化/阿照交出值守记录.md": "f712d7d3fdb5590f674837f74b781a2c6f6f4cb3dcd750272270ef4c96796723",
+          "雾港/地点/灯塔.md": "7ef4890169af6af9ae38e5d7d502f5ce292b85b0e78d44234a304f0df8cef2dd",
+          "雾港/正文/C6批测章01.md": "dfa6bed62356641ab03304ded51c03bcefcd9387e025ec8fefa8234c99482861",
+          "雾港/正文/C6批测章02.md": "468ded1dbb9b1b481ea73c002c75dc807a046b88ca52ad39c30b54d435b0c404",
+          "雾港/正文/C6批测章03.md": "36be0c2917e87bacf45f3a8be262a2a965e3f56e8679d763fa8bf190134a333f",
+          "雾港/正文/C6批测章04.md": "4e325e47e31ead8114637feb48aa2c48c5489eab2f0a10cd5588e71ad681762b",
+          "雾港/正文/C6批测章05.md": "5d43210d45b2fa1387e1966b401a659bde92ee599f2fd414db0802ad22e82b29",
+          "雾港/正文/第10章 潮声之外.md": "b22c75a08bace3858371b51b46d544bfa1b1a678133a15aecf8cd92b51847d1e",
+          "雾港/正文/第1章 雨夜归港.md": "03157aebcb13833e1226fc3591bb1e892eae2774db67340b1a767431119450d8",
+          "雾港/正文/第2章 空白的一页.md": "27e5fbb7134c62615aa8a9237b4d8aa98363db9317e7577a38b1c058ef2299b4",
+          "雾港/雾港.md": "951d870d985ce666ebca39aa582c688bccabc7fcf223bf2e05b7f442a03ae730"
+        }
+      },
+      "afterData": {
+        "exists": true,
+        "sha256": "e35b4d446734af6e7334ee8d931d80bcc234c180bdbaad2d51f319b35fec9afc",
+        "keys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "allPaths": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "reviewReceipts.雾港/雾港.md",
+          "reviewReceipts.雾港/雾港.md.items",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "viewPrefs.listDensity",
+          "viewPrefs.reader",
+          "viewPrefs.reader.followTheme",
+          "viewPrefs.reader.indent",
+          "viewPrefs.reader.lineHeight",
+          "viewPrefs.reader.paraGap",
+          "viewPrefs.showSessionGoal",
+          "viewPrefs.sidebarTab",
+          "writingHistory"
+        ],
+        "raw": "{\n  \"overdueThreshold\": 8,\n  \"defaultDailyGoal\": 1000,\n  \"countMode\": \"mixed\",\n  \"activeProject\": \"雾港/雾港.md\",\n  \"followActiveNote\": true,\n  \"autoOpenCompanion\": false,\n  \"viewPrefs\": {\n    \"listDensity\": \"standard\",\n    \"sidebarTab\": \"write\",\n    \"showSessionGoal\": true,\n    \"reader\": {\n      \"lineHeight\": 1.75,\n      \"paraGap\": 0.6,\n      \"indent\": 2,\n      \"followTheme\": true\n    }\n  },\n  \"templates\": {},\n  \"writingHistory\": {},\n  \"proofreadIgnores\": [],\n  \"sensitiveIgnored\": [],\n  \"reviewReceipts\": {\n    \"雾港/雾港.md\": {\n      \"items\": {}\n    }\n  }\n}"
+      },
+      "mdDiff": {
+        "changed": [],
+        "missing": [],
+        "added": [],
+        "countBefore": 27,
+        "countAfter": 27,
+        "combinedBefore": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "combinedAfter": "b525bef9aec435ae341460d4e491236ae9a28c55b4fd4931bab062a7a36e30c5",
+        "zeroDiff": true
+      },
+      "dataDiff": {
+        "shaChanged": false,
+        "addedRootKeys": [],
+        "removedRootKeys": [],
+        "addedAnyPaths": [],
+        "removedAnyPaths": [],
+        "beforeKeys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ],
+        "afterKeys": [
+          "activeProject",
+          "autoOpenCompanion",
+          "countMode",
+          "defaultDailyGoal",
+          "followActiveNote",
+          "overdueThreshold",
+          "proofreadIgnores",
+          "reviewReceipts",
+          "sensitiveIgnored",
+          "templates",
+          "viewPrefs",
+          "writingHistory"
+        ]
+      },
+      "calls": [],
+      "processCalls": [],
+      "externalPath": null,
+      "stable": true,
+      "alert": true,
+      "focusValid": true,
+      "expectedPath": "雾港/正文/C6批测章03.md",
+      "pathShown": true,
+      "noNewDataKeys": true,
+      "expectedDiff": true,
+      "passed": true,
+      "close": {
+        "method": "cancel",
+        "probe": {
+          "kind": "close",
+          "installedAt": 2495432.3,
+          "started": true,
+          "samples": [
+            {
+              "delay": 0,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 0
+            },
+            {
+              "delay": 30,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 30.09999999962747
+            },
+            {
+              "delay": 120,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 123.79999999981374
+            },
+            {
+              "delay": 800,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true,
+              "atMs": 803.6999999992549
+            }
+          ],
+          "transitions": [
+            {
+              "at": 7.3999999994412065,
+              "tag": "BUTTON",
+              "cls": "mod-cta moxu-batch-apply",
+              "text": "应用到已选",
+              "insideModal": false,
+              "connected": true
+            }
+          ],
+          "bodyTransitions": 0,
+          "interval": 11933,
+          "observer": {},
+          "fallback": 11934,
+          "t0": 2495448.9000000004
+        },
+        "after": {
+          "label": "after-cancel",
+          "at": "2026-12-18T04:03:37.957Z",
+          "exists": false,
+          "rowText": [],
+          "buttons": [],
+          "alert": null,
+          "selection": {
+            "selected": [
+              "雾港/正文/C6批测章01.md",
+              "雾港/正文/C6批测章02.md",
+              "雾港/正文/C6批测章03.md",
+              "雾港/正文/C6批测章04.md",
+              "雾港/正文/C6批测章05.md"
+            ],
+            "size": 5,
+            "multi": true,
+            "query": "C6批测章",
+            "arcFilter": "",
+            "status": "final",
+            "arc": "",
+            "summary": "已选 5 章（已筛选，仅影响已选 5 章）"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "应用到已选",
+            "cls": "mod-cta moxu-batch-apply",
+            "insideModal": false,
+            "connected": true,
+            "x": 497.578125,
+            "y": 709.375,
+            "width": 89.015625,
+            "height": 30
+          },
+          "viewWidth": 980,
+          "viewHeight": 722,
+          "documentHasFocus": true
+        },
+        "modalClosed": true,
+        "focusValid": true,
+        "stableAnchor": true,
+        "passed": true
+      }
+    }
+  ],
+  "layout": {
+    "viewWidth": 980,
+    "viewHeight": 722,
+    "outer": [
+      1024,
+      800
+    ],
+    "screen": [
+      1364,
+      1024
+    ],
+    "dpr": 1,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) obsidian/1.15.1 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36"
+  },
+  "finishedAt": "2026-12-18T04:03:39.309Z",
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": []
+  }
+}
