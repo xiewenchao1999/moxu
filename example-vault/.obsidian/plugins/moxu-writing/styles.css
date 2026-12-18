@@ -5583,8 +5583,10 @@ body,
   min-width: 0;
   /* DR-V0501-02 / DR-V0502-02：纵向保持焦点环完整可见；横向 clip 盒用等量内边距/负外边距外扩，
      容纳 2px 环 + 1px offset 的左右外扩，同时不产生横向溢出。 */
+  /* v0.5.4 DR-V0503-02：下内边距 3px 容纳焦点环下边（2px 环 + 1px offset），
+     环下缘与动作行顶边相切，不再被主按钮填充色覆盖。 */
   margin: 0 -4px;
-  padding: 0 4px;
+  padding: 0 4px 3px;
   overflow-x: clip;
   overflow-y: visible;
   font-size: var(--moxu-fs-xs);
@@ -5614,8 +5616,10 @@ body,
 .moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions .moxu-primary,
 .moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions .moxu-button,
 .moxu-view.moxu-view-sidebar .moxu-write-hero .moxu-write-actions .moxu-icon-button {
-  height: 26px;
-  min-height: 26px;
+  /* v0.5.4 DR-V0503-02：24px 命中区下限不变，回收 2px 高度给 meta 下内边距，
+     侧栏 Hero 保持 24 + 27 + 24 + 1 = 76px（≤76）。 */
+  height: 24px;
+  min-height: 24px;
   padding: 0 8px;
 }
 
@@ -7217,15 +7221,20 @@ body,
     flex: 0 0 auto;
   }
 
+  /* v0.5.4 DR-V0503-01：今日组可收缩兜底，避免断点带/未来字宽变化时被父级硬裁且无省略号。 */
   .moxu-view .moxu-compact-stats .moxu-compact-today-group {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex: 0 1 auto;
     min-width: 0;
+    max-width: 100%;
   }
 
   .moxu-view .moxu-compact-stats .moxu-today-text {
     flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -7322,13 +7331,13 @@ body,
 /* ---------------------------------------------------------------------------
    v0.5.3 边界修复（DR-V0502-01~06）
    - 紧凑统计横向内边距容纳焦点环（2px 环 + 0 offset），内容宽度不变。
-   - 主区 ≤320：隐藏全书进度条/分隔符，全书与今日按自身盒省略，169 下今日保持非零可见；
-     主区页头高度仍为 44/56，不换行。
-   - 侧栏 ≤340：紧凑统计允许按需换行（全书一行、今日一行），仅内容超宽时增高侧栏页头，
-     保证 300 长数字下全书与今日完整可读；≤260 隐藏全书进度条避免裁切。
+   - 主区 ≤360（v0.5.4 统一断点）：隐藏全书进度条/分隔符，全书与今日按自身盒省略，
+     窄宽下今日保持非零可见；主区页头高度仍为 44/56，不换行。
+   - 侧栏 ≤360（v0.5.4 统一断点）：紧凑统计统一两行几何（页头恒 74px，水合与 ready 同高），
+     长数字下全书与今日完整可读；≤260 隐藏全书进度条避免裁切；换行布局隐藏分隔符。
    - 侧栏 Hero 链接在自身盒内省略，不溢出覆盖相邻“本次”文本。
    --------------------------------------------------------------------------- */
-@container moxu (max-width: 320px) {
+@container moxu (max-width: 360px) {
   .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-compact-book-progress,
   .moxu-view:not(.moxu-view-sidebar) .moxu-compact-stats .moxu-compact-sep {
     display: none;
@@ -7359,20 +7368,28 @@ body,
   }
 }
 
-@container moxu (max-width: 340px) {
+@container moxu (max-width: 360px) {
+  /* DR-V0503-04：侧栏 ≤360 统一两行几何（6 + 28 + 38 + 2 = 74px），
+     hydrating 与 ready 同高、mainTop 一致，避免长数字冷启动 56→74 跳动。 */
   .moxu-view.moxu-view-sidebar .moxu-header {
-    height: auto;
-    max-height: none;
-    min-height: 56px;
+    box-sizing: border-box;
+    height: 74px;
+    min-height: 74px;
+    max-height: 74px;
   }
 
   .moxu-view.moxu-view-sidebar .moxu-compact-stats {
-    flex: 0 0 auto;
+    flex: 0 0 38px;
     flex-wrap: wrap;
     align-content: center;
     row-gap: 2px;
-    height: auto;
-    min-height: 20px;
+    height: 38px;
+    min-height: 38px;
+  }
+
+  /* DR-V0503-03：换行布局中分隔符会落在第二行行首，隐藏后第二行以“今日”起头。 */
+  .moxu-view.moxu-view-sidebar .moxu-compact-stats .moxu-compact-sep {
+    display: none;
   }
 
   .moxu-view.moxu-view-sidebar .moxu-compact-stats .moxu-compact-book,
