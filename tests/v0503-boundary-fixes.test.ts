@@ -696,7 +696,7 @@ describe("v0.5.3 紧凑统计与链接边界（Chromium 真实布局）", () => 
           if (!ring.todayVisible) problems.push(`${tag}: 今日盒不可见`);
 
           // 记录几何摘要便于定位（失败时输出）。
-          if (problems.length && process.env.V0503_DEBUG) {
+          if (process.env.V0503_DEBUG) {
             console.log(tag, JSON.stringify(probe));
           }
         }
