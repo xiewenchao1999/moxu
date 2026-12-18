@@ -151,11 +151,26 @@ function makeOccurrence(raw: string, starts: readonly number[], index: number, n
   };
 }
 
-export function findUnlinkedMentions(
-  chapters: readonly MentionSource[],
+export interface MentionPlan {
+  /** 按路径去重后的实体清单（与旧实现的 uniqueEntities 一致）。 */
+  entities: readonly MentionEntity[];
+  /** 实体路径 → 可参与检索的名称（标题+别名；已去掉歧义与过短名称）。 */
+  usableNames: ReadonlyMap<string, readonly string[]>;
+  diagnostics: MentionDiagnostics;
+}
+
+export interface MentionChapterMatch {
+  entity: MentionEntity;
+  chapter: MentionChapterCount;
+}
+
+/**
+ * 预计算实体名称归属与歧义诊断；一次扫描只做一次，供逐章批次复用。
+ */
+export function buildMentionPlan(
   entities: readonly MentionEntity[],
   options: MentionOptions = {},
-): MentionGroup[] {
+): MentionPlan {
   const minLength = Math.max(1, options.minLength ?? 2);
 
   // 同一路径只处理一次，避免重复记录把次数翻倍或制造假歧义。
@@ -216,65 +231,99 @@ export function findUnlinkedMentions(
     });
     usableNames.set(entity.path, names);
   }
+  const diagnostics: MentionDiagnostics = {
+    ambiguous: [...ambiguousDiagnostics.values()].sort((a, b) => a.name.localeCompare(b.name, "zh-CN")),
+    skippedShortNames: [...skippedShortNames].sort((a, b) => a.localeCompare(b, "zh-CN")),
+  };
   if (options.diagnostics) {
-    options.diagnostics.ambiguous = [...ambiguousDiagnostics.values()].sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
-    options.diagnostics.skippedShortNames = [...skippedShortNames].sort((a, b) => a.localeCompare(b, "zh-CN"));
+    options.diagnostics.ambiguous = diagnostics.ambiguous;
+    options.diagnostics.skippedShortNames = diagnostics.skippedShortNames;
   }
+  return { entities: uniqueEntities, usableNames, diagnostics };
+}
 
-  const chaptersByEntity = new Map<string, MentionChapterCount[]>();
-  for (const chapter of chapters) {
-    const masked = maskChapter(chapter.body);
-    const starts = lineStarts(chapter.body);
-    for (const entity of uniqueEntities) {
-      const names = usableNames.get(entity.path) ?? [];
-      if (!names.length) continue;
+/** 单章未链接提及匹配；只扫描该章一次，不重复预计算实体名称。 */
+export function collectMentionMatchesForChapter(
+  chapter: MentionSource,
+  plan: MentionPlan,
+): MentionChapterMatch[] {
+  const masked = maskChapter(chapter.body);
+  const starts = lineStarts(chapter.body);
+  const matches: MentionChapterMatch[] = [];
+  for (const entity of plan.entities) {
+    const names = plan.usableNames.get(entity.path) ?? [];
+    if (!names.length) continue;
 
-      const matches: Array<{ start: number; end: number; name: string }> = [];
-      for (const name of names) {
-        let from = 0;
-        while (from <= masked.length) {
-          const at = masked.indexOf(name, from);
-          if (at < 0) break;
-          matches.push({ start: at, end: at + name.length, name });
-          from = at + 1;
-        }
+    const found: Array<{ start: number; end: number; name: string }> = [];
+    for (const name of names) {
+      let from = 0;
+      while (from <= masked.length) {
+        const at = masked.indexOf(name, from);
+        if (at < 0) break;
+        found.push({ start: at, end: at + name.length, name });
+        from = at + 1;
       }
-      if (!matches.length) continue;
-
-      // 同一实体内部重叠命中只计一次，优先更长名称。
-      matches.sort((a, b) => a.start - b.start || b.end - a.end);
-      const accepted: typeof matches = [];
-      for (const match of matches) {
-        if (accepted.some((item) => match.start < item.end && item.start < match.end)) continue;
-        accepted.push(match);
-      }
-
-      const occurrences = accepted
-        .map((match) => makeOccurrence(chapter.body, starts, match.start, match.name))
-        .sort((a, b) => a.line - b.line || a.column - b.column);
-      const list = chaptersByEntity.get(entity.path) ?? [];
-      list.push({ path: chapter.path, chapterTitle: chapter.title, count: occurrences.length, occurrences });
-      chaptersByEntity.set(entity.path, list);
     }
-  }
+    if (!found.length) continue;
 
-  const groups: MentionGroup[] = [];
-  for (const entity of uniqueEntities) {
-    const chaptersForEntity = chaptersByEntity.get(entity.path);
-    if (!chaptersForEntity?.length) continue;
-    groups.push({
-      entityPath: entity.path,
-      entityTitle: entity.title,
-      entityKind: entity.kind,
-      total: chaptersForEntity.reduce((sum, item) => sum + item.count, 0),
-      chapters: chaptersForEntity,
+    // 同一实体内部重叠命中只计一次，优先更长名称。
+    found.sort((a, b) => a.start - b.start || b.end - a.end);
+    const accepted: typeof found = [];
+    for (const match of found) {
+      if (accepted.some((item) => match.start < item.end && item.start < match.end)) continue;
+      accepted.push(match);
+    }
+
+    const occurrences = accepted
+      .map((match) => makeOccurrence(chapter.body, starts, match.start, match.name))
+      .sort((a, b) => a.line - b.line || a.column - b.column);
+    matches.push({
+      entity,
+      chapter: { path: chapter.path, chapterTitle: chapter.title, count: occurrences.length, occurrences },
     });
   }
+  return matches;
+}
 
+/** 按既有分组口径聚合章节匹配：实体按总次数降序、标题/路径稳定排序。 */
+export function buildMentionGroups(matches: readonly MentionChapterMatch[]): MentionGroup[] {
+  const entities = new Map<string, MentionEntity>();
+  const chaptersByEntity = new Map<string, MentionChapterCount[]>();
+  for (const match of matches) {
+    entities.set(match.entity.path, match.entity);
+    const list = chaptersByEntity.get(match.entity.path) ?? [];
+    list.push(match.chapter);
+    chaptersByEntity.set(match.entity.path, list);
+  }
+  const groups: MentionGroup[] = [];
+  for (const [entityPath, chapters] of chaptersByEntity) {
+    const entity = entities.get(entityPath);
+    if (!chapters.length || !entity) continue;
+    groups.push({
+      entityPath,
+      entityTitle: entity.title,
+      entityKind: entity.kind,
+      total: chapters.reduce((sum, item) => sum + item.count, 0),
+      chapters,
+    });
+  }
   return groups.sort((a, b) =>
     b.total - a.total
     || a.entityTitle.localeCompare(b.entityTitle, "zh-CN")
     || a.entityPath.localeCompare(b.entityPath));
+}
+
+export function findUnlinkedMentions(
+  chapters: readonly MentionSource[],
+  entities: readonly MentionEntity[],
+  options: MentionOptions = {},
+): MentionGroup[] {
+  const plan = buildMentionPlan(entities, options);
+  const matches: MentionChapterMatch[] = [];
+  for (const chapter of chapters) {
+    matches.push(...collectMentionMatchesForChapter(chapter, plan));
+  }
+  return buildMentionGroups(matches);
 }
 
 /**
