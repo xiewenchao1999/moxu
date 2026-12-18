@@ -1,0 +1,676 @@
+{
+  "at": "2026-12-18T05:30:40.439Z",
+  "vaultName": "vault-200",
+  "expectedChapters": 200,
+  "env": {
+    "node": "v22.23.4",
+    "platform": "linux 6.18.5 x64",
+    "cpus": [
+      "INTEL(R) XEON(R) PLATINUM 8582C"
+    ],
+    "cpuCount": 5,
+    "totalMemBytes": 10559750144,
+    "measuredAt": "2026-12-18T05:30:40.440Z"
+  },
+  "appVersionFromTitle": "新标签页 - vault-200 - Obsidian 1.15.1",
+  "runs": [
+    {
+      "rep": 0,
+      "warmup": true,
+      "tTargetMs": 1190,
+      "log": "/tmp/moxu-perf/obsidian-cold-vault-200-0.log",
+      "milestones": {
+        "at": 1797571816010,
+        "perf": 1796.5,
+        "appPresent": true,
+        "plugin": true,
+        "chapters": 200,
+        "project": "性能库/性能库.md",
+        "layoutReady": true,
+        "title": "新标签页 - vault-200 - Obsidian 1.15.1",
+        "pluginVersion": "0.4.22",
+        "pluginAt": {
+          "at": 1797571814792,
+          "perf": 577.7999999998137,
+          "appPresent": true,
+          "plugin": true,
+          "chapters": 0,
+          "project": null,
+          "layoutReady": false,
+          "title": "vault-200 - Obsidian 1.15.1",
+          "pluginVersion": "0.4.22"
+        },
+        "tPluginMs": 1708,
+        "tSnapshotMs": 2926
+      },
+      "firstRender": {
+        "ok": true,
+        "ms": 411.5,
+        "nodeMs": 412,
+        "pageId": "moxu-panel-plan",
+        "tabs": [
+          "write",
+          "plan",
+          "bible",
+          "threads",
+          "project"
+        ],
+        "tabTexts": [
+          "写作",
+          "规划200",
+          "设定100",
+          "线索21",
+          "作品"
+        ],
+        "domNodes": 6725
+      },
+      "heap": {
+        "usedSize": 58743040,
+        "totalSize": 104325120,
+        "embedderHeapUsedSize": 24300848,
+        "backingStorageSize": 11062962
+      },
+      "domCounters": {
+        "documents": 2,
+        "nodes": 12733,
+        "jsEventListeners": 3424
+      },
+      "pageStats": {
+        "docNodes": 6725,
+        "viewNodes": 5937,
+        "innerWidth": 1024,
+        "innerHeight": 800,
+        "outerWidth": 1024,
+        "outerHeight": 800,
+        "screen": {
+          "w": 1364,
+          "h": 1024
+        },
+        "devicePixelRatio": 1,
+        "theme": "dark",
+        "title": "墨序写作台 - vault-200 - Obsidian 1.15.1"
+      },
+      "processRssKb": 678560,
+      "processCount": 4,
+      "processRssLines": 4,
+      "screenshot": "screenshots/cold-vault-200-rep0.png"
+    },
+    {
+      "rep": 1,
+      "warmup": false,
+      "tTargetMs": 1154,
+      "log": "/tmp/moxu-perf/obsidian-cold-vault-200-1.log",
+      "milestones": {
+        "at": 1797571820648,
+        "perf": 1839.4000000003725,
+        "appPresent": true,
+        "plugin": true,
+        "chapters": 200,
+        "project": "性能库/性能库.md",
+        "layoutReady": true,
+        "title": "新标签页 - vault-200 - Obsidian 1.15.1",
+        "pluginVersion": "0.4.22",
+        "pluginAt": {
+          "at": 1797571819394,
+          "perf": 585.4000000003725,
+          "appPresent": true,
+          "plugin": true,
+          "chapters": 0,
+          "project": null,
+          "layoutReady": false,
+          "title": "vault-200 - Obsidian 1.15.1",
+          "pluginVersion": "0.4.22"
+        },
+        "tPluginMs": 1673,
+        "tSnapshotMs": 2927
+      },
+      "firstRender": {
+        "ok": true,
+        "ms": 419.5,
+        "nodeMs": 419,
+        "pageId": "moxu-panel-plan",
+        "tabs": [
+          "write",
+          "plan",
+          "bible",
+          "threads",
+          "project"
+        ],
+        "tabTexts": [
+          "写作",
+          "规划200",
+          "设定100",
+          "线索21",
+          "作品"
+        ],
+        "domNodes": 6725
+      },
+      "heap": {
+        "usedSize": 51684928,
+        "totalSize": 107208704,
+        "embedderHeapUsedSize": 24573720,
+        "backingStorageSize": 14305879
+      },
+      "domCounters": {
+        "documents": 2,
+        "nodes": 12739,
+        "jsEventListeners": 3424
+      },
+      "pageStats": {
+        "docNodes": 6725,
+        "viewNodes": 5937,
+        "innerWidth": 1024,
+        "innerHeight": 800,
+        "outerWidth": 1024,
+        "outerHeight": 800,
+        "screen": {
+          "w": 1364,
+          "h": 1024
+        },
+        "devicePixelRatio": 1,
+        "theme": "dark",
+        "title": "墨序写作台 - vault-200 - Obsidian 1.15.1"
+      },
+      "processRssKb": 665608,
+      "processCount": 4,
+      "processRssLines": 4,
+      "screenshot": "screenshots/cold-vault-200-rep1.png"
+    },
+    {
+      "rep": 2,
+      "warmup": false,
+      "tTargetMs": 1155,
+      "log": "/tmp/moxu-perf/obsidian-cold-vault-200-2.log",
+      "milestones": {
+        "at": 1797571825345,
+        "perf": 1913.7000000001863,
+        "appPresent": true,
+        "plugin": true,
+        "chapters": 200,
+        "project": "性能库/性能库.md",
+        "layoutReady": true,
+        "title": "新标签页 - vault-200 - Obsidian 1.15.1",
+        "pluginVersion": "0.4.22",
+        "pluginAt": {
+          "at": 1797571824064,
+          "perf": 633.5,
+          "appPresent": true,
+          "plugin": true,
+          "chapters": 0,
+          "project": null,
+          "layoutReady": false,
+          "title": "vault-200 - Obsidian 1.15.1",
+          "pluginVersion": "0.4.22"
+        },
+        "tPluginMs": 1712,
+        "tSnapshotMs": 2993
+      },
+      "firstRender": {
+        "ok": true,
+        "ms": 434.9,
+        "nodeMs": 435,
+        "pageId": "moxu-panel-plan",
+        "tabs": [
+          "write",
+          "plan",
+          "bible",
+          "threads",
+          "project"
+        ],
+        "tabTexts": [
+          "写作",
+          "规划200",
+          "设定100",
+          "线索21",
+          "作品"
+        ],
+        "domNodes": 6725
+      },
+      "heap": {
+        "usedSize": 60071408,
+        "totalSize": 104587264,
+        "embedderHeapUsedSize": 24298936,
+        "backingStorageSize": 11103780
+      },
+      "domCounters": {
+        "documents": 2,
+        "nodes": 12733,
+        "jsEventListeners": 3424
+      },
+      "pageStats": {
+        "docNodes": 6725,
+        "viewNodes": 5937,
+        "innerWidth": 1024,
+        "innerHeight": 800,
+        "outerWidth": 1024,
+        "outerHeight": 800,
+        "screen": {
+          "w": 1364,
+          "h": 1024
+        },
+        "devicePixelRatio": 1,
+        "theme": "dark",
+        "title": "墨序写作台 - vault-200 - Obsidian 1.15.1"
+      },
+      "processRssKb": 681144,
+      "processCount": 4,
+      "processRssLines": 4,
+      "screenshot": "screenshots/cold-vault-200-rep2.png"
+    },
+    {
+      "rep": 3,
+      "warmup": false,
+      "tTargetMs": 1201,
+      "log": "/tmp/moxu-perf/obsidian-cold-vault-200-3.log",
+      "milestones": {
+        "at": 1797571830111,
+        "perf": 1918.5999999996275,
+        "appPresent": true,
+        "plugin": true,
+        "chapters": 200,
+        "project": "性能库/性能库.md",
+        "layoutReady": true,
+        "title": "新标签页 - vault-200 - Obsidian 1.15.1",
+        "pluginVersion": "0.4.22",
+        "pluginAt": {
+          "at": 1797571828811,
+          "perf": 619.2000000001863,
+          "appPresent": true,
+          "plugin": true,
+          "chapters": 0,
+          "project": null,
+          "layoutReady": false,
+          "title": "vault-200 - Obsidian 1.15.1",
+          "pluginVersion": "0.4.22"
+        },
+        "tPluginMs": 1748,
+        "tSnapshotMs": 3048
+      },
+      "firstRender": {
+        "ok": true,
+        "ms": 431.4,
+        "nodeMs": 432,
+        "pageId": "moxu-panel-plan",
+        "tabs": [
+          "write",
+          "plan",
+          "bible",
+          "threads",
+          "project"
+        ],
+        "tabTexts": [
+          "写作",
+          "规划200",
+          "设定100",
+          "线索21",
+          "作品"
+        ],
+        "domNodes": 6725
+      },
+      "heap": {
+        "usedSize": 42966640,
+        "totalSize": 107208704,
+        "embedderHeapUsedSize": 24170024,
+        "backingStorageSize": 11689060
+      },
+      "domCounters": {
+        "documents": 2,
+        "nodes": 12733,
+        "jsEventListeners": 3424
+      },
+      "pageStats": {
+        "docNodes": 6725,
+        "viewNodes": 5937,
+        "innerWidth": 1024,
+        "innerHeight": 800,
+        "outerWidth": 1024,
+        "outerHeight": 800,
+        "screen": {
+          "w": 1364,
+          "h": 1024
+        },
+        "devicePixelRatio": 1,
+        "theme": "dark",
+        "title": "墨序写作台 - vault-200 - Obsidian 1.15.1"
+      },
+      "processRssKb": 680056,
+      "processCount": 4,
+      "processRssLines": 4,
+      "screenshot": "screenshots/cold-vault-200-rep3.png"
+    },
+    {
+      "rep": 4,
+      "warmup": false,
+      "tTargetMs": 1217,
+      "log": "/tmp/moxu-perf/obsidian-cold-vault-200-4.log",
+      "milestones": {
+        "at": 1797571834656,
+        "perf": 1713.4000000003725,
+        "appPresent": true,
+        "plugin": true,
+        "chapters": 200,
+        "project": "性能库/性能库.md",
+        "layoutReady": true,
+        "title": "新标签页 - vault-200 - Obsidian 1.15.1",
+        "pluginVersion": "0.4.22",
+        "pluginAt": {
+          "at": 1797571833485,
+          "perf": 541.8000000007451,
+          "appPresent": true,
+          "plugin": true,
+          "chapters": 0,
+          "project": null,
+          "layoutReady": false,
+          "title": "vault-200 - Obsidian 1.15.1",
+          "pluginVersion": "0.4.22"
+        },
+        "tPluginMs": 1686,
+        "tSnapshotMs": 2857
+      },
+      "firstRender": {
+        "ok": true,
+        "ms": 416.5,
+        "nodeMs": 416,
+        "pageId": "moxu-panel-plan",
+        "tabs": [
+          "write",
+          "plan",
+          "bible",
+          "threads",
+          "project"
+        ],
+        "tabTexts": [
+          "写作",
+          "规划200",
+          "设定100",
+          "线索21",
+          "作品"
+        ],
+        "domNodes": 6725
+      },
+      "heap": {
+        "usedSize": 43005236,
+        "totalSize": 106422272,
+        "embedderHeapUsedSize": 24300424,
+        "backingStorageSize": 11692343
+      },
+      "domCounters": {
+        "documents": 2,
+        "nodes": 12733,
+        "jsEventListeners": 3424
+      },
+      "pageStats": {
+        "docNodes": 6725,
+        "viewNodes": 5937,
+        "innerWidth": 1024,
+        "innerHeight": 800,
+        "outerWidth": 1024,
+        "outerHeight": 800,
+        "screen": {
+          "w": 1364,
+          "h": 1024
+        },
+        "devicePixelRatio": 1,
+        "theme": "dark",
+        "title": "墨序写作台 - vault-200 - Obsidian 1.15.1"
+      },
+      "processRssKb": 663848,
+      "processCount": 4,
+      "processRssLines": 4,
+      "screenshot": "screenshots/cold-vault-200-rep4.png"
+    },
+    {
+      "rep": 5,
+      "warmup": false,
+      "tTargetMs": 1098,
+      "log": "/tmp/moxu-perf/obsidian-cold-vault-200-5.log",
+      "milestones": {
+        "at": 1797571839101,
+        "perf": 1704.2999999998137,
+        "appPresent": true,
+        "plugin": true,
+        "chapters": 200,
+        "project": "性能库/性能库.md",
+        "layoutReady": true,
+        "title": "新标签页 - vault-200 - Obsidian 1.15.1",
+        "pluginVersion": "0.4.22",
+        "pluginAt": {
+          "at": 1797571837956,
+          "perf": 559.4000000003725,
+          "appPresent": true,
+          "plugin": true,
+          "chapters": 0,
+          "project": null,
+          "layoutReady": false,
+          "title": "vault-200 - Obsidian 1.15.1",
+          "pluginVersion": "0.4.22"
+        },
+        "tPluginMs": 1600,
+        "tSnapshotMs": 2745
+      },
+      "firstRender": {
+        "ok": true,
+        "ms": 417,
+        "nodeMs": 417,
+        "pageId": "moxu-panel-plan",
+        "tabs": [
+          "write",
+          "plan",
+          "bible",
+          "threads",
+          "project"
+        ],
+        "tabTexts": [
+          "写作",
+          "规划200",
+          "设定100",
+          "线索21",
+          "作品"
+        ],
+        "domNodes": 6725
+      },
+      "heap": {
+        "usedSize": 60448360,
+        "totalSize": 106684416,
+        "embedderHeapUsedSize": 24172432,
+        "backingStorageSize": 11124955
+      },
+      "domCounters": {
+        "documents": 2,
+        "nodes": 12733,
+        "jsEventListeners": 3424
+      },
+      "pageStats": {
+        "docNodes": 6725,
+        "viewNodes": 5937,
+        "innerWidth": 1024,
+        "innerHeight": 800,
+        "outerWidth": 1024,
+        "outerHeight": 800,
+        "screen": {
+          "w": 1364,
+          "h": 1024
+        },
+        "devicePixelRatio": 1,
+        "theme": "dark",
+        "title": "墨序写作台 - vault-200 - Obsidian 1.15.1"
+      },
+      "processRssKb": 668012,
+      "processCount": 4,
+      "processRssLines": 4,
+      "screenshot": "screenshots/cold-vault-200-rep5.png"
+    }
+  ],
+  "summary": {
+    "targetMs": {
+      "n": 5,
+      "min": 1098,
+      "p50": 1155,
+      "p95": 1217,
+      "max": 1217,
+      "mean": 1165,
+      "samples": [
+        1098,
+        1154,
+        1155,
+        1201,
+        1217
+      ]
+    },
+    "pluginLoadedMs": {
+      "n": 5,
+      "min": 1600,
+      "p50": 1686,
+      "p95": 1748,
+      "max": 1748,
+      "mean": 1683.8,
+      "samples": [
+        1600,
+        1673,
+        1686,
+        1712,
+        1748
+      ]
+    },
+    "snapshotReadyMs": {
+      "n": 5,
+      "min": 2745,
+      "p50": 2927,
+      "p95": 3048,
+      "max": 3048,
+      "mean": 2914,
+      "samples": [
+        2745,
+        2857,
+        2927,
+        2993,
+        3048
+      ]
+    },
+    "pluginProcessElapsed": {
+      "n": 5,
+      "min": 1640,
+      "p50": 1773,
+      "p95": 1847,
+      "max": 1847,
+      "mean": 1749,
+      "samples": [
+        1640,
+        1647,
+        1773,
+        1838,
+        1847
+      ]
+    },
+    "firstRenderMs": {
+      "n": 5,
+      "min": 416.5,
+      "p50": 419.5,
+      "p95": 434.9,
+      "max": 434.9,
+      "mean": 423.86,
+      "samples": [
+        416.5,
+        417,
+        419.5,
+        431.4,
+        434.9
+      ]
+    },
+    "renderNodeMs": {
+      "n": 5,
+      "min": 416,
+      "p50": 419,
+      "p95": 435,
+      "max": 435,
+      "mean": 423.8,
+      "samples": [
+        416,
+        417,
+        419,
+        432,
+        435
+      ]
+    },
+    "heapUsedBytes": {
+      "n": 5,
+      "min": 42966640,
+      "p50": 51684928,
+      "p95": 60448360,
+      "max": 60448360,
+      "mean": 51635314.4,
+      "samples": [
+        42966640,
+        43005236,
+        51684928,
+        60071408,
+        60448360
+      ]
+    },
+    "heapTotalBytes": {
+      "n": 5,
+      "min": 104587264,
+      "p50": 106684416,
+      "p95": 107208704,
+      "max": 107208704,
+      "mean": 106422272,
+      "samples": [
+        104587264,
+        106422272,
+        106684416,
+        107208704,
+        107208704
+      ]
+    },
+    "docNodes": {
+      "n": 5,
+      "min": 6725,
+      "p50": 6725,
+      "p95": 6725,
+      "max": 6725,
+      "mean": 6725,
+      "samples": [
+        6725,
+        6725,
+        6725,
+        6725,
+        6725
+      ]
+    },
+    "viewNodes": {
+      "n": 5,
+      "min": 5937,
+      "p50": 5937,
+      "p95": 5937,
+      "max": 5937,
+      "mean": 5937,
+      "samples": [
+        5937,
+        5937,
+        5937,
+        5937,
+        5937
+      ]
+    },
+    "rssKb": {
+      "n": 5,
+      "min": 663848,
+      "p50": 668012,
+      "p95": 681144,
+      "max": 681144,
+      "mean": 671733.6,
+      "samples": [
+        663848,
+        665608,
+        668012,
+        680056,
+        681144
+      ]
+    }
+  },
+  "notes": [
+    "每次冷启动前删除 vault/.obsidian/workspace.json，使布局从默认新标签页开始；插件随 community-plugins.json 自动加载。",
+    "冷启动=新 Obsidian 进程（OS 文件缓存可能仍热）；tSnapshot 为插件已加载且当前作品快照含预期章节数的首次轮询时间。",
+    "首次渲染=执行 moxu-writing:open-moxu 到 .moxu-page 出现并经过两帧 rAF。"
+  ]
+}

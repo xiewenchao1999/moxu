@@ -1,0 +1,717 @@
+{
+  "at": "2026-12-18T05:32:06.109Z",
+  "vaultName": "vault-200",
+  "expectedChapters": 200,
+  "env": {
+    "node": "v22.23.4",
+    "platform": "linux 6.18.5 x64",
+    "cpus": [
+      "INTEL(R) XEON(R) PLATINUM 8582C"
+    ],
+    "cpuCount": 5,
+    "totalMemBytes": 10559750144,
+    "measuredAt": "2026-12-18T05:32:06.112Z"
+  },
+  "pageDom": {
+    "write": {
+      "panelId": "moxu-panel-write",
+      "docNodes": 1349,
+      "viewNodes": 469
+    },
+    "plan": {
+      "panelId": "moxu-panel-plan",
+      "docNodes": 6816,
+      "viewNodes": 5936
+    },
+    "bible": {
+      "panelId": "moxu-panel-bible",
+      "docNodes": 1771,
+      "viewNodes": 891
+    },
+    "threads": {
+      "panelId": "moxu-panel-threads",
+      "docNodes": 1200,
+      "viewNodes": 320
+    },
+    "project": {
+      "panelId": "moxu-panel-project",
+      "docNodes": 3139,
+      "viewNodes": 2259
+    }
+  },
+  "pageSwitch": {
+    "definition": "真实 .moxu-tab 点击：同步 handler 耗时 + 两帧 rAF 的点击到绘制代理时间",
+    "warmup": 2,
+    "perPage": {
+      "write": {
+        "paint": {
+          "n": 5,
+          "min": 17.3,
+          "p50": 25.1,
+          "p95": 29.8,
+          "max": 29.8,
+          "mean": 23.22,
+          "samples": [
+            17.3,
+            17.4,
+            25.1,
+            26.5,
+            29.8
+          ]
+        },
+        "handler": {
+          "n": 5,
+          "min": 10,
+          "p50": 10.4,
+          "p95": 14,
+          "max": 14,
+          "mean": 11.04,
+          "samples": [
+            10,
+            10.3,
+            10.4,
+            10.5,
+            14
+          ]
+        }
+      },
+      "plan": {
+        "paint": {
+          "n": 5,
+          "min": 216.2,
+          "p50": 232.2,
+          "p95": 257.6,
+          "max": 257.6,
+          "mean": 232.5,
+          "samples": [
+            216.2,
+            220.6,
+            232.2,
+            235.9,
+            257.6
+          ]
+        },
+        "handler": {
+          "n": 5,
+          "min": 201.7,
+          "p50": 217.4,
+          "p95": 240.6,
+          "max": 240.6,
+          "mean": 217.38,
+          "samples": [
+            201.7,
+            206.6,
+            217.4,
+            220.6,
+            240.6
+          ]
+        }
+      },
+      "bible": {
+        "paint": {
+          "n": 5,
+          "min": 51.2,
+          "p50": 55.2,
+          "p95": 59.4,
+          "max": 59.4,
+          "mean": 55.48,
+          "samples": [
+            51.2,
+            52.5,
+            55.2,
+            59.1,
+            59.4
+          ]
+        },
+        "handler": {
+          "n": 5,
+          "min": 44.4,
+          "p50": 47.7,
+          "p95": 52.2,
+          "max": 52.2,
+          "mean": 47.68,
+          "samples": [
+            44.4,
+            45.4,
+            47.7,
+            48.7,
+            52.2
+          ]
+        }
+      },
+      "threads": {
+        "paint": {
+          "n": 5,
+          "min": 12.5,
+          "p50": 23.4,
+          "p95": 31.3,
+          "max": 31.3,
+          "mean": 23.9,
+          "samples": [
+            12.5,
+            21.6,
+            23.4,
+            30.7,
+            31.3
+          ]
+        },
+        "handler": {
+          "n": 5,
+          "min": 8,
+          "p50": 8.4,
+          "p95": 10.2,
+          "max": 10.2,
+          "mean": 8.84,
+          "samples": [
+            8,
+            8.2,
+            8.4,
+            9.4,
+            10.2
+          ]
+        }
+      },
+      "project": {
+        "paint": {
+          "n": 5,
+          "min": 107.3,
+          "p50": 115.2,
+          "p95": 135.4,
+          "max": 135.4,
+          "mean": 117.66,
+          "samples": [
+            107.3,
+            111.6,
+            115.2,
+            118.8,
+            135.4
+          ]
+        },
+        "handler": {
+          "n": 5,
+          "min": 105.1,
+          "p50": 113,
+          "p95": 132.3,
+          "max": 132.3,
+          "mean": 115,
+          "samples": [
+            105.1,
+            109.2,
+            113,
+            115.4,
+            132.3
+          ]
+        }
+      }
+    },
+    "raw": {
+      "warmup": 2,
+      "reps": 5,
+      "samples": {
+        "write": [
+          {
+            "handlerMs": 14,
+            "paintMs": 25.1,
+            "panelId": "moxu-panel-write",
+            "docNodes": 1349,
+            "viewNodes": 469
+          },
+          {
+            "handlerMs": 10.4,
+            "paintMs": 17.4,
+            "panelId": "moxu-panel-write",
+            "docNodes": 1349,
+            "viewNodes": 469
+          },
+          {
+            "handlerMs": 10,
+            "paintMs": 26.5,
+            "panelId": "moxu-panel-write",
+            "docNodes": 1349,
+            "viewNodes": 469
+          },
+          {
+            "handlerMs": 10.3,
+            "paintMs": 17.3,
+            "panelId": "moxu-panel-write",
+            "docNodes": 1349,
+            "viewNodes": 469
+          },
+          {
+            "handlerMs": 10.5,
+            "paintMs": 29.8,
+            "panelId": "moxu-panel-write",
+            "docNodes": 1349,
+            "viewNodes": 469
+          }
+        ],
+        "plan": [
+          {
+            "handlerMs": 217.4,
+            "paintMs": 232.2,
+            "panelId": "moxu-panel-plan",
+            "docNodes": 6816,
+            "viewNodes": 5936
+          },
+          {
+            "handlerMs": 206.6,
+            "paintMs": 220.6,
+            "panelId": "moxu-panel-plan",
+            "docNodes": 6816,
+            "viewNodes": 5936
+          },
+          {
+            "handlerMs": 201.7,
+            "paintMs": 216.2,
+            "panelId": "moxu-panel-plan",
+            "docNodes": 6816,
+            "viewNodes": 5936
+          },
+          {
+            "handlerMs": 240.6,
+            "paintMs": 257.6,
+            "panelId": "moxu-panel-plan",
+            "docNodes": 6816,
+            "viewNodes": 5936
+          },
+          {
+            "handlerMs": 220.6,
+            "paintMs": 235.9,
+            "panelId": "moxu-panel-plan",
+            "docNodes": 6816,
+            "viewNodes": 5936
+          }
+        ],
+        "bible": [
+          {
+            "handlerMs": 52.2,
+            "paintMs": 59.1,
+            "panelId": "moxu-panel-bible",
+            "docNodes": 1771,
+            "viewNodes": 891
+          },
+          {
+            "handlerMs": 44.4,
+            "paintMs": 51.2,
+            "panelId": "moxu-panel-bible",
+            "docNodes": 1771,
+            "viewNodes": 891
+          },
+          {
+            "handlerMs": 45.4,
+            "paintMs": 52.5,
+            "panelId": "moxu-panel-bible",
+            "docNodes": 1771,
+            "viewNodes": 891
+          },
+          {
+            "handlerMs": 47.7,
+            "paintMs": 55.2,
+            "panelId": "moxu-panel-bible",
+            "docNodes": 1771,
+            "viewNodes": 891
+          },
+          {
+            "handlerMs": 48.7,
+            "paintMs": 59.4,
+            "panelId": "moxu-panel-bible",
+            "docNodes": 1771,
+            "viewNodes": 891
+          }
+        ],
+        "threads": [
+          {
+            "handlerMs": 9.4,
+            "paintMs": 12.5,
+            "panelId": "moxu-panel-threads",
+            "docNodes": 1200,
+            "viewNodes": 320
+          },
+          {
+            "handlerMs": 8,
+            "paintMs": 21.6,
+            "panelId": "moxu-panel-threads",
+            "docNodes": 1200,
+            "viewNodes": 320
+          },
+          {
+            "handlerMs": 8.4,
+            "paintMs": 23.4,
+            "panelId": "moxu-panel-threads",
+            "docNodes": 1200,
+            "viewNodes": 320
+          },
+          {
+            "handlerMs": 10.2,
+            "paintMs": 30.7,
+            "panelId": "moxu-panel-threads",
+            "docNodes": 1200,
+            "viewNodes": 320
+          },
+          {
+            "handlerMs": 8.2,
+            "paintMs": 31.3,
+            "panelId": "moxu-panel-threads",
+            "docNodes": 1200,
+            "viewNodes": 320
+          }
+        ],
+        "project": [
+          {
+            "handlerMs": 115.4,
+            "paintMs": 118.8,
+            "panelId": "moxu-panel-project",
+            "docNodes": 3139,
+            "viewNodes": 2259
+          },
+          {
+            "handlerMs": 132.3,
+            "paintMs": 135.4,
+            "panelId": "moxu-panel-project",
+            "docNodes": 3139,
+            "viewNodes": 2259
+          },
+          {
+            "handlerMs": 109.2,
+            "paintMs": 111.6,
+            "panelId": "moxu-panel-project",
+            "docNodes": 3139,
+            "viewNodes": 2259
+          },
+          {
+            "handlerMs": 113,
+            "paintMs": 115.2,
+            "panelId": "moxu-panel-project",
+            "docNodes": 3139,
+            "viewNodes": 2259
+          },
+          {
+            "handlerMs": 105.1,
+            "paintMs": 107.3,
+            "panelId": "moxu-panel-project",
+            "docNodes": 3139,
+            "viewNodes": 2259
+          }
+        ]
+      }
+    }
+  },
+  "heapDuringCycles": [
+    {
+      "cycle": 1,
+      "used": 57923324,
+      "total": 81002496
+    },
+    {
+      "cycle": 2,
+      "used": 49080472,
+      "total": 79167488
+    },
+    {
+      "cycle": 3,
+      "used": 50546720,
+      "total": 79167488
+    },
+    {
+      "cycle": 4,
+      "used": 52363540,
+      "total": 79167488
+    },
+    {
+      "cycle": 5,
+      "used": 54230412,
+      "total": 79167488
+    },
+    {
+      "cycle": 6,
+      "used": 49769612,
+      "total": 78643200
+    },
+    {
+      "cycle": 7,
+      "used": 50851380,
+      "total": 78643200
+    },
+    {
+      "cycle": 8,
+      "used": 52690468,
+      "total": 78643200
+    },
+    {
+      "cycle": 9,
+      "used": 54535220,
+      "total": 78643200
+    },
+    {
+      "cycle": 10,
+      "used": 56196008,
+      "total": 80216064
+    }
+  ],
+  "heapAfterTyping": {
+    "usedSize": 34465384,
+    "totalSize": 35651584,
+    "embedderHeapUsedSize": 6224008,
+    "backingStorageSize": 8094429
+  },
+  "heapDuringCycles2": [
+    {
+      "cycle": 1,
+      "used": 40444272,
+      "total": 46661632
+    },
+    {
+      "cycle": 2,
+      "used": 45130932,
+      "total": 50593792
+    },
+    {
+      "cycle": 3,
+      "used": 45363564,
+      "total": 58982400
+    },
+    {
+      "cycle": 4,
+      "used": 43169136,
+      "total": 60817408
+    },
+    {
+      "cycle": 5,
+      "used": 49127856,
+      "total": 62914560
+    },
+    {
+      "cycle": 6,
+      "used": 41542728,
+      "total": 59768832
+    },
+    {
+      "cycle": 7,
+      "used": 40517088,
+      "total": 59768832
+    },
+    {
+      "cycle": 8,
+      "used": 53474736,
+      "total": 76546048
+    },
+    {
+      "cycle": 9,
+      "used": 54073320,
+      "total": 77594624
+    },
+    {
+      "cycle": 10,
+      "used": 41859136,
+      "total": 77856768
+    }
+  ],
+  "heapReload": [
+    {
+      "i": 1,
+      "used": 36504772,
+      "total": 41943040
+    },
+    {
+      "i": 2,
+      "used": 41241456,
+      "total": 49283072
+    },
+    {
+      "i": 3,
+      "used": 39966208,
+      "total": 48496640
+    },
+    {
+      "i": 4,
+      "used": 42254804,
+      "total": 57671680
+    },
+    {
+      "i": 5,
+      "used": 39295016,
+      "total": 56885248
+    }
+  ],
+  "heapAfterGc": {
+    "usedSize": 35026240,
+    "totalSize": 36700160,
+    "embedderHeapUsedSize": 5809872,
+    "backingStorageSize": 8094647
+  },
+  "timeline": [
+    {
+      "label": "after-workbench-open-gc",
+      "at": "2026-12-18T05:32:06.389Z",
+      "cdpHeapUsed": 34766452,
+      "cdpHeapTotal": 35913728,
+      "cdpDom": {
+        "documents": 2,
+        "nodes": 9226,
+        "jsEventListeners": 1326
+      },
+      "docNodes": 3139,
+      "viewNodes": 2259,
+      "performanceMemory": {
+        "usedJSHeapSize": 42866750,
+        "totalJSHeapSize": 43770242,
+        "jsHeapSizeLimit": 4395630592
+      }
+    },
+    {
+      "label": "after-10-page-cycles-raw",
+      "at": "2026-12-18T05:32:14.605Z",
+      "cdpHeapUsed": 56196008,
+      "cdpHeapTotal": 80216064,
+      "cdpDom": {
+        "documents": 2,
+        "nodes": 97541,
+        "jsEventListeners": 21777
+      },
+      "docNodes": 3139,
+      "viewNodes": 2259,
+      "performanceMemory": {
+        "usedJSHeapSize": 64352713,
+        "totalJSHeapSize": 88371493,
+        "jsHeapSizeLimit": 4395630592
+      }
+    },
+    {
+      "label": "after-10-page-cycles-gc",
+      "at": "2026-12-18T05:32:14.962Z",
+      "cdpHeapUsed": 35322012,
+      "cdpHeapTotal": 37224448,
+      "cdpDom": {
+        "documents": 2,
+        "nodes": 9226,
+        "jsEventListeners": 1326
+      },
+      "docNodes": 3139,
+      "viewNodes": 2259,
+      "performanceMemory": {
+        "usedJSHeapSize": 43422348,
+        "totalJSHeapSize": 44843432,
+        "jsHeapSizeLimit": 4395630592
+      }
+    },
+    {
+      "label": "after-typing-500-chars-raw",
+      "at": "2026-12-18T05:32:18.224Z",
+      "cdpHeapUsed": 42122484,
+      "cdpHeapTotal": 45875200,
+      "cdpDom": {
+        "documents": 2,
+        "nodes": 9267,
+        "jsEventListeners": 1346
+      },
+      "docNodes": 3030,
+      "viewNodes": null,
+      "performanceMemory": {
+        "usedJSHeapSize": 52331820,
+        "totalJSHeapSize": 56280024,
+        "jsHeapSizeLimit": 4395630592
+      }
+    },
+    {
+      "label": "after-typing-500-chars-gc",
+      "at": "2026-12-18T05:32:18.448Z",
+      "cdpHeapUsed": 34456296,
+      "cdpHeapTotal": 35389440,
+      "cdpDom": {
+        "documents": 2,
+        "nodes": 9093,
+        "jsEventListeners": 1320
+      },
+      "docNodes": 3030,
+      "viewNodes": null,
+      "performanceMemory": {
+        "usedJSHeapSize": 42556865,
+        "totalJSHeapSize": 43467485,
+        "jsHeapSizeLimit": 4395630592
+      }
+    },
+    {
+      "label": "after-second-10-page-cycles-raw",
+      "at": "2026-12-18T05:32:23.773Z",
+      "cdpHeapUsed": 41859136,
+      "cdpHeapTotal": 77856768,
+      "cdpDom": {
+        "documents": 2,
+        "nodes": 33258,
+        "jsEventListeners": 9327
+      },
+      "docNodes": 3030,
+      "viewNodes": 2259,
+      "performanceMemory": {
+        "usedJSHeapSize": 49955927,
+        "totalJSHeapSize": 85952283,
+        "jsHeapSizeLimit": 4395630592
+      }
+    },
+    {
+      "label": "after-second-10-page-cycles-gc",
+      "at": "2026-12-18T05:32:24.025Z",
+      "cdpHeapUsed": 35018920,
+      "cdpHeapTotal": 36438016,
+      "cdpDom": {
+        "documents": 2,
+        "nodes": 9077,
+        "jsEventListeners": 1320
+      },
+      "docNodes": 3030,
+      "viewNodes": 2259,
+      "performanceMemory": {
+        "usedJSHeapSize": 43119792,
+        "totalJSHeapSize": 44479424,
+        "jsHeapSizeLimit": 4395630592
+      }
+    },
+    {
+      "label": "after-gc",
+      "at": "2026-12-18T05:32:24.931Z",
+      "cdpHeapUsed": 35026240,
+      "cdpHeapTotal": 36700160
+    }
+  ],
+  "growth": {
+    "baselineGcUsedBytes": 34775608,
+    "afterCyclesGcUsedBytes": 35331168,
+    "afterTypingGcUsedBytes": 34465384,
+    "afterSecondCyclesGcUsedBytes": 35028084,
+    "retainedDeltaBaselineToEndBytes": 252476,
+    "retainedDeltaBaselineToCyclesBytes": 555560,
+    "retainedDeltaCyclesToTypingBytes": -865784,
+    "retainedDeltaTypingToSecondCyclesBytes": 562700,
+    "cyclesUsedSizeSeries": [
+      57923324,
+      49080472,
+      50546720,
+      52363540,
+      54230412,
+      49769612,
+      50851380,
+      52690468,
+      54535220,
+      56196008
+    ],
+    "cycles2UsedSizeSeries": [
+      40444272,
+      45130932,
+      45363564,
+      43169136,
+      49127856,
+      41542728,
+      40517088,
+      53474736,
+      54073320,
+      41859136
+    ],
+    "reloadSeries": [
+      36504772,
+      41241456,
+      39966208,
+      42254804,
+      39295016
+    ]
+  }
+}

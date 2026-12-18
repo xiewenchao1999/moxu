@@ -1,0 +1,300 @@
+{
+  "note": "每次重复先 detachLeavesOfType('moxu-writing-view') 再执行 open-moxu，获得全新视图实例；plan 为打开即渲染的首次耗时，其余四页为首次点击切换耗时（双 rAF 代理）。",
+  "warmup": 1,
+  "reps": 5,
+  "perPage": {
+    "plan": {
+      "n": 5,
+      "min": 1099.7,
+      "p50": 1126.9,
+      "p95": 1204,
+      "max": 1204,
+      "mean": 1149.58,
+      "samples": [
+        1099.7,
+        1117.6,
+        1126.9,
+        1199.7,
+        1204
+      ]
+    },
+    "write": {
+      "n": 5,
+      "min": 28.3,
+      "p50": 30.9,
+      "p95": 46.6,
+      "max": 46.6,
+      "mean": 33.96,
+      "samples": [
+        28.3,
+        29,
+        30.9,
+        35,
+        46.6
+      ]
+    },
+    "bible": {
+      "n": 5,
+      "min": 236.5,
+      "p50": 250.6,
+      "p95": 253.9,
+      "max": 253.9,
+      "mean": 247.96,
+      "samples": [
+        236.5,
+        247.8,
+        250.6,
+        251,
+        253.9
+      ]
+    },
+    "threads": {
+      "n": 5,
+      "min": 30.8,
+      "p50": 32.9,
+      "p95": 33.1,
+      "max": 33.1,
+      "mean": 32.24,
+      "samples": [
+        30.8,
+        31.5,
+        32.9,
+        32.9,
+        33.1
+      ]
+    },
+    "project": {
+      "n": 5,
+      "min": 351.3,
+      "p50": 366.3,
+      "p95": 371.5,
+      "max": 371.5,
+      "mean": 362.98,
+      "samples": [
+        351.3,
+        356.6,
+        366.3,
+        369.2,
+        371.5
+      ]
+    }
+  },
+  "raw": [
+    {
+      "rep": 0,
+      "warmup": true,
+      "openMs": 1273.3,
+      "plan": {
+        "paintMs": 1273.3,
+        "panelId": "moxu-panel-plan",
+        "viewNodes": 14684
+      },
+      "pages": {
+        "write": {
+          "paintMs": 32.5,
+          "handlerMs": 28.3,
+          "panelId": "moxu-panel-write",
+          "viewNodes": 749
+        },
+        "bible": {
+          "paintMs": 250.9,
+          "handlerMs": 234.1,
+          "panelId": "moxu-panel-bible",
+          "viewNodes": 1964
+        },
+        "threads": {
+          "paintMs": 33,
+          "handlerMs": 17,
+          "panelId": "moxu-panel-threads",
+          "viewNodes": 620
+        },
+        "project": {
+          "paintMs": 367.7,
+          "handlerMs": 362.2,
+          "panelId": "moxu-panel-project",
+          "viewNodes": 6409
+        }
+      }
+    },
+    {
+      "rep": 1,
+      "warmup": false,
+      "openMs": 1199.7,
+      "plan": {
+        "paintMs": 1199.7,
+        "panelId": "moxu-panel-plan",
+        "viewNodes": 14684
+      },
+      "pages": {
+        "write": {
+          "paintMs": 29,
+          "handlerMs": 23.3,
+          "panelId": "moxu-panel-write",
+          "viewNodes": 749
+        },
+        "bible": {
+          "paintMs": 251,
+          "handlerMs": 226.1,
+          "panelId": "moxu-panel-bible",
+          "viewNodes": 1964
+        },
+        "threads": {
+          "paintMs": 32.9,
+          "handlerMs": 15.9,
+          "panelId": "moxu-panel-threads",
+          "viewNodes": 620
+        },
+        "project": {
+          "paintMs": 356.6,
+          "handlerMs": 341.9,
+          "panelId": "moxu-panel-project",
+          "viewNodes": 6409
+        }
+      }
+    },
+    {
+      "rep": 2,
+      "warmup": false,
+      "openMs": 1126.9,
+      "plan": {
+        "paintMs": 1126.9,
+        "panelId": "moxu-panel-plan",
+        "viewNodes": 14684
+      },
+      "pages": {
+        "write": {
+          "paintMs": 30.9,
+          "handlerMs": 23.8,
+          "panelId": "moxu-panel-write",
+          "viewNodes": 749
+        },
+        "bible": {
+          "paintMs": 250.6,
+          "handlerMs": 233.5,
+          "panelId": "moxu-panel-bible",
+          "viewNodes": 1964
+        },
+        "threads": {
+          "paintMs": 32.9,
+          "handlerMs": 15.6,
+          "panelId": "moxu-panel-threads",
+          "viewNodes": 620
+        },
+        "project": {
+          "paintMs": 371.5,
+          "handlerMs": 348.6,
+          "panelId": "moxu-panel-project",
+          "viewNodes": 6409
+        }
+      }
+    },
+    {
+      "rep": 3,
+      "warmup": false,
+      "openMs": 1117.6,
+      "plan": {
+        "paintMs": 1117.6,
+        "panelId": "moxu-panel-plan",
+        "viewNodes": 14684
+      },
+      "pages": {
+        "write": {
+          "paintMs": 35,
+          "handlerMs": 24.3,
+          "panelId": "moxu-panel-write",
+          "viewNodes": 749
+        },
+        "bible": {
+          "paintMs": 247.8,
+          "handlerMs": 224.9,
+          "panelId": "moxu-panel-bible",
+          "viewNodes": 1964
+        },
+        "threads": {
+          "paintMs": 33.1,
+          "handlerMs": 16,
+          "panelId": "moxu-panel-threads",
+          "viewNodes": 620
+        },
+        "project": {
+          "paintMs": 369.2,
+          "handlerMs": 355.5,
+          "panelId": "moxu-panel-project",
+          "viewNodes": 6409
+        }
+      }
+    },
+    {
+      "rep": 4,
+      "warmup": false,
+      "openMs": 1204,
+      "plan": {
+        "paintMs": 1204,
+        "panelId": "moxu-panel-plan",
+        "viewNodes": 14684
+      },
+      "pages": {
+        "write": {
+          "paintMs": 46.6,
+          "handlerMs": 30.3,
+          "panelId": "moxu-panel-write",
+          "viewNodes": 749
+        },
+        "bible": {
+          "paintMs": 253.9,
+          "handlerMs": 228.5,
+          "panelId": "moxu-panel-bible",
+          "viewNodes": 1964
+        },
+        "threads": {
+          "paintMs": 31.5,
+          "handlerMs": 15.5,
+          "panelId": "moxu-panel-threads",
+          "viewNodes": 620
+        },
+        "project": {
+          "paintMs": 366.3,
+          "handlerMs": 348.1,
+          "panelId": "moxu-panel-project",
+          "viewNodes": 6409
+        }
+      }
+    },
+    {
+      "rep": 5,
+      "warmup": false,
+      "openMs": 1099.7,
+      "plan": {
+        "paintMs": 1099.7,
+        "panelId": "moxu-panel-plan",
+        "viewNodes": 14684
+      },
+      "pages": {
+        "write": {
+          "paintMs": 28.3,
+          "handlerMs": 22.1,
+          "panelId": "moxu-panel-write",
+          "viewNodes": 749
+        },
+        "bible": {
+          "paintMs": 236.5,
+          "handlerMs": 219.9,
+          "panelId": "moxu-panel-bible",
+          "viewNodes": 1964
+        },
+        "threads": {
+          "paintMs": 30.8,
+          "handlerMs": 14.9,
+          "panelId": "moxu-panel-threads",
+          "viewNodes": 620
+        },
+        "project": {
+          "paintMs": 351.3,
+          "handlerMs": 332.3,
+          "panelId": "moxu-panel-project",
+          "viewNodes": 6409
+        }
+      }
+    }
+  ]
+}

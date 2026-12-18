@@ -1,0 +1,1554 @@
+{
+  "at": "2026-12-18T05:33:47.957Z",
+  "vaultName": "vault-500",
+  "expectedChapters": 500,
+  "env": {
+    "node": "v22.23.4",
+    "platform": "linux 6.18.5 x64",
+    "cpus": [
+      "INTEL(R) XEON(R) PLATINUM 8582C"
+    ],
+    "cpuCount": 5,
+    "totalMemBytes": 10559750144,
+    "measuredAt": "2026-12-18T05:33:47.959Z"
+  },
+  "notes": [],
+  "environment": {
+    "vault": "vault-500",
+    "files": 2114,
+    "project": "性能库/性能库.md",
+    "chapters": 500,
+    "entities": 250,
+    "changes": 1250,
+    "threads": 100,
+    "arcs": 13,
+    "invalid": 0,
+    "words": 1499955,
+    "theme": "dark",
+    "viewport": {
+      "w": 1024,
+      "h": 800
+    },
+    "windowTitle": "墨序写作台 - vault-500 - Obsidian 1.15.1",
+    "pluginVersion": "0.4.22"
+  },
+  "frameBaseline": {
+    "n": 40,
+    "p50": 16.4,
+    "p95": 17.4,
+    "max": 17.5
+  },
+  "pluginEnableInSession": {
+    "warmup": 2,
+    "samples": [
+      {
+        "tLoad": 1466.1,
+        "tReady": 1466.1,
+        "ready": true,
+        "chapters": 500
+      },
+      {
+        "tLoad": 1518.7,
+        "tReady": 1518.7,
+        "ready": true,
+        "chapters": 500
+      },
+      {
+        "tLoad": 1467.8,
+        "tReady": 1467.8,
+        "ready": true,
+        "chapters": 500
+      },
+      {
+        "tLoad": 1435.1,
+        "tReady": 1435.1,
+        "ready": true,
+        "chapters": 500
+      },
+      {
+        "tLoad": 1527.9,
+        "tReady": 1527.9,
+        "ready": true,
+        "chapters": 500
+      }
+    ],
+    "loadMs": {
+      "n": 5,
+      "min": 1435.1,
+      "p50": 1467.8,
+      "p95": 1527.9,
+      "max": 1527.9,
+      "mean": 1483.12,
+      "samples": [
+        1435.1,
+        1466.1,
+        1467.8,
+        1518.7,
+        1527.9
+      ]
+    },
+    "readyMs": {
+      "n": 5,
+      "min": 1435.1,
+      "p50": 1467.8,
+      "p95": 1527.9,
+      "max": 1527.9,
+      "mean": 1483.12,
+      "samples": [
+        1435.1,
+        1466.1,
+        1467.8,
+        1518.7,
+        1527.9
+      ]
+    }
+  },
+  "snapshotScan": {
+    "warmup": 2,
+    "warm": {
+      "timing": {
+        "n": 7,
+        "min": 264.3,
+        "p50": 273.4,
+        "p95": 319.3,
+        "max": 319.3,
+        "mean": 280.471,
+        "samples": [
+          264.3,
+          266.8,
+          268.5,
+          273.4,
+          276.3,
+          294.7,
+          319.3
+        ]
+      },
+      "chapters": 500,
+      "words": 1499955,
+      "invalid": 0
+    },
+    "cold": {
+      "timing": {
+        "n": 7,
+        "min": 817.3,
+        "p50": 921.3,
+        "p95": 997.2,
+        "max": 997.2,
+        "mean": 912.829,
+        "samples": [
+          817.3,
+          839.1,
+          887.2,
+          921.3,
+          954.7,
+          973,
+          997.2
+        ]
+      },
+      "chapters": 500,
+      "words": 1499955,
+      "invalid": 0
+    }
+  },
+  "knowledgeScan": {
+    "warmup": 1,
+    "warmReuse": {
+      "timing": {
+        "n": 7,
+        "min": 12.9,
+        "p50": 13.8,
+        "p95": 21.8,
+        "max": 21.8,
+        "mean": 15.971,
+        "samples": [
+          12.9,
+          13.4,
+          13.5,
+          13.8,
+          15.4,
+          21,
+          21.8
+        ]
+      },
+      "notes": 2120,
+      "metrics": {
+        "active": 2120,
+        "needsReview": 0,
+        "filed": 157,
+        "linked": 833,
+        "used": 1130,
+        "archived": 0,
+        "ignored": 0,
+        "excluded": 0,
+        "inboxOverdue": 0,
+        "destinationCoverage": 100,
+        "orphans": 985,
+        "unresolvedLinks": 45,
+        "ambiguousLinks": 9,
+        "missingPropertyValues": 0,
+        "vocabularyViolations": 0,
+        "duplicateBasenames": 2,
+        "aliasConflicts": 2,
+        "propertyTypeErrors": 0,
+        "parseErrors": 0,
+        "totalBytes": 7141005
+      }
+    },
+    "warmReclassify": {
+      "timing": {
+        "n": 7,
+        "min": 60.2,
+        "p50": 67.9,
+        "p95": 82,
+        "max": 82,
+        "mean": 68.129,
+        "samples": [
+          60.2,
+          61.6,
+          62.9,
+          67.9,
+          69.3,
+          73,
+          82
+        ]
+      },
+      "notes": 2120
+    },
+    "coldFull": {
+      "timing": {
+        "n": 7,
+        "min": 295.7,
+        "p50": 308.8,
+        "p95": 324.2,
+        "max": 324.2,
+        "mean": 309.243,
+        "samples": [
+          295.7,
+          303.8,
+          308.4,
+          308.8,
+          311.2,
+          312.6,
+          324.2
+        ]
+      },
+      "notes": 2120,
+      "metrics": {
+        "active": 2120,
+        "needsReview": 0,
+        "filed": 157,
+        "linked": 833,
+        "used": 1130,
+        "archived": 0,
+        "ignored": 0,
+        "excluded": 0,
+        "inboxOverdue": 0,
+        "destinationCoverage": 100,
+        "orphans": 985,
+        "unresolvedLinks": 45,
+        "ambiguousLinks": 9,
+        "missingPropertyValues": 0,
+        "vocabularyViolations": 0,
+        "duplicateBasenames": 2,
+        "aliasConflicts": 2,
+        "propertyTypeErrors": 0,
+        "parseErrors": 0,
+        "totalBytes": 7141005
+      }
+    }
+  },
+  "pageSwitch": {
+    "first": {
+      "write": {
+        "handlerMs": 84.3,
+        "paintMs": 87.5,
+        "panelId": "moxu-panel-write",
+        "viewNodes": 746,
+        "textLen": 5952
+      },
+      "plan": {
+        "handlerMs": 844.1,
+        "paintMs": 870.7,
+        "panelId": "moxu-panel-plan",
+        "viewNodes": 14685,
+        "textLen": 18952
+      },
+      "bible": {
+        "handlerMs": 282.2,
+        "paintMs": 300,
+        "panelId": "moxu-panel-bible",
+        "viewNodes": 1965,
+        "textLen": 12662
+      },
+      "threads": {
+        "handlerMs": 22.1,
+        "paintMs": 34.2,
+        "panelId": "moxu-panel-threads",
+        "viewNodes": 621,
+        "textLen": 3397
+      },
+      "project": {
+        "handlerMs": 355.7,
+        "paintMs": 366.4,
+        "panelId": "moxu-panel-project",
+        "viewNodes": 6409,
+        "textLen": 17787
+      }
+    },
+    "warm": {
+      "write": {
+        "timing": {
+          "n": 6,
+          "min": 30,
+          "p50": 32.8,
+          "p95": 33.4,
+          "max": 33.4,
+          "mean": 32.483,
+          "samples": [
+            30,
+            32.3,
+            32.8,
+            33,
+            33.4,
+            33.4
+          ]
+        },
+        "handler": {
+          "n": 6,
+          "min": 14.2,
+          "p50": 15.7,
+          "p95": 17.8,
+          "max": 17.8,
+          "mean": 16.067,
+          "samples": [
+            14.2,
+            15.1,
+            15.7,
+            16.3,
+            17.3,
+            17.8
+          ]
+        },
+        "viewNodes": 746,
+        "textLen": 5952,
+        "all": [
+          {
+            "handlerMs": 16.3,
+            "paintMs": 33.4,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 15.1,
+            "paintMs": 32.3,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 15.7,
+            "paintMs": 32.8,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 17.3,
+            "paintMs": 33.4,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 17.8,
+            "paintMs": 30,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 14.2,
+            "paintMs": 33,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          }
+        ]
+      },
+      "plan": {
+        "timing": {
+          "n": 6,
+          "min": 820.8,
+          "p50": 852.6,
+          "p95": 887.3,
+          "max": 887.3,
+          "mean": 852.217,
+          "samples": [
+            820.8,
+            823.6,
+            852.6,
+            857.9,
+            871.1,
+            887.3
+          ]
+        },
+        "handler": {
+          "n": 6,
+          "min": 792.3,
+          "p50": 817.4,
+          "p95": 857.1,
+          "max": 857.1,
+          "mean": 821.4,
+          "samples": [
+            792.3,
+            793.3,
+            817.4,
+            823.1,
+            845.2,
+            857.1
+          ]
+        },
+        "viewNodes": 14685,
+        "textLen": 18952,
+        "all": [
+          {
+            "handlerMs": 793.3,
+            "paintMs": 823.6,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 817.4,
+            "paintMs": 852.6,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 857.1,
+            "paintMs": 887.3,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 823.1,
+            "paintMs": 857.9,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 792.3,
+            "paintMs": 820.8,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 845.2,
+            "paintMs": 871.1,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          }
+        ]
+      },
+      "bible": {
+        "timing": {
+          "n": 6,
+          "min": 194.9,
+          "p50": 198,
+          "p95": 215.8,
+          "max": 215.8,
+          "mean": 200.75,
+          "samples": [
+            194.9,
+            196.2,
+            198,
+            199.5,
+            200.1,
+            215.8
+          ]
+        },
+        "handler": {
+          "n": 6,
+          "min": 179.5,
+          "p50": 186.9,
+          "p95": 192.9,
+          "max": 192.9,
+          "mean": 186.483,
+          "samples": [
+            179.5,
+            181,
+            186.9,
+            188.9,
+            189.7,
+            192.9
+          ]
+        },
+        "viewNodes": 1965,
+        "textLen": 12662,
+        "all": [
+          {
+            "handlerMs": 181,
+            "paintMs": 194.9,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 186.9,
+            "paintMs": 200.1,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 189.7,
+            "paintMs": 199.5,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 192.9,
+            "paintMs": 215.8,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 188.9,
+            "paintMs": 196.2,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 179.5,
+            "paintMs": 198,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          }
+        ]
+      },
+      "threads": {
+        "timing": {
+          "n": 6,
+          "min": 33.3,
+          "p50": 33.9,
+          "p95": 49.4,
+          "max": 49.4,
+          "mean": 38.683,
+          "samples": [
+            33.3,
+            33.9,
+            33.9,
+            34.4,
+            47.2,
+            49.4
+          ]
+        },
+        "handler": {
+          "n": 6,
+          "min": 14.7,
+          "p50": 16.1,
+          "p95": 27,
+          "max": 27,
+          "mean": 18.05,
+          "samples": [
+            14.7,
+            15.5,
+            16.1,
+            17.3,
+            17.7,
+            27
+          ]
+        },
+        "viewNodes": 621,
+        "textLen": 3397,
+        "all": [
+          {
+            "handlerMs": 17.3,
+            "paintMs": 33.3,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 17.7,
+            "paintMs": 34.4,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 27,
+            "paintMs": 47.2,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 16.1,
+            "paintMs": 33.9,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 14.7,
+            "paintMs": 49.4,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 15.5,
+            "paintMs": 33.9,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          }
+        ]
+      },
+      "project": {
+        "timing": {
+          "n": 6,
+          "min": 349.5,
+          "p50": 350.3,
+          "p95": 367.1,
+          "max": 367.1,
+          "mean": 353.25,
+          "samples": [
+            349.5,
+            349.8,
+            350.3,
+            351.1,
+            351.7,
+            367.1
+          ]
+        },
+        "handler": {
+          "n": 6,
+          "min": 337.4,
+          "p50": 344.4,
+          "p95": 354.3,
+          "max": 354.3,
+          "mean": 344.483,
+          "samples": [
+            337.4,
+            341.3,
+            344.4,
+            344.5,
+            345,
+            354.3
+          ]
+        },
+        "viewNodes": 6409,
+        "textLen": 17787,
+        "all": [
+          {
+            "handlerMs": 344.4,
+            "paintMs": 351.1,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 337.4,
+            "paintMs": 349.5,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 345,
+            "paintMs": 350.3,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 354.3,
+            "paintMs": 367.1,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 341.3,
+            "paintMs": 349.8,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 344.5,
+            "paintMs": 351.7,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          }
+        ]
+      }
+    },
+    "raw": {
+      "first": {
+        "write": {
+          "handlerMs": 84.3,
+          "paintMs": 87.5,
+          "panelId": "moxu-panel-write",
+          "viewNodes": 746,
+          "textLen": 5952
+        },
+        "plan": {
+          "handlerMs": 844.1,
+          "paintMs": 870.7,
+          "panelId": "moxu-panel-plan",
+          "viewNodes": 14685,
+          "textLen": 18952
+        },
+        "bible": {
+          "handlerMs": 282.2,
+          "paintMs": 300,
+          "panelId": "moxu-panel-bible",
+          "viewNodes": 1965,
+          "textLen": 12662
+        },
+        "threads": {
+          "handlerMs": 22.1,
+          "paintMs": 34.2,
+          "panelId": "moxu-panel-threads",
+          "viewNodes": 621,
+          "textLen": 3397
+        },
+        "project": {
+          "handlerMs": 355.7,
+          "paintMs": 366.4,
+          "panelId": "moxu-panel-project",
+          "viewNodes": 6409,
+          "textLen": 17787
+        }
+      },
+      "warm": {
+        "write": [
+          {
+            "handlerMs": 16.3,
+            "paintMs": 33.4,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 15.1,
+            "paintMs": 32.3,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 15.7,
+            "paintMs": 32.8,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 17.3,
+            "paintMs": 33.4,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 17.8,
+            "paintMs": 30,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          },
+          {
+            "handlerMs": 14.2,
+            "paintMs": 33,
+            "panelId": "moxu-panel-write",
+            "viewNodes": 746,
+            "textLen": 5952
+          }
+        ],
+        "plan": [
+          {
+            "handlerMs": 793.3,
+            "paintMs": 823.6,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 817.4,
+            "paintMs": 852.6,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 857.1,
+            "paintMs": 887.3,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 823.1,
+            "paintMs": 857.9,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 792.3,
+            "paintMs": 820.8,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          },
+          {
+            "handlerMs": 845.2,
+            "paintMs": 871.1,
+            "panelId": "moxu-panel-plan",
+            "viewNodes": 14685,
+            "textLen": 18952
+          }
+        ],
+        "bible": [
+          {
+            "handlerMs": 181,
+            "paintMs": 194.9,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 186.9,
+            "paintMs": 200.1,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 189.7,
+            "paintMs": 199.5,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 192.9,
+            "paintMs": 215.8,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 188.9,
+            "paintMs": 196.2,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          },
+          {
+            "handlerMs": 179.5,
+            "paintMs": 198,
+            "panelId": "moxu-panel-bible",
+            "viewNodes": 1965,
+            "textLen": 12662
+          }
+        ],
+        "threads": [
+          {
+            "handlerMs": 17.3,
+            "paintMs": 33.3,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 17.7,
+            "paintMs": 34.4,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 27,
+            "paintMs": 47.2,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 16.1,
+            "paintMs": 33.9,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 14.7,
+            "paintMs": 49.4,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          },
+          {
+            "handlerMs": 15.5,
+            "paintMs": 33.9,
+            "panelId": "moxu-panel-threads",
+            "viewNodes": 621,
+            "textLen": 3397
+          }
+        ],
+        "project": [
+          {
+            "handlerMs": 344.4,
+            "paintMs": 351.1,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 337.4,
+            "paintMs": 349.5,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 345,
+            "paintMs": 350.3,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 354.3,
+            "paintMs": 367.1,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 341.3,
+            "paintMs": 349.8,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          },
+          {
+            "handlerMs": 344.5,
+            "paintMs": 351.7,
+            "panelId": "moxu-panel-project",
+            "viewNodes": 6409,
+            "textLen": 17787
+          }
+        ]
+      },
+      "order": [
+        "write",
+        "plan",
+        "bible",
+        "threads",
+        "project"
+      ],
+      "cycles": 7
+    }
+  },
+  "checks": {
+    "warmup": {
+      "ms": 17762.4,
+      "ok": true,
+      "statusText": "全作品 · 覆盖完整",
+      "sections": [
+        "结构152全作品 · 不受仅本章影响",
+        "文本当前筛选 125 · 总命中 125已忽略 0",
+        "提及0 处名称线索无忽略",
+        "敏感词默认关闭"
+      ],
+      "coverage": "扫描范围全作品上次完成 13:34:47覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+      "switches": {
+        "s1": {
+          "checked": true
+        },
+        "s2": {
+          "checked": true
+        }
+      }
+    },
+    "proofreadFull": {
+      "timing": {
+        "n": 5,
+        "min": 17010,
+        "p50": 28230.3,
+        "p95": 28473,
+        "max": 28473,
+        "mean": 26027.92,
+        "samples": [
+          17010,
+          28048.2,
+          28230.3,
+          28378.1,
+          28473
+        ]
+      },
+      "samples": [
+        {
+          "ms": 17010,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本当前筛选 125 · 总命中 125已忽略 0",
+            "提及已关闭",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:35:05覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": true
+            },
+            "s2": {
+              "checked": false
+            }
+          }
+        },
+        {
+          "ms": 28378.1,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本当前筛选 125 · 总命中 125已忽略 0",
+            "提及已关闭",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:35:34覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": true
+            },
+            "s2": {
+              "checked": false
+            }
+          }
+        },
+        {
+          "ms": 28473,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本当前筛选 125 · 总命中 125已忽略 0",
+            "提及已关闭",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:36:04覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": true
+            },
+            "s2": {
+              "checked": false
+            }
+          }
+        },
+        {
+          "ms": 28230.3,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本当前筛选 125 · 总命中 125已忽略 0",
+            "提及已关闭",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:36:33覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": true
+            },
+            "s2": {
+              "checked": false
+            }
+          }
+        },
+        {
+          "ms": 28048.2,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本当前筛选 125 · 总命中 125已忽略 0",
+            "提及已关闭",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:37:02覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": true
+            },
+            "s2": {
+              "checked": false
+            }
+          }
+        }
+      ]
+    },
+    "mentionsFull": {
+      "timing": {
+        "n": 5,
+        "min": 14825.8,
+        "p50": 17291.6,
+        "p95": 17413.8,
+        "max": 17413.8,
+        "mean": 16788.62,
+        "samples": [
+          14825.8,
+          17070.8,
+          17291.6,
+          17341.1,
+          17413.8
+        ]
+      },
+      "samples": [
+        {
+          "ms": 14825.8,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本已关闭",
+            "提及0 处名称线索无忽略",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:37:18覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": false
+            },
+            "s2": {
+              "checked": true
+            }
+          }
+        },
+        {
+          "ms": 17341.1,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本已关闭",
+            "提及0 处名称线索无忽略",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:37:36覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": false
+            },
+            "s2": {
+              "checked": true
+            }
+          }
+        },
+        {
+          "ms": 17413.8,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本已关闭",
+            "提及0 处名称线索无忽略",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:37:55覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": false
+            },
+            "s2": {
+              "checked": true
+            }
+          }
+        },
+        {
+          "ms": 17070.8,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本已关闭",
+            "提及0 处名称线索无忽略",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:38:13覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": false
+            },
+            "s2": {
+              "checked": true
+            }
+          }
+        },
+        {
+          "ms": 17291.6,
+          "ok": true,
+          "statusText": "全作品 · 覆盖完整",
+          "sections": [
+            "结构152全作品 · 不受仅本章影响",
+            "文本已关闭",
+            "提及0 处名称线索无忽略",
+            "敏感词默认关闭"
+          ],
+          "coverage": "扫描范围全作品上次完成 13:38:31覆盖全作品 · 覆盖完整已完成 500/500 章已开启规则与全部结果批次均完成新鲜度扫描时正文版本一致重新扫描",
+          "switches": {
+            "s1": {
+              "checked": false
+            },
+            "s2": {
+              "checked": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "references": {
+    "coldIndex": {
+      "timing": {
+        "n": 5,
+        "min": 49.5,
+        "p50": 51.4,
+        "p95": 81.1,
+        "max": 81.1,
+        "mean": 59.46,
+        "samples": [
+          49.5,
+          49.5,
+          51.4,
+          65.8,
+          81.1
+        ]
+      },
+      "samples": [
+        {
+          "ms": 65.8,
+          "domMs": 35.2,
+          "ok": true,
+          "entity": "人物097",
+          "count": "60 条记录",
+          "bodyLen": 7254
+        },
+        {
+          "ms": 51.4,
+          "domMs": 20,
+          "ok": true,
+          "entity": "人物082",
+          "count": "60 条记录",
+          "bodyLen": 6098
+        },
+        {
+          "ms": 81.1,
+          "domMs": 44.6,
+          "ok": true,
+          "entity": "人物067",
+          "count": "60 条记录",
+          "bodyLen": 7266
+        },
+        {
+          "ms": 49.5,
+          "domMs": 19.1,
+          "ok": true,
+          "entity": "人物052",
+          "count": "60 条记录",
+          "bodyLen": 6110
+        },
+        {
+          "ms": 49.5,
+          "domMs": 28.9,
+          "ok": true,
+          "entity": "人物037",
+          "count": "61 条记录",
+          "bodyLen": 7251
+        }
+      ]
+    },
+    "warmCachedIndex": {
+      "timing": {
+        "n": 5,
+        "min": 49.8,
+        "p50": 50.4,
+        "p95": 50.5,
+        "max": 50.5,
+        "mean": 50.22,
+        "samples": [
+          49.8,
+          50,
+          50.4,
+          50.4,
+          50.5
+        ]
+      },
+      "samples": [
+        {
+          "ms": 50.4,
+          "domMs": null,
+          "ok": true,
+          "entity": "人物097",
+          "count": "60 条记录"
+        },
+        {
+          "ms": 50,
+          "domMs": null,
+          "ok": true,
+          "entity": "人物082",
+          "count": "60 条记录"
+        },
+        {
+          "ms": 49.8,
+          "domMs": null,
+          "ok": true,
+          "entity": "人物067",
+          "count": "60 条记录"
+        },
+        {
+          "ms": 50.4,
+          "domMs": null,
+          "ok": true,
+          "entity": "人物052",
+          "count": "60 条记录"
+        },
+        {
+          "ms": 50.5,
+          "domMs": null,
+          "ok": true,
+          "entity": "人物037",
+          "count": "61 条记录"
+        }
+      ]
+    }
+  },
+  "changeSearch": {
+    "debounceMs": 250,
+    "samples": [
+      {
+        "totalMs": 349.5,
+        "handlerMs": 4,
+        "renderCount": 1,
+        "renderMs": [
+          88.1
+        ],
+        "renderSumMs": 88.1,
+        "ok": true,
+        "query": "变化",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 355.2,
+        "handlerMs": 4.8,
+        "renderCount": 1,
+        "renderMs": [
+          80.5
+        ],
+        "renderSumMs": 80.5,
+        "ok": true,
+        "query": "人物01",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 305.4,
+        "handlerMs": 5.2,
+        "renderCount": 1,
+        "renderMs": [
+          42.1
+        ],
+        "renderSumMs": 42.1,
+        "ok": true,
+        "query": "潮汐",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 304.3,
+        "handlerMs": 4.4,
+        "renderCount": 1,
+        "renderMs": [
+          41.5
+        ],
+        "renderSumMs": 41.5,
+        "ok": true,
+        "query": "计划",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 306.5,
+        "handlerMs": 5,
+        "renderCount": 1,
+        "renderMs": [
+          41.1
+        ],
+        "renderSumMs": 41.1,
+        "ok": true,
+        "query": "压力",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 305,
+        "handlerMs": 3.9,
+        "renderCount": 1,
+        "renderMs": [
+          41.4
+        ],
+        "renderSumMs": 41.4,
+        "ok": true,
+        "query": "变化 计划",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 390,
+        "handlerMs": 6.2,
+        "renderCount": 1,
+        "renderMs": [
+          113.7
+        ],
+        "renderSumMs": 113.7,
+        "ok": true,
+        "query": "变化",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 338.5,
+        "handlerMs": 5.4,
+        "renderCount": 1,
+        "renderMs": [
+          76.6
+        ],
+        "renderSumMs": 76.6,
+        "ok": true,
+        "query": "人物01",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 304.1,
+        "handlerMs": 4.4,
+        "renderCount": 1,
+        "renderMs": [
+          40.3
+        ],
+        "renderSumMs": 40.3,
+        "ok": true,
+        "query": "潮汐",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 306.5,
+        "handlerMs": 4.2,
+        "renderCount": 1,
+        "renderMs": [
+          41.2
+        ],
+        "renderSumMs": 41.2,
+        "ok": true,
+        "query": "计划",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 302.8,
+        "handlerMs": 4.3,
+        "renderCount": 1,
+        "renderMs": [
+          43.4
+        ],
+        "renderSumMs": 43.4,
+        "ok": true,
+        "query": "压力",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      },
+      {
+        "totalMs": 306.8,
+        "handlerMs": 4.6,
+        "renderCount": 1,
+        "renderMs": [
+          42
+        ],
+        "renderSumMs": 42,
+        "ok": true,
+        "query": "变化 计划",
+        "text": "线索紧凑标准宽松伏笔100变化1250核对152新变化人物全部人物重名人物重名人物人物149人物148人物147人物146人物145人物144人物143人物142人物141人物140人物139人物138人物137人物136人物135人物134人物133人物132人物131人物130人物129人物128人物127人物12"
+      }
+    ],
+    "totalTiming": {
+      "n": 12,
+      "min": 302.8,
+      "p50": 306.5,
+      "p95": 390,
+      "max": 390,
+      "mean": 322.883,
+      "samples": [
+        302.8,
+        304.1,
+        304.3,
+        305,
+        305.4,
+        306.5,
+        306.5,
+        306.8,
+        338.5,
+        349.5,
+        355.2,
+        390
+      ]
+    },
+    "renderTiming": {
+      "n": 12,
+      "min": 40.3,
+      "p50": 42,
+      "p95": 113.7,
+      "max": 113.7,
+      "mean": 57.658,
+      "samples": [
+        40.3,
+        41.1,
+        41.2,
+        41.4,
+        41.5,
+        42,
+        42.1,
+        43.4,
+        76.6,
+        80.5,
+        88.1,
+        113.7
+      ]
+    }
+  },
+  "endHeapDom": {
+    "cdpHeapUsed": 87882984,
+    "cdpHeapTotal": 166400000,
+    "cdpDom": {
+      "documents": 6,
+      "nodes": 47284,
+      "jsEventListeners": 4800
+    },
+    "docNodes": 1075,
+    "viewNodes": 285,
+    "performanceMemory": {
+      "usedJSHeapSize": 100787534,
+      "totalJSHeapSize": 179301474,
+      "jsHeapSizeLimit": 4395630592
+    }
+  }
+}

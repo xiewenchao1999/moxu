@@ -1,0 +1,11 @@
+vault,rep,marker,writeAt,modifyEventMs,snapshotUpdatedMs,refreshAtMs,refreshDurationMs,refreshRender,snapshotWordCount,editorHasMarker,modifyEvents
+vault-200,1,外部修改性能样本01,1797571764958,1,470,470,114,false,3009,false,1
+vault-200,2,外部修改性能样本02,1797571766467,1,465,465,112.9,false,3009,false,1
+vault-200,3,外部修改性能样本03,1797571767969,1,477,477,121.7,false,3009,false,1
+vault-200,4,外部修改性能样本04,1797571769485,1,476,475,121.5,false,3009,false,1
+vault-200,5,外部修改性能样本05,1797571770998,1,473,472,116.1,false,3009,false,1
+vault-500,1,外部修改性能样本01,1797572383027,0,836,835,481.3,false,3009,false,1
+vault-500,2,外部修改性能样本02,1797572384901,1,813,813,457.6,false,3009,false,1
+vault-500,3,外部修改性能样本03,1797572386751,1,812,812,456.9,false,3009,false,1
+vault-500,4,外部修改性能样本04,1797572388600,1,819,819,468,false,3009,false,1
+vault-500,5,外部修改性能样本05,1797572390456,1,817,817,461.8,false,3009,false,1
