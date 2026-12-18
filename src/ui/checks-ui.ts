@@ -1342,6 +1342,8 @@ export class ChecksController {
       const targetValid = fresh.chapters.filter((chapter) =>
         targets.has(chapter.path) && !chapter.readError && !chapter.parseError);
       const targetValidPaths = new Set(targetValid.map((chapter) => chapter.path));
+      // 复用新鲜读取阶段已算好的正文版本，避免每章重复哈希整章正文。
+      const freshVersions = new Map(fresh.versions.map((version) => [version.path, version]));
       const sources: BatchChapterSource[] = targetValid.map((chapter) => ({
         path: chapter.path,
         title: chapter.title,
@@ -1373,7 +1375,7 @@ export class ChecksController {
       // H1：每章一次跨规则推进，按 50–100ms 时间片让出；只更新覆盖条进度，不逐章整页重绘。
       for (const chapter of targetValid) {
         if (abort.signal.aborted) break;
-        if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
+        if (generation !== this.requestGeneration || this.activeContextKey !== contextKey) return;
         if (processedInSlice > 0 && (processedInSlice >= SCAN_SLICE_MAX_CHAPTERS || nowMs() - sliceStart >= SCAN_SLICE_MS)) {
           this.updateScanProgressUI();
           await new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -1437,7 +1439,7 @@ export class ChecksController {
         }
         // 某一规则失败时，其他已成功规则的结果仍可查看。
         chapterMap.set(chapter.path, data);
-        versions.set(chapter.path, chapterRawVersion(chapter));
+        versions.set(chapter.path, freshVersions.get(chapter.path) ?? chapterRawVersion(chapter));
         if (ruleFailures.length) {
           for (const failure of ruleFailures) {
             addFailure({
