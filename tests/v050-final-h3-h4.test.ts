@@ -13,7 +13,8 @@ import { FreshScanCoordinator } from "../src/vault/fresh-scan";
 import { SnapshotGate } from "../src/vault/snapshot-gate";
 import { defaultVocabulary } from "../src/knowledge/vocabulary";
 import type { SnapshotFileChange, VaultSnapshot } from "../src/vault/repository";
-import type { ArcRecord, ChapterRecord, ProjectRecord } from "../src/domain/types";
+import type { ArcRecord, ChapterRecord, EntityRecord, ProjectRecord } from "../src/domain/types";
+import type { ChangeRecord } from "../src/domain/changes";
 
 vi.mock("obsidian", async (importOriginal) => {
   const actual = await importOriginal<typeof import("obsidian")>();
@@ -791,6 +792,33 @@ describe("v0.5.1 V050-02 多视图增量刷新", () => {
     expect(h.content.querySelector(".moxu-shell")).toBe(shell);
     expect(h.content.querySelector(`.moxu-plan-item[data-path="${nextChapter.path}"]`)?.textContent).toContain("重试后标题");
     expect(h.content.querySelector(".moxu-header")?.textContent).toContain("4,200");
+  });
+
+  it("引用面板复核目标只保留只读状态所需字段，不再逐行计算正文哈希", () => {
+    const chapters = makeSnapshot(2).chapters.map((item) => ({ ...item, summary: "成稿摘要" }));
+    const change: ChangeRecord = {
+      path: "书/变化/决定.md", title: "决定", status: "actual", chapter: chapters[0].path,
+      characters: [], choice: "选择", plan: "计划", prior: [], links: [], mtime: 3,
+    };
+    const snap: VaultSnapshot = { ...makeSnapshot(2), chapters, changes: [change] };
+    const h = viewHarness({ snapshot: snap, tab: "bible" });
+    const entity: EntityRecord = {
+      path: "书/人物/林澈.md", title: "林澈", kind: "character", aliases: [], mtime: 1, links: [],
+    };
+    const context = (h.view as unknown as {
+      referenceContext(entity: EntityRecord): {
+        actions: { reviewForEntry(entry: { recordType: "chapter" | "change"; path: string; title: string }): { host: unknown; target: Record<string, unknown> } | undefined };
+      };
+    }).referenceContext(entity);
+    const chapterReview = context.actions.reviewForEntry({ recordType: "chapter", path: chapters[0].path, title: chapters[0].title });
+    expect(chapterReview?.target.kind).toBe("chapter-summary");
+    expect(chapterReview?.target.note).toBe(chapters[0]);
+    expect(chapterReview?.target.expectedBodyHashes).toBeUndefined();
+    expect(chapterReview?.target.sourcePath).toBeUndefined();
+    const changeReview = context.actions.reviewForEntry({ recordType: "change", path: change.path, title: change.title });
+    expect(changeReview?.target.kind).toBe("change-actual");
+    expect(changeReview?.target.note).toBe(change);
+    expect(changeReview?.target.expectedBodyHashes).toBeUndefined();
   });
 
   it("主区与伴随侧栏同时存在时，两侧各自按自己的渲染基线补齐更新", async () => {

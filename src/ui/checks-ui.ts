@@ -376,6 +376,12 @@ export class ChecksController {
     this.paint();
   }
 
+  /** H3：优先复用快照记录的正文哈希，避免每次外部刷新重新 SHA-256 全部章节。 */
+  private rawVersion(chapter: Pick<ChapterRecord, "path" | "body" | "bodySha256">): ScanChapterVersion {
+    if (chapter.bodySha256?.startsWith("sha256:")) return { path: chapter.path, rawSha256: chapter.bodySha256 };
+    return chapterRawVersion(chapter);
+  }
+
   private refreshFreshness(): void {
     const session = this.session;
     const snapshot = this.context?.snapshot;
@@ -386,7 +392,7 @@ export class ChecksController {
       this.structureStale = false;
       return;
     }
-    const currentVersions = snapshot.chapters.map(chapterRawVersion);
+    const currentVersions = snapshot.chapters.map((chapter) => this.rawVersion(chapter));
     const expected = [...session.versions.values()];
     const currentByPath = new Map(currentVersions.map((chapter) => [chapter.path, chapter.rawSha256]));
     this.stalePaths = new Set(expected
@@ -1284,7 +1290,7 @@ export class ChecksController {
       if (abort.signal.aborted) throw new ScanCancelledError();
       const previousCoverage = previous?.coverage;
       const changedSincePrevious = new Set(previous
-        ? fresh.chapters.filter((chapter) => previous.versions.get(chapter.path)?.rawSha256 !== chapterRawVersion(chapter).rawSha256).map((chapter) => chapter.path)
+        ? fresh.chapters.filter((chapter) => previous.versions.get(chapter.path)?.rawSha256 !== this.rawVersion(chapter).rawSha256).map((chapter) => chapter.path)
         : []);
       const targetPaths = mode === "continue"
         ? previousCoverage?.pendingChapterPaths ?? []
@@ -1439,7 +1445,7 @@ export class ChecksController {
         }
         // 某一规则失败时，其他已成功规则的结果仍可查看。
         chapterMap.set(chapter.path, data);
-        versions.set(chapter.path, freshVersions.get(chapter.path) ?? chapterRawVersion(chapter));
+        versions.set(chapter.path, freshVersions.get(chapter.path) ?? this.rawVersion(chapter));
         if (ruleFailures.length) {
           for (const failure of ruleFailures) {
             addFailure({
@@ -1491,7 +1497,7 @@ export class ChecksController {
       const mentionData = mentionScanner?.toScanSessionData();
       const scanData: ScanSessionData = {
         scanVersion: proofreadData?.scanVersion ?? mentionData?.scanVersion ?? `batch:ui:${Date.now()}`,
-        chapters: fresh.chapters.map(chapterRawVersion),
+        chapters: fresh.chapters.map((chapter) => this.rawVersion(chapter)),
         proofread: [
           ...previousRows.flatMap((row) => row.proofread),
           ...(proofreadData?.proofread ?? targetRows.flatMap((row) => row.proofread)),

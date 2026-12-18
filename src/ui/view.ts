@@ -5731,18 +5731,29 @@ export class MoxuView extends ItemView {
   }
 
   private referenceContext(entity: EntityRecord): ReferenceContext {
+    const snapshot = this.plugin.snapshot!;
+    const project = this.plugin.currentProject!;
     const host = this.reviewHost();
-    const targetForEntry = (kind: ReviewKind, record: ChapterRecord | import("../domain/changes").ChangeRecord) => this.reviewTarget(kind, record);
+    const chaptersByPath = new Map(snapshot.chapters.map((chapter) => [chapter.path, chapter]));
+    const changesByPath = new Map(snapshot.changes.map((change) => [change.path, change]));
+    const receiptItems = this.plugin.reviewReceiptData[project.path]?.items;
+    // H5：引用行只显示只读复核状态，不能从这里签发/确认；无需为每一行预先计算正文 SHA-256。
+    const targetForEntry = (kind: ReviewKind, record: ChapterRecord | import("../domain/changes").ChangeRecord): ReviewTarget => ({
+      kind,
+      path: record.path,
+      title: record.title,
+      note: record as ReviewNote,
+    });
     return {
-      snapshot: this.plugin.snapshot!,
-      project: this.plugin.currentProject!,
+      snapshot,
+      project,
       entity,
       allMarkdownPaths: this.app.vault.getMarkdownFiles().map((file) => file.path),
       actions: {
         prepareNavigationReturn: (path, focus) => this.beginNavigationReturn(path, focus),
         openChapter: (path) => this.navigateToChapter(path),
         openChapterProperty: (path, field, trigger) => {
-          const chapter = this.plugin.snapshot?.chapters.find((item) => item.path === path);
+          const chapter = chaptersByPath.get(path);
           if (chapter) void this.plugin.editChapterProperties(chapter, field, false, trigger);
         },
         openChapterLine: (path, line) => void this.plugin.openChapterAtLine(path, line),
@@ -5766,11 +5777,12 @@ export class MoxuView extends ItemView {
         showStructure: () => { this.tab = "threads"; this.threadSubview = "checks"; this.render(); },
         reviewForEntry: (entry) => {
           if (entry.recordType === "chapter") {
-            const chapter = this.plugin.snapshot?.chapters.find((item) => item.path === entry.path);
-            if (!chapter?.summary && !this.plugin.reviewReceiptData[this.plugin.currentProject!.path]?.items[entry.path]) return undefined;
-            return { host, target: targetForEntry("chapter-summary", chapter!) };
+            const chapter = chaptersByPath.get(entry.path);
+            if (!chapter) return undefined;
+            if (!chapter.summary && !receiptItems?.[entry.path]) return undefined;
+            return { host, target: targetForEntry("chapter-summary", chapter) };
           }
-          const change = this.plugin.snapshot?.changes.find((item) => item.path === entry.path);
+          const change = changesByPath.get(entry.path);
           if (!change || change.status !== "actual") return undefined;
           return { host, target: targetForEntry("change-actual", change) };
         },

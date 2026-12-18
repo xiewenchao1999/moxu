@@ -8,6 +8,10 @@ import { Window } from "happy-dom";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { PropertyCenterModal } from "../src/ui/property-modal";
+import { ChecksController } from "../src/ui/checks-ui";
+import { chapterRawVersion } from "../src/domain/scan-session";
+import { hashReviewBody } from "../src/domain/review-fingerprint";
+import type { ChapterRecord } from "../src/domain/types";
 
 beforeAll(() => {
   const window = new Window();
@@ -188,6 +192,53 @@ describe("V050-03 / V050-04 / V050-11 样式合同", () => {
 
   it("写作 Hero 元信息行内按钮固定 16px，宽版总高不超过 96px", () => {
     expect(V0501_CSS).toMatch(/\.moxu-view \.moxu-write-hero \.moxu-write-meta \.moxu-link,[\s\S]*?height: 16px;[\s\S]*?min-height: 16px;/);
+  });
+});
+
+describe("H3 核对新鲜度复用快照正文哈希", () => {
+  it("bodySha256 存在时与 chapterRawVersion 判定一致，缺失时回退原有哈希", () => {
+    const body = "---\ntype: chapter\ntitle: 一章\n---\n第一版正文。";
+    const nextBody = `${body}\n补写。`;
+    const base = (overrides: Partial<ChapterRecord> = {}): ChapterRecord => ({
+      path: "书/正文/一章.md", title: "一章", order: 10, status: "draft", characters: [], links: [],
+      linkedPaths: [], unresolvedLinks: [], wordCount: 20, body, mtime: 1, size: body.length,
+      contentSha256: "content-1", metadataSha256: "meta-1",
+      ...overrides,
+    });
+    const make = (chapters: ChapterRecord[]) => {
+      const controller = new ChecksController({ currentProject: { path: "书/书.md" } } as never);
+      (controller as unknown as Record<string, unknown>).context = { snapshot: { chapters }, currentChapter: undefined };
+      (controller as unknown as Record<string, unknown>).session = {
+        fresh: true,
+        versions: new Map([[chapters[0].path, chapterRawVersion(chapters[0])]]),
+        structureSignature: `${chapters[0].path}:${chapters[0].metadataSha256}`,
+      };
+      return controller;
+    };
+    const original = base({ bodySha256: hashReviewBody(body)! });
+    const changed = base({ body: nextBody, bodySha256: hashReviewBody(nextBody)! });
+    const controller = make([original]);
+    controller.updateSnapshot({ chapters: [changed] } as never);
+    expect([...(controller as unknown as { stalePaths: Set<string> }).stalePaths]).toEqual([original.path]);
+    controller.updateSnapshot({ chapters: [original] } as never);
+    expect([...(controller as unknown as { stalePaths: Set<string> }).stalePaths]).toEqual([]);
+
+    // 有 bodySha256 时不读取正文、不重新做 SHA-256：body 访问即抛错也应正常完成。
+    const trapped = base({ bodySha256: hashReviewBody(body)! });
+    Object.defineProperty(trapped, "body", {
+      configurable: true,
+      get() { throw new Error("不应重算正文哈希"); },
+    });
+    const trappedController = make([original]);
+    expect(() => trappedController.updateSnapshot({ chapters: [trapped] } as never)).not.toThrow();
+    expect([...(trappedController as unknown as { stalePaths: Set<string> }).stalePaths]).toEqual([]);
+
+    // 旧记录没有 bodySha256 时回退 chapterRawVersion，结果仍正确。
+    const legacyOriginal = base();
+    const legacyChanged = base({ body: nextBody });
+    const legacy = make([legacyOriginal]);
+    legacy.updateSnapshot({ chapters: [legacyChanged] } as never);
+    expect([...(legacy as unknown as { stalePaths: Set<string> }).stalePaths]).toEqual([legacyOriginal.path]);
   });
 });
 
