@@ -672,6 +672,17 @@ export class MoxuView extends ItemView {
     });
   }
 
+  /** 分段/子视图切换触发重绘后，把焦点还给新渲染的同身份按钮，避免落 BODY。 */
+  private renderKeepingSegmentFocus(selector: string): void {
+    const active = document.activeElement;
+    const hadFocus = active instanceof HTMLElement && this.contentEl.contains(active);
+    this.render();
+    if (!hadFocus) return;
+    const target = this.contentEl.querySelector<HTMLElement>(selector);
+    if (!target || (target instanceof HTMLButtonElement && target.disabled)) return;
+    target.focus({ preventScroll: true });
+  }
+
   private renderTabButton(
     nav: HTMLElement,
     id: Tab,
@@ -723,7 +734,7 @@ export class MoxuView extends ItemView {
         const selection = companionTabSelection(item.id);
         this.companionTab = selection.tab;
         this.companionTool = selection.tool;
-        this.render();
+        this.renderKeepingSegmentFocus(`.moxu-companion-segmented [data-tab="${item.id}"]`);
       });
     }
     this.bindRoving(segmented, "data-tab");
@@ -2736,7 +2747,7 @@ export class MoxuView extends ItemView {
         this.preserveCurrentScroll();
         this.clearNavigationReturn();
         this.bibleSubview = meta.id;
-        this.render();
+        this.renderKeepingSegmentFocus(`.moxu-bible-controls .moxu-segmented [data-subview="${meta.id}"]`);
       });
     }
     this.bindRoving(views, "data-subview");
@@ -3680,8 +3691,11 @@ export class MoxuView extends ItemView {
       scope.createEl("button", {
         cls: `moxu-segment ${active ? "is-active" : ""}`,
         text: label,
-        attr: { "aria-pressed": active ? "true" : "false" },
-      }).addEventListener("click", () => { this.recapScope = value; this.render(); });
+        attr: { "aria-pressed": active ? "true" : "false", "data-recap-scope": value },
+      }).addEventListener("click", () => {
+        this.recapScope = value;
+        this.renderKeepingSegmentFocus(`.moxu-recap [data-recap-scope="${value}"]`);
+      });
     }
     const copy = head.createEl("button", { cls: "moxu-link", text: "复制" });
     copy.addEventListener("click", async () => {
@@ -4663,7 +4677,7 @@ export class MoxuView extends ItemView {
         this.clearNavigationReturn();
         this.referenceMentionReturn = undefined;
         this.threadSubview = meta.id;
-        this.render();
+        this.renderKeepingSegmentFocus(`.moxu-toolbar .moxu-segmented [data-subview="${meta.id}"]`);
       });
     }
     this.bindRoving(seg, "data-subview");
@@ -4675,8 +4689,11 @@ export class MoxuView extends ItemView {
         views.createEl("button", {
           cls: `moxu-segment ${active ? "is-active" : ""}`,
           text: label,
-          attr: { "aria-pressed": active ? "true" : "false" },
-        }).addEventListener("click", () => { this.threadView = value; this.render(); });
+          attr: { "aria-pressed": active ? "true" : "false", "data-thread-view": value },
+        }).addEventListener("click", () => {
+          this.threadView = value;
+          this.renderKeepingSegmentFocus(`.moxu-toolbar [data-thread-view="${value}"]`);
+        });
       }
       const filter = toolbar.createEl("select", { cls: "moxu-select", attr: { "aria-label": "伏笔筛选" } });
       filter.createEl("option", { text: "全部", value: "all", attr: this.threadFilter === "all" ? { selected: "" } : {} });
@@ -5217,7 +5234,9 @@ export class MoxuView extends ItemView {
         issues.push({ code: "invalid-yaml", severity: "warning", path: invalid.path, message: invalid.message });
       }
     }
-    this.checks.render(parent, this.plugin.snapshot!, issues, this.currentChapter(this.latestChapters()), {
+    // 核对控制器会清空自己的父容器；用独立宿主保留顶部工具栏与分段子视图入口。
+    const host = parent.createDiv({ cls: "moxu-checks-host" });
+    this.checks.render(host, this.plugin.snapshot!, issues, this.currentChapter(this.latestChapters()), {
       prepareNavigationReturn: (path, focus) => {
         this.beginNavigationReturn(path, focus);
         if (this.navigationReturn?.key === "main:threads:checks") {

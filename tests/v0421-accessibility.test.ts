@@ -138,34 +138,66 @@ function viewHarness(options: { sidebar?: boolean; width: number; tab?: "write" 
 const CSS = readFileSync(resolve(process.cwd(), "styles.css"), "utf8");
 const THEMES = {
   dark: {
-    "--background-primary": "rgb(30,30,30)", "--background-primary-alt": "rgb(35,35,35)",
+    "--background-primary": "rgb(28,28,28)", "--background-primary-alt": "rgb(35,35,35)",
     "--background-secondary": "rgb(40,40,40)", "--background-secondary-alt": "rgb(46,46,46)",
     "--background-modifier-border": "rgb(51,51,51)", "--background-modifier-border-hover": "rgb(70,70,70)",
-    "--background-modifier-border-focus": "rgb(155,115,255)", "--background-modifier-hover": "rgba(255,255,255,.07)",
+    "--background-modifier-border-focus": "rgb(85,85,85)", "--background-modifier-hover": "rgba(255,255,255,.07)",
     "--background-modifier-box-shadow": "rgba(0,0,0,.5)",
-    "--text-normal": "rgb(218,218,218)", "--text-muted": "rgb(179,179,179)", "--text-faint": "rgb(102,102,102)",
-    "--text-accent": "rgb(168,130,255)", "--text-accent-hover": "rgb(168,130,255)",
+    "--text-normal": "rgb(220,221,222)", "--text-muted": "rgb(179,179,179)", "--text-faint": "rgb(102,102,102)",
+    "--text-accent": "rgb(139,108,239)", "--text-accent-hover": "rgb(168,130,255)",
     "--text-warning": "rgb(233,151,63)", "--text-success": "rgb(111,207,151)",
     "--color-orange": "rgb(233,151,63)", "--color-green": "rgb(68,207,110)",
     "--color-red": "rgb(214,84,78)", "--color-blue": "rgb(79,143,214)",
-    "--interactive-accent": "rgb(138,92,245)", "--font-interface": "sans-serif", "--font-text": "sans-serif",
+    "--interactive-accent": "rgb(139,108,239)", "--font-interface": "sans-serif", "--font-text": "sans-serif",
     "--font-ui-small": "13px", "--font-ui-smaller": "12px", "--radius-s": "4px", "--radius-m": "9px", "--radius-l": "14px",
   },
   light: {
     "--background-primary": "rgb(255,255,255)", "--background-primary-alt": "rgb(250,250,250)",
     "--background-secondary": "rgb(246,246,246)", "--background-secondary-alt": "rgb(239,239,239)",
     "--background-modifier-border": "rgb(228,228,228)", "--background-modifier-border-hover": "rgb(200,200,200)",
-    "--background-modifier-border-focus": "rgb(138,92,245)", "--background-modifier-hover": "rgba(0,0,0,.06)",
+    "--background-modifier-border-focus": "rgb(189,189,189)", "--background-modifier-hover": "rgba(0,0,0,.06)",
     "--background-modifier-box-shadow": "rgba(0,0,0,.15)",
     "--text-normal": "rgb(34,34,34)", "--text-muted": "rgb(92,92,92)", "--text-faint": "rgb(171,171,171)",
-    "--text-accent": "rgb(138,92,245)", "--text-accent-hover": "rgb(120,75,220)",
+    "--text-accent": "rgb(139,108,239)", "--text-accent-hover": "rgb(120,75,220)",
     "--text-warning": "rgb(236,117,0)", "--text-success": "rgb(47,125,50)",
     "--color-orange": "rgb(236,117,0)", "--color-green": "rgb(8,185,78)",
     "--color-red": "rgb(214,84,78)", "--color-blue": "rgb(79,143,214)",
-    "--interactive-accent": "rgb(138,92,245)", "--font-interface": "sans-serif", "--font-text": "sans-serif",
+    "--interactive-accent": "rgb(139,108,239)", "--font-interface": "sans-serif", "--font-text": "sans-serif",
     "--font-ui-small": "13px", "--font-ui-smaller": "12px", "--radius-s": "4px", "--radius-m": "9px", "--radius-l": "14px",
   },
 } as const;
+
+function parseRgb(value: string): [number, number, number] {
+  const rgb = /rgba?\(([^)]+)\)/.exec(value);
+  if (rgb) {
+    const parts = rgb[1].split(/[ ,/]+/).map(Number);
+    return [parts[0], parts[1], parts[2]];
+  }
+  const srgb = /color\(srgb\s+([^)]+)\)/.exec(value);
+  if (srgb) {
+    const parts = srgb[1].split(/[ ,/]+/).map(Number);
+    return [Math.round(parts[0] * 255), Math.round(parts[1] * 255), Math.round(parts[2] * 255)];
+  }
+  return [0, 0, 0];
+}
+function sameRgb(a: string, b: string): boolean {
+  const x = parseRgb(a);
+  const y = parseRgb(b);
+  return Math.abs(x[0] - y[0]) <= 2 && Math.abs(x[1] - y[1]) <= 2 && Math.abs(x[2] - y[2]) <= 2;
+}
+function contrastRatio(foreground: string, background: readonly number[]): number {
+  const fg = parseRgb(foreground);
+  const lum = (rgb: readonly number[]) => {
+    const channel = (raw: number) => {
+      const x = raw / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+  };
+  const a = lum(fg);
+  const b = lum(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
 
 const BROWSER = [process.env.CHROME_BIN, "/opt/google/chrome/chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"]
   .filter((path): path is string => Boolean(path)).find((path) => existsSync(path));
@@ -270,6 +302,7 @@ async function stopChrome(child: ChildProcess): Promise<void> {
 function probeHtml(payload: unknown): string {
   return `<!doctype html><html><head><style id="theme-vars"></style><style>
     *{box-sizing:border-box}html,body{margin:0;padding:0}body{background:var(--background-primary)}
+    select,button,input{background-color:var(--background-primary);color:var(--text-normal)}
     #host{overflow:hidden;background:var(--background-secondary)}
     #host .moxu-view{height:100%}
   </style><style id="moxu-css">${CSS}</style></head><body><div id="host"></div><script>
@@ -287,6 +320,19 @@ function probeHtml(payload: unknown): string {
       host.style.height = height + 'px';
       host.innerHTML = window.__payload.pages[key];
       return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    };
+    window.__bg = (el) => {
+      let node = el;
+      while (node && node !== document.documentElement) {
+        const match = /rgba?\\(([^)]+)\\)/.exec(getComputedStyle(node).backgroundColor);
+        if (match) {
+          const parts = match[1].split(/[ ,/]+/).map(Number);
+          const alpha = parts.length > 3 ? parts[3] : 1;
+          if (alpha >= 0.99) return parts.slice(0, 3);
+        }
+        node = node.parentElement;
+      }
+      return [255, 255, 255];
     };
     window.__clipCheck = (el) => {
       const s = getComputedStyle(el), r = el.getBoundingClientRect();
@@ -337,8 +383,8 @@ const ADJACENT_SELECTORS: Record<string, string[]> = {
 };
 
 describe("V0421-CSS-CONTRACT：窄栏命中区与分段焦点环样式契约", () => {
-  it("分段/密度焦点环使用主题令牌且不再声明 outline:none", () => {
-    const start = CSS.indexOf(".moxu-view .moxu-segment:focus-visible,");
+  it("分段/密度焦点环只在 :focus-visible 显示，使用高对比主题混合而非低对比 focus 令牌", () => {
+    const start = CSS.indexOf(".moxu-view .moxu-segment:focus-visible {");
     expect(start, "缺少 .moxu-view .moxu-segment:focus-visible 规则").toBeGreaterThanOrEqual(0);
     const open = CSS.indexOf("{", start);
     const body = CSS.slice(open + 1, CSS.indexOf("}", open));
@@ -346,7 +392,12 @@ describe("V0421-CSS-CONTRACT：窄栏命中区与分段焦点环样式契约", (
     expect(body).toContain("box-shadow: inset var(--moxu-ring)");
     expect(body).not.toMatch(/outline:\s*none/);
     expect(CSS).not.toMatch(/\.moxu-segment:focus-visible\s*\{\s*outline:\s*none/);
-    expect(CSS).toMatch(/\.moxu-view \.moxu-segment:focus-visible,\s*\.moxu-view \.moxu-segment:focus\s*\{/);
+    expect(CSS).not.toMatch(/\.moxu-view \.moxu-segment:focus\s*(,|\{)/);
+    expect(CSS).toContain("--moxu-focus-ring-color: #3b82f6;");
+    expect(CSS).toContain("--moxu-focus-ring-color: color-mix(in srgb, var(--text-accent, var(--interactive-accent, #3b82f6)) 50%, var(--text-normal, #3b82f6));");
+    expect(CSS).toContain("--moxu-ring: 0 0 0 2px var(--moxu-focus-ring-color);");
+    expect(CSS).toContain("--moxu-ring-color: var(--moxu-focus-ring-color);");
+    expect(CSS).not.toMatch(/--moxu-ring(?:-color)?:\s*[^;]*--background-modifier-border-focus/);
   });
 
   it("窄栏顶行允许局部换行、选择器最小 24px，且不隐藏密度/不改行高变量", () => {
@@ -551,7 +602,7 @@ describe("V0421-CHROMIUM：169px 命中区与 700/380 焦点环矩阵", () => {
     const problems: string[] = [];
     try {
       for (const theme of ["dark", "light"] as const) {
-        const focusColor = THEMES[theme]["--background-modifier-border-focus"].replace(/\s+/g, "");
+        const oldFocusToken = THEMES[theme]["--background-modifier-border-focus"].replace(/\s+/g, "");
         for (const width of [700, 380] as const) {
           for (const tab of ["plan", "bible", "threads", "project"] as const) {
             const tag = `${theme}/${width}/${tab}`;
@@ -565,11 +616,11 @@ describe("V0421-CHROMIUM：169px 命中区与 700/380 焦点环矩阵", () => {
               const { nodeId } = await cdp.send<{ nodeId: number }>("DOM.querySelector", { nodeId: root.nodeId, selector });
               if (!nodeId) { problems.push(`${tag}: 缺少目标 ${selector}`); continue; }
               await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["focus", "focus-visible"] });
-              const measured = await cdp.evaluate<FocusMeasure & { disabled: boolean }>(`(() => {
+              const measured = await cdp.evaluate<FocusMeasure & { disabled: boolean; bg: number[] }>(`(() => {
                 const el = document.querySelector(${JSON.stringify(selector)});
                 if (!el) return { selector: ${JSON.stringify(selector)}, missing: true };
                 const s = getComputedStyle(el);
-                return { selector: ${JSON.stringify(selector)}, disabled: !!el.disabled, outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, outlineColor: s.outlineColor, outlineOffset: s.outlineOffset, boxShadow: s.boxShadow, clip: window.__clipCheck(el) };
+                return { selector: ${JSON.stringify(selector)}, disabled: !!el.disabled, outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, outlineColor: s.outlineColor, outlineOffset: s.outlineOffset, boxShadow: s.boxShadow, clip: window.__clipCheck(el), bg: window.__bg(el) };
               })()`);
               await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
               if (measured.missing) { problems.push(`${tag}: 目标消失 ${selector}`); continue; }
@@ -584,8 +635,12 @@ describe("V0421-CHROMIUM：169px 命中区与 700/380 焦点环矩阵", () => {
               if (parseFloat(measured.outlineWidth || "0") < 2) {
                 problems.push(`${tag}: ${selector} outline-width=${measured.outlineWidth}`);
               }
-              if (String(measured.outlineColor).replace(/\s+/g, "") !== focusColor) {
-                problems.push(`${tag}: ${selector} outline-color=${measured.outlineColor} 期望 ${focusColor}`);
+              if (sameRgb(String(measured.outlineColor), oldFocusToken)) {
+                problems.push(`${tag}: ${selector} 仍使用低对比 focus 令牌 ${measured.outlineColor}`);
+              }
+              const ratio = contrastRatio(String(measured.outlineColor), measured.bg ?? [255, 255, 255]);
+              if (ratio < 3) {
+                problems.push(`${tag}: ${selector} 焦点环对比度 ${ratio.toFixed(2)} < 3（${measured.outlineColor} on rgb(${(measured.bg ?? []).join(",")})）`);
               }
               if (selector.includes(".moxu-density") && !String(measured.boxShadow).includes("inset")) {
                 problems.push(`${tag}: ${selector} 缺少 inset 焦点环 box-shadow=${measured.boxShadow}`);
@@ -603,24 +658,25 @@ describe("V0421-CHROMIUM：169px 命中区与 700/380 焦点环矩阵", () => {
             for (let i = 0; i < 80; i++) {
               await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
               await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
-              const active = await cdp.evaluate<{ tag: string; matched: string[]; outlineStyle: string; outlineWidth: string; fv: boolean; clip: { clipped: boolean; by?: string } }>(`(() => {
+              const active = await cdp.evaluate<{ tag: string; matched: string[]; outlineStyle: string; outlineWidth: string; outlineColor: string; bg: number[]; fv: boolean; clip: { clipped: boolean; by?: string } }>(`(() => {
                 const el = document.activeElement;
-                if (!el || el === document.body || el === document.documentElement) return { tag: el?.tagName || 'NONE', matched: [], outlineStyle: 'none', outlineWidth: '0px', fv: false, clip: { clipped: false } };
+                if (!el || el === document.body || el === document.documentElement) return { tag: el?.tagName || 'NONE', matched: [], outlineStyle: 'none', outlineWidth: '0px', outlineColor: '', bg: [255,255,255], fv: false, clip: { clipped: false } };
                 for (const sel of window.__targets) if (el.matches(sel)) window.__seen.add(sel);
                 const s = getComputedStyle(el);
-                return { tag: el.tagName, matched: window.__targets.filter((sel) => el.matches(sel)), outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, fv: el.matches(':focus-visible'), clip: window.__clipCheck(el) };
+                return { tag: el.tagName, matched: window.__targets.filter((sel) => el.matches(sel)), outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, outlineColor: s.outlineColor, bg: window.__bg(el), fv: el.matches(':focus-visible'), clip: window.__clipCheck(el) };
               })()`);
               if (active.tag === "BODY" || active.tag === "NONE") break;
               for (const matched of active.matched) {
                 if (active.outlineStyle === "none") problems.push(`${tag}: Tab 聚焦 ${matched} outline-style=none`);
                 if (parseFloat(active.outlineWidth) < 2) problems.push(`${tag}: Tab 聚焦 ${matched} outline-width=${active.outlineWidth}`);
                 if (!active.fv) problems.push(`${tag}: Tab 聚焦 ${matched} 未匹配 :focus-visible`);
+                if (contrastRatio(active.outlineColor, active.bg) < 3) problems.push(`${tag}: Tab 聚焦 ${matched} 焦点环对比度不足 ${active.outlineColor} on rgb(${active.bg.join(",")})`);
                 if (active.clip.clipped) problems.push(`${tag}: Tab 聚焦 ${matched} 焦点环被 ${active.clip.by} 裁切`);
                 if (matched.includes(".moxu-density")) {
                   await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
                   await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
-                  const afterEnter = await cdp.evaluate<{ still: boolean; outlineStyle: string; fv: boolean }>(`(() => { const el = document.activeElement; const s = getComputedStyle(el); return { still: el?.matches(${JSON.stringify(matched)}) ?? false, outlineStyle: s.outlineStyle, fv: el?.matches(':focus-visible') ?? false }; })()`);
-                  if (!afterEnter.still || afterEnter.outlineStyle === "none" || !afterEnter.fv) {
+                  const afterEnter = await cdp.evaluate<{ still: boolean; outlineStyle: string; outlineColor: string; bg: number[]; fv: boolean }>(`(() => { const el = document.activeElement; const s = getComputedStyle(el); return { still: el?.matches(${JSON.stringify(matched)}) ?? false, outlineStyle: s.outlineStyle, outlineColor: s.outlineColor, bg: window.__bg(el), fv: el?.matches(':focus-visible') ?? false }; })()`);
+                  if (!afterEnter.still || afterEnter.outlineStyle === "none" || !afterEnter.fv || contrastRatio(afterEnter.outlineColor, afterEnter.bg) < 3) {
                     problems.push(`${tag}: Enter 后 ${matched} 焦点/焦点环异常 ${JSON.stringify(afterEnter)}`);
                   }
                 }
@@ -634,7 +690,7 @@ describe("V0421-CHROMIUM：169px 命中区与 700/380 焦点环矩阵", () => {
               problems.push(`${tag}: Tab 序列未到达 ${missing.join(", ")}`);
             }
 
-            // 3) 真实鼠标点击密度按钮：命中、持焦、可见环且不裁切（包括 render 后脚本接焦的 :focus 路径）。
+            // 3) 真实鼠标点击密度按钮：命中、持焦，但 :focus-visible 不匹配时不得显示焦点环。
             for (const selector of enabledDensity) {
               const point = await cdp.evaluate<{ x: number; y: number; hit: boolean }>(`(() => {
                 const el = document.querySelector(${JSON.stringify(selector)});
@@ -647,15 +703,14 @@ describe("V0421-CHROMIUM：169px 命中区与 700/380 焦点环矩阵", () => {
               await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y });
               await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: point.x, y: point.y, button: "left", buttons: 1, clickCount: 1 });
               await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: point.x, y: point.y, button: "left", buttons: 0, clickCount: 1 });
-              const afterMouse = await cdp.evaluate<{ active: boolean; outlineStyle: string; outlineWidth: string; clip: { clipped: boolean; by?: string } }>(`(() => {
+              const afterMouse = await cdp.evaluate<{ active: boolean; outlineStyle: string; fv: boolean }>(`(() => {
                 const el = document.querySelector(${JSON.stringify(selector)});
                 const s = getComputedStyle(el);
-                return { active: document.activeElement === el, outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, clip: window.__clipCheck(el) };
+                return { active: document.activeElement === el, outlineStyle: s.outlineStyle, fv: el.matches(':focus-visible') };
               })()`);
               if (!afterMouse.active) problems.push(`${tag}: 鼠标点击后 ${selector} 未持焦`);
-              if (afterMouse.outlineStyle === "none") problems.push(`${tag}: 鼠标路径 ${selector} outline-style=none`);
-              if (parseFloat(afterMouse.outlineWidth) < 2) problems.push(`${tag}: 鼠标路径 ${selector} outline-width=${afterMouse.outlineWidth}`);
-              if (afterMouse.clip.clipped) problems.push(`${tag}: 鼠标路径 ${selector} 焦点环被 ${afterMouse.clip.by} 裁切`);
+              if (afterMouse.fv) problems.push(`${tag}: 鼠标路径 ${selector} 不应匹配 :focus-visible`);
+              if (afterMouse.outlineStyle !== "none") problems.push(`${tag}: 鼠标路径 ${selector} 误显焦点环 outline-style=${afterMouse.outlineStyle}`);
             }
           }
         }

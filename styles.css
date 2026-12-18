@@ -1177,7 +1177,7 @@ body,
 
 /* V047-D04：只读目标字段没有可聚焦输入时，焦点落在整行并保留可见焦点环。 */
 :is(.moxu-view, .modal) .moxu-property-field.moxu-property-field-focus {
-  outline: 2px solid var(--moxu-ring-color, var(--background-modifier-border-focus));
+  outline: 2px solid var(--moxu-ring-color, #3b82f6);
   outline-offset: 2px;
   border-radius: var(--moxu-radius-control);
 }
@@ -2372,7 +2372,7 @@ body,
 
 .moxu-view :focus-visible {
   /* UI32-03：--moxu-ring 是阴影值，outline 必须用颜色令牌，否则整条声明被丢弃。 */
-  outline: 2px solid var(--moxu-ring-color, var(--background-modifier-border-focus));
+  outline: 2px solid var(--moxu-ring-color, #3b82f6);
   outline-offset: 1px;
 }
 
@@ -3255,10 +3255,14 @@ body,
   --moxu-color-warning: var(--color-orange, #d98b2b);
   --moxu-color-danger: var(--color-red, #d6544e);
   --moxu-color-info: var(--color-blue, #4f8fd6);
-  /* F.5：焦点环统一走 --moxu-ring（完整阴影值）/ --moxu-ring-color（outline 颜色），
-     --moxu-hit-line 只用于检索命中。 */
-  --moxu-ring: 0 0 0 2px var(--background-modifier-border-focus);
-  --moxu-ring-color: var(--background-modifier-border-focus);
+  /* F.5 / V0421-FOCUS-RING-CONTRAST：焦点环统一走 --moxu-ring（完整阴影值）/
+     --moxu-ring-color（outline 颜色）。Obsidian 默认主题的
+     --background-modifier-border-focus（暗 #555/亮 #bdbdbd）对按钮底仅 1.74–2.29:1，
+     不再直接使用；改用主题强调色与正文色 50/50 语义混合，缺省变量时回退高对比蓝。 */
+  --moxu-focus-ring-color: #3b82f6;
+  --moxu-focus-ring-color: color-mix(in srgb, var(--text-accent, var(--interactive-accent, #3b82f6)) 50%, var(--text-normal, #3b82f6));
+  --moxu-ring: 0 0 0 2px var(--moxu-focus-ring-color);
+  --moxu-ring-color: var(--moxu-focus-ring-color);
   --moxu-ease: 120ms ease;
   --moxu-shadow-1: 0 1px 3px rgb(0 0 0 / 0.12);
 }
@@ -6791,11 +6795,10 @@ body,
   flex-wrap: wrap;
 }
 
-/* 分段按钮（含密度三档与同组子视图页签）：:focus-visible 与鼠标点击后的 :focus
-   都显示主题色环；负 offset 与 inset 阴影保证不被分段容器裁切、不改变布局。 */
-.moxu-view .moxu-segment:focus-visible,
-.moxu-view .moxu-segment:focus {
-  outline: 2px solid var(--moxu-ring-color, var(--background-modifier-border-focus));
+/* 分段按钮（含密度三档与同组子视图页签）：只在键盘 :focus-visible 时显示主题色环，
+   鼠标点击不误显；负 offset 与 inset 阴影保证不被分段容器裁切、不改变布局。 */
+.moxu-view .moxu-segment:focus-visible {
+  outline: 2px solid var(--moxu-ring-color, #3b82f6);
   outline-offset: -2px;
   box-shadow: inset var(--moxu-ring);
 }
