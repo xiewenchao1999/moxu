@@ -3547,7 +3547,7 @@ body,
 }
 
 .moxu-segment.is-active { background: var(--background-modifier-hover); color: var(--text-normal); font-weight: 600; }
-.moxu-segment:focus-visible { outline: none; box-shadow: inset var(--moxu-ring); }
+.moxu-segment:focus-visible { box-shadow: inset var(--moxu-ring); }
 .moxu-thread-filter { min-height: var(--moxu-control-h-sm); font-size: var(--moxu-fs-sm); }
 
 .moxu-thread-board {
@@ -6723,4 +6723,79 @@ body,
   .moxu-reference-filters > .moxu-segmented { width: 100%; }
   .moxu-reference-filters .moxu-select { max-width: 100%; }
   .moxu-scan-actions .moxu-button { flex: 1 1 auto; }
+}
+
+/* ---------------------------------------------------------------------------
+   v0.4.21 UI 可达性：
+   1. 169px 窄栏（侧栏视图或被压窄的主视图）下，章节选择与顶行操作不再被 flex
+      压到 24px 以下；空间不足时顶行局部换行，选择器获得足够命中宽度。
+   2. 分段/密度按钮与相邻操作的焦点环统一用主题令牌；环画在按钮内部，避免被
+      .moxu-segmented 的 overflow:hidden 裁切。
+   --------------------------------------------------------------------------- */
+
+/* 顶行允许局部换行；导航/状态/更多按钮不收缩，选择器最小 24px。 */
+.moxu-view .moxu-write-hero .moxu-write-top {
+  flex-wrap: wrap;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-chapter-select {
+  flex: 1 1 50px;
+  min-width: 24px;
+}
+
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-icon-button,
+.moxu-view .moxu-write-hero .moxu-write-top .moxu-status {
+  flex: 0 0 auto;
+}
+
+/* 超窄（≤300px）隐藏位置提示，让选择器/状态/更多在 169px 下仍有两行内的可用宽度。 */
+@container moxu (max-width: 300px) {
+  .moxu-view .moxu-write-hero .moxu-write-top .moxu-chapter-position {
+    display: none;
+  }
+}
+
+/* 非侧栏主视图在 169px 时，目标/本次行与面板操作组需要收缩/换行，避免 .moxu-main 65px 横溢。 */
+.moxu-view:not(.moxu-view-sidebar) .moxu-write-hero .moxu-write-heading,
+.moxu-view:not(.moxu-view-sidebar) .moxu-write-hero .moxu-write-meta {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.moxu-view:not(.moxu-view-sidebar) .moxu-write-hero .moxu-write-goal,
+.moxu-view:not(.moxu-view-sidebar) .moxu-write-hero .moxu-write-session {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 16px;
+}
+
+.moxu-view:not(.moxu-view-sidebar) .moxu-write-hero .moxu-write-session .moxu-progress.moxu-session-micro,
+.moxu-view:not(.moxu-view-sidebar) .moxu-write-hero .moxu-write-goal .moxu-progress.moxu-write-goal-bar {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.moxu-view .moxu-panel-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.moxu-view .moxu-panel-actions .moxu-segmented,
+.moxu-view .moxu-panel-head > .moxu-segmented {
+  flex: 0 1 auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+/* 分段按钮（含密度三档与同组子视图页签）：:focus-visible 与鼠标点击后的 :focus
+   都显示主题色环；负 offset 与 inset 阴影保证不被分段容器裁切、不改变布局。 */
+.moxu-view .moxu-segment:focus-visible,
+.moxu-view .moxu-segment:focus {
+  outline: 2px solid var(--moxu-ring-color, var(--background-modifier-border-focus));
+  outline-offset: -2px;
+  box-shadow: inset var(--moxu-ring);
 }
