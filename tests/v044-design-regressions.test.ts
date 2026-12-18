@@ -233,7 +233,7 @@ describe("DR-v043-01/02：v0.4.4 最小样式契约与文字原因", () => {
     }
     const failed = /\.moxu-coverage-status\.is-partial,\s*\.moxu-coverage-status\.is-failed\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(failed).toContain(expected);
-    expect(css).toContain("--moxu-color-warning: var(--color-orange, #d98b2b);");
+    expect(css).toContain("--moxu-color-warning: var(--color-orange, var(--text-warning, var(--color-accent)));");
     expect(css.match(/\.moxu-goal-warning\s*\{[^}]*45%/g)).toHaveLength(1);
     const meta = /\.moxu-view \.moxu-bible-row-meta\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(meta).toMatch(/flex:\s*1 1 0/);

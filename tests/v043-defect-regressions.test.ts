@@ -352,7 +352,7 @@ describe("V042-D01/DR-v042-01/D02/D03：真实 Chromium 计算样式与网格", 
     expect(css).toMatch(/:is\(\.moxu-view, \.modal\) \.moxu-count\s*\{[^}]*color:\s*var\(--text-faint\)/);
     expect(css).toMatch(/:is\(\.moxu-view, \.modal\) \.moxu-tab\.is-active \.moxu-count\s*\{[^}]*color:\s*var\(--text-faint\)/);
     const view = readFileSync(resolve(process.cwd(), "src/ui/view.ts"), "utf8");
-    expect(view).toMatch(/button\.createSpan\(\{ cls: "moxu-count", text: String\(count\), attr: \{ "aria-hidden": "true" \} \}\)/);
+    expect(view).toMatch(/button\.createSpan\(\{ cls: "moxu-count", text: count, attr: \{ "aria-hidden": "true" \} \}\)/);
     expect(view).toMatch(/"aria-label": `\$\{meta\.label\}\$\{count !== undefined \? `，\$\{count\}` : ""\}`/);
   });
 

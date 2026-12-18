@@ -115,7 +115,7 @@ describe("V040-D01/D02/D05/D07：真实引用 DOM", () => {
     details.dispatchEvent(new Event("toggle"));
 
     expect(state.open).toBe(true);
-    expect(host.querySelector(".moxu-reference-scope")?.textContent).toContain("仅章节 / 变化的直接链接");
+    expect(host.querySelector(".moxu-reference-scope")?.textContent).toContain("仅章节 / 人物变化的直接链接");
     expect(host.querySelectorAll(".moxu-reference-filter")).toHaveLength(3);
     expect(host.querySelector(".moxu-reference-coverage")?.textContent).toContain("当前得到 R=1 条引用");
     expect(host.querySelectorAll(".moxu-reference-entry")).toHaveLength(1);
@@ -199,10 +199,10 @@ describe("V040-D01/D02/D05/D07：真实引用 DOM", () => {
     content.append(parent);
     privateView.renderCharacterWorkspace(parent, [person], [person]);
     const detail = parent.querySelector(".moxu-bible-detail") as HTMLElement;
-    expect(detail.querySelector(".moxu-entity-fields-v4")?.textContent).toContain("保持沉默");
-    expect(detail.querySelector(".moxu-review-row")).toBeTruthy();
-    expect(detail.querySelector(".moxu-detail-field")?.textContent).toContain("出场分布");
-    expect(detail.textContent).toContain("变化记录 1");
+    expect(detail.textContent).toContain("保持沉默");
+    expect(detail.querySelector(".moxu-review-chip")).toBeTruthy();
+    expect(detail.textContent).toContain("出场分布");
+    expect(detail.textContent).toContain("人物变化 1 条");
     const mount = detail.querySelector(".moxu-reference-mount") as HTMLElement;
     expect(mount).toBeTruthy();
     expect(mount.parentElement).toBe(detail);
@@ -211,12 +211,14 @@ describe("V040-D01/D02/D05/D07：真实引用 DOM", () => {
     details.open = true;
     details.dispatchEvent(new Event("toggle"));
     findButton(mount, "章节 1").click();
+    const morePoints = detail.querySelector<HTMLDetailsElement>(".moxu-character-more")!;
+    if (!morePoints.open) { morePoints.open = true; morePoints.dispatchEvent(new Event("toggle")); }
 
-    expect(detail.querySelector(".moxu-entity-fields-v4")?.textContent).toContain("查明旧册");
-    expect(detail.querySelector(".moxu-kv-review .moxu-review-button")?.textContent).toBe("标记已复核");
+    expect(detail.textContent).toContain("查明旧册");
+    expect(detail.querySelector(".moxu-review-chip")?.textContent).toContain("复核");
     expect(detail.textContent).toContain("出场分布");
-    expect(detail.textContent).toContain("变化记录 1");
-    expect(detail.querySelector(".moxu-detail-actions button")?.textContent).toBe("记录变化");
+    expect(detail.textContent).toContain("人物变化 1 条");
+    expect(detail.querySelector(".moxu-detail-actions button")?.textContent).toBe("记录人物变化");
     expect(detail.querySelector(".moxu-entity-excerpt button")?.textContent).toBe("展开正文摘录");
     expect(detail.querySelector(".moxu-reference-entry")).toBeTruthy();
   });
@@ -250,8 +252,14 @@ describe("V040-D03：敏感词忽略恢复", () => {
     });
     findButton(host, "重新扫描").click();
     await vi.waitFor(() => expect(host.querySelector(".moxu-coverage-status")?.textContent).toContain("当前章 · 覆盖完整"));
-    const sensitiveSection = () => [...host.querySelectorAll<HTMLElement>(".moxu-checks-section")]
-      .find((item) => item.querySelector("summary")?.textContent?.startsWith("敏感词"))!;
+    const openSection = (prefix: string) => {
+      const found = [...host.querySelectorAll<HTMLElement>(".moxu-checks-section")]
+        .find((item) => item.querySelector("summary")?.textContent?.startsWith(prefix))!;
+      const details = found as HTMLDetailsElement;
+      if (!details.open) { details.open = true; details.dispatchEvent(new Event("toggle")); }
+      return found;
+    };
+    const sensitiveSection = () => openSection("敏感词");
     expect(sensitiveSection().textContent).toContain("V=1");
     findButton(sensitiveSection(), "忽略").click();
     await vi.waitFor(() => expect(plugin.sensitiveIgnored.size).toBe(1));
@@ -259,8 +267,7 @@ describe("V040-D03：敏感词忽略恢复", () => {
     expect(ignoredKey.split("\0").slice(0, 2)).toEqual([current.path, "敏感"]);
     await vi.waitFor(() => expect(sensitiveSection().textContent).toContain("V=0"));
 
-    const ignoredSection = () => [...host.querySelectorAll<HTMLElement>(".moxu-checks-section")]
-      .find((item) => item.querySelector("summary")?.textContent?.includes("已忽略 · 敏感词"))!;
+    const ignoredSection = () => openSection("已忽略 · 敏感词");
     const restore = findButton(ignoredSection(), "恢复");
     restore.click();
     await vi.waitFor(() => expect(restoreSensitiveHit).toHaveBeenCalledWith(ignoredKey));
@@ -333,6 +340,9 @@ describe("V040-D04：活动章外部修改后的新鲜度与忽略门禁", () =>
     });
     findButton(host, "重新扫描").click();
     await vi.waitFor(() => expect(host.querySelector(".moxu-coverage-status")?.textContent).toContain("当前章 · 覆盖完整"));
+    const textDetails = [...host.querySelectorAll<HTMLDetailsElement>(".moxu-checks-section")]
+      .find((item) => item.querySelector("summary")?.textContent?.startsWith("文本"))!;
+    if (!textDetails.open) { textDetails.open = true; textDetails.dispatchEvent(new Event("toggle")); }
     expect(host.querySelectorAll(".moxu-proof-issue:not(.is-ignored) .moxu-proof-actions button").length).toBeGreaterThan(0);
 
     const latestBody = `${current.body}\n禁词`;

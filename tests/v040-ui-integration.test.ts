@@ -114,7 +114,12 @@ describe("v0.4 UI 集成：当前章完整分批与忽略", () => {
     const plugin = pluginHarness(snap);
     const controller = new ChecksController(plugin);
     const host = await renderAndScan(controller, plugin, snap);
-    const findText = () => [...host.querySelectorAll<HTMLElement>(".moxu-checks-section")].find((item) => item.querySelector("summary")?.textContent?.startsWith("文本"))!;
+    const findText = () => {
+      const found = [...host.querySelectorAll<HTMLElement>(".moxu-checks-section")].find((item) => item.querySelector("summary")?.textContent?.startsWith("文本"))!;
+      const details = found as HTMLDetailsElement;
+      if (!details.open) { details.open = true; details.dispatchEvent(new Event("toggle")); }
+      return found;
+    };
     expect(findText().querySelectorAll(".moxu-proof-issue")).toHaveLength(200);
     expect(findText().textContent).toContain("剩余 50 条");
     const more = [...findText().querySelectorAll("button")].find((button) => button.textContent?.includes("继续显示剩余"))!;
@@ -139,7 +144,12 @@ describe("v0.4 UI 集成：当前章完整分批与忽略", () => {
     const controller = new ChecksController(plugin);
     controller.enableSensitive();
     const host = await renderAndScan(controller, plugin, snap);
-    const findSection = () => [...host.querySelectorAll<HTMLElement>(".moxu-checks-section")].find((item) => item.querySelector("summary")?.textContent?.startsWith("敏感词"))!;
+    const findSection = () => {
+      const found = [...host.querySelectorAll<HTMLElement>(".moxu-checks-section")].find((item) => item.querySelector("summary")?.textContent?.startsWith("敏感词"))!;
+      const details = found as HTMLDetailsElement;
+      if (!details.open) { details.open = true; details.dispatchEvent(new Event("toggle")); }
+      return found;
+    };
     expect(findSection().querySelectorAll(".moxu-proof-issue")).toHaveLength(200);
     expect(findSection().textContent).toContain("T=1105");
     for (let remaining = 905; remaining > 0;) {

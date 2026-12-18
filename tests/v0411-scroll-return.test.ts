@@ -316,7 +316,7 @@ describe("V0410-D01 变化结果来源章返回", () => {
     expect(v.changeShown).toBe(count);
     expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(count);
     expect(document.querySelector<HTMLElement>(".moxu-change-card[data-change-path]")?.dataset.changePath).toBe(first);
-    expect(document.querySelector<HTMLInputElement>('input[aria-label="搜索变化"]')?.value).toBe("变化");
+    expect(document.querySelector<HTMLInputElement>('input[aria-label="搜索人物变化"]')?.value).toBe("变化");
     await flushTimers();
   }, 30000);
 
@@ -455,9 +455,9 @@ describe("V0411-D02 变化原笔记返回", () => {
     expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(75);
     expect([...document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")]
       .map((card) => card.dataset.changePath)).toEqual(beforePaths);
-    expect(document.querySelector<HTMLInputElement>('input[aria-label="搜索变化"]')?.value).toBe("共同选择");
-    expect(document.querySelector<HTMLSelectElement>('select[aria-label="变化检索字段"]')?.value).toBe("choice");
-    expect(document.querySelector<HTMLSelectElement>('select[aria-label="变化状态筛选"]')?.value).toBe("actual");
+    expect(document.querySelector<HTMLInputElement>('input[aria-label="搜索人物变化"]')?.value).toBe("共同选择");
+    expect(document.querySelector<HTMLSelectElement>('select[aria-label="搜索人物变化字段"]')?.value).toBe("choice");
+    expect(document.querySelector<HTMLSelectElement>('select[aria-label="人物变化状态筛选"]')?.value).toBe("actual");
     await flushTimers();
   }, 30000);
 
@@ -508,8 +508,13 @@ describe("V0410-D01 核对提及行返回", () => {
     rescan!.click();
     await vi.waitFor(() => expect(document.querySelector(".moxu-coverage-status")?.textContent).toContain("覆盖完整"), { timeout: 3000 });
     for (let i = 0; i < 30; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(document.querySelectorAll(".moxu-mention-occurrence").length).toBeGreaterThan(0);
+    const mentionDetails = [...document.querySelectorAll<HTMLDetailsElement>(".moxu-checks-section")]
+      .find((item) => item.querySelector("summary")?.textContent?.startsWith("提及"))!;
+    if (!mentionDetails.open) { mentionDetails.open = true; mentionDetails.dispatchEvent(new Event("toggle")); }
     const firstGroup = document.querySelector<HTMLDetailsElement>(".moxu-mention-group")!;
+    firstGroup.open = true;
+    firstGroup.dispatchEvent(new Event("toggle"));
+    expect(document.querySelectorAll(".moxu-mention-occurrence").length).toBeGreaterThan(0);
     firstGroup.open = false;
     firstGroup.dispatchEvent(new Event("toggle"));
     // 再展开另一组/同一组，验证用户展开状态由控制器记住；这里重新打开首组。
@@ -552,7 +557,7 @@ describe("V0410-D01 核对提及行返回", () => {
     expect(checks.mentionShown).toBe(200);
     expect(checks.session).toBeTruthy();
     expect(document.querySelector<HTMLElement>(".moxu-mention-occurrence [data-return-focus]")?.dataset.returnFocus).toBe(firstRow);
-    expect([...document.querySelectorAll<HTMLDetailsElement>(".moxu-mention-group")].every((group) => group.open)).toBe(true);
+    expect(document.querySelector<HTMLDetailsElement>(".moxu-mention-group")?.open).toBe(true);
     await flushTimers();
     // 返回流程结束后，用户主动切到目标章仍遵循既有上下文隔离。
     h.fileOpen(target.path);
@@ -565,7 +570,7 @@ describe("V0411-D01 核对文本/敏感行返回", () => {
   it.each([
     { kind: "text", body: "他快速的走过。", enable: (checks: any) => { checks.textEnabled = true; checks.mentionEnabled = false; } },
     { kind: "sensitive", body: "这里出现禁词。", enable: (checks: any) => { checks.textEnabled = false; checks.mentionEnabled = false; checks.sensitiveEnabled = true; } },
-  ] as const)("$kind 原始键与同记录打开动作在返回后恢复", async ({ body, enable }) => {
+  ] as const)("$kind 原始键与同记录打开动作在返回后恢复", async ({ kind, body, enable }) => {
     const source = { ...chapter(2, body), links: [], linkedPaths: [], characters: [], pov: undefined };
     const h = viewHarness(snapshot([source], [], []));
     await h.ready;
@@ -580,6 +585,9 @@ describe("V0411-D01 核对文本/敏感行返回", () => {
     exactButton(document, "重新扫描").click();
     await vi.waitFor(() => expect(document.querySelector(".moxu-coverage-status")?.textContent).toContain("覆盖完整"), { timeout: 3000 });
     for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+    const targetSection = [...document.querySelectorAll<HTMLDetailsElement>(".moxu-checks-section")]
+      .find((item) => item.querySelector("summary")?.textContent?.startsWith(kind === "text" ? "文本" : "敏感词"))!;
+    if (!targetSection.open) { targetSection.open = true; targetSection.dispatchEvent(new Event("toggle")); }
     const row = document.querySelector<HTMLElement>(".moxu-proof-issue:not(.is-ignored)");
     expect(row, `${body} 应产生真实结果行`).toBeTruthy();
     const open = [...row!.querySelectorAll<HTMLButtonElement>("button")]
@@ -722,6 +730,10 @@ describe("V0411-D03 引用→提及→既有设定页签返回", () => {
     v.tab = "bible";
     v.bibleSubview = "cards";
     h.view.render();
+    const group = [...document.querySelectorAll<HTMLDetailsElement>(".moxu-bible-group")]
+      .find((item) => item.querySelector("summary")?.textContent?.includes("地点"))!;
+    group.open = true;
+    group.dispatchEvent(new Event("toggle"));
     const card = [...document.querySelectorAll<HTMLElement>(".moxu-entity-card")]
       .find((item) => item.textContent?.includes("灯塔"))!;
     const details = card.querySelector<HTMLDetailsElement>(".moxu-entity-card-detail")!;
@@ -784,6 +796,12 @@ describe("V0412-D04 实体进入提及按独立来源章决定范围", () => {
     }
     v.referenceStates.set(target.path, defaultOpenReferenceState());
     h.view.render();
+    if (kind !== "character") {
+      const group = [...document.querySelectorAll<HTMLDetailsElement>(".moxu-bible-group")]
+        .find((item) => item.querySelector("summary")?.textContent?.includes(kind === "location" ? "地点" : "地点"))!;
+      group.open = true;
+      group.dispatchEvent(new Event("toggle"));
+    }
     const entry = document.querySelector<HTMLButtonElement>(".moxu-reference-mention-entry")!;
     expect(entry).toBeTruthy();
     if (withSourceChapter) {
@@ -809,6 +827,11 @@ describe("V0412-D04 实体进入提及按独立来源章决定范围", () => {
     const section = [...document.querySelectorAll<HTMLElement>(".moxu-checks-section")]
       .find((item) => item.querySelector("summary")?.textContent?.startsWith("提及"));
     if (!section) throw new Error("找不到提及分区");
+    const details = section as HTMLDetailsElement;
+    if (!details.open) { details.open = true; details.dispatchEvent(new Event("toggle")); }
+    section.querySelectorAll<HTMLDetailsElement>(".moxu-mention-group").forEach((group) => {
+      if (!group.open) { group.open = true; group.dispatchEvent(new Event("toggle")); }
+    });
     return section;
   }
 
@@ -826,8 +849,10 @@ describe("V0412-D04 实体进入提及按独立来源章决定范围", () => {
     expect(checks.entityFilter).toBe(target.path);
     expect(checks.onlyChapter).toBe(source);
     expect(checks.sourceChapterPath).toBe(source ? chapters[1].path : undefined);
-    expect(document.querySelector(".moxu-scan-coverage")?.textContent).toContain(source ? "当前章《第002章》" : "全作品");
+    // v0.5：未扫描时不渲染覆盖行；扫描后显示范围与覆盖。
+    expect(document.querySelector(".moxu-scan-coverage")).toBeNull();
     await scanMentions();
+    expect(document.querySelector(".moxu-scan-coverage")?.textContent).toContain(source ? "当前章《第002章》" : "全作品");
 
     const rows = [...mentionSection().querySelectorAll<HTMLElement>(".moxu-mention-occurrence")];
     expect(rows).toHaveLength(expectedRows);

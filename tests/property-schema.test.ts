@@ -27,7 +27,7 @@ describe("Chinese property schema", () => {
     expect(byKey.get("status")).toMatchObject({ control: "select" });
     expect(byKey.get("status")?.options).toEqual(expect.arrayContaining([
       { value: "outlined", label: "章纲" },
-      { value: "final", label: "已定稿" },
+      { value: "final", label: "定稿" },
     ]));
     expect(byKey.get("pov")).toMatchObject({ control: "relation", relation: "character" });
     expect(byKey.get("pov")?.complex).toBe(true);

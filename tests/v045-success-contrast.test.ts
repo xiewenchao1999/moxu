@@ -416,7 +416,7 @@ describe("DR-v044-S01：v0.4.5 success 最小样式契约", () => {
       expect(rule?.[1], selector).toContain(successRule);
       expect(rule?.[1], selector).not.toMatch(/font-size|font-weight|padding|margin|display|opacity/);
     }
-    expect(css).toContain("--moxu-color-success: var(--color-green, #3aa675);");
+    expect(css).toContain("--moxu-color-success: var(--color-green, var(--text-success, var(--color-accent)));");
     expect(css).toContain(".moxu-change-card.change-actual");
     expect(css).toContain(".moxu-thread.thread-paid");
     expect(css).toContain(".moxu-outline-badges .is-ready");

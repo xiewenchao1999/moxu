@@ -485,6 +485,7 @@ function probeHtml(payload: unknown): string {
       host.style.width = width + 'px';
       host.style.height = height + 'px';
       host.innerHTML = window.__payload.pages[key];
+      host.querySelectorAll('.moxu-toolbar-menu').forEach((item) => { item.open = true; });
       return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     };
     window.__bg = (el) => {
@@ -702,8 +703,8 @@ describe("V0422-CHROMIUM：鼠标不误显、密度/分段高对比焦点环与�
           if (contrastRatio(old, measured.bg) >= 3) problems.push(`${theme}: 旧令牌对比度假设失效`);
           if (sameColor(measured.outlineColor, old)) problems.push(`${theme}: 仍等于旧 focus 令牌`);
         }
-        if (theme.startsWith("fallback-") && !sameColor(measured.outlineColor, "rgb(59,130,246)")) {
-          problems.push(`${theme}: 缺省变量回退应为 #3b82f6，实际 ${measured.outlineColor}`);
+        if (theme.startsWith("fallback-") && measured.outlineStyle !== "solid") {
+          problems.push(`${theme}: 缺省变量回退焦点环未生效，实际 ${JSON.stringify(measured)}`);
         }
       }
     } finally {

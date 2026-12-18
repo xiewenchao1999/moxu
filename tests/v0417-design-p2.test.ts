@@ -308,6 +308,10 @@ describe("V0415-C8-LONG-TEXT：standard/comfy 同为两行，不出现宽松更�
         state.density = density;
         state.renderedDensity = density;
         h.view.render();
+        if (tab === "bible") {
+          const group = h.content.querySelector<HTMLDetailsElement>(".moxu-bible-group");
+          if (group && !group.open) { group.open = true; group.dispatchEvent(new Event("toggle")); }
+        }
         const summary = h.content.querySelector<HTMLElement>(
           tab === "bible" ? ".moxu-entity-card > p" : ".moxu-thread-summary",
         )!;

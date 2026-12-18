@@ -406,7 +406,7 @@ function installBodyFocusOnDisconnect(): void {
 
 const FOCUSABLE_SELECTOR = [
   "button:not([disabled])", "input:not([disabled])", "select:not([disabled])",
-  "textarea:not([disabled])", "a[href]", "summary", "[tabindex]:not([tabindex='-1'])",
+  "textarea:not([disabled])", "a[href]", "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
 function tabStops(root: HTMLElement): HTMLElement[] {
@@ -422,9 +422,9 @@ function pressTab(root: HTMLElement, shift = false): HTMLElement {
   if (!event.defaultPrevented) {
     const stops = tabStops(root);
     const index = stops.indexOf(document.activeElement as HTMLElement);
-    const next = stops[index + (shift ? -1 : 1)] ?? stops[0];
+    const next = stops.length ? stops[(index + (shift ? -1 : 1) + stops.length) % stops.length]! : undefined;
     next?.focus();
-    return next;
+    return next!;
   }
   return document.activeElement as HTMLElement;
 }
@@ -460,6 +460,8 @@ describe("V0419-C8-DENSITY-SELECTION-FOCUS-BODY：选择后新同档按钮持续
     h.render(tab);
     installBodyFocusOnDisconnect();
 
+    const menu = h.content.querySelector<HTMLDetailsElement>(".moxu-toolbar-menu");
+    if (menu) menu.open = true;
     const before = h.content.querySelector<HTMLButtonElement>(`.moxu-density [data-density="${to}"]`)!;
     expect(before.disabled).toBe(false);
     before.focus();

@@ -14,7 +14,7 @@ describe("今日字数口径文案（Q3）", () => {
   it("v0.3 的“本次”明确按会话累计，与“今日”的持久口径分开", () => {
     // v0.3 设计把 Header 第一行固定为本次 / 今日 / 今日需写；
     // “本次”必须是会话级并写明关闭即归零，才不会与“今日”已持久化相矛盾。
-    expect(VIEW_SOURCE).toContain("本次运行起累计，关闭 Obsidian 即归零");
+    expect(VIEW_SOURCE).toContain("本次运行起累计；进度按作品每日目标折算，仅本次有效，不写入任何文件。");
     expect(VIEW_SOURCE).not.toContain("今日运行起累计");
   });
 

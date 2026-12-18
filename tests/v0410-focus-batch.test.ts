@@ -342,16 +342,21 @@ describe("v0.4.10 S2 批次后焦点", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       if (h.host.querySelector(".moxu-coverage-status.is-complete")) break;
     }
-    const section = [...h.host.querySelectorAll<HTMLElement>(".moxu-checks-section")]
-      .find((item) => item.querySelector("summary")?.textContent?.startsWith("文本"))!;
+    const openText = () => {
+      const found = [...h.host.querySelectorAll<HTMLElement>(".moxu-checks-section")]
+        .find((item) => item.querySelector("summary")?.textContent?.startsWith("文本"))!;
+      const details = found as HTMLDetailsElement;
+      if (!details.open) { details.open = true; details.dispatchEvent(new Event("toggle")); }
+      return found;
+    };
+    const section = openText();
     const more = exactButton(section, "继续显示剩余 50 条");
     more.focus();
     const before = h.scroller.scrollTop;
     more.click();
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const nextSection = [...h.host.querySelectorAll<HTMLElement>(".moxu-checks-section")]
-      .find((item) => item.querySelector("summary")?.textContent?.startsWith("文本"))!;
+    const nextSection = openText();
     const done = nextSection.querySelector<HTMLElement>(".moxu-checks-all-shown");
     expect(done).toBeTruthy();
     expect(document.activeElement).toBe(done);

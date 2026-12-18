@@ -169,6 +169,8 @@ function scanButton(host: HTMLElement): HTMLButtonElement {
 }
 
 function switchInput(host: HTMLElement, label: string): HTMLInputElement {
+  const menu = host.querySelector<HTMLDetailsElement>(".moxu-checks-rules-menu");
+  if (menu && !menu.open) { menu.open = true; menu.dispatchEvent(new Event("toggle")); }
   const input = host.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`);
   if (!input) throw new Error(`找不到开关：${label}`);
   return input;
@@ -184,6 +186,8 @@ function section(host: HTMLElement, prefix: string): HTMLElement {
   const found = [...host.querySelectorAll<HTMLElement>(".moxu-checks-section")]
     .find((item) => item.querySelector("summary")?.textContent?.startsWith(prefix));
   if (!found) throw new Error(`找不到分区：${prefix}`);
+  const details = found as HTMLDetailsElement;
+  if (!details.open) { details.open = true; details.dispatchEvent(new Event("toggle")); }
   return found;
 }
 
@@ -324,9 +328,9 @@ describe("V046-D06：范围、章节、规则与迟到失败的上下文隔离",
     expect(host.textContent).toContain("当前章已切换");
     first.reject(new Error("late chapter failure"));
     await flushTurns();
-    expect(host.textContent).toContain("当前章《二章》");
+    // v0.5：未扫描时只显示空态+范围控件；切章后范围语义在空态与后续扫描中验证。
     expect(host.textContent).not.toContain("扫描失败");
-    expect(host.querySelector(".moxu-coverage-status")?.textContent ?? "").not.toContain("覆盖完整");
+    expect(host.querySelector(".moxu-coverage-status")).toBeNull();
 
     const second = deferred<never>();
     scanSpy.mockImplementationOnce(() => second.promise);
@@ -389,13 +393,14 @@ describe("V046-D05：坏变化就地展示完整路径与具体原因", () => {
     document.body.append(host);
     paint(view, host, snap);
 
-    expect(host.textContent).toContain("2 条变化未纳入检索；即使结果为 0，也不能说全库没有这个词");
+    expect(host.textContent).toContain("2 条人物变化未纳入搜索；即使结果为 0，也不能说全库没有这个词");
     const warning = host.querySelector<HTMLElement>(".moxu-banner[role='alert']");
     const details = warning?.querySelector<HTMLDetailsElement>("details.moxu-invalid-change-details");
     expect(details).toBeTruthy();
     expect(details?.open).toBe(false);
     expect(details?.querySelector("summary")?.textContent).toContain("查看未完成记录 2 条");
     details!.open = true;
+    details!.dispatchEvent(new Event("toggle"));
     const rows = [...details!.querySelectorAll<HTMLElement>(".moxu-invalid-change")];
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain(readBad.path);
@@ -409,7 +414,7 @@ describe("V046-D05：坏变化就地展示完整路径与具体原因", () => {
     expect(view.changeField).toBe("choice");
     expect(view.changeStatus).toBe("actual");
     expect(view.changeCharacter).toBe(person.path);
-    expect(host.querySelector<HTMLInputElement>('input[aria-label="搜索变化"]')?.value).toBe("绝不存在的词");
+    expect(host.querySelector<HTMLInputElement>('input[aria-label="搜索人物变化"]')?.value).toBe("绝不存在的词");
 
     view.changeQuery = "命中唯一词";
     view.changeField = "choice";
@@ -425,7 +430,7 @@ describe("V046-D05：坏变化就地展示完整路径与具体原因", () => {
     view.changeField = "";
     paint(view, host, snap);
     expect(host.querySelector(".moxu-invalid-change-details")).toBeTruthy();
-    expect(host.textContent).toContain("2 条变化未纳入检索");
+    expect(host.textContent).toContain("2 条人物变化未纳入搜索");
     expect(host.querySelector<HTMLDetailsElement>(".moxu-invalid-change-details")?.open).toBe(true);
   });
 });
@@ -442,7 +447,7 @@ describe("V046-D08：全部可选规则关闭的独立总说明", () => {
     setSwitch(host, "基础校对开关", false);
     setSwitch(host, "未链接提及开关", false);
     expect(allOff()?.textContent).toContain("文本、提及和敏感词均已关闭；结构检查仍会运行");
-    expect(allOff()?.textContent).toContain("可在各分区分别开启");
+    expect(allOff()?.textContent).toContain("可在「规则」菜单分别开启");
     expect(host.querySelector(".moxu-checks-count-line")).toBeNull();
     expect(host.textContent).not.toContain("全文无问题");
     expect(host.textContent).not.toContain("扫描完成，未命中当前规则");

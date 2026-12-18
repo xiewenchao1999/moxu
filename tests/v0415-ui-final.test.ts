@@ -349,7 +349,7 @@ describe("V0414-UI-C8-SCOPE：四页共享密度、切页保持与 ≤430 可操
         plan: ".moxu-plan-item",
         bible: ".moxu-bible-row",
         threads: ".moxu-thread-card",
-        project: ".moxu-project-arc-row",
+        project: ".moxu-project-progress-line",
       };
       expect(h.content.querySelector(representatives[tab]), `${tab} 密度代表行`).toBeTruthy();
     }

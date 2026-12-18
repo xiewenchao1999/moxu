@@ -369,7 +369,7 @@ describe("DR-v041-03/04：窄屏计数与弱分隔线源码/DOM 回归", () => {
     document.body.append(host);
     renderReferences(host, snapshot([first], [person()]), defaultReferenceState(false));
     const count = host.querySelector(".moxu-reference-section > summary .moxu-count")!;
-    expect(count.textContent).toBe("1 条记录");
+    expect(count.textContent).toBe("1 条");
     expect(count.isConnected).toBe(true);
   });
 

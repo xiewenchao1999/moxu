@@ -236,14 +236,14 @@ describe("V047-D01：清空变化检索恢复展开批次、筛选与滚动锚�
     expect(h.host.querySelectorAll(".moxu-change-card")).toHaveLength(150);
     expect(h.view.changeShown).toBe(150);
 
-    const input = h.host.querySelector<HTMLInputElement>('input[aria-label="搜索变化"]')!;
+    const input = h.host.querySelector<HTMLInputElement>('input[aria-label="搜索人物变化"]')!;
     input.value = "绝对不存在的词";
     input.dispatchEvent(new InputEvent("input", { bubbles: true, data: "词", inputType: "insertText" }));
     h.view.render();
     h.view.changeShown = 50;
     h.paint();
     expect(h.host.querySelectorAll(".moxu-change-card")).toHaveLength(0);
-    expect(h.host.textContent).toContain("找到 0 条变化");
+    expect(h.host.textContent).toContain("找到 0 条人物变化");
 
     exactButton(h.host, "清除查询与筛选").click();
     expect(h.view.changeQuery).toBe("");
@@ -341,8 +341,8 @@ describe("V047-D04：pov/characters/location 字段入口焦点与关闭返回",
   }
 
   it.each([
-    ["pov", "添加视角人物"],
-    ["characters", "添加在场人物"],
+    ["pov", "添加视角"],
+    ["characters", "添加在场"],
     ["location", "添加本章地点"],
   ] as const)("%s 聚焦可编辑输入，Tab 顺序不被弹窗结构改变，关闭返回触发入口", async (field, aria) => {
     const trigger = document.createElement("button");
@@ -352,7 +352,7 @@ describe("V047-D04：pov/characters/location 字段入口焦点与关闭返回",
     const input = document.activeElement as HTMLInputElement;
     const row = input.closest<HTMLElement>(".moxu-property-field")!;
     expect(row.dataset.propertyKey).toBe(field);
-    expect(row.querySelector(".setting-item-name")?.textContent).toContain(field === "pov" ? "视角人物" : field === "characters" ? "在场人物" : "本章地点");
+    expect(row.querySelector(".setting-item-name")?.textContent).toContain(field === "pov" ? "视角" : field === "characters" ? "在场" : "本章地点");
 
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
     expect(row.contains(document.activeElement) || document.activeElement?.tagName !== "BODY").toBe(true);

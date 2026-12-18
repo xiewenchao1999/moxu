@@ -319,6 +319,7 @@ function probeHtml(payload: unknown): string {
       host.style.width = width + 'px';
       host.style.height = height + 'px';
       host.innerHTML = window.__payload.pages[key];
+      host.querySelectorAll('.moxu-toolbar-menu').forEach((item) => { item.open = true; });
       return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     };
     window.__bg = (el) => {
@@ -362,9 +363,9 @@ const DENSITY_SELECTORS = ["dense", "standard", "comfy"].map((id) => `.moxu-dens
 const ADJACENT_SELECTORS: Record<string, string[]> = {
   plan: [
     ".moxu-plan-tools .moxu-search",
-    ".moxu-plan-tools .moxu-select",
     ".moxu-plan-tools [data-moxu-batch-toggle]",
     ".moxu-plan-tools .mod-cta",
+    ".moxu-plan-tools .moxu-toolbar-menu > summary",
   ],
   bible: [
     ".moxu-bible-tools .moxu-button",
@@ -393,8 +394,7 @@ describe("V0421-CSS-CONTRACT：窄栏命中区与分段焦点环样式契约", (
     expect(body).not.toMatch(/outline:\s*none/);
     expect(CSS).not.toMatch(/\.moxu-segment:focus-visible\s*\{\s*outline:\s*none/);
     expect(CSS).not.toMatch(/\.moxu-view \.moxu-segment:focus\s*(,|\{)/);
-    expect(CSS).toContain("--moxu-focus-ring-color: #3b82f6;");
-    expect(CSS).toContain("--moxu-focus-ring-color: color-mix(in srgb, var(--text-accent, var(--interactive-accent, #3b82f6)) 50%, var(--text-normal, #3b82f6));");
+    expect(CSS).toContain("--moxu-focus-ring-color: color-mix(in srgb, var(--text-accent, var(--interactive-accent, var(--text-normal, var(--text-muted, Highlight)))) 50%, var(--text-normal, var(--text-muted, Highlight)));");
     expect(CSS).toContain("--moxu-ring: 0 0 0 2px var(--moxu-focus-ring-color);");
     expect(CSS).toContain("--moxu-ring-color: var(--moxu-focus-ring-color);");
     expect(CSS).not.toMatch(/--moxu-ring(?:-color)?:\s*[^;]*--background-modifier-border-focus/);

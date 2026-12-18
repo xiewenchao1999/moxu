@@ -22,10 +22,11 @@ describe("D-01 / K9：Header 章数与今日各只出现一次", () => {
     expect(CSS).not.toMatch(/\.moxu-stats(?![\w-])/);
   });
 
-  it("今日只保留在第二行，tooltip 与实时更新都迁移过来", () => {
-    expect(NV).toContain("moxu-goal-item moxu-goal-today");
+  it("v0.5：页头只保留作品 + 全书 + 今日，今日 tooltip 与实时更新仍来自同一常量", () => {
+    expect(NV).toContain("moxu-header-today moxu-goal-today");
     expect(NV).toContain('el.setAttribute("title", TODAY_STATS_NOTE)');
     expect(NV).toContain('querySelectorAll<HTMLElement>(".moxu-goal-today")');
+    expect(NV).not.toContain("今日需写");
     expect(NV).not.toContain(".moxu-today-stat strong");
   });
 });
