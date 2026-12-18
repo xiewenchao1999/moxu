@@ -233,7 +233,9 @@ describe("V047-D01：清空变化检索恢复展开批次、筛选与滚动锚�
     const many = Array.from({ length: 500 }, (_, index) => change(index));
     const snap = snapshot([], many);
     const h = changeHarness(snap, 4200);
-    expect(h.host.querySelectorAll(".moxu-change-card")).toHaveLength(150);
+    expect(h.host.querySelectorAll(".moxu-change-card").length).toBeLessThanOrEqual(20);
+    expect(h.host.querySelector(".moxu-change-list")?.getAttribute("data-virtual-total")).toBe("150");
+    expect(Number(h.host.querySelector(".moxu-change-list")?.getAttribute("data-virtual-start"))).toBeGreaterThan(0);
     expect(h.view.changeShown).toBe(150);
 
     const input = h.host.querySelector<HTMLInputElement>('input[aria-label="搜索人物变化"]')!;
@@ -248,7 +250,8 @@ describe("V047-D01：清空变化检索恢复展开批次、筛选与滚动锚�
     exactButton(h.host, "清除查询与筛选").click();
     expect(h.view.changeQuery).toBe("");
     expect(h.view.changeShown).toBe(150);
-    expect(h.host.querySelectorAll(".moxu-change-card")).toHaveLength(150);
+    expect(h.host.querySelectorAll(".moxu-change-card").length).toBeLessThanOrEqual(20);
+    expect(h.host.querySelector(".moxu-change-list")?.getAttribute("data-virtual-total")).toBe("150");
     await nextFrame();
     expect(h.scroller.scrollTop).toBe(4200);
     expect(h.view.tabScroll.get("main:threads")).toBe(4200);

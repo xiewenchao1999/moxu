@@ -293,10 +293,12 @@ describe("V0410-D01 变化结果来源章返回", () => {
       expect(more, `加载到 ${v.changeShown} 条时仍有下一批`).toBeTruthy();
       more!.click();
     }
-    expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(count);
-    const first = document.querySelector<HTMLElement>(".moxu-change-card[data-change-path]")!.dataset.changePath;
+    // v0.5 H5：只挂载可见卡 ≤20；逻辑批次仍到达 count 条。
+    expect(document.querySelectorAll(".moxu-change-card").length).toBeLessThanOrEqual(20);
+    expect(document.querySelector(".moxu-change-list")?.getAttribute("data-virtual-total")).toBe(String(count));
     h.scroll(900);
     expect(v.tabScroll.get("main:threads:changes")).toBe(900);
+    const first = document.querySelector<HTMLElement>(".moxu-change-card[data-change-path]")!.dataset.changePath;
 
     const source = exactButton(document, "来源章");
     source.click();
@@ -305,7 +307,7 @@ describe("V0410-D01 变化结果来源章返回", () => {
     expect(h.openChapter).toHaveBeenCalledWith(chapters[0].path);
     h.hideRender();
     expect(v.tabScroll.get("main:threads:changes")).toBe(900);
-    expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(count);
+    expect(document.querySelectorAll(".moxu-change-card").length).toBeLessThanOrEqual(20);
 
     h.setWidth(1600);
     h.activate();
@@ -314,7 +316,7 @@ describe("V0410-D01 变化结果来源章返回", () => {
     expect(v.changeQuery).toBe("变化");
     expect(v.changeStatus).toBe("actual");
     expect(v.changeShown).toBe(count);
-    expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(count);
+    expect(document.querySelectorAll(".moxu-change-card").length).toBeLessThanOrEqual(20);
     expect(document.querySelector<HTMLElement>(".moxu-change-card[data-change-path]")?.dataset.changePath).toBe(first);
     expect(document.querySelector<HTMLInputElement>('input[aria-label="搜索人物变化"]')?.value).toBe("变化");
     await flushTimers();
@@ -421,10 +423,11 @@ describe("V0411-D02 变化原笔记返回", () => {
     v.changeCharacter = person.path;
     v.changeShown = 150;
     h.view.render();
-    expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(75);
+    expect(document.querySelectorAll(".moxu-change-card").length).toBeLessThanOrEqual(20);
+    expect(document.querySelector(".moxu-change-list")?.getAttribute("data-virtual-total")).toBe("75");
     const beforePaths = [...document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")]
       .map((card) => card.dataset.changePath);
-    const targetCard = document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")[20];
+    const targetCard = document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")[5];
     const targetPath = targetCard.dataset.changePath!;
     const noteButton = [...targetCard.querySelectorAll<HTMLButtonElement>("button")]
       .find((button) => button.textContent?.trim() === "打开原笔记")!;
@@ -452,7 +455,8 @@ describe("V0411-D02 变化原笔记返回", () => {
     expect(v.changeStatus).toBe("actual");
     expect(v.changeCharacter).toBe(person.path);
     expect(v.changeShown).toBe(150);
-    expect(document.querySelectorAll(".moxu-change-card")).toHaveLength(75);
+    expect(document.querySelectorAll(".moxu-change-card").length).toBeLessThanOrEqual(20);
+    expect(document.querySelector(".moxu-change-list")?.getAttribute("data-virtual-total")).toBe("75");
     expect([...document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")]
       .map((card) => card.dataset.changePath)).toEqual(beforePaths);
     expect(document.querySelector<HTMLInputElement>('input[aria-label="搜索人物变化"]')?.value).toBe("共同选择");
@@ -470,7 +474,7 @@ describe("V0411-D02 变化原笔记返回", () => {
     v.changeShown = 150;
     h.view.render();
     h.scroll(400);
-    const targetCard = document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")[10];
+    const targetCard = document.querySelectorAll<HTMLElement>(".moxu-change-card[data-change-path]")[5];
     const note = exactButton(targetCard, "打开原笔记");
     note.click();
     const next = snapshot(chapters, changes.slice(20), []);
