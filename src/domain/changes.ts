@@ -205,7 +205,7 @@ export function analyzeChangeContinuity(changes: readonly ChangeRecord[], chapte
         severity: "warning",
         path: change.path,
         message: ambiguous
-          ? `《${change.title}》的前因记录短链 [[${name}]] 有多个同名目标；墨序没有猜测前因，请改为完整变化记录路径。`
+          ? `《${change.title}》的前因记录短链 [[${name}]] 有多个同名目标；墨序没有猜测前因，请改为完整人物变化路径。`
           : `《${change.title}》的前因记录 ${name} 无法在当前作品中找到；请重新选择 prior，或保留待以后补建。`,
         evidence: prior,
       });

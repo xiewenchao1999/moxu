@@ -104,7 +104,7 @@ export function characterStateAtChapter(
       ...base,
       status: "none",
       label: position === 0 ? "无更早记录" : "无已发生记录",
-      reason: position === 0 ? "这是全书第一章，没有更早的变化记录。" : "本章之前没有可回溯的已发生记录。",
+      reason: position === 0 ? "这是全书第一章，没有更早的人物变化。" : "本章之前没有可回溯的已发生记录。",
     };
   }
 
@@ -126,7 +126,7 @@ export function characterStateAtChapter(
     if (problem) return;
     const change = changeByPath.get(path);
     if (!change) {
-      fail("prior 指向的变化记录不存在（断链）");
+      fail("prior 指向的人物变化不存在（断链）");
       return;
     }
     if (change.status !== "actual") {
@@ -193,7 +193,7 @@ export function characterStateAtChapter(
       ...base,
       status: "none",
       label: position === 0 ? "无更早记录" : "无已发生记录",
-      reason: position === 0 ? "这是全书第一章，没有更早的变化记录。" : "prior 链没有指到更早的已发生记录。",
+      reason: position === 0 ? "这是全书第一章，没有更早的人物变化。" : "prior 链没有指到更早的已发生记录。",
     };
   }
 

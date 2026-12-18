@@ -13,12 +13,12 @@ import { changeNoteTemplate, type ChangeRecord } from "./src/domain/changes";
 import { SessionWordTracker } from "./src/domain/word-tracker";
 import {
   addDailyWords,
-  averageRecordedDays,
   averageWords,
   dailyWords,
   dateKey,
   normalizeWritingHistory,
   recentDays,
+  recentRecordedAverage,
   sessionSpeed,
   trimHistory,
   writingStreak,
@@ -170,7 +170,7 @@ export default class MoxuPlugin extends Plugin {
     command("adopt-project", "作品：接管现有作品", () => this.adoptProject());
     command("new-chapter", "规划：新建章节", () => this.createChapter());
     command("new-thread", "线索：新建伏笔", () => this.createForeshadow());
-    command("new-change", "线索：新建人物变化记录", () => this.createChange());
+    command("new-change", "线索：新建人物变化", () => this.createChange());
     command("chapter-changes", "线索：为当前章节记录人物选择与变化", () => this.createChangeForActiveChapter());
     command("reorder", "规划：整理顺序（安全模式，预览后写入）", () => this.openReorder());
     command("generate-bases", "作品：生成或更新 Bases 视图", () => this.generateBases());
@@ -337,9 +337,10 @@ export default class MoxuPlugin extends Plugin {
     return averageWords(this.recentWriting(projectPath, days));
   }
 
-  /** 近 N 天日均：分母为“有记录的天数”，没有记录时为 0（R-01）。 */
+  /** 近 N 天有记录日均：分母为“有记录的天数”，没有记录时为 0（v0.5 裁定 B）。 */
   averageRecordedWriting(projectPath: string, days: number): { average: number; recordedDays: number } {
-    return averageRecordedDays(this.recentWriting(projectPath, days));
+    const result = recentRecordedAverage(this.writingHistory, projectPath, dateKey(new Date()), days);
+    return { average: result.average, recordedDays: result.recordedDays };
   }
 
   /** 连续写作天数：今日未写不算断签，从昨日向前数（R-01）。 */
@@ -1536,9 +1537,9 @@ export default class MoxuPlugin extends Plugin {
     }, { title: `卷 / 故事弧 · ${arc.title}` });
   }
 
-  async createEntity(kind: "character" | "location" | "background" | "faction" | "item" | "rule" = "character", initialName = "") {
+  async createEntity(kind: "character" | "location" | "background" | "faction" | "item" | "rule" | "entity" = "character", initialName = "") {
     const project = this.requireProject();
-    const labels = { character: "人物", location: "地点", background: "故事背景", faction: "势力", item: "物品", rule: "世界规则" };
+    const labels = { character: "人物", location: "地点", background: "故事背景", faction: "势力", item: "物品", rule: "世界规则", entity: "其他设定" };
     const templateKind: TemplateKind = kind === "character" ? "character" : kind === "location" ? "location" : kind === "rule" ? "rule" : "character";
     const preview = this.templatePreview(templateKind);
     new TextPromptModal(this.app, `新建${labels[kind]}`, "名称", initialName, async (title) => {
@@ -1620,11 +1621,11 @@ export default class MoxuPlugin extends Plugin {
     const ordered = sortChapters(this.snapshot?.chapters ?? []);
     const source = chapter ?? ordered.find((item) => item.path === this.app.workspace.getActiveFile()?.path);
     const draft = initialEvidence !== undefined ? selectionDraft(initialEvidence) : null;
-    new TextPromptModal(this.app, "新建人物变化记录", "记录名称（例如：林澈交出信件）", draft?.suggestedName ?? "", async (title) => {
+    new TextPromptModal(this.app, "新建人物变化", "记录名称（例如：林澈交出信件）", draft?.suggestedName ?? "", async (title) => {
       const folder = `${project.folder}/变化`;
       const safe = title.replace(/[\\/:*?"<>|]/g, "-");
       const path = `${folder}/${safe}.md`;
-      if (this.repo.fileExists(path)) throw new Error("同名变化记录已存在，请换一个更具体的名称。");
+      if (this.repo.fileExists(path)) throw new Error("同名人物变化已存在，请换一个更具体的名称。");
       const chapterLink = source ? `[[${propertyTargetPath(source.path)}]]` : undefined;
       const characterLink = characterPath ? `[[${propertyTargetPath(characterPath)}]]` : undefined;
       let template = changeNoteTemplate(title, chapterLink, characterLink);
@@ -1638,7 +1639,7 @@ export default class MoxuPlugin extends Plugin {
       this.notifyProjectChanged();
       const created = this.snapshot?.changes.find((item) => item.path === path);
       if (created) this.editChange(created, draft ? "evidence" : "plan");
-      new Notice("变化记录已创建；计划与成稿事实请在“记录性质”中区分。");
+      new Notice("人物变化已创建；计划与成稿事实请在“记录性质”中区分。");
     }).open();
   }
 
@@ -1872,7 +1873,7 @@ export default class MoxuPlugin extends Plugin {
     const root = project.folder;
     const chapterFilter = `file.inFolder(${JSON.stringify(project.chapterFolder)})`;
     const chapterBase = `filters:\n  and:\n    - ${chapterFilter}\n    - 'file.ext == "md"'\nproperties:\n  order:\n    displayName: 顺序\n  status:\n    displayName: 状态\n  pov:\n    displayName: 视角\n  characters:\n    displayName: 人物\n  summary:\n    displayName: 摘要\nviews:\n  - type: table\n    name: 手稿\n    order:\n      - file.name\n      - order\n      - status\n      - pov\n      - characters\n      - summary\n  - type: kanban\n    name: 修订看板\n    groupBy:\n      property: note.status\n      direction: ASC\n    order:\n      - file.name\n      - order\n      - summary\n`;
-    const outlineBase = `filters:\n  and:\n    - ${chapterFilter}\n    - 'file.ext == "md"'\nproperties:\n  order:\n    displayName: 顺序\n  status:\n    displayName: 写作状态\n  arc:\n    displayName: 所属卷\n  outline:\n    displayName: 章纲\n  summary:\n    displayName: 实际摘要\n  information:\n    displayName: 信息变化\nviews:\n  - type: table\n    name: 章纲\n    order:\n      - file.name\n      - order\n      - status\n      - arc\n      - outline\n      - summary\n  - type: kanban\n    name: 章纲到正文\n    groupBy:\n      property: note.status\n      direction: ASC\n    order:\n      - file.name\n      - arc\n      - outline\n`;
+    const outlineBase = `filters:\n  and:\n    - ${chapterFilter}\n    - 'file.ext == "md"'\nproperties:\n  order:\n    displayName: 顺序\n  status:\n    displayName: 写作状态\n  arc:\n    displayName: 所属卷\n  outline:\n    displayName: 章纲\n  summary:\n    displayName: 成稿摘要\n  information:\n    displayName: 信息变化\nviews:\n  - type: table\n    name: 章纲\n    order:\n      - file.name\n      - order\n      - status\n      - arc\n      - outline\n      - summary\n  - type: kanban\n    name: 章纲到正文\n    groupBy:\n      property: note.status\n      direction: ASC\n    order:\n      - file.name\n      - arc\n      - outline\n`;
     const threadBase = `filters:\n  and:\n    - 'type == "foreshadow"'\n    - '${`file.inFolder(${JSON.stringify(root)})`}'\nproperties:\n  status:\n    displayName: 状态\n  planted:\n    displayName: 埋设\n  payoff:\n    displayName: 兑现\n  deadline:\n    displayName: 计划兑现\nviews:\n  - type: table\n    name: 伏笔\n    order:\n      - file.name\n      - status\n      - planted\n      - payoff\n      - deadline\n`;
     const changeBase = `filters:\n  and:\n    - 'type == "change"'\n    - 'file.inFolder(${JSON.stringify(root)})'\nproperties:\n  status:\n    displayName: 记录性质\n  chapter:\n    displayName: 来源章节\n  characters:\n    displayName: 相关人物\n  evidence:\n    displayName: 正文定位\n  choice:\n    displayName: 实际选择\n  consequence:\n    displayName: 直接后果\n  after:\n    displayName: 之后状态\n  prior:\n    displayName: 显式前因\nviews:\n  - type: table\n    name: 人物变化\n    order:\n      - file.name\n      - status\n      - chapter\n      - characters\n      - choice\n      - consequence\n      - after\n  - type: table\n    name: 计划与事实\n    filters:\n      and:\n        - 'status == "actual"'\n    order:\n      - file.name\n      - chapter\n      - evidence\n      - action\n      - cost\n`;
     for (const [name, content] of [["chapters.base", chapterBase], ["outline.base", outlineBase], ["threads.base", threadBase], ["changes.base", changeBase]] as const) {

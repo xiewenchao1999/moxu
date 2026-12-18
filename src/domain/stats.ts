@@ -14,6 +14,7 @@ import {
 } from "./cast-matrix";
 import type { ArcRecord, ChapterRecord } from "./types";
 import { FingerprintBuilder, fingerprintProse } from "./content-fingerprint";
+import { CHAPTER_STATUS_LABELS } from "./labels";
 
 export interface StatsChapter {
   path: string;
@@ -58,13 +59,7 @@ export interface ProjectStats {
 }
 
 const STATUS_ORDER = ["outlined", "draft", "revising", "final", "archived"] as const;
-const STATUS_LABELS: Record<string, string> = {
-  outlined: "章纲",
-  draft: "初稿",
-  revising: "修订中",
-  final: "已定稿",
-  archived: "已归档",
-};
+const STATUS_LABELS: Record<string, string> = CHAPTER_STATUS_LABELS;
 
 /** 阅读速度固定 300 字/分钟；调整口径需同步改文档与验收。 */
 export const READING_WORDS_PER_MINUTE = 300;

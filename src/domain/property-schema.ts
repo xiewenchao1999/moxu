@@ -2,6 +2,14 @@ import { toWikilink } from "./properties";
 import type { RelationOrigin } from "./types";
 import { defaultVocabulary } from "../knowledge/vocabulary";
 import type { Vocabulary } from "../knowledge/types";
+import {
+  CHAPTER_FIELD_LABELS,
+  CHANGE_FIELD_LABELS,
+  ENTITY_KIND_LABELS,
+  FORESHADOW_STATUS_LABELS,
+  CHAPTER_STATUS_LABELS,
+  CHARACTER_FIELD_LABELS,
+} from "./labels";
 
 export type PropertyControl =
   | "text" | "textarea" | "number" | "date" | "select" | "relation"
@@ -40,9 +48,10 @@ export type PropertyKind =
   | "unknown";
 
 const TYPE_LABELS: Record<string, string> = {
-  chapter: "章节", character: "人物", location: "地点", background: "故事背景",
-  faction: "势力", item: "物品", rule: "世界规则", arc: "卷 / 故事弧",
-  foreshadow: "伏笔", change: "人物变化记录", project: "作品索引", entity: "其他设定",
+  chapter: "章节", character: ENTITY_KIND_LABELS.character, location: ENTITY_KIND_LABELS.location,
+  background: ENTITY_KIND_LABELS.background, faction: ENTITY_KIND_LABELS.faction,
+  item: ENTITY_KIND_LABELS.item, rule: ENTITY_KIND_LABELS.rule, arc: "卷",
+  foreshadow: "伏笔", change: "人物变化", project: "作品", entity: ENTITY_KIND_LABELS.entity,
 };
 const TYPE_ORDER = ["chapter", "character", "location", "background", "faction", "item", "rule", "arc", "foreshadow", "change", "project", "entity"];
 
@@ -88,10 +97,11 @@ const VALID_AS_OF_FIELD: PropertyField = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  outlined: "章纲", draft: "初稿", revising: "修订中", final: "已定稿", archived: "已归档",
-  open: "未回收", paid: "已回收", abandoned: "已放弃",
-  planned: "规划中", drafting: "写作中", completed: "已完成",
-  actual: "成稿事实（需正文证据核验）",
+  ...CHAPTER_STATUS_LABELS,
+  ...FORESHADOW_STATUS_LABELS,
+  planned: "计划中", drafting: "写作中", completed: "已完成",
+  actual: "成稿事实",
+  open: FORESHADOW_STATUS_LABELS.open,
   active: "活跃 / 生效", dormant: "潜伏 / 暂停", inactive: "退场 / 失效", deceased: "已故",
 };
 export function canonicalStatusValues(vocabulary: Vocabulary, kind: string): string[] {
@@ -108,7 +118,7 @@ function statusFields(vocabulary: Vocabulary) {
     chapter: statusOptions(vocabulary, "chapter"),
     foreshadow: statusOptions(vocabulary, "foreshadow"),
     arc: statusOptions(vocabulary, "arc"),
-    change: statusOptions(vocabulary, "change", { planned: "计划中（尚未当成正文事实）" }),
+    change: statusOptions(vocabulary, "change", { planned: "计划中", actual: "成稿事实" }),
     entity: statusOptions(vocabulary, "character"),
   };
 }
@@ -138,19 +148,19 @@ const RELATION = (
 const CHAPTER_FIELDS: PropertyField[] = [
   TITLE_FIELD,
   { key: "status", label: "写作状态", control: "select", group: "basic", options: STATUS.chapter, allowCustom: true, help: "“章纲”只表示规划状态，不代表正文一定为空。" },
-  RELATION("pov", "视角人物", "character", "本章主要由谁的视角展开；可搜索现有人物，也可直接输入新名字。"),
-  RELATION("characters", "在场人物", "character", "可多选；保存为人物双链列表。新名字会按你输入的内容创建链接，但不会自动新建人物笔记。", true),
+  RELATION("pov", "视角", "character", "本章主要由谁的视角展开；可搜索现有人物，也可直接输入新名字。"),
+  RELATION("characters", "在场", "character", "可多选；保存为人物双链列表。新名字会按你输入的内容创建链接，但不会自动新建人物笔记。", true),
   RELATION("location", "本章地点", "location", "选择或输入地点笔记名称。"),
-  RELATION("arc", "所属卷 / 故事弧", "arc", "不选则归入“未分卷”；卷不需要维护章节清单。"),
+  RELATION("arc", "所属卷", "arc", "不选则归入“未分卷”；卷不需要维护章节清单。"),
   NUMBER("order", "章节顺序", "数字越小越靠前；可使用“按当前列表建议”后保存。"),
   NUMBER("plannedWordCount", "计划字数", "只用于本章计划，不会自动修改实际正文。", 0),
-  AREA("outline", "本章大纲", "计划：按发生顺序写几个关键转折；可以只写一句。"),
-  AREA("goal", "具体目标", "计划：视角人物此刻想完成什么。"),
-  AREA("conflict", "阻力", "计划：什么使目标变难；不是强制冲突公式。"),
-  AREA("outcome", "结果与代价", "计划：预期结果；写完后以正文和实际摘要为准。"),
-  AREA("information", "信息变化", "计划：谁知道了什么、误判了什么、读者知道了什么。"),
-  AREA("hook", "章末牵引", "计划：准备留下的问题；不会被当成上一章已经发生的事实。"),
-  AREA("summary", "成稿后的实际摘要", "事实：正文实际发生了什么，供下一章回顾；与本章大纲分开。", "actual"),
+  AREA("outline", CHAPTER_FIELD_LABELS.outline, "计划：按发生顺序写几个关键转折；可以只写一句。"),
+  AREA("goal", CHAPTER_FIELD_LABELS.goal, "计划：视角此刻想完成什么。"),
+  AREA("conflict", CHAPTER_FIELD_LABELS.conflict, "计划：什么使目标变难；不是强制冲突公式。"),
+  AREA("outcome", CHAPTER_FIELD_LABELS.outcome, "计划：预期结果；写完后以正文和成稿摘要为准。"),
+  AREA("information", CHAPTER_FIELD_LABELS.information, "计划：谁知道了什么、误判了什么、读者知道了什么。"),
+  AREA("hook", CHAPTER_FIELD_LABELS.hook, "计划：准备留下的问题；不会被当成上一章已经发生的事实。"),
+  AREA("summary", CHAPTER_FIELD_LABELS.summary, "事实：正文实际发生了什么，供下一章回顾；与章纲分开。", "actual"),
   { key: "wordCount", label: "实际字数", control: "readonly", group: "actual", virtual: true, help: "由墨序根据当前正文计算，不写入 YAML。" },
   TYPE_FIELD,
 ];
@@ -160,9 +170,9 @@ const PROJECT_FIELDS: PropertyField[] = [
   { key: "folder", label: "作品文件夹", control: "readonly", group: "basic", virtual: true, help: "由作品索引所在位置决定；如需移动，请在 Obsidian 文件树中操作。" },
   AREA("premise", "一句话故事前提", "谁想要什么，被什么阻止，失败会失去什么。", "basic", 3),
   { key: "chapterFolder", label: "正文文件夹", control: "folder", group: "basic", help: "vault 相对路径，例如 小说/雾港/正文；也可以填作品文件夹之外的旧稿目录。", placeholder: "小说/雾港/正文" },
-  NUMBER("dailyGoal", "每日字数目标", "只影响写作台的今日进度显示。", 1),
-  NUMBER("wordTarget", "全书目标字数", "只用于头部与规划页的进度、每日配额推导；不会写入章节或修改正文。", 1),
-  TEXT("deadline", "交稿截止日期", "可填 YYYY-MM-DD 或人类可读文本；只有可解析日期时才推导“每天需写多少”。"),
+  NUMBER("dailyGoal", "每日字数目标", "只影响页头的「今日 X / Y」进度；与全书目标、截止日折算互相独立。", 1),
+  NUMBER("wordTarget", "全书目标字数", "用于页头全书进度与作品页截止日折算；不会写入章节或修改正文。", 1),
+  TEXT("deadline", "交稿截止日期", "可填 YYYY-MM-DD；只有可解析日期且未逾期时，作品页才显示按截止日折算。"),
   TYPE_FIELD,
 ];
 
@@ -189,36 +199,36 @@ const ARC_FIELDS: PropertyField[] = [
 const ENTITY_COMMON: PropertyField[] = [
   TITLE_FIELD,
   ALIASES_FIELD,
-  AREA("summary", "一句话说明", "它与当前故事、人物选择或核心冲突有什么关系。", "basic", 2),
+  AREA("summary", CHARACTER_FIELD_LABELS.summary, "它与当前故事、人物选择或核心冲突有什么关系。", "basic", 2),
 ];
 
 const CHANGE_FIELDS: PropertyField[] = [
   TITLE_FIELD,
-  { key: "status", label: "记录性质", control: "select", group: "basic", options: STATUS.change, allowCustom: true, help: "计划只用于构思；只有正文确实写出后，才应由你标为“成稿事实”。" },
+  { key: "status", label: "记录性质", control: "select", group: "basic", options: STATUS.change, allowCustom: true, help: "计划中只用于构思；成稿事实需正文证据核验，只有正文确实写出后才标为“成稿事实”。" },
   RELATION("chapter", "来源章节", "chapter", "这条选择或变化发生在哪一章；不要求每章只有一条记录。"),
-  TEXT("evidence", "正文定位", "可填写场景名、小标题、段落关键词或块 ID；只用于人工回溯，插件不会据此自动验证正文。"),
+  TEXT("evidence", CHANGE_FIELD_LABELS.evidence, "可填写场景名、小标题、段落关键词或块 ID；只用于人工回溯，插件不会据此自动验证正文。"),
   RELATION("characters", "相关人物", "character", "可选择一个或多个受到影响、作出选择的人物。", true),
-  AREA("pressure", "具体压力 / 处境", "什么使选择变得困难；安静章节也可以只记录认知或关系的细微变化。", "basic", 2),
-  AREA("options", "可选做法", "当时实际存在的两个或多个方向；不构成“必须两难”的要求。", "planning", 2),
-  AREA("plan", "计划中的选择", "只写准备怎么写；不会作为已发生事实进入后续上下文。", "planning", 2),
-  AREA("choice", "实际选择", "正文已经写出的选择；也可以记录有意的不行动。", "actual", 2),
-  AREA("inaction", "有意不行动", "如果人物没有行动，记录他/她回避了什么、默认接受了什么。", "actual", 2),
-  AREA("action", "可观察行动", "人物具体做了或说了什么，使读者能够辨认这个选择。", "actual", 2),
-  AREA("consequence", "直接后果", "行动立即改变了什么；不必推断主题或人物弧光。", "actual", 2),
-  AREA("cost", "付出的代价", "失去、牺牲或承担了什么；没有明确代价可留空。", "actual", 2),
-  AREA("after", "之后的局面 / 状态", "此后哪些信息、关系、资源、位置或边界已经不同。", "actual", 3),
+  AREA("pressure", CHANGE_FIELD_LABELS.pressure, "什么使选择变得困难；安静章节也可以只记录认知或关系的细微变化。", "basic", 2),
+  AREA("options", CHANGE_FIELD_LABELS.options, "当时实际存在的两个或多个方向；不构成“必须两难”的要求。", "planning", 2),
+  AREA("plan", CHANGE_FIELD_LABELS.plan, "只写准备怎么写；不会作为已发生事实进入后续上下文。", "planning", 2),
+  AREA("choice", CHANGE_FIELD_LABELS.choice, "正文已经写出的选择；也可以记录有意的不行动。", "actual", 2),
+  AREA("inaction", CHANGE_FIELD_LABELS.inaction, "如果人物没有行动，记录他/她回避了什么、默认接受了什么。", "actual", 2),
+  AREA("action", CHANGE_FIELD_LABELS.action, "人物具体做了或说了什么，使读者能够辨认这个选择。", "actual", 2),
+  AREA("consequence", CHANGE_FIELD_LABELS.consequence, "行动立即改变了什么；不必推断主题或人物弧光。", "actual", 2),
+  AREA("cost", CHANGE_FIELD_LABELS.cost, "失去、牺牲或承担了什么；没有明确代价可留空。", "actual", 2),
+  AREA("after", CHANGE_FIELD_LABELS.after, "此后哪些信息、关系、资源、位置或边界已经不同。", "actual", 3),
   RELATION("prior", "显式前因记录", "change", "只链接确实影响本条的先前变化；不按章节顺序自动猜测，支持插叙和多线叙事。", true),
   TYPE_FIELD,
 ];
 
 const CHARACTER_FIELDS: PropertyField[] = [
   ...ENTITY_COMMON,
-  AREA("desire", "外在欲望", "此刻想得到什么、完成什么。", "basic", 2),
-  AREA("fear", "恐惧", "害怕失去什么或被看穿什么。", "basic", 2),
-  AREA("flaw", "误判 / 缺陷", "会因此做出什么错误选择。", "basic", 2),
-  AREA("boundary", "不可越过的边界", "什么事绝不会做；若剧情要打破，需明确改人物或改情节。", "basic", 2),
-  AREA("voice", "语言指纹", "句长、回避词、口头禅、愤怒时的变化。", "basic", 2),
-  AREA("state", "当前状态", "身体、已知信息、关系、携带物；随正文更新。", "actual", 3),
+  AREA("desire", CHARACTER_FIELD_LABELS.desire, "此刻想得到什么、完成什么。", "basic", 2),
+  AREA("fear", CHARACTER_FIELD_LABELS.fear, "害怕失去什么或被看穿什么。", "basic", 2),
+  AREA("flaw", CHARACTER_FIELD_LABELS.flaw, "会因此做出什么错误选择。", "basic", 2),
+  AREA("boundary", CHARACTER_FIELD_LABELS.boundary, "什么事绝不会做；若剧情要打破，需明确改人物或改情节。", "basic", 2),
+  AREA("voice", CHARACTER_FIELD_LABELS.voice, "句长、回避词、口头禅、愤怒时的变化。", "basic", 2),
+  AREA("state", CHARACTER_FIELD_LABELS.state, "身体、已知信息、关系、携带物；随正文更新。", "actual", 3),
   { key: "status", label: "人物状态", control: "select", group: "basic", options: STATUS.entity, allowCustom: true },
   TYPE_FIELD,
 ];
@@ -496,5 +506,5 @@ export function suggestOrder(chapters: readonly { path: string }[], path: string
 }
 
 export function propertyGroupLabel(group: PropertyGroup): string {
-  return ({ basic: "基本信息", planning: "本章 / 本卷计划", actual: "成稿事实与当前状态", advanced: "高级与旧字段" })[group];
+  return ({ basic: "基本信息", planning: "本章计划", actual: "成稿事实", advanced: "高级与旧字段" })[group];
 }

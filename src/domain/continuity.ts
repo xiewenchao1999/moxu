@@ -179,7 +179,7 @@ export function analyzeContinuity(
         code: "missing-payoff",
         severity: "warning",
         path: thread.path,
-        message: `《${thread.title}》标记为已回收，但没有兑现章节证据。`,
+        message: `《${thread.title}》标记为已兑现，但没有兑现章节证据。`,
       });
     }
 
