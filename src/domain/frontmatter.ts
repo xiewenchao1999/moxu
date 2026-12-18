@@ -178,19 +178,36 @@ function isPortableReadValue(value: unknown): boolean {
  * not depend on the Obsidian version. `nativeParse` receives only the YAML
  * region, never the prose.
  */
-export function parseFrontmatterForRead(
+export interface FrontmatterReadDetail {
+  /** 原始文档切分结果；正文与元数据前缀可直接复用，避免再次 split。 */
+  document: RawDocument;
+  frontmatter: Record<string, unknown> | null;
+  /**
+   * true 表示本次读取由经过完整校验的解析器（parseFm）完成；读取方若还需要
+   * parseFrontmatter 的安全警告检查，可直接信任该结果，无需重复解析 YAML。
+   */
+  audited: boolean;
+}
+
+/**
+ * 与 parseFrontmatterForRead 行为完全一致，同时返回切分文档与是否已走完整
+ * 校验解析器，供快照读取在一次解析内复用正文/元数据派生。
+ */
+export function parseFrontmatterForReadDetailed(
   raw: string,
   nativeParse?: (yaml: string) => unknown,
-): Record<string, unknown> | null {
-  const doc = splitDocument(raw);
-  if (doc.frontmatter === null) return null;
-  const simpleEntries = simpleScalarEntries(doc.frontmatter);
-  if (doc.frontmatter.trim() && simpleEntries === undefined) {
-    return parseFm(doc.frontmatter).root;
+): FrontmatterReadDetail {
+  const document = splitDocument(raw);
+  if (document.frontmatter === null) {
+    return { document, frontmatter: null, audited: true };
+  }
+  const simpleEntries = simpleScalarEntries(document.frontmatter);
+  if (document.frontmatter.trim() && simpleEntries === undefined) {
+    return { document, frontmatter: parseFm(document.frontmatter).root, audited: true };
   }
   if (nativeParse && simpleEntries?.length) {
     try {
-      const value: unknown = nativeParse(doc.frontmatter);
+      const value: unknown = nativeParse(document.frontmatter);
       const entries = isPlainObject(value) ? Object.entries(value) : [];
       const sameKeys = isPlainObject(value) && entries.length === simpleEntries.length
         && simpleEntries.every(([key]) => Object.prototype.hasOwnProperty.call(value, key));
@@ -205,13 +222,20 @@ export function parseFrontmatterForRead(
           } else if (JSON.stringify(actual) !== JSON.stringify(expected)) { safe = false; break; }
         }
       }
-      if (safe && isPlainObject(value)) return value;
+      if (safe && isPlainObject(value)) return { document, frontmatter: value, audited: false };
     } catch {
       // Duplicate keys and malformed YAML are reported by the audited parser
       // below, preserving the plugin's existing diagnostics.
     }
   }
-  return parseFm(doc.frontmatter).root;
+  return { document, frontmatter: parseFm(document.frontmatter).root, audited: true };
+}
+
+export function parseFrontmatterForRead(
+  raw: string,
+  nativeParse?: (yaml: string) => unknown,
+): Record<string, unknown> | null {
+  return parseFrontmatterForReadDetailed(raw, nativeParse).frontmatter;
 }
 
 /** Bytes that property edits may change. Prose edits deliberately do not

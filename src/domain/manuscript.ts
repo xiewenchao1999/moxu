@@ -100,6 +100,8 @@ export function extractBody(raw: string): string {
 }
 
 function stripAuthorCallouts(body: string): string {
+  // 只有出现作者 callout 标记或 CRLF 时才需要逐行处理；普通正文直接返回，避免逐行 split/join。
+  if (!body.includes(">") && !body.includes("\r")) return body;
   const lines = body.split(/\r?\n/);
   let authorBlock = false;
   return lines.filter((line) => {
@@ -139,6 +141,10 @@ const EMBEDDED_MEDIA_EXTENSIONS = new Set([
 ]);
 
 export function maskNonProseExamples(body: string): string {
+  if (
+    !body.includes("```") && !body.includes("~~~") && !body.includes("`")
+    && !body.includes("%%") && !body.includes("<!--")
+  ) return body;
   return body
     .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, (match) => " ".repeat(match.length))
     .replace(/`[^`\n]+`/g, (match) => " ".repeat(match.length))
@@ -169,6 +175,9 @@ export function unsafeNoteEmbeds(raw: string): string[] {
 }
 
 function stripMarkdownImages(body: string): string {
+  const hasImages = body.includes("![");
+  const hasReferenceLinks = body.includes("][");
+  if (!hasImages && !hasReferenceLinks) return body;
   const protectedRanges: Array<[number, number]> = [];
   for (const match of body.matchAll(/```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`|%%[\s\S]*?%%|<!--[\s\S]*?-->/g)) {
     if (match.index !== undefined) protectedRanges.push([match.index, match.index + match[0].length]);
@@ -176,32 +185,37 @@ function stripMarkdownImages(body: string): string {
   const isProtected = (index: number) => protectedRanges.some(([start, end]) => index >= start && index < end);
   const removedImageReferences = new Set<string>();
   let output = "";
-  for (let i = 0; i < body.length; i++) {
-    if (isProtected(i) || body[i] !== "!" || body[i + 1] !== "[") { output += body[i]; continue; }
-    const labelEnd = body.indexOf("]", i + 2);
-    if (labelEnd < 0) { output += body[i]; continue; }
-    let end = -1;
-    if (body[labelEnd + 1] === "(") {
-      let depth = 1;
-      let angle = false;
-      for (let j = labelEnd + 2; j < body.length; j++) {
-        const char = body[j];
-        if (char === "<") angle = true;
-        else if (char === ">") angle = false;
-        else if (!angle && char === "(") depth++;
-        else if (!angle && char === ")" && --depth === 0) { end = j + 1; break; }
+  if (hasImages) {
+    for (let i = 0; i < body.length; i++) {
+      if (isProtected(i) || body[i] !== "!" || body[i + 1] !== "[") { output += body[i]; continue; }
+      const labelEnd = body.indexOf("]", i + 2);
+      if (labelEnd < 0) { output += body[i]; continue; }
+      let end = -1;
+      if (body[labelEnd + 1] === "(") {
+        let depth = 1;
+        let angle = false;
+        for (let j = labelEnd + 2; j < body.length; j++) {
+          const char = body[j];
+          if (char === "<") angle = true;
+          else if (char === ">") angle = false;
+          else if (!angle && char === "(") depth++;
+          else if (!angle && char === ")" && --depth === 0) { end = j + 1; break; }
+        }
+      } else if (body[labelEnd + 1] === "[") {
+        const refEnd = body.indexOf("]", labelEnd + 2);
+        if (refEnd >= 0) {
+          end = refEnd + 1;
+          removedImageReferences.add(body.slice(labelEnd + 2, refEnd).trim().toLowerCase());
+        }
       }
-    } else if (body[labelEnd + 1] === "[") {
-      const refEnd = body.indexOf("]", labelEnd + 2);
-      if (refEnd >= 0) {
-        end = refEnd + 1;
-        removedImageReferences.add(body.slice(labelEnd + 2, refEnd).trim().toLowerCase());
-      }
+      if (end < 0) { output += body[i]; continue; }
+      i = end - 1;
     }
-    if (end < 0) { output += body[i]; continue; }
-    i = end - 1;
+  } else {
+    output = body;
   }
   output = output.replace(/(?<!!)\[([^\]]+)\]\[[^\]]*\]/g, "$1");
+  if (!removedImageReferences.size) return output;
   // Remove only definitions consumed by removed reference images. Ordinary
   // reference-link definitions stay valid after the conversion above.
   return output.replace(/^\s{0,3}\[([^\]]+)\]:[^\n]*(?:\n(?:[ \t]+[^\n]*))?/gm, (definition, id: string) =>
@@ -212,54 +226,94 @@ function normalizeProse(body: string): string {
   const code: string[] = [];
   const unprotected = stripAuthorCallouts(body);
   let marker = "\uE000MOXUCODE";
-  while (unprotected.includes(marker)) marker += "X";
+  const hasCode = unprotected.includes("```") || unprotected.includes("~~~") || unprotected.includes("`");
   const tokenFor = (index: number) => `${marker}${index}\uE001`;
-  const protectedBody = unprotected.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`/g, (match) => {
-    const token = tokenFor(code.length);
-    code.push(match);
-    return token;
-  });
-  let output = stripMarkdownImages(protectedBody)
-    .replace(/^\s*\^[a-zA-Z0-9-]+\s*$/gm, "")
-    .replace(/[ \t]+\^[a-zA-Z0-9-]+\s*$/gm, "")
-    .replace(/%%[\s\S]*?%%/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/!\[\[[^\]]+\]\]/g, (embed) => {
+  let protectedBody = unprotected;
+  if (hasCode) {
+    while (unprotected.includes(marker)) marker += "X";
+    protectedBody = unprotected.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`/g, (match) => {
+      const token = tokenFor(code.length);
+      code.push(match);
+      return token;
+    });
+  }
+  let output = stripMarkdownImages(protectedBody);
+  if (output.includes("^")) {
+    output = output
+      .replace(/^\s*\^[a-zA-Z0-9-]+\s*$/gm, "")
+      .replace(/[ \t]+\^[a-zA-Z0-9-]+\s*$/gm, "");
+  }
+  if (output.includes("%%")) output = output.replace(/%%[\s\S]*?%%/g, "");
+  if (output.includes("<!--")) output = output.replace(/<!--[\s\S]*?-->/g, "");
+  if (output.includes("![[")) {
+    output = output.replace(/!\[\[[^\]]+\]\]/g, (embed) => {
       const destination = embed.slice(3, -2).split("|")[0].split("#")[0].trim();
       const extension = destination.split(".").pop()?.toLowerCase() ?? "";
       return EMBEDDED_MEDIA_EXTENSIONS.has(extension) ? "" : embed;
-    })
-    .replace(/\[\[([^\]]+)\]\]/g, (_match, target: string) => {
+    });
+  }
+  if (output.includes("[[")) {
+    output = output.replace(/\[\[([^\]]+)\]\]/g, (_match, target: string) => {
       const [destination, alias] = target.split("|");
       if (alias !== undefined) return alias;
       return destination.split("#")[0].split("/").pop() ?? destination;
-    })
-    .replace(/(?<!!)\[([^\]]+)\]\((?:[^)]+)\)/g, "$1")
-    .replace(/\r\n?/g, "\n")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    });
+  }
+  if (output.includes("](")) output = output.replace(/(?<!!)\[([^\]]+)\]\((?:[^)]+)\)/g, "$1");
+  if (output.includes("\r")) output = output.replace(/\r\n?/g, "\n");
+  if (output.includes(" \n") || output.includes("\t\n")) output = output.replace(/[ \t]+\n/g, "\n");
+  if (output.includes("\n\n\n")) output = output.replace(/\n{3,}/g, "\n\n");
+  output = output.trim();
   for (let i = 0; i < code.length; i++) output = output.replace(tokenFor(i), () => code[i]);
   return output.replace(/\r\n?/g, "\n");
 }
 
-function narrativeSource(raw: string): string {
-  return extractBody(raw)
-    .replace(/^#{1,6}[ \t]+.*$/gm, "")
-    .replace(/```[\s\S]*?```/g, "")
-    .replace(/~~~[\s\S]*?~~~/g, "")
-    .replace(/`[^`\n]+`/g, "")
-    .replace(/^>+\s?/gm, "");
+function narrativeSourceFromManuscript(body: string): string {
+  let source = normalizeProse(body);
+  if (source.includes("#")) source = source.replace(/^#{1,6}[ \t]+.*$/gm, "");
+  if (source.includes("```")) source = source.replace(/```[\s\S]*?```/g, "");
+  if (source.includes("~~~")) source = source.replace(/~~~[\s\S]*?~~~/g, "");
+  if (source.includes("`")) source = source.replace(/`[^`\n]+`/g, "");
+  if (source.includes(">")) source = source.replace(/^>+\s?/gm, "");
+  return source;
+}
+
+/** 连续匹配 + 按 Unicode 码点计数：与逐字符 match(...).length 结果一致，减少数组分配。 */
+function countUnicodeRuns(source: string, pattern: RegExp): number {
+  const runs = source.match(pattern);
+  if (!runs) return 0;
+  let total = 0;
+  for (const run of runs) {
+    for (let i = 0; i < run.length; i += 1) {
+      const code = run.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff && i + 1 < run.length) i += 1;
+      total += 1;
+    }
+  }
+  return total;
+}
+
+const HAN_RUN_PATTERN = /\p{Script=Han}+/gu;
+const LETTER_OR_NUMBER_RUN_PATTERN = /[\p{Letter}\p{Number}]+/gu;
+const LATIN_WORD_PATTERN = /[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g;
+const HAS_LATIN_WORD = /[A-Za-z0-9]/;
+
+/**
+ * 对已经过 manuscriptBody 处理的正文计数；供快照读取在已完成 YAML 校验后
+ * 复用同一份正文，避免为统计字数重复切分/解析原文。输出与 countWords 一致。
+ */
+export function countWordsFromManuscript(body: string, mode: "mixed" | "characters" = "mixed"): number {
+  const source = narrativeSourceFromManuscript(body);
+  if (mode === "characters") {
+    return countUnicodeRuns(source, LETTER_OR_NUMBER_RUN_PATTERN);
+  }
+  const han = countUnicodeRuns(source, HAN_RUN_PATTERN);
+  const latin = HAS_LATIN_WORD.test(source) ? source.match(LATIN_WORD_PATTERN)?.length ?? 0 : 0;
+  return han + latin;
 }
 
 export function countWords(raw: string, mode: "mixed" | "characters" = "mixed"): number {
-  const source = narrativeSource(raw);
-  if (mode === "characters") {
-    return (source.match(/[\p{Letter}\p{Number}]/gu) ?? []).length;
-  }
-  const han = source.match(/\p{Script=Han}/gu)?.length ?? 0;
-  const latin = source.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)?.length ?? 0;
-  return han + latin;
+  return countWordsFromManuscript(manuscriptBody(raw), mode);
 }
 
 export function wikilinkTarget(rawTarget: string): string {
