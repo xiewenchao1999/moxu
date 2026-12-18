@@ -8,11 +8,29 @@ import type MoxuPlugin from "../../main";
 import type { VaultSnapshot } from "../vault/repository";
 import type { ChapterRecord, ContinuityIssue } from "../domain/types";
 import { FreshScanCoordinator, ScanCancelledError, raceWithAbort, type FreshScanResult } from "../vault/fresh-scan";
-import { currentChapterChecks, type CurrentCheckRule } from "../domain/current-chapter-checks";
+import type { CurrentCheckRule } from "../domain/current-chapter-checks";
 import { PROOFREAD_RULES, isProofreadIssueIgnored, type ProofreadIssue } from "../domain/proofread";
-import { FREQUENCY_RULES, isFrequencyIssueIgnored, type FrequencyIssue, type FrequencyRuleId } from "../domain/text-frequency";
-import { isSensitiveHitIgnored, type SensitiveHit } from "../domain/sensitive";
-import { chapterRawVersion, type FlatMention, type ScanChapterVersion } from "../domain/scan-session";
+import { FREQUENCY_RULES, isFrequencyIssueIgnored, scanFrequencyPage, type FrequencyIssue, type FrequencyRuleId } from "../domain/text-frequency";
+import { isSensitiveHitIgnored, scanSensitiveWords, type SensitiveHit } from "../domain/sensitive";
+import {
+  chapterRawVersion,
+  flattenMentions,
+  pageFrequency,
+  pageMentions,
+  pageProofread,
+  pageSensitive,
+  type FlatMention,
+  type ScanChapterVersion,
+  type ScanSessionData,
+} from "../domain/scan-session";
+import {
+  createMentionBatchScanner,
+  createProofreadBatchScanner,
+  type BatchChapterSource,
+  type MentionBatchScanner,
+  type ProofreadBatchScanner,
+} from "../domain/scan-batch";
+import type { MentionGroup } from "../domain/mentions";
 import { canUseScanResultForIgnore, summarizeScanCoverage, type ScanCoverage, type ScanFailure, type ScanScope } from "../domain/scan-result-page";
 import { recoverIgnoreKeys, ignoreGroupLabel, type IgnoreRuleGroup, type RecoveredIgnore } from "../domain/ignore-recovery";
 import { ConfirmModal } from "./modals";
@@ -20,6 +38,9 @@ import { encodeReturnFocus } from "./focus";
 
 const RENDER_BATCH = 200;
 const IGNORE_BATCH = 100;
+/** H1：界面时间片与单切片章节上限；真实 3,000 字章节约 50–100ms，小章节也能及时让出。 */
+const SCAN_SLICE_MS = 60;
+const SCAN_SLICE_MAX_CHAPTERS = 48;
 
 type Rule = CurrentCheckRule;
 type ScanMode = "full" | "continue" | "retry";
@@ -35,6 +56,8 @@ interface ChapterData {
   totals: Partial<Record<Rule, RuleTotals>>;
   settled: Set<Rule>;
   diagnostics?: { ambiguous: Array<{ name: string; candidatePaths: string[]; candidateTitles: string[] }> };
+  /** 提及扫描批次产出的分组（供 toScanSessionData / 200 条分页复用）。 */
+  mentionGroups?: MentionGroup[];
   complete: boolean;
 }
 
@@ -56,6 +79,8 @@ interface ScanSession {
   versions: Map<string, ScanChapterVersion>;
   structureSignature: string;
   coverage: ScanCoverage;
+  /** H1：由批次扫描器 toScanSessionData 汇入的稳定分页会话数据。 */
+  scanData?: ScanSessionData;
   scannedAt: string;
   stopped: boolean;
   failures: ScanFailure[];
@@ -69,7 +94,7 @@ interface Progress {
 }
 
 function emptyChapter(chapter: ChapterRecord): ChapterData {
-  return { path: chapter.path, title: chapter.title, proofread: [], frequency: [], mentions: [], sensitive: [], totals: {}, settled: new Set(), complete: false };
+  return { path: chapter.path, title: chapter.title, proofread: [], frequency: [], mentions: [], sensitive: [], totals: {}, settled: new Set(), mentionGroups: [], complete: false };
 }
 
 function issueIgnored(kind: "proofread" | "frequency" | "sensitive", item: ProofreadIssue | FrequencyIssue | SensitiveHit, plugin: MoxuPlugin): boolean {
@@ -87,6 +112,12 @@ function pathTitle(snapshot: VaultSnapshot | undefined, path: string): string {
 function formatTime(value: string): string {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toLocaleTimeString("zh-CN", { hour12: false }) : "";
+}
+
+function nowMs(): number {
+  return typeof performance !== "undefined" && typeof performance.now === "function"
+    ? performance.now()
+    : Date.now();
 }
 
 function coverageLabel(status: ScanCoverage["status"]): string {
@@ -547,7 +578,7 @@ export class ChecksController {
       coverage.createSpan({ cls: "moxu-coverage-status is-failed", text: `${this.onlyChapter ? "当前章" : "全作品"} · 扫描失败` });
       coverage.createSpan({ cls: "moxu-soft-warning", text: "本次扫描整体不可用；失败章节不计为 0 命中，也不能据此判断没有问题。" });
       if (session) coverage.createSpan({ cls: "moxu-previous-scan", text: `以下保留上次扫描 · ${formatTime(session.scannedAt)}；旧结果不代表本次范围已完成，仅供查看。` });
-    } else if (this.scanning) coverage.createSpan({ text: this.progress ? `正在核对… ${this.progress.done}/${this.progress.total} 章` : "正在读取最新正文…" });
+    } else if (this.scanning) coverage.createSpan({ cls: "moxu-scan-progress-status", text: this.progress ? `正在核对… ${this.progress.done}/${this.progress.total} 章` : "正在读取最新正文…" });
     else if (session) {
       const noUsable = session.stopped && session.coverage.completedChapterPaths.length === 0 && session.chapters.size === 0;
       const status = noUsable ? "failed" : session.coverage.status;
@@ -578,14 +609,15 @@ export class ChecksController {
     rescan.disabled = this.scanning || coordinatorBusy || (this.onlyChapter && !this.currentChapterPath());
     rescan.addEventListener("click", () => void this.startScan("full"));
     if (this.scanning) {
-      const stop = actions.createEl("button", { cls: "moxu-button", text: this.stopRequested ? "正在停止…" : "停止" });
+      const stop = actions.createEl("button", { cls: "moxu-button moxu-scan-stop", text: this.stopRequested ? "正在停止…" : "停止" });
       stop.disabled = this.stopRequested;
       stop.addEventListener("click", () => {
         if (this.stopRequested || !this.scanning) return;
         this.stopRequested = true;
         // 只中止本代次；协调器立即释放新扫描资格，迟到的旧 I/O 由代次丢弃。
         this.scanAbort?.abort();
-        this.paint();
+        // M47：停止只在覆盖条更新按钮与进度，不做整页重绘。
+        this.updateScanProgressUI();
       });
     } else if (session && !this.fatalError) {
       const pending = session.coverage.pendingChapterPaths.length;
@@ -597,9 +629,12 @@ export class ChecksController {
     }
 
     if (this.scanning && this.progress) {
-      const progress = parent.createDiv({ cls: "moxu-scan-progress", attr: { role: "progressbar", "aria-label": "核对扫描进度", "aria-valuemin": "0", "aria-valuemax": String(Math.max(1, this.progress.total)), "aria-valuenow": String(this.progress.done), "aria-valuetext": `已完成 ${this.progress.done}/${this.progress.total} 章` } });
+      // M47：进度只在覆盖条内（文字 + aria-live + 进度条 + 停止），不出现全页 spinner。
+      const progress = bar.createDiv({ cls: "moxu-scan-progress", attr: { role: "progressbar", "aria-label": "核对扫描进度", "aria-valuemin": "0", "aria-valuemax": String(Math.max(1, this.progress.total)), "aria-valuenow": String(this.progress.done), "aria-valuetext": `已完成 ${this.progress.done}/${this.progress.total} 章` } });
+      progress.style.gridColumn = "1 / -1";
       progress.createSpan({ cls: "moxu-progress-fill" }).style.width = `${Math.min(100, this.progress.done / Math.max(1, this.progress.total) * 100)}%`;
-      parent.createEl("p", { cls: "moxu-muted", text: `正在读取并核对… 已完成 ${this.progress.done}/${this.progress.total} 章${this.progress.currentTitle ? ` · 当前《${this.progress.currentTitle}》` : ""}${this.progress.batch ? ` · ${this.progress.batch}` : ""}`, attr: { "aria-live": "polite" } });
+      const live = bar.createEl("p", { cls: "moxu-muted moxu-scan-progress-live", text: `正在读取并核对… 已完成 ${this.progress.done}/${this.progress.total} 章${this.progress.currentTitle ? ` · 当前《${this.progress.currentTitle}》` : ""}${this.progress.batch ? ` · ${this.progress.batch}` : ""}`, attr: { "aria-live": "polite" } });
+      live.style.gridColumn = "1 / -1";
     }
 
     if (session && !this.fatalError && (session.coverage.pendingChapterPaths.length || session.coverage.failedChapterPaths.length || session.coverage.failures.length || session.stopped)) {
@@ -614,6 +649,32 @@ export class ChecksController {
           body.createEl("p", { cls: "moxu-muted", text: `${failure.path ? `${pathTitle(ctx.snapshot, failure.path)}：` : ""}${failure.message}` });
         }
       });
+    }
+  }
+
+  /** H1/M47：扫描期间只就地更新覆盖条、进度条与停止按钮，不重建整页。 */
+  private updateScanProgressUI(): void {
+    const root = this.root;
+    const progress = this.progress;
+    if (!root?.isConnected || !progress) return;
+    const status = root.querySelector<HTMLElement>(".moxu-scan-progress-status");
+    if (status) status.textContent = `正在核对… ${progress.done}/${progress.total} 章`;
+    const bar = root.querySelector<HTMLElement>(".moxu-scan-progress");
+    if (bar) {
+      bar.setAttribute("aria-valuemax", String(Math.max(1, progress.total)));
+      bar.setAttribute("aria-valuenow", String(progress.done));
+      bar.setAttribute("aria-valuetext", `已完成 ${progress.done}/${progress.total} 章`);
+      const fill = bar.querySelector<HTMLElement>(".moxu-progress-fill");
+      if (fill) fill.style.width = `${Math.min(100, progress.done / Math.max(1, progress.total) * 100)}%`;
+    }
+    const live = root.querySelector<HTMLElement>(".moxu-scan-progress-live");
+    if (live) {
+      live.textContent = `正在读取并核对… 已完成 ${progress.done}/${progress.total} 章${progress.currentTitle ? ` · 当前《${progress.currentTitle}》` : ""}${progress.batch ? ` · ${progress.batch}` : ""}`;
+    }
+    const stop = root.querySelector<HTMLButtonElement>(".moxu-scan-actions .moxu-scan-stop");
+    if (stop) {
+      stop.disabled = this.stopRequested;
+      stop.textContent = this.stopRequested ? "正在停止…" : "停止";
     }
   }
 
@@ -780,7 +841,20 @@ export class ChecksController {
         return;
       }
       const list = body.createDiv({ cls: "moxu-proof-list" });
-      for (const item of filtered.slice(0, this.textShown)) {
+      // H1：批次结果经 toScanSessionData 接入既有 pageProofread/pageFrequency 200 条分页。
+      const displayed = this.session?.scanData
+        ? (() => {
+            const proofFilter = (item: ProofreadIssue) => !this.onlyUnignored || !issueIgnored("proofread", item, this.plugin);
+            const freqFilter = (item: FrequencyIssue) => !this.onlyUnignored || !issueIgnored("frequency", item, this.plugin);
+            const proof = pageProofread(this.session!.scanData!, { limit: this.textShown, filter: proofFilter }).items;
+            const slots = Math.max(0, this.textShown - proof.length);
+            const freq = slots > 0
+              ? pageFrequency(this.session!.scanData!, { limit: slots, filter: freqFilter }).items
+              : [];
+            return [...proof, ...freq];
+          })()
+        : filtered.slice(0, this.textShown);
+      for (const item of displayed) {
         const isFrequency = !("legacyKey" in item);
         const stale = this.stalePaths.has(item.path);
         this.renderProblemRow(list, item, item.ruleLabel, stale, [
@@ -842,7 +916,13 @@ export class ChecksController {
         body.createEl("p", { cls: "moxu-muted", text });
         return;
       }
+      const mentionFilter = (item: FlatMention) => !this.entityFilter || item.entityPath === this.entityFilter;
+      const displayed = this.session?.scanData
+        ? pageMentions(this.session.scanData, { limit: this.mentionShown, filter: mentionFilter }).items
+        : rows.slice(0, this.mentionShown);
+      const displayedKeys = new Set(displayed.map((row) => row.key));
       const groups = new Map<string, FlatMention[]>();
+      // 分组计数保留完整分母；当前 200 条批次只决定哪些出现行已到达。
       for (const row of rows) {
         const key = `${row.entityPath}\0${row.path}`;
         const list = groups.get(key) ?? [];
@@ -853,14 +933,18 @@ export class ChecksController {
       let rendered = 0;
       for (const [key, groupRows] of groups) {
         if (rendered >= this.mentionShown) break;
-        const first = groupRows[0];
+        const visibleRows = this.session?.scanData
+          ? groupRows.filter((item) => displayedKeys.has(item.key))
+          : groupRows;
+        if (!visibleRows.length) continue;
+        const first = visibleRows[0];
         const details = list.createEl("details", { cls: "moxu-mention-group", attr: { "data-mention-group": key } });
         const summary = details.createEl("summary");
         summary.createSpan({ cls: "moxu-mention-title", text: `${first.entityTitle} · ${first.chapterTitle}` });
         summary.createSpan({ cls: "moxu-count", text: String(groupRows.length) });
         this.lazyChecksDetails(details, this.mentionGroupOpen.get(key) ?? false, () => {
           const chapter = details.createDiv({ cls: "moxu-mention-chapters" });
-          for (const occurrence of groupRows) {
+          for (const occurrence of visibleRows) {
             if (rendered >= this.mentionShown) break;
             rendered++;
             const row = chapter.createDiv({ cls: "moxu-mention-row moxu-mention-occurrence" });
@@ -927,7 +1011,13 @@ export class ChecksController {
       this.renderCountAndMore(body, filtered.length, rows.length, this.sensitiveShown, "sensitive", () => { this.sensitiveShown += RENDER_BATCH; this.paint('[data-action="more-sensitive"]'); }, this.knownRuleTotal("sensitive"));
       if (!filtered.length) { body.createEl("p", { cls: "moxu-muted", text: ignored > 0 && this.onlyUnignored ? "当前筛选无未忽略项；可在底部恢复。" : "当前范围未命中作者词表；这不代表没有合规风险。" }); return; }
       const list = body.createDiv({ cls: "moxu-proof-list" });
-      for (const hit of filtered.slice(0, this.sensitiveShown)) {
+      const displayed = this.session?.scanData
+        ? pageSensitive(this.session.scanData, {
+            limit: this.sensitiveShown,
+            filter: (hit) => !this.onlyUnignored || !isSensitiveHitIgnored(hit, this.plugin.sensitiveIgnored),
+          }).items
+        : filtered.slice(0, this.sensitiveShown);
+      for (const hit of displayed) {
         const stale = this.stalePaths.has(hit.path);
         this.renderProblemRow(list, hit, `命中「${hit.word}」`, stale, [
           stale ? { label: "打开章节", path: hit.path, focusKey: hit.key, onClick: () => this.context!.openChapter(hit.path, undefined, true) }
@@ -1240,66 +1330,145 @@ export class ChecksController {
 
       let done = [...states.values()].filter((state) => state.status !== "pending").length;
       this.progress = { done, total: scope === "current-chapter" ? 1 : fresh.snapshot.chapters.length };
+      // 读取失败的章节先登记，不进入批次扫描器。
       for (const chapter of fresh.chapters) {
         if (!targets.has(chapter.path)) continue;
-        if (abort.signal.aborted) break;
-        if (chapter.readError || chapter.parseError) {
-          const message = chapter.readError ?? chapter.parseError ?? "章节无法读取";
-          addFailure({ path: chapter.path, code: chapter.readError ? "read-error" : "parse-error", message, retryable: true });
-          states.set(chapter.path, { path: chapter.path, title: chapter.title, status: "failed", completedRules: [], exhaustedRules: [], failedRules: enabledRules });
-          done++;
-          this.progress = { done, total: this.progress.total, currentTitle: chapter.title };
-          this.paint();
-          await new Promise<void>((resolve) => setTimeout(resolve, 0));
-          if (generation !== this.requestGeneration || this.activeContextKey !== contextKey) return;
-          continue;
-        }
+        if (!(chapter.readError || chapter.parseError)) continue;
+        const message = chapter.readError ?? chapter.parseError ?? "章节无法读取";
+        addFailure({ path: chapter.path, code: chapter.readError ? "read-error" : "parse-error", message, retryable: true });
+        states.set(chapter.path, { path: chapter.path, title: chapter.title, status: "failed", completedRules: [], exhaustedRules: [], failedRules: enabledRules });
+      }
 
-        this.progress = { done, total: this.progress.total, currentTitle: chapter.title, batch: "完整计算当前章规则" };
-        this.paint();
-        const result = currentChapterChecks(chapter, fresh.snapshot.entities, {
-          enabled: new Set(enabledRules),
-          proofreadRules: PROOFREAD_RULES.map((rule) => rule.id),
-          frequencyRules: this.frequencyRules.size ? [...this.frequencyRules] : undefined,
-          sensitiveWords: words,
-          mentionEntities: fresh.snapshot.entities.map((entity) => ({ path: entity.path, title: entity.title, aliases: entity.aliases, kind: entity.kind })),
-          // 每章一次取完稳定序列；UI 仍按最多 200 行渲染，领域上限不会成为终点。
-          limit: Number.MAX_SAFE_INTEGER,
-        });
+      const targetValid = fresh.chapters.filter((chapter) =>
+        targets.has(chapter.path) && !chapter.readError && !chapter.parseError);
+      const targetValidPaths = new Set(targetValid.map((chapter) => chapter.path));
+      const sources: BatchChapterSource[] = targetValid.map((chapter) => ({
+        path: chapter.path,
+        title: chapter.title,
+        body: chapter.body,
+        contentSha256: chapter.contentSha256,
+      }));
+      const proofreadScanner: ProofreadBatchScanner | undefined = enabledRules.includes("proofread") && sources.length
+        ? createProofreadBatchScanner(sources, {
+            rules: PROOFREAD_RULES.map((rule) => rule.id),
+            maxChapters: 1,
+            maxDurationMs: 1000,
+            signal: abort.signal,
+          })
+        : undefined;
+      const mentionScanner: MentionBatchScanner | undefined = enabledRules.includes("mentions") && sources.length
+        ? createMentionBatchScanner(
+            sources,
+            fresh.snapshot.entities.map((entity) => ({
+              path: entity.path, title: entity.title, aliases: entity.aliases, kind: entity.kind,
+            })),
+            { maxChapters: 1, maxDurationMs: 1000, signal: abort.signal },
+          )
+        : undefined;
+      const frequencyEnabled = enabledRules.includes("frequency");
+      const sensitiveRuleEnabled = enabledRules.includes("sensitive");
+      let processedInSlice = 0;
+      let sliceStart = nowMs();
+
+      // H1：每章一次跨规则推进，按 50–100ms 时间片让出；只更新覆盖条进度，不逐章整页重绘。
+      for (const chapter of targetValid) {
+        if (abort.signal.aborted) break;
         if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
+        if (processedInSlice > 0 && (processedInSlice >= SCAN_SLICE_MAX_CHAPTERS || nowMs() - sliceStart >= SCAN_SLICE_MS)) {
+          this.updateScanProgressUI();
+          await new Promise<void>((resolve) => setTimeout(resolve, 0));
+          if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
+          if (abort.signal.aborted) break;
+          processedInSlice = 0;
+          sliceStart = nowMs();
+        }
         const data = emptyChapter(chapter);
-        data.proofread.push(...(result.proofread?.items ?? []));
-        data.frequency.push(...(result.frequency?.items ?? []));
-        data.mentions.push(...(result.mentions?.items ?? []));
-        data.sensitive.push(...(result.sensitive?.items ?? []));
-        data.diagnostics = result.mentionDiagnostics;
-        for (const rule of ["proofread", "frequency", "mentions", "sensitive"] as Rule[]) {
-          const batch = result[rule];
-          if (batch) data.totals[rule] = { filtered: batch.total, unfiltered: batch.unfilteredTotal, hasMore: batch.hasMore };
-          if (result.exhaustedRules.includes(rule)) data.settled.add(rule);
+        const ruleFailures: Array<{ rule: Rule; message: string }> = [];
+        if (proofreadScanner) {
+          try {
+            const batch = proofreadScanner.nextBatch({ maxChapters: 1, maxDurationMs: 1000, signal: abort.signal });
+            data.proofread.push(...batch.items);
+            data.totals.proofread = { filtered: data.proofread.length, unfiltered: data.proofread.length, hasMore: false };
+            data.settled.add("proofread");
+          } catch (error) {
+            ruleFailures.push({ rule: "proofread", message: error instanceof Error ? error.message : String(error) });
+          }
+        }
+        if (frequencyEnabled) {
+          try {
+            const page = scanFrequencyPage(chapter, {
+              maxIssues: Number.MAX_SAFE_INTEGER,
+              offset: 0,
+              rules: this.frequencyRules.size ? [...this.frequencyRules] : undefined,
+            });
+            data.frequency.push(...page.issues);
+            data.totals.frequency = { filtered: page.issues.length, unfiltered: page.issues.length, hasMore: false };
+            data.settled.add("frequency");
+          } catch (error) {
+            ruleFailures.push({ rule: "frequency", message: error instanceof Error ? error.message : String(error) });
+          }
+        }
+        if (mentionScanner) {
+          try {
+            const batch = mentionScanner.nextBatch({ maxChapters: 1, maxDurationMs: 1000, signal: abort.signal });
+            data.mentions.push(...flattenMentions(batch.items));
+            data.mentionGroups = batch.items;
+            data.totals.mentions = { filtered: data.mentions.length, unfiltered: data.mentions.length, hasMore: false };
+            data.settled.add("mentions");
+            const diagnostics = mentionScanner.diagnostics;
+            data.diagnostics = { ambiguous: diagnostics.ambiguous };
+          } catch (error) {
+            ruleFailures.push({ rule: "mentions", message: error instanceof Error ? error.message : String(error) });
+          }
+        }
+        if (sensitiveRuleEnabled) {
+          if (!words.length) {
+            ruleFailures.push({ rule: "sensitive", message: "词表为空或未成功读取，敏感词未完成扫描。" });
+          } else {
+            try {
+              const page = scanSensitiveWords([chapter], words, { maxHits: Number.MAX_SAFE_INTEGER });
+              data.sensitive.push(...page.hits);
+              data.totals.sensitive = { filtered: page.hits.length, unfiltered: page.total, hasMore: false };
+              data.settled.add("sensitive");
+            } catch (error) {
+              ruleFailures.push({ rule: "sensitive", message: error instanceof Error ? error.message : String(error) });
+            }
+          }
         }
         // 某一规则失败时，其他已成功规则的结果仍可查看。
         chapterMap.set(chapter.path, data);
         versions.set(chapter.path, chapterRawVersion(chapter));
-        if (result.failures.length) {
-          for (const failure of result.failures) {
-            addFailure({ path: chapter.path, rule: failure.rule, code: failure.rule === "sensitive" && vocabularyFailure ? "vocabulary-error" : "batch-error", message: failure.message, retryable: true });
+        if (ruleFailures.length) {
+          for (const failure of ruleFailures) {
+            addFailure({
+              path: chapter.path,
+              rule: failure.rule,
+              code: failure.rule === "sensitive" && vocabularyFailure ? "vocabulary-error" : "batch-error",
+              message: failure.message,
+              retryable: true,
+            });
           }
-          states.set(chapter.path, { path: chapter.path, title: chapter.title, status: "failed", completedRules: result.exhaustedRules, exhaustedRules: result.exhaustedRules, failedRules: result.failures.map((failure) => failure.rule) });
+          states.set(chapter.path, {
+            path: chapter.path, title: chapter.title, status: "failed",
+            completedRules: [...data.settled], exhaustedRules: [...data.settled],
+            failedRules: ruleFailures.map((failure) => failure.rule),
+          });
         } else {
-          data.complete = enabledRules.every((rule) => result.exhaustedRules.includes(rule));
+          data.complete = enabledRules.every((rule) => data.settled.has(rule));
           if (!data.complete) {
             addFailure({ path: chapter.path, code: "batch-error", message: "仍有规则或后续批次未计算完成。", retryable: true });
-            states.set(chapter.path, { path: chapter.path, title: chapter.title, status: "failed", completedRules: result.exhaustedRules, exhaustedRules: result.exhaustedRules, failedRules: enabledRules.filter((rule) => !result.exhaustedRules.includes(rule)) });
+            states.set(chapter.path, {
+              path: chapter.path, title: chapter.title, status: "failed",
+              completedRules: [...data.settled], exhaustedRules: [...data.settled],
+              failedRules: enabledRules.filter((rule) => !data.settled.has(rule)),
+            });
           } else {
             states.set(chapter.path, { path: chapter.path, title: chapter.title, status: "complete", completedRules: enabledRules, exhaustedRules: enabledRules });
           }
         }
         done++;
-        this.progress = { done, total: this.progress.total, currentTitle: chapter.title };
-        this.paint();
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
-        if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
+        processedInSlice++;
+        this.progress = { done, total: this.progress.total, currentTitle: chapter.title, batch: "分批核对" };
       }
 
       if (generation !== this.requestGeneration || this.activeContextKey !== contextKey || this.contextKey() !== contextKey) return;
@@ -1312,11 +1481,31 @@ export class ChecksController {
       // 停止恰好落在末章完成之后时，真实覆盖仍是 complete；不能 retroactively 标成停止。
       const stopped = abort.signal.aborted && coverage.status !== "complete";
       const structureSignature = fresh.snapshot.chapters.map((chapter) => `${chapter.path}:${chapter.metadataSha256 ?? chapter.mtime}`).join("|");
+      // 结果经批次扫描器 toScanSessionData 汇入稳定分页会话；继续扫描时与上一轮已完成章节合并。
+      const rows = [...chapterMap.values()];
+      const previousRows = rows.filter((row) => !targetValidPaths.has(row.path));
+      const targetRows = rows.filter((row) => targetValidPaths.has(row.path));
+      const proofreadData = proofreadScanner?.toScanSessionData();
+      const mentionData = mentionScanner?.toScanSessionData();
+      const scanData: ScanSessionData = {
+        scanVersion: proofreadData?.scanVersion ?? mentionData?.scanVersion ?? `batch:ui:${Date.now()}`,
+        chapters: fresh.chapters.map(chapterRawVersion),
+        proofread: [
+          ...previousRows.flatMap((row) => row.proofread),
+          ...(proofreadData?.proofread ?? targetRows.flatMap((row) => row.proofread)),
+        ],
+        frequency: rows.flatMap((row) => row.frequency),
+        sensitive: rows.flatMap((row) => row.sensitive),
+        mentions: [
+          ...previousRows.flatMap((row) => row.mentionGroups ?? []),
+          ...(mentionData?.mentions ?? targetRows.flatMap((row) => row.mentionGroups ?? [])),
+        ],
+      };
       this.session = {
         projectPath: project.path, scope, currentChapterPath: currentPath, contextKey, enabledRules,
         frequencyRules: [...this.frequencyRules], sensitiveWords: words,
         fresh, plannedChapterPaths: fresh.snapshot.chapters.map((chapter) => chapter.path),
-        chapters: chapterMap, versions, structureSignature, coverage,
+        chapters: chapterMap, versions, structureSignature, coverage, scanData,
         scannedAt: new Date().toISOString(), stopped, failures,
       };
       this.stalePaths.clear();
