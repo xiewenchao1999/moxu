@@ -1,18 +1,18 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
 import { access as accessPath, constants as fsConstants } from "node:fs/promises";
-import { metadataPrefix, parseFrontmatter, parseFrontmatterForRead, removeTopLevelProperties, updateOrderProperty, updateProperties as transformProperties } from "../domain/frontmatter";
+import { metadataPrefix, parseFrontmatter, parseFrontmatterForReadDetailed, removeTopLevelProperties, updateOrderProperty, updateProperties as transformProperties, type FrontmatterReadDetail } from "../domain/frontmatter";
 import { nativeYamlParser } from "../domain/native-yaml";
-import { countWords, extractWikilinks, manuscriptBody, maskNonProseExamples, plainTitle, wikilinkTarget } from "../domain/manuscript";
+import { countWords, countWordsFromManuscript, extractWikilinks, manuscriptBody, maskNonProseExamples, plainTitle, wikilinkTarget } from "../domain/manuscript";
 import { assertSupportedProperties, finiteOrder, linkTarget, normalizeLinkName, normalizeStringList, scalarString, unsupportedTextProperties } from "../domain/properties";
 import { isChapterNote, propertyLinkKey, propertyTargetPath } from "../domain/property-schema";
 import type { ArcRecord, ChapterRecord, EntityRecord, FileVersion, ForeshadowRecord, ProjectRecord, VaultIssue } from "../domain/types";
 import type { FolderCandidate } from "../domain/planning";
 import type { ChangeRecord } from "../domain/changes";
 import { sha256Hex } from "../knowledge/sha256";
+import { sha256HexAsync } from "../knowledge/fast-hash";
+import { reviewBodyFromRaw } from "../domain/review-fingerprint";
 import { RawContentCache } from "../domain/raw-content-cache";
 import { signatureJson } from "../domain/signature";
-import { reviewBodyFromRaw } from "../domain/review-fingerprint";
-
 /** Raw body/frontmatter and the general form copy are represented by their
  * hashes. Resolved relation origins and every outward scalar/list field stay
  * in the signature so external target changes cannot reuse a stale snapshot. */
@@ -97,6 +97,19 @@ export interface SnapshotRefreshResult {
 
 type SnapshotRecord = ChapterRecord | ForeshadowRecord | EntityRecord | ArcRecord | ChangeRecord;
 
+interface SnapshotRawCacheValue {
+  fm: Record<string, unknown>;
+  contentSha256: string;
+  metadataSha256?: string;
+  wordCount?: number;
+  bodyLinks: { targets: string[]; links: string[] };
+  bodyLinksForChapter?: boolean;
+  /** 复核正文哈希（sha256:<hex>）；仅完整校验解析成功且为章节时存在。 */
+  bodySha256?: string;
+  /** 非章节文件跳过复核正文哈希；项目范围变化后按需补算。 */
+  bodyShaSkipped?: boolean;
+}
+
 interface ParsedSnapshotFile {
   path: string;
   raw?: string;
@@ -107,6 +120,7 @@ interface ParsedSnapshotFile {
   metadataSha256?: string;
   wordCount?: number;
   bodyLinks?: { targets: string[]; links: string[] };
+  bodySha256?: string;
   parseError?: string;
   readError?: string;
   usedNativeFallback: boolean;
@@ -201,13 +215,7 @@ export class NovelRepository {
     return expected?.metadataSha256 ? this.metadataHashOrContent(raw) : sha256Hex(raw);
   }
 
-  private snapshotRawCache = new RawContentCache<{
-    fm: Record<string, unknown>;
-    contentSha256: string;
-    metadataSha256?: string;
-    wordCount: number;
-    bodyLinks: { targets: string[]; links: string[] };
-  }>();
+  private snapshotRawCache = new RawContentCache<SnapshotRawCacheValue>();
   private linkNameIndex?: Map<string, number>;
   /** 每个 vault Markdown 路径贡献的规范化链接名；用于增量更新歧义计数。 */
   private linkNameOwners = new Map<string, string[]>();
@@ -290,11 +298,15 @@ export class NovelRepository {
     return (this.linkNameIndex?.get(normalizeLinkName(destination)) ?? 0) > 1;
   }
 
-  private extractBodyLinkTargets(raw: string): { targets: string[]; links: string[] } {
-    const body = maskNonProseExamples(manuscriptBody(raw));
+  private extractBodyLinkTargetsFromManuscript(manuscript: string): { targets: string[]; links: string[] } {
+    const body = maskNonProseExamples(manuscript);
     const targets = [...body.matchAll(/(?<!!)\[\[([^\]]+)\]\]/g)].map((match) => match[1].split("|")[0].trim());
     const links = targets.map((target) => wikilinkTarget(target).replace(/\.md$/i, ""));
     return { targets, links: [...new Set(links)] };
+  }
+
+  private extractBodyLinkTargets(raw: string): { targets: string[]; links: string[] } {
+    return this.extractBodyLinkTargetsFromManuscript(manuscriptBody(raw));
   }
 
   private resolveBodyLinks(
@@ -307,7 +319,10 @@ export class NovelRepository {
     const { targets, links } = extracted ?? this.extractBodyLinkTargets(raw ?? "");
     const linkedPaths = new Set<string>();
     const ambiguousLinks = new Set<string>();
+    const seenTargets = new Set<string>();
     for (const target of targets) {
+      if (seenTargets.has(target)) continue;
+      seenTargets.add(target);
       const destination = target.split("#")[0].trim();
       const base = wikilinkTarget(target).replace(/\.md$/i, "");
       // Only an unqualified short link can be silently resolved to the wrong
@@ -427,7 +442,12 @@ export class NovelRepository {
     return this.metadata.getFileCache(file)?.frontmatter ?? {};
   }
 
-  private relationForm(file: TFile, fm: Record<string, unknown>, keys: string[]) {
+  private relationForm(
+    file: TFile,
+    fm: Record<string, unknown>,
+    keys: string[],
+    resolve: (value: unknown) => string | undefined = (value) => this.resolveLink(value, file.path),
+  ) {
     const formValues: Record<string, unknown> = { ...fm };
     const origins: Record<string, import("../domain/types").RelationOrigin[]> = {};
     for (const key of keys) {
@@ -440,7 +460,7 @@ export class NovelRepository {
       if (Array.isArray(rawValue) && !values.every((item) => typeof item === "string")) continue;
       if (rawValue === null || rawValue === undefined) continue;
       const entries = values.filter((value): value is string => typeof value === "string").map((raw) => {
-        const resolvedPath = this.resolveLink(raw, file.path);
+        const resolvedPath = resolve(raw);
         return {
           raw,
           resolved: resolvedPath && !resolvedPath.startsWith("missing:") && !resolvedPath.startsWith("ambiguous:") ? resolvedPath : undefined,
@@ -603,26 +623,22 @@ export class NovelRepository {
     let parseError: string | undefined;
     let readError: string | undefined;
     let usedNativeFallback = false;
+    let detail: FrontmatterReadDetail | undefined;
     const versionBefore = file.stat.mtime;
-    let cachedHashes: {
-      fm: Record<string, unknown>;
-      contentSha256: string;
-      metadataSha256?: string;
-      wordCount: number;
-      bodyLinks?: { targets: string[]; links: string[] };
-    } | undefined;
+    let cached: SnapshotRawCacheValue | undefined;
     try {
       raw = includeBodies ? await (freshReads ? this.vault.read(file) : this.vault.cachedRead(file)) : "";
       if (file.stat.mtime !== versionBefore) {
         throw new Error("读取期间文件发生变化；为避免把旧内容用于写入保护，已要求重新刷新。");
       }
-      const cached = this.snapshotRawCache.get(file.path, raw);
+      cached = this.snapshotRawCache.get(file.path, raw);
       if (cached) {
         parsed = cached.fm;
         parsedFromRaw = true;
-        cachedHashes = cached;
       } else {
-        parsed = parseFrontmatterForRead(raw, nativeYamlParser());
+        const read = parseFrontmatterForReadDetailed(raw, nativeYamlParser());
+        detail = read;
+        parsed = read.frontmatter;
         parsedFromRaw = true;
       }
     } catch (error) {
@@ -636,26 +652,87 @@ export class NovelRepository {
     // 成功的原文读取才是标量字段的完整来源；只有读取/解析失败才回退 Obsidian 元数据缓存。
     const fm = parsedFromRaw ? parsed ?? {} : this.frontmatter(file);
     const consistentRaw = includeBodies && raw !== undefined && file.stat.mtime === versionBefore ? raw : undefined;
-    const contentSha256 = consistentRaw !== undefined ? (cachedHashes?.contentSha256 ?? sha256Hex(consistentRaw)) : undefined;
-    let metadataSha256: string | undefined = cachedHashes?.metadataSha256;
-    if (consistentRaw !== undefined && metadataSha256 === undefined) {
-      try { metadataSha256 = sha256Hex(metadataPrefix(consistentRaw)); }
-      catch { metadataSha256 = contentSha256; }
-    }
     const declaredType = parseError ? declaredTypeFromUnsafeRaw(raw) : undefined;
     const recordType = scalarString(fm.type) ?? declaredType;
     const chapterLike = isChapterNote(recordType, file.path, project.chapterFolder);
-    const extractedBodyLinks = consistentRaw !== undefined && chapterLike
-      ? cachedHashes?.bodyLinks ?? this.extractBodyLinkTargets(consistentRaw)
-      : undefined;
-    let wordCount = cachedHashes?.wordCount;
-    if (consistentRaw !== undefined && contentSha256 && parsedFromRaw && !cachedHashes) {
-      // 一次统计后写入原文缓存；后续相同原文不再重复解析/计数/提取链接。
-      wordCount = raw ? countWords(raw) : 0;
+    let contentSha256: string | undefined = consistentRaw !== undefined ? cached?.contentSha256 : undefined;
+    let metadataSha256: string | undefined = cached?.metadataSha256;
+    let extractedBodyLinks: { targets: string[]; links: string[] } | undefined;
+    let wordCount: number | undefined;
+    let bodySha256: string | undefined;
+    if (cached) {
+      wordCount = cached.wordCount;
+      extractedBodyLinks = consistentRaw !== undefined && chapterLike && cached.bodyLinksForChapter
+        ? cached.bodyLinks
+        : undefined;
+      if (consistentRaw !== undefined && chapterLike && !cached.bodyLinksForChapter) {
+        // 同一原文在项目范围变化后首次被识别为章节：按需补算并回写缓存。
+        extractedBodyLinks = this.extractBodyLinkTargets(consistentRaw);
+        cached.bodyLinks = extractedBodyLinks;
+        cached.bodyLinksForChapter = true;
+      }
+      if (consistentRaw !== undefined && chapterLike && wordCount === undefined) {
+        wordCount = raw ? countWords(raw) : 0;
+        cached.wordCount = wordCount;
+      }
+      if (consistentRaw !== undefined) {
+        bodySha256 = cached.bodySha256;
+        if (chapterLike && cached.bodyShaSkipped) {
+          const body = reviewBodyFromRaw(consistentRaw);
+          bodySha256 = body.ok ? `sha256:${sha256Hex(body.body)}` : undefined;
+          cached.bodyShaSkipped = false;
+          if (bodySha256 !== undefined) cached.bodySha256 = bodySha256;
+        }
+      }
+    } else if (consistentRaw !== undefined && parsedFromRaw) {
+      // 一次解析内复用切分文档：正文/字数/正文链接/复核哈希只在原文变化时计算一次，
+      // 并让内容/元数据/正文哈希并发等待，减少逐文件微任务让出。
+      const document = detail?.document;
+      let strictSafe = Boolean(document);
+      if (document && detail && !detail.audited) {
+        try { parseFrontmatter(consistentRaw); }
+        catch { strictSafe = false; }
+      }
+      let manuscript = consistentRaw;
+      if (document) {
+        if (document.frontmatter === null) manuscript = consistentRaw;
+        else manuscript = strictSafe ? document.body : consistentRaw;
+      }
+      if (chapterLike) {
+        wordCount = countWordsFromManuscript(manuscript);
+        extractedBodyLinks = this.extractBodyLinkTargetsFromManuscript(manuscript);
+      }
+      const contentPromise = sha256HexAsync(consistentRaw);
+      let metadataPrefixInput: string | undefined;
+      try { metadataPrefixInput = metadataPrefix(consistentRaw); }
+      catch { metadataPrefixInput = undefined; }
+      const metadataPromise = metadataPrefixInput !== undefined ? sha256HexAsync(metadataPrefixInput) : undefined;
+      const skipBodySha = !chapterLike || !document || !strictSafe;
+      const bodyPromise = skipBodySha
+        ? undefined
+        : sha256HexAsync(document!.body.replace(/\r\n?/g, "\n"));
+      const [resolvedContent, resolvedMetadata, resolvedBody] = await Promise.all([
+        contentPromise,
+        metadataPromise ?? Promise.resolve(undefined),
+        bodyPromise ?? Promise.resolve(undefined),
+      ]);
+      contentSha256 = resolvedContent;
+      metadataSha256 = metadataPrefixInput !== undefined ? resolvedMetadata : resolvedContent;
+      if (!skipBodySha && resolvedBody !== undefined) bodySha256 = `sha256:${resolvedBody}`;
+      // 一次统计后写入原文缓存；后续相同原文不再重复解析/计数/提取链接/哈希。
       this.snapshotRawCache.set(file.path, consistentRaw, {
-        fm, contentSha256, metadataSha256, wordCount,
+        fm, contentSha256, metadataSha256,
+        ...(wordCount !== undefined ? { wordCount } : {}),
         bodyLinks: extractedBodyLinks ?? { targets: [], links: [] },
+        ...(chapterLike ? { bodyLinksForChapter: true } : {}),
+        ...(bodySha256 !== undefined ? { bodySha256 } : {}),
+        ...(skipBodySha ? { bodyShaSkipped: true } : {}),
       });
+    } else if (consistentRaw !== undefined) {
+      // 解析失败仍需完整内容/元数据哈希用于写入保护；不写入解析缓存。
+      contentSha256 = await sha256HexAsync(consistentRaw);
+      try { metadataSha256 = await sha256HexAsync(metadataPrefix(consistentRaw)); }
+      catch { metadataSha256 = contentSha256; }
     }
     return {
       path: file.path,
@@ -667,6 +744,7 @@ export class NovelRepository {
       metadataSha256,
       wordCount,
       bodyLinks: extractedBodyLinks,
+      bodySha256,
       parseError,
       readError,
       usedNativeFallback,
@@ -696,13 +774,22 @@ export class NovelRepository {
     // 开头单独的 --- 可能只是正文水平线；已有既有处理保持兼容。
     if (parseError?.startsWith("frontmatter 缺少单独的 --- 结束行")) parseError = undefined;
     const invalid = isChapter && parseError ? { path: file.path, message: parseError } : undefined;
-    const resolveProperty = (value: unknown): string | undefined => {
+    // 同一文件的属性/列表常重复引用同一实体；缓存本次记录构建内的链接解析结果。
+    const resolveCache = new Map<string, string | undefined>();
+    const resolveLinkCached = (value: unknown): string | undefined => {
+      if (typeof value !== "string") return this.resolveLink(value, file.path);
+      if (resolveCache.has(value)) return resolveCache.get(value);
       const resolved = this.resolveLink(value, file.path);
+      resolveCache.set(value, resolved);
+      return resolved;
+    };
+    const resolveProperty = (value: unknown): string | undefined => {
+      const resolved = resolveLinkCached(value);
       if (resolved || !linkTarget(value)) return resolved;
       return `missing:${linkTarget(value)}`;
     };
     if (isChapter && this.isInside(file.path, project.chapterFolder)) {
-      const relationForm = this.relationForm(file, fm, ["pov", "characters", "location", "arc"]);
+      const relationForm = this.relationForm(file, fm, ["pov", "characters", "location", "arc"], resolveLinkCached);
       // 提取按原文寻址；目标与歧义判断每次刷新都基于当前 vault 重算。
       const bodyLinks = this.resolveBodyLinks(raw, file.path, parsed.bodyLinks);
       const links = bodyLinks.links;
@@ -738,9 +825,7 @@ export class NovelRepository {
         body: raw ?? "",
         readError,
         parseError: parseError,
-        bodySha256: parsed.consistentRaw && !parseError
-          ? (() => { const body = reviewBodyFromRaw(parsed.consistentRaw); return body.ok ? `sha256:${sha256Hex(body.body)}` : undefined; })()
-          : undefined,
+        bodySha256: !parseError ? parsed.bodySha256 : undefined,
         fileCreatedTime: parsed.ctime,
         frontmatter: fm,
         ...relationForm,
@@ -752,13 +837,13 @@ export class NovelRepository {
       return { bucket: "chapter", record, invalid };
     }
     if (type === "foreshadow") {
-      const relationForm = this.relationForm(file, fm, ["planted", "payoff"]);
+      const relationForm = this.relationForm(file, fm, ["planted", "payoff"], resolveLinkCached);
       const record: ForeshadowRecord = {
         path: file.path,
         title: scalarString(fm.title) ?? file.basename,
         status: scalarString(fm.status) ?? "open",
-        planted: this.resolveLink(fm.planted, file.path),
-        payoff: this.resolveLink(fm.payoff, file.path),
+        planted: resolveLinkCached(fm.planted),
+        payoff: resolveLinkCached(fm.payoff),
         deadline: scalarString(fm.deadline),
         links: extractWikilinks(raw ?? ""),
         summary: scalarString(fm.summary),
@@ -824,7 +909,7 @@ export class NovelRepository {
       return { bucket: "arc", record, invalid };
     }
     if (type === "change") {
-      const relationForm = this.relationForm(file, fm, ["chapter", "characters", "prior"]);
+      const relationForm = this.relationForm(file, fm, ["chapter", "characters", "prior"], resolveLinkCached);
       const chapter = resolveProperty(fm.chapter);
       const characters = normalizeStringList(fm.characters).map((value) => resolveProperty(value) ?? linkTarget(value));
       const prior = normalizeStringList(fm.prior).map((value) => resolveProperty(value) ?? `missing:${linkTarget(value)}`);
@@ -885,6 +970,27 @@ export class NovelRepository {
     return entries;
   }
 
+  /** 判断解析结果是否足以复用上一条记录对象（不做跨文件链接解析）。 */
+  private sameParsedRecordInput(previous: ParsedSnapshotFile, current: ParsedSnapshotFile): boolean {
+    return previous.raw === current.raw
+      && previous.consistentRaw === current.consistentRaw
+      && previous.contentSha256 === current.contentSha256
+      && previous.metadataSha256 === current.metadataSha256
+      && previous.wordCount === current.wordCount
+      && previous.parseError === current.parseError
+      && previous.readError === current.readError
+      && previous.usedNativeFallback === current.usedNativeFallback
+      && previous.recordType === current.recordType
+      && previous.chapterLike === current.chapterLike
+      && previous.parsedFromRaw === current.parsedFromRaw
+      && previous.bodySha256 === current.bodySha256
+      && previous.fm === current.fm
+      && previous.bodyLinks === current.bodyLinks
+      && previous.mtime === current.mtime
+      && previous.size === current.size
+      && previous.ctime === current.ctime;
+  }
+
   async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false, signal?: AbortSignal): Promise<VaultSnapshot> {
     const throwIfAborted = () => {
       if (signal?.aborted) throw new DOMException("快照读取已取消", "AbortError");
@@ -894,12 +1000,11 @@ export class NovelRepository {
     const files = this.snapshotProjectFiles(this.vault.getMarkdownFiles(), project);
     this.snapshotRawCache.retainOnly(new Set(files.map((file) => file.path)));
     const versionBeforeAll = files.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
-    const outcomes = await Promise.all(files.map(async (file) => {
+    const parsedOutcomes = await Promise.all(files.map(async (file) => {
       throwIfAborted();
       const parsed = await this.parseSnapshotFile(file, project, includeBodies, freshReads);
       throwIfAborted();
-      const built = this.buildSnapshotRecord(file, parsed, project);
-      return { file, parsed, built };
+      return { file, parsed };
     }));
     throwIfAborted();
     const nativeLinks = this.nativeLinksValue(files);
@@ -907,10 +1012,13 @@ export class NovelRepository {
     const globalLinkNames = [...(this.linkNameIndex ?? new Map<string, number>())]
       .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     const allVaultFiles = this.allVaultFilesValue(this.vault.getMarkdownFiles());
+    const signatureInputsKey = signatureJson([
+      projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, [], allVaultFiles,
+    ]);
     // 热全量无变化快速路径：原文/版本/元数据/链接名全部一致时不重建记录、不序列化大签名。
     if (!freshReads && this.snapshotState) {
       const previousState = this.snapshotState;
-      const hasNativeFallback = outcomes.some((outcome) => outcome.parsed.usedNativeFallback);
+      const hasNativeFallback = parsedOutcomes.some((outcome) => outcome.parsed.usedNativeFallback);
       const sameOrder = previousState.order.length === files.length
         && files.every((file, index) => previousState.order[index] === file.path);
       if (!hasNativeFallback
@@ -919,10 +1027,8 @@ export class NovelRepository {
         && previousState.folder === project.folder
         && previousState.chapterFolder === project.chapterFolder
         && previousState.includeBodies === includeBodies
-        && previousState.signatureInputsKey === signatureJson([
-          projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, [], allVaultFiles,
-        ])
-        && outcomes.every(({ file, parsed }) => {
+        && previousState.signatureInputsKey === signatureInputsKey
+        && parsedOutcomes.every(({ file, parsed }) => {
           const entry = previousState.entries.get(file.path);
           if (!entry) return false;
           const previous = entry.parsed;
@@ -948,6 +1054,29 @@ export class NovelRepository {
         return snapshot;
       }
     }
+    // 记录级复用：原文派生与链接解析输入均未变时，未变文件直接复用旧记录，
+    // 只对变化文件执行 buildSnapshotRecord（冷全量无变化时几乎零构建）。
+    const reuseState = this.snapshotState;
+    const canReuseRecords = Boolean(reuseState)
+      && !parsedOutcomes.some((outcome) => outcome.parsed.usedNativeFallback)
+      && reuseState!.projectPath === project.path
+      && reuseState!.folder === project.folder
+      && reuseState!.chapterFolder === project.chapterFolder
+      && reuseState!.includeBodies === includeBodies
+      && reuseState!.signatureInputsKey === signatureInputsKey;
+    let allRecordsReused = canReuseRecords;
+    const outcomes = parsedOutcomes.map(({ file, parsed }) => {
+      const previousEntry = canReuseRecords ? reuseState!.entries.get(file.path) : undefined;
+      if (previousEntry && this.sameParsedRecordInput(previousEntry.parsed, parsed)) {
+        return {
+          file,
+          parsed,
+          built: { bucket: previousEntry.bucket, record: previousEntry.record, invalid: previousEntry.invalid },
+        };
+      }
+      allRecordsReused = false;
+      return { file, parsed, built: this.buildSnapshotRecord(file, parsed, project) };
+    });
     const chapters: ChapterRecord[] = [];
     const entities: EntityRecord[] = [];
     const threads: ForeshadowRecord[] = [];
@@ -969,10 +1098,12 @@ export class NovelRepository {
         default: break;
       }
     }
-    const signature = this.computeSnapshotSignature(
-      project, includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
-      chapters, entities, threads, arcs, changes, invalid,
-    );
+    const signature = allRecordsReused && reuseState
+      ? reuseState.signature
+      : this.computeSnapshotSignature(
+        project, includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+        chapters, entities, threads, arcs, changes, invalid,
+      );
     if (!freshReads && this.snapshotResultSignature === signature && this.snapshotResult) {
       // 项目发现可能只更新可选的写入保护哈希；保留旧记录数组与引用。
       const snapshot = { ...this.snapshotResult, project };
@@ -990,9 +1121,11 @@ export class NovelRepository {
           entries: this.alignEntriesWithSnapshot(outcomes, snapshot),
           order: files.map((file) => file.path),
           signature,
-          signatureInputsKey: signatureJson([
-            projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
-          ]),
+          signatureInputsKey: nativeFallback.length === 0
+            ? signatureInputsKey
+            : signatureJson([
+              projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+            ]),
           projectSignature: signatureJson(project),
           snapshot,
         };
@@ -1022,9 +1155,11 @@ export class NovelRepository {
       entries,
       order: files.map((file) => file.path),
       signature,
-      signatureInputsKey: signatureJson([
-        projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
-      ]),
+      signatureInputsKey: nativeFallback.length === 0
+        ? signatureInputsKey
+        : signatureJson([
+          projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+        ]),
       projectSignature: signatureJson(project),
       snapshot,
     };
@@ -1063,7 +1198,9 @@ export class NovelRepository {
     const projectFilesBefore = this.snapshotProjectFiles(allFilesBefore, project);
     const projectFileByPath = new Map(projectFilesBefore.map((file) => [file.path, file]));
     const currentProjectPaths = new Set(projectFilesBefore.map((file) => file.path));
-    const vaultSignatureBefore = this.vaultFilesSignature(allFilesBefore);
+    // 全库文件签名与后续快照签名复用同一份值，避免重复遍历与序列化。
+    const allVaultFiles = this.allVaultFilesValue(allFilesBefore);
+    const vaultSignatureBefore = signatureJson(allVaultFiles);
     const versionBeforeAll = projectFilesBefore.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
 
     // 事件路径 + 当前文件集合/stat 差异共同决定重读集合，caller 漏事件也不会漏更新。
@@ -1180,7 +1317,6 @@ export class NovelRepository {
     const nativeLinks = this.nativeLinksValue(projectFilesBefore);
     const globalLinkNames = [...(this.linkNameIndex ?? new Map<string, number>())]
       .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-    const allVaultFiles = this.allVaultFilesValue(allFilesBefore);
     const signature = this.computeSnapshotSignature(
       project, true, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
       chapters, entities, threads, arcs, changes, invalid,
