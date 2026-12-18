@@ -816,7 +816,20 @@ export class MoxuView extends ItemView {
         return;
       }
       this.staleRefreshRetries = 0;
-      if (outcome?.fallbackReason) this.notifyRefreshFallback(outcome.fallbackReason);
+      if (outcome?.fallbackReason) {
+        const claim = (this.plugin as unknown as {
+          claimFallbackNotice?: (
+            reason: string,
+            changes: readonly SnapshotFileChange[],
+            snapshot?: VaultSnapshot,
+          ) => boolean;
+        }).claimFallbackNotice;
+        // 轻量测试桩没有插件层去重入口时按单视图原路径提示 1 条。
+        const shouldNotify = typeof claim === "function"
+          ? claim.call(this.plugin, outcome.fallbackReason, changes, outcome.snapshot)
+          : true;
+        if (shouldNotify) this.notifyRefreshFallback(outcome.fallbackReason);
+      }
       const snapshot = outcome?.snapshot ?? this.plugin.snapshot;
       this.project = this.plugin.currentProject;
       if (snapshot) this.checks?.updateSnapshot(snapshot);
@@ -1093,33 +1106,25 @@ export class MoxuView extends ItemView {
           : "作品尚未设置全书目标；点击“作品设置”可填写目标字数。",
       );
     }
-    if (bookStat) {
-      let bar = bookStat.querySelector<HTMLElement>(".moxu-book-progress");
-      if (book.wordTarget) {
-        if (!bar) {
-          bar = bookStat.createDiv({ cls: "moxu-progress moxu-book-progress" });
-          bar.createSpan({ cls: "moxu-progress-fill" });
-        }
-        bar.setAttribute("role", "progressbar");
-        bar.setAttribute("aria-label", "全书目标进度");
-        bar.setAttribute("aria-valuemin", "0");
-        bar.setAttribute("aria-valuemax", String(book.wordTarget));
-        bar.setAttribute("aria-valuenow", String(Math.min(book.actual, book.wordTarget)));
-        bar.setAttribute("aria-valuetext", `${Math.round(book.actual / book.wordTarget * 100)}%`);
-        const fill = bar.querySelector<HTMLElement>(".moxu-progress-fill");
-        if (fill) fill.style.width = `${Math.min(100, Math.round(book.actual / book.wordTarget * 100))}%`;
-      } else {
-        bar?.remove();
-      }
-    }
+    if (bookStat) this.syncBookProgressBar(bookStat, book);
     const todayWords = this.plugin.todayWords(project.path);
     const daily = dailyGoalProgress(project.dailyGoal, todayWords);
     this.updateTodayWords(project.path, todayWords);
     const compact = header.querySelector<HTMLElement>(".moxu-compact-stats");
     if (compact) {
-      const first = compact.querySelector<HTMLElement>("span");
-      if (first) first.textContent = targetValue;
-      if (!daily) compact.querySelectorAll(".moxu-today-text, .moxu-today-progress").forEach((node) => node.remove());
+      const compactBook = compact.querySelector<HTMLElement>(".moxu-compact-book");
+      const compactBookValue = compactBook?.querySelector<HTMLElement>(".moxu-stat-value");
+      if (compactBookValue) compactBookValue.textContent = targetValue;
+      if (compactBook) this.syncBookProgressBar(compactBook, book, "moxu-compact-book-progress");
+      if (!daily) compact.querySelectorAll(".moxu-today-text, .moxu-compact-sep").forEach((node) => node.remove());
+      if (daily && !compact.querySelector(".moxu-today-text")) {
+        compact.createSpan({ cls: "moxu-compact-sep", text: "·", attr: { "aria-hidden": "true" } });
+        const compactToday = compact.createSpan({
+          cls: "moxu-today-text",
+          text: daily.met ? "今日已达标" : `今日 ${daily.todayWords}/${daily.dailyGoal}`,
+        });
+        this.applyTodayStatsNote(compactToday);
+      }
     }
     if (daily && !header.querySelector(".moxu-header-today")) {
       const titleGroup = header.querySelector<HTMLElement>(".moxu-title-group");
@@ -1164,6 +1169,32 @@ export class MoxuView extends ItemView {
           }
         }
       }
+    }
+  }
+
+  private syncBookProgressBar(
+    host: HTMLElement,
+    book: { actual: number; wordTarget?: number },
+    extraClass?: string,
+  ): void {
+    let bar = host.querySelector<HTMLElement>(".moxu-book-progress");
+    if (book.wordTarget) {
+      if (!bar) {
+        bar = host.createDiv({
+          cls: `moxu-progress moxu-book-progress${extraClass ? ` ${extraClass}` : ""}`,
+        });
+        bar.createSpan({ cls: "moxu-progress-fill" });
+      }
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-label", "全书目标进度");
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", String(book.wordTarget));
+      bar.setAttribute("aria-valuenow", String(Math.min(book.actual, book.wordTarget)));
+      bar.setAttribute("aria-valuetext", `${Math.round(book.actual / book.wordTarget * 100)}%`);
+      const fill = bar.querySelector<HTMLElement>(".moxu-progress-fill");
+      if (fill) fill.style.width = `${Math.min(100, Math.round(book.actual / book.wordTarget * 100))}%`;
+    } else {
+      bar?.remove();
     }
   }
 
@@ -1797,12 +1828,28 @@ export class MoxuView extends ItemView {
     const more = this.iconButton(actions, "more-horizontal", "作品与更多操作", () => this.projectMenu(more));
 
     const compactStats = header.createDiv({ cls: "moxu-compact-stats" });
-    compactStats.createSpan({ text: targetValue });
+    const compactBook = compactStats.createSpan({ cls: "moxu-compact-book" });
+    compactBook.createSpan({ cls: "moxu-stat-label", text: "全书" });
+    compactBook.createSpan({ cls: "moxu-stat-value", text: targetValue });
+    if (book.wordTarget) {
+      const compactBar = compactBook.createDiv({
+        cls: "moxu-progress moxu-book-progress moxu-compact-book-progress",
+        attr: {
+          role: "progressbar",
+          "aria-label": "全书目标进度",
+          "aria-valuemin": "0",
+          "aria-valuemax": String(book.wordTarget),
+          "aria-valuenow": String(Math.min(book.actual, book.wordTarget)),
+          "aria-valuetext": `${Math.round(book.actual / book.wordTarget * 100)}%`,
+        },
+      });
+      compactBar.createSpan({ cls: "moxu-progress-fill" }).style.width = `${Math.min(100, Math.round(book.actual / book.wordTarget * 100))}%`;
+    }
     if (daily) {
-      const compactToday = compactStats.createSpan({ cls: "moxu-today-text moxu-goal-today", text: daily.met ? `今日已达标` : `今日 ${daily.todayWords}/${daily.dailyGoal}` });
+      // DR-V0501-01：≤700 紧凑行按 §3.1 内联全书进度；今日只保留文本，不再用绝对定位进度条压字。
+      compactStats.createSpan({ cls: "moxu-compact-sep", text: "·", attr: { "aria-hidden": "true" } });
+      const compactToday = compactStats.createSpan({ cls: "moxu-today-text", text: daily.met ? `今日已达标` : `今日 ${daily.todayWords}/${daily.dailyGoal}` });
       this.applyTodayStatsNote(compactToday);
-      const compactProgress = compactStats.createDiv({ cls: "moxu-goal moxu-goal-compact moxu-today-progress", attr: { role: "progressbar", "aria-label": "今日目标", "aria-valuemin": "0", "aria-valuemax": String(daily.dailyGoal), "aria-valuenow": String(Math.min(daily.todayWords, daily.dailyGoal)) } });
-      compactProgress.createSpan({ cls: "moxu-goal-fill" }).style.width = `${Math.min(100, daily.todayWords / daily.dailyGoal * 100)}%`;
     }
 
     // v0.5：页头只保留全书与今日；本次归写作 Hero（>0 时），配额/还需/落后归作品页。
@@ -2284,10 +2331,6 @@ export class MoxuView extends ItemView {
     });
     this.contentEl.querySelectorAll<HTMLElement>(".moxu-goal-today").forEach((node) => {
       node.textContent = label;
-    });
-    this.contentEl.querySelectorAll<HTMLElement>(".moxu-today-progress").forEach((node) => {
-      node.setAttribute("aria-valuenow", String(Math.min(progress.todayWords, progress.dailyGoal)));
-      node.querySelector<HTMLElement>(".moxu-goal-fill")?.style.setProperty("width", `${Math.min(100, progress.todayWords / progress.dailyGoal * 100)}%`);
     });
   }
 

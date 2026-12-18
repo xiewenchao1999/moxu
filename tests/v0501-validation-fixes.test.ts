@@ -169,10 +169,48 @@ describe("V050-10 作品属性弹窗保存按钮", () => {
 
     modal.close();
   });
+
+  it("V051-03 / DR-V0501-05：字段改回原值后回收 dirty 计数，全部还原时恢复禁用", () => {
+    const values = { type: "project", title: "雾港", dailyGoal: 500, wordTarget: 5000 };
+    const modal = new PropertyCenterModal({} as never, {
+      target: {
+        path: "雾港/雾港.md", title: "雾港", kind: "project",
+        values: { ...values }, originalValues: { ...values },
+      },
+      onSave: vi.fn(async () => undefined),
+    });
+    modal.open();
+    const save = () => [...modal.contentEl.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.startsWith("保存修改"))!;
+    const input = (key: string) => modal.contentEl
+      .querySelector<HTMLElement>(`.moxu-property-field[data-property-key='${key}']`)
+      ?.querySelector<HTMLInputElement>("input")!;
+    const titleInput = input("title");
+    const goalInput = input("dailyGoal");
+
+    titleInput.value = "雾港·改";
+    titleInput.dispatchEvent(new Event("change"));
+    goalInput.value = "800";
+    goalInput.dispatchEvent(new Event("change"));
+    expect(save().disabled).toBe(false);
+    expect(save().textContent).toBe("保存修改（2）");
+
+    goalInput.value = "500";
+    goalInput.dispatchEvent(new Event("change"));
+    expect(save().disabled).toBe(false);
+    expect(save().textContent).toBe("保存修改（1）");
+
+    titleInput.value = "雾港";
+    titleInput.dispatchEvent(new Event("change"));
+    expect(save().disabled).toBe(true);
+    expect(save().textContent).toBe("保存修改");
+
+    modal.close();
+  });
 });
 
-describe("V050-03 / V050-04 / V050-11 样式合同", () => {
-  it("页头 ≥701 单行 44px，≤700 两行 54px（≤56）且隐藏标题行今日", () => {
+describe("V050-03 / V050-04 / V050-11 / v0.5.2 样式合同", () => {
+  it("页头 ≥701 单行 44px，≤700 两行 56px（≤56）并隐藏标题行今日", () => {
     expect(V0501_CSS).toContain("@container moxu (min-width: 701px)");
     expect(V0501_CSS).toContain("@container moxu (max-width: 700px)");
     const wide = V0501_CSS.slice(
@@ -181,8 +219,12 @@ describe("V050-03 / V050-04 / V050-11 样式合同", () => {
     );
     expect(wide).toMatch(/\.moxu-view \.moxu-header[\s\S]*?height: 44px;/);
     expect(wide).toMatch(/\.moxu-view \.moxu-compact-stats\s*\{\s*display:\s*none;/);
-    const narrow = V0501_CSS.slice(V0501_CSS.indexOf("@container moxu (max-width: 700px)"));
-    expect(narrow).toMatch(/\.moxu-view \.moxu-header[\s\S]*?height: 54px;[\s\S]*?max-height: 56px;/);
+    const narrow = V0501_CSS.slice(
+      V0501_CSS.indexOf("@container moxu (max-width: 700px)"),
+      V0501_CSS.indexOf("v0.5.2 界面与设计修复"),
+    );
+    expect(narrow).toMatch(/\.moxu-view \.moxu-header[\s\S]*?height: 56px;[\s\S]*?min-height: 56px;[\s\S]*?max-height: 56px;/);
+    expect(narrow).toMatch(/padding: 6px 10px 2px;/);
     expect(narrow).toMatch(/\.moxu-view \.moxu-header-today\s*\{\s*display:\s*none;/);
     expect(narrow).toMatch(/\.moxu-view \.moxu-compact-stats\s*\{[\s\S]*?height: 20px;/);
     // 同一数据唯一主位：≤700 隐藏标题行今日；≥701 隐藏紧凑统计。
@@ -190,8 +232,24 @@ describe("V050-03 / V050-04 / V050-11 样式合同", () => {
     expect(narrow).toMatch(/\.moxu-view \.moxu-title-row \.moxu-button\s*\{\s*height: 28px;/);
   });
 
-  it("写作 Hero 元信息行内按钮固定 16px，宽版总高不超过 96px", () => {
-    expect(V0501_CSS).toMatch(/\.moxu-view \.moxu-write-hero \.moxu-write-meta \.moxu-link,[\s\S]*?height: 16px;[\s\S]*?min-height: 16px;/);
+  it("V051-02 / DR-V0501-01/04/06：写作模式隐藏页头，紧凑行全书内联进度且标题行不换行", () => {
+    const v0502 = CSS.slice(CSS.indexOf("v0.5.2 界面与设计修复"));
+    expect(v0502).toMatch(/@container moxu \(max-width: 700px\)[\s\S]*?\.moxu-view:not\(\.moxu-view-sidebar\) \.moxu-title-row\s*\{[\s\S]*?flex-wrap:\s*nowrap;/);
+    expect(CSS).not.toMatch(/\.moxu-view:not\(\.moxu-view-sidebar\)\s+\.moxu-title-row\s*\{\s*flex-wrap:\s*wrap;/);
+    expect(v0502).toMatch(/\.moxu-compact-book-progress\s*\{[\s\S]*?height:\s*3px;/);
+    expect(CSS).not.toContain("moxu-goal-compact");
+    const writingRule = v0502.lastIndexOf(".moxu-view.is-writing-mode .moxu-header");
+    expect(writingRule).toBeGreaterThan(v0502.indexOf("@container moxu (max-width: 700px)"));
+    expect(v0502.slice(writingRule)).toMatch(/display:\s*none;/);
+  });
+
+  it("DR-V0501-02：Hero 元信息行内链接命中区 ≥24×24，侧栏焦点环不被 meta 裁切", () => {
+    const rule = /\.moxu-view \.moxu-write-hero \.moxu-write-meta \.moxu-link,\s*\.moxu-view \.moxu-write-hero \.moxu-write-meta button\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
+    expect(rule).toContain("height: 24px");
+    expect(rule).toContain("min-height: 24px");
+    expect(rule).toContain("line-height: 16px");
+    expect(rule).toContain("margin: -4px 0");
+    expect(CSS).toMatch(/\.moxu-view\.moxu-view-sidebar \.moxu-write-hero \.moxu-write-meta\s*\{[^}]*overflow-x:\s*clip;[\s\S]*?overflow-y:\s*visible;/);
   });
 });
 

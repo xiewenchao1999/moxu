@@ -894,6 +894,39 @@ describe("v0.5 侧栏与窄屏默认态", () => {
     expect(h.content.querySelector(".moxu-lookup-scope")).toBeTruthy();
   });
 
+  it("v0.5.2：≤700 紧凑行内联全书进度与唯一今日文本，无今日绝对定位条", () => {
+    for (const [width, sidebar] of [[300, true], [380, false], [700, false]] as const) {
+      const h = viewHarness({ tab: "write", width, sidebar, activePath: "书/正文/第01章.md" });
+      const compact = h.content.querySelector<HTMLElement>(".moxu-header .moxu-compact-stats")!;
+      expect(compact).toBeTruthy();
+      const text = compact.textContent ?? "";
+      expect(text).toContain("全书");
+      expect(text).toContain("459 / 5,000 字");
+      expect(text).toContain("今日 0/500");
+      const bar = compact.querySelector<HTMLElement>(".moxu-compact-book-progress")!;
+      expect(bar.getAttribute("role")).toBe("progressbar");
+      expect(bar.getAttribute("aria-label")).toBe("全书目标进度");
+      expect(compact.querySelector(".moxu-today-progress")).toBeNull();
+      expect(compact.querySelector(".moxu-goal-compact")).toBeNull();
+      const today = compact.querySelector<HTMLElement>(".moxu-today-text")!;
+      expect(today.classList.contains("moxu-goal-today")).toBe(false);
+      expect(today.getAttribute("tabindex")).toBe("0");
+      expect(today.getAttribute("title")).toContain("本设备统计");
+    }
+  });
+
+  it("v0.5.2：字数增量刷新后紧凑今日仍为无空格格式，标题行保持带空格格式", () => {
+    const h = viewHarness({ tab: "write", width: 300, sidebar: true, activePath: "书/正文/第01章.md" });
+    (h.view as unknown as { updateTodayWords(projectPath: string, words: number): void })
+      .updateTodayWords("书/书.md", 100);
+    const compactToday = h.content.querySelector<HTMLElement>(".moxu-compact-stats .moxu-today-text")!;
+    expect(compactToday.textContent).toBe("今日 100/500");
+    expect(compactToday.getAttribute("tabindex")).toBe("0");
+    expect(compactToday.getAttribute("title")).toContain("本设备统计");
+    const titleToday = h.content.querySelector<HTMLElement>(".moxu-header-today")!;
+    expect(titleToday.textContent).toBe("今日 100 / 500");
+  });
+
   it("380/700 宽下四页均渲染：关键操作有可访问名称，配置细节可键盘到达", () => {
     for (const width of [380, 700] as const) {
       for (const tab of ["plan", "bible", "threads", "project"] as const) {

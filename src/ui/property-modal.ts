@@ -9,6 +9,7 @@ import {
   propertyGroupLabel,
   propertyLinkKey,
   relationInputKey,
+  relationValueMatches,
   type EditableRelationItem,
   unknownPropertyFields,
   type PropertyField,
@@ -92,6 +93,52 @@ function rawKind(values: Record<string, unknown>): PropertyKind {
   return kindFromType(scalarString(values.type));
 }
 
+function relationDisplayText(value: unknown): string {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const item = value as { value?: unknown; resolved?: unknown; raw?: unknown };
+    return String(item.value ?? item.resolved ?? item.raw ?? "");
+  }
+  return String(value ?? "");
+}
+
+function relationDraftEqual(current: unknown, original: unknown): boolean {
+  const left = relationDisplayText(current).trim();
+  const right = relationDisplayText(original).trim();
+  if (!left && !right) return true;
+  if (!left || !right) return false;
+  return relationValueMatches(left, right);
+}
+
+/** V051-03 / DR-V0501-05：按当前草稿与原值比较，字段还原后可回收 dirty。 */
+function propertyDraftEqual(field: PropertyField, current: unknown, original: unknown): boolean {
+  if (field.control === "readonly" || field.virtual) return true;
+  if (field.control === "number") return String(current ?? "").trim() === String(original ?? "").trim();
+  if (field.control === "boolean") {
+    const normalize = (value: unknown): boolean => value === true || value === "true";
+    return normalize(current) === normalize(original);
+  }
+  if (field.control === "list") {
+    const left = normalizeStringList(current);
+    const right = normalizeStringList(original);
+    return left.length === right.length && left.every((item, index) => item === right[index]);
+  }
+  if (field.control === "relation-list") {
+    const list = (value: unknown): unknown[] => {
+      if (Array.isArray(value)) return value;
+      if (value === null || value === undefined || value === "") return [];
+      return normalizeStringList(value);
+    };
+    const left = list(current);
+    const right = list(original);
+    return left.length === right.length && left.every((item, index) => relationDraftEqual(item, right[index]));
+  }
+  if (field.control === "relation") return relationDraftEqual(current, original);
+  if (field.control === "date") {
+    return String(current ?? "").slice(0, 10) === String(original ?? "").slice(0, 10);
+  }
+  return String(current ?? "").trim() === String(original ?? "").trim();
+}
+
 export class PropertyCenterModal extends Modal {
   private fields: PropertyField[] = [];
   private drafts: Record<string, unknown> = {};
@@ -144,6 +191,7 @@ export class PropertyCenterModal extends Modal {
       const recoverable = Object.fromEntries(Object.entries(this.recovered.values).filter(([key]) => knownKeys.has(key)));
       this.drafts = { ...this.drafts, ...recoverable };
       this.dirty = new Set(this.recovered.dirty.filter((key) => knownKeys.has(key) && key in recoverable));
+      this.reconcileDirty();
       this.render();
     }
   }
@@ -345,8 +393,22 @@ export class PropertyCenterModal extends Modal {
     }
   }
 
+  private isFieldChanged(field: PropertyField): boolean {
+    return !propertyDraftEqual(field, this.drafts[field.key], this.original[field.key]);
+  }
+
+  private reconcileDirty(): void {
+    const next = new Set<string>();
+    for (const field of this.fields) {
+      if (this.isFieldChanged(field)) next.add(field.key);
+    }
+    this.dirty = next;
+    this.updateSaveButton();
+  }
+
   private markDirty(field: PropertyField) {
-    this.dirty.add(field.key);
+    if (this.isFieldChanged(field)) this.dirty.add(field.key);
+    else this.dirty.delete(field.key);
     this.updateSaveButton();
   }
 

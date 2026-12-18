@@ -1438,16 +1438,6 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-:is(.moxu-view, .modal) .moxu-goal-compact {
-  position: absolute;
-  right: 0;
-  bottom: 4px;
-  left: 0;
-  max-width: none;
-  height: 2px;
-  margin: 0;
-}
-
 :is(.moxu-view, .modal) .moxu-write {
   display: flex;
   flex-direction: column;
@@ -3159,10 +3149,6 @@ body,
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-}
-
-@container moxu (max-width: 700px) {
-  .moxu-view:not(.moxu-view-sidebar) .moxu-title-row { flex-wrap: wrap; }
 }
 
 /* The writing companion is an Obsidian sidebar, not a stack of web cards. */
@@ -5593,7 +5579,9 @@ body,
   flex: 1 1 auto;
   flex-wrap: nowrap;
   gap: 0 8px;
-  overflow: hidden;
+  /* DR-V0501-02：纵向保持焦点环完整可见；极窄宽度只横向裁切，避免主区横溢。 */
+  overflow-x: clip;
+  overflow-y: visible;
   font-size: var(--moxu-fs-xs);
   line-height: 16px;
   white-space: nowrap;
@@ -7167,10 +7155,10 @@ body,
   .moxu-view:not(.moxu-view-sidebar) .moxu-header,
   .moxu-view.moxu-view-sidebar .moxu-header {
     box-sizing: border-box;
-    height: 54px;
-    min-height: 54px;
+    height: 56px;
+    min-height: 56px;
     max-height: 56px;
-    padding: 6px 10px 0;
+    padding: 6px 10px 2px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -7229,13 +7217,85 @@ body,
   }
 }
 
-/* V050-11：Hero 元信息行内按钮跟随 16px 行高，宽版总高稳定 ≤96px。 */
+/* V050-11 / DR-V0501-02：视觉行高仍为 16px（宽版 Hero ≤96、侧栏 ≤76），
+   用 24px 盒 + 上下 -4px 外边距提供 ≥24×24 命中区，不撑高元信息行。 */
 .moxu-view .moxu-write-hero .moxu-write-meta .moxu-link,
 .moxu-view .moxu-write-hero .moxu-write-meta button {
-  height: 16px;
-  min-height: 16px;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  min-height: 24px;
+  min-width: 24px;
+  margin: -4px 0;
   padding: 0;
   border: 0;
   background: transparent;
   line-height: 16px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   v0.5.2 界面与设计修复（V051-02/03、DR-V0501-01~06）
+   - ≤700 页头 56px（6 + 28 + 20 + 2），紧凑行内联全书 3px 进度条，去掉今日绝对定位条。
+   - 写作模式隐藏页头，覆盖容器查询的页头 display:flex。
+   - ≤700 主区标题行保持 nowrap 且可收缩，不换行也不横向溢出。
+   --------------------------------------------------------------------------- */
+@container moxu (max-width: 700px) {
+  .moxu-view .moxu-title-row,
+  .moxu-view:not(.moxu-view-sidebar) .moxu-title-row {
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+
+  .moxu-view .moxu-title-row .moxu-title-group {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .moxu-view .moxu-title-row .moxu-header-actions {
+    flex: 0 0 auto;
+  }
+
+  .moxu-view .moxu-compact-stats {
+    gap: 0 6px;
+  }
+
+  .moxu-view .moxu-compact-stats .moxu-compact-book {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    min-width: 0;
+    line-height: 16px;
+  }
+
+  .moxu-view .moxu-compact-stats .moxu-compact-book .moxu-stat-value {
+    color: var(--text-normal);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .moxu-view .moxu-compact-stats .moxu-compact-book .moxu-compact-book-progress {
+    flex: 0 0 48px;
+    width: 48px;
+    max-width: 48px;
+    height: 3px;
+    min-height: 3px;
+    margin: 0;
+  }
+
+  .moxu-view .moxu-compact-stats .moxu-compact-sep {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+  }
+
+  /* 紧凑行 20px 高、内部文字 16px，环略收 1px 以免被容器裁切。 */
+  .moxu-view .moxu-compact-stats .moxu-today-text:focus-visible {
+    outline-offset: -1px;
+  }
+}
+
+.moxu-view.is-writing-mode .moxu-header {
+  display: none;
 }

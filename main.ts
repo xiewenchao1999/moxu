@@ -144,6 +144,8 @@ export default class MoxuPlugin extends Plugin {
   private snapshotGate = new SnapshotGate();
   /** V050-02：增量刷新串行合并，避免双视图并发互相判 stale。 */
   private incrementalQueue: Promise<void> = Promise.resolve();
+  /** V051-01：同一回退批次（原因 + 变更集 + 项目快照）全插件只提示一次。 */
+  private fallbackNotice?: { key: string; at: number };
   /** V050-01：视图可能早于设置读取完成恢复，可据此补同步已保存的视图偏好。 */
   settingsReady?: Promise<void>;
   private settingsWarning?: string;
@@ -942,6 +944,27 @@ export default class MoxuPlugin extends Plugin {
       this.notifyProjectChanged();
       throw error;
     }
+  }
+
+  /**
+   * V051-01：双视图对同一批外部变更各自触发增量刷新时，回退全量会产生两条相同
+   * fallbackReason；由插件实例判定同一批次是否已经提示，保证全插件只发一条 Notice。
+   */
+  claimFallbackNotice(
+    reason: string,
+    changes: readonly SnapshotFileChangeInput[] = [],
+    snapshot?: VaultSnapshot,
+  ): boolean {
+    const now = Date.now();
+    const changesKey = changes.map((change) => typeof change === "string"
+      ? change
+      : `${change.kind ?? "modify"}:${change.path ?? ""}:${change.oldPath ?? ""}`).sort().join("|");
+    const projectKey = snapshot?.project ? JSON.stringify(snapshot.project) : "";
+    const key = `${reason}\u0000${changesKey}\u0000${projectKey}`;
+    const last = this.fallbackNotice;
+    if (last && last.key === key && now - last.at < 2000) return false;
+    this.fallbackNotice = { key, at: now };
+    return true;
   }
 
   /**

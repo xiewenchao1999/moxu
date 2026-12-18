@@ -821,6 +821,65 @@ describe("v0.5.1 V050-02 多视图增量刷新", () => {
     expect(changeReview?.target.expectedBodyHashes).toBeUndefined();
   });
 
+  it("双视图同批作品索引回退全量只发 1 条含 fallbackReason 的 Notice，两侧均更新", async () => {
+    vi.useFakeTimers();
+    const snap = makeSnapshot(3);
+    const h = viewHarness({ snapshot: snap, tab: "plan" });
+    Object.assign(h.plugin as unknown as Record<string, unknown>, {
+      claimFallbackNotice: MoxuPlugin.prototype.claimFallbackNotice,
+      fallbackNotice: undefined,
+    });
+    await openReady(h);
+    const content2 = document.createElement("main");
+    content2.className = "moxu-view";
+    document.body.append(content2);
+    Object.defineProperty(content2, "clientWidth", { configurable: true, get: () => 300 });
+    const view2 = new MoxuView({ getRoot: () => ({}) } as never, h.plugin);
+    Object.assign(view2, {
+      contentEl: content2, app: h.view.app, leaf: h.view.leaf,
+      tab: "write", tabTouched: true, closed: false,
+      companionTab: "write", confirmedChapterPath: snap.chapters[0].path,
+      bibleSubview: "cards", bibleKind: "", threadSubview: "foreshadow", threadView: "board",
+    });
+    (view2 as unknown as { isSidebarView: () => boolean }).isSidebarView = () => true;
+    (view2 as unknown as { contentWidth: () => number }).contentWidth = () => 300;
+    await view2.onOpen();
+
+    const next: VaultSnapshot = {
+      ...snap,
+      project: { ...snap.project, wordTarget: 600000, deadline: "2028-01-01" },
+    };
+    h.refreshSnapshotFromChanges.mockImplementation(async () => {
+      h.plugin.snapshot = next;
+      h.plugin.currentProject = next.project;
+      h.plugin.projects = [next.project];
+      return { snapshot: next, mode: "full" as const, unchanged: false, fallbackReason: "project-index-changed" };
+    });
+    (h.view as unknown as { collectFileChange(change: SnapshotFileChange): void })
+      .collectFileChange({ path: snap.project.path, kind: "modify" });
+    await vi.advanceTimersByTimeAsync(340);
+    (view2 as unknown as { collectFileChange(change: SnapshotFileChange): void })
+      .collectFileChange({ path: snap.project.path, kind: "modify" });
+    await vi.advanceTimersByTimeAsync(10);
+    await Promise.resolve();
+    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(340);
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(h.refreshSnapshotFromChanges).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(Notice)).toHaveBeenCalledTimes(1);
+    const message = String(vi.mocked(Notice).mock.calls[0][0]);
+    expect(message).toContain("project-index-changed");
+    expect(message).toContain("作品索引发生变化");
+    expect(h.content.querySelector(".moxu-header")?.textContent).toContain("600,000");
+    expect(content2.querySelector(".moxu-header")?.textContent).toContain("600,000");
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(vi.mocked(Notice)).toHaveBeenCalledTimes(1);
+    expect(h.refreshSnapshotFromChanges).toHaveBeenCalledTimes(2);
+  });
+
   it("主区与伴随侧栏同时存在时，两侧各自按自己的渲染基线补齐更新", async () => {
     vi.useFakeTimers();
     const snap = makeSnapshot(3);
