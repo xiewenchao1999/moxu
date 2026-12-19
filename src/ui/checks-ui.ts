@@ -1015,7 +1015,15 @@ export class ChecksController {
       if (!this.session) { body.createEl("p", { cls: "moxu-muted", text: "扫描时读取词表；词表不可读或为空会标为未完成配置，不计为 0 违规。" }); return; }
       if (vocabularyFailure) return;
       this.renderCountAndMore(body, filtered.length, rows.length, this.sensitiveShown, "sensitive", () => { this.sensitiveShown += RENDER_BATCH; this.paint('[data-action="more-sensitive"]'); }, this.knownRuleTotal("sensitive"));
-      if (!filtered.length) { body.createEl("p", { cls: "moxu-muted", text: ignored > 0 && this.onlyUnignored ? "当前筛选无未忽略项；可在底部恢复。" : "当前范围未命中作者词表；这不代表没有合规风险。" }); return; }
+      if (!filtered.length) {
+        body.createEl("p", {
+          cls: "moxu-muted",
+          text: !knownTotal
+            ? "仍有章节或规则未完成；尚不能判断当前范围是否未命中作者词表。"
+            : ignored > 0 && this.onlyUnignored ? "当前筛选无未忽略项；可在底部恢复。" : "当前范围未命中作者词表；这不代表没有合规风险。",
+        });
+        return;
+      }
       const list = body.createDiv({ cls: "moxu-proof-list" });
       const displayed = this.session?.scanData
         ? pageSensitive(this.session.scanData, {
@@ -1293,7 +1301,7 @@ export class ChecksController {
         ? fresh.chapters.filter((chapter) => previous.versions.get(chapter.path)?.rawSha256 !== this.rawVersion(chapter).rawSha256).map((chapter) => chapter.path)
         : []);
       const targetPaths = mode === "continue"
-        ? previousCoverage?.pendingChapterPaths ?? []
+        ? [...(previousCoverage?.pendingChapterPaths ?? [])]
         : mode === "retry"
           ? [...new Set([
               ...(previousCoverage?.failedChapterPaths ?? []),
@@ -1301,6 +1309,14 @@ export class ChecksController {
             ])]
           : fresh.chapters.map((chapter) => chapter.path);
       for (const path of changedSincePrevious) targetPaths.push(path);
+      // P2-01：全局规则失败（如词表缺失）没有 path，恢复后重试时必须把尚未实际执行
+      // 该规则的前序章节纳入目标，不能把旧章节结果按新启用规则直接标成已完成。
+      if (previous && mode === "retry") {
+        for (const chapter of fresh.chapters) {
+          const prior = previous.chapters.get(chapter.path);
+          if (enabledRules.some((rule) => !prior?.settled.has(rule))) targetPaths.push(chapter.path);
+        }
+      }
       const targets = new Set(targetPaths);
       const chapterMap = new Map(previous?.chapters ?? []);
       const versions = new Map(previous?.versions ?? []);
@@ -1309,7 +1325,10 @@ export class ChecksController {
       for (const chapter of fresh.chapters) {
         const wasCompleted = previousCoverage?.completedChapterPaths.includes(chapter.path);
         const wasFailed = previousCoverage?.failedChapterPaths.includes(chapter.path);
-        if (previous && !targets.has(chapter.path) && wasCompleted && !changedSincePrevious.has(chapter.path)) {
+        const prior = previous?.chapters.get(chapter.path);
+        // P2-01：只有前序结果确实执行过当前全部启用规则，才允许复用为完成。
+        const priorCoversEnabled = !previous || enabledRules.every((rule) => prior?.settled.has(rule));
+        if (previous && !targets.has(chapter.path) && wasCompleted && !changedSincePrevious.has(chapter.path) && priorCoversEnabled) {
           states.set(chapter.path, { path: chapter.path, title: chapter.title, status: "complete", completedRules: enabledRules, exhaustedRules: enabledRules });
         } else if (previous && !targets.has(chapter.path) && wasFailed) {
           states.set(chapter.path, { path: chapter.path, title: chapter.title, status: "failed", completedRules: [], exhaustedRules: [], failedRules: enabledRules });

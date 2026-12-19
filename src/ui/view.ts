@@ -1404,7 +1404,7 @@ export class MoxuView extends ItemView {
       writing.append(icon("pen", 14));
       writing.createSpan({ text: "写作模式" });
     }
-    this.iconButton(actions, "refresh", "刷新", () => void this.refresh());
+    this.iconButton(actions, "refresh", "刷新", () => void this.refresh(true, true));
     this.iconButton(actions, "more-horizontal", "作品与更多操作", () => undefined);
     header.createDiv({ cls: "moxu-compact-stats" });
     const nav = shell.createEl("nav", {
@@ -1502,7 +1502,7 @@ export class MoxuView extends ItemView {
 
   private refreshAgain = false;
 
-  async refresh(render = true) {
+  async refresh(render = true, revalidateReads = false) {
     if (this.busy) {
       this.refreshAgain = true;
       return;
@@ -1511,7 +1511,9 @@ export class MoxuView extends ItemView {
     try {
       do {
         this.refreshAgain = false;
-        const snapshot = await this.plugin.reloadSnapshot();
+        // P3-01：用户主动刷新（页头“刷新”/重试）绕过 stat 复用并重新校验可读性；
+        // 外部修改事件与静默刷新仍走既有增量/stat 复用快路径。
+        const snapshot = await this.plugin.reloadSnapshot(false, revalidateReads);
         this.project = this.plugin.currentProject;
         if (snapshot) this.checks?.updateSnapshot(snapshot);
         if (render) this.render();
@@ -1531,7 +1533,7 @@ export class MoxuView extends ItemView {
     wrap.createEl("h2", { text: "暂时无法读取作品" });
     wrap.createEl("p", { text: error instanceof Error ? error.message : String(error) });
     const retry = wrap.createEl("button", { text: "重新读取" });
-    retry.addEventListener("click", () => void this.refresh());
+    retry.addEventListener("click", () => void this.refresh(true, true));
   }
 
   private bindRoving(container: HTMLElement, dataKey: string) {
@@ -1828,7 +1830,7 @@ export class MoxuView extends ItemView {
       writing.createSpan({ text: "写作模式" });
       writing.addEventListener("click", () => void this.plugin.toggleWritingMode());
     }
-    this.iconButton(actions, "refresh", "刷新", () => void this.refresh());
+    this.iconButton(actions, "refresh", "刷新", () => void this.refresh(true, true));
     const more = this.iconButton(actions, "more-horizontal", "作品与更多操作", () => this.projectMenu(more));
 
     const compactStats = header.createDiv({ cls: "moxu-compact-stats" });

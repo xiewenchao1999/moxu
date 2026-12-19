@@ -1054,7 +1054,7 @@ export default class MoxuPlugin extends Plugin {
     return true;
   }
 
-  async reloadSnapshot(freshReads = false): Promise<VaultSnapshot | undefined> {
+  async reloadSnapshot(freshReads = false, revalidateReads = false): Promise<VaultSnapshot | undefined> {
     const project = this.currentProject;
     if (!project) {
       this.snapshot = undefined;
@@ -1076,7 +1076,7 @@ export default class MoxuPlugin extends Plugin {
     ];
     this.currentProject = freshProject;
     const previousPaths = new Set(this.snapshot?.chapters.map((c) => c.path) ?? []);
-    const next = await this.repo.loadSnapshot(freshProject, true, freshReads);
+    const next = await this.repo.loadSnapshot(freshProject, true, freshReads, undefined, revalidateReads);
     if (!this.snapshotGate.isCurrent(freshProject.path, request) || this.currentProject?.path !== freshProject.path) return undefined;
     this.snapshot = next;
     for (const chapter of next.chapters) {

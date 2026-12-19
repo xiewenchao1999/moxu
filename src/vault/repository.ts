@@ -629,19 +629,20 @@ export class NovelRepository {
    * 桌面端优先用 Node 并发读取绕过逐文件 IPC；任何失败（权限、不可读、路径
    * 不可定位）都回退 Obsidian 读取链，保持既有错误文本与缓存语义。
    */
-  private directSnapshotReader(): ((file: TFile) => Promise<string>) | undefined {
+  private directSnapshotReader(fallback: "cached" | "read" = "cached"): ((file: TFile) => Promise<string>) | undefined {
     const adapter = (this.vault as unknown as { adapter?: { getFullPath?: (path: string) => string } }).adapter;
     if (!adapter || typeof adapter.getFullPath !== "function") return undefined;
     const getFullPath = adapter.getFullPath.bind(adapter);
+    const fallbackRead = (file: TFile) => fallback === "read" ? this.vault.read(file) : this.vault.cachedRead(file);
     return async (file: TFile) => {
       let fullPath: string | undefined;
       try { fullPath = getFullPath(file.path); }
       catch { fullPath = undefined; }
-      if (!fullPath) return this.vault.cachedRead(file);
+      if (!fullPath) return fallbackRead(file);
       try {
         return await readFileUtf8(fullPath, "utf8");
       } catch {
-        return this.vault.cachedRead(file);
+        return fallbackRead(file);
       }
     };
   }
@@ -1048,7 +1049,7 @@ export class NovelRepository {
       && previous.ctime === current.ctime;
   }
 
-  async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false, signal?: AbortSignal): Promise<VaultSnapshot> {
+  async loadSnapshot(project: ProjectRecord, includeBodies = true, freshReads = false, signal?: AbortSignal, revalidateReads = false): Promise<VaultSnapshot> {
     const throwIfAborted = () => {
       if (signal?.aborted) throw new DOMException("快照读取已取消", "AbortError");
     };
@@ -1057,8 +1058,12 @@ export class NovelRepository {
     const files = this.snapshotProjectFiles(this.vault.getMarkdownFiles(), project);
     this.snapshotRawCache.retainOnly(new Set(files.map((file) => file.path)));
     const versionBeforeAll = files.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
-    const directRead = includeBodies && !freshReads ? this.directSnapshotReader() : undefined;
-    const previousEntries = directRead ? this.snapshotState?.entries : undefined;
+    // P3-01：用户主动刷新时绕过 stat 复用并重新校验可读性；直读失败回退 vault.read（精确读盘）
+    // 而非 cachedRead，确保权限撤销/同 stat 改写不被缓存旧内容掩盖；正常热重载仍保留 stat 复用。
+    const directRead = includeBodies && !freshReads
+      ? this.directSnapshotReader(revalidateReads ? "read" : "cached")
+      : undefined;
+    const previousEntries = directRead && !revalidateReads ? this.snapshotState?.entries : undefined;
     // 桌面直读路径：热重载时 stat 完全未变的文件直接复用上次原文，避免重复读盘；
     // freshReads 与无 adapter 环境仍逐文件读取，保持原有精确原文校验。
     const readRaw = directRead
