@@ -614,15 +614,14 @@ export class NovelRepository {
     allVaultFiles: unknown,
     allVaultFilesJson = signatureJson(allVaultFiles),
   ): { signaturePrefix: string; allVaultFilesJson: string; signatureInputsKey: string } {
-    const projectJson = signatureJson(projectSignatureRecord(project));
-    const versionJson = signatureJson(versionBeforeAll);
-    const nativeLinksJson = signatureJson(nativeLinks);
-    const globalLinkNamesJson = signatureJson(globalLinkNames);
-    const signaturePrefix = `[${projectJson},${includeBodies},${versionJson},${nativeLinksJson},${globalLinkNamesJson},`;
+    const headJson = signatureJson([
+      projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames,
+    ]);
+    const headWithoutClose = headJson.slice(0, -1);
     return {
-      signaturePrefix,
+      signaturePrefix: `${headWithoutClose},`,
       allVaultFilesJson,
-      signatureInputsKey: `${signaturePrefix}[],${allVaultFilesJson}]`,
+      signatureInputsKey: `${headWithoutClose},[],${allVaultFilesJson}]`,
     };
   }
 
