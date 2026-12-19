@@ -1,5 +1,5 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
-import { access as accessPath, constants as fsConstants } from "node:fs/promises";
+import { access as accessPath, constants as fsConstants, readFile as readFileUtf8 } from "node:fs/promises";
 import { metadataPrefix, parseFrontmatter, parseFrontmatterForReadDetailed, removeTopLevelProperties, updateOrderProperty, updateProperties as transformProperties, type FrontmatterReadDetail } from "../domain/frontmatter";
 import { nativeYamlParser } from "../domain/native-yaml";
 import { countWords, countWordsFromManuscript, extractWikilinks, manuscriptBody, maskNonProseExamples, plainTitle, wikilinkTarget } from "../domain/manuscript";
@@ -25,6 +25,10 @@ function projectSignatureRecord(project: ProjectRecord): Record<string, unknown>
   const { contentSha256: _content, metadataSha256: _metadata, ...rest } = project;
   return rest;
 }
+
+/** 空串与 BOM 的固定 SHA-256；无 frontmatter 文件无需重复创建哈希器。 */
+const EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const BOM_SHA256 = "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5";
 
 const DECLARED_RECORD_TYPES = new Set([
   "project", "chapter", "foreshadow", "arc", "change", "character", "location",
@@ -583,13 +587,9 @@ export class NovelRepository {
   }
 
   private computeSnapshotSignature(
-    project: ProjectRecord,
-    includeBodies: boolean,
-    versionBeforeAll: ReadonlyArray<readonly [string, number, number]>,
-    nativeLinks: unknown,
-    globalLinkNames: ReadonlyArray<readonly [string, number]>,
+    signaturePrefix: string,
+    allVaultFilesJson: string,
     nativeFallback: ReadonlyArray<readonly [string, Record<string, unknown>]>,
-    allVaultFiles: unknown,
     chapters: readonly ChapterRecord[],
     entities: readonly EntityRecord[],
     threads: readonly ForeshadowRecord[],
@@ -597,17 +597,54 @@ export class NovelRepository {
     changes: readonly ChangeRecord[],
     invalid: readonly VaultIssue[],
   ): string {
-    return signatureJson([
-      projectSignatureRecord(project),
-      includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback,
-      allVaultFiles,
-      chapters.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
-      entities.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
-      threads.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
-      arcs.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
-      changes.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)),
-      invalid,
-    ]);
+    const recordsJson = (items: ReadonlyArray<SnapshotRecord>) =>
+      signatureJson(items.map((item) => snapshotSignatureRecord(item as unknown as Record<string, unknown>)));
+    return `[${signaturePrefix}${signatureJson(nativeFallback)},${allVaultFilesJson},`
+      + `${recordsJson(chapters)},${recordsJson(entities)},${recordsJson(threads)},`
+      + `${recordsJson(arcs)},${recordsJson(changes)},${signatureJson(invalid)}]`;
+  }
+
+  /** 项目/版本/链接名等签名公共前缀只序列化一次，同时供 signatureInputsKey 与完整签名复用。 */
+  private signatureInputsParts(
+    project: ProjectRecord,
+    includeBodies: boolean,
+    versionBeforeAll: ReadonlyArray<readonly [string, number, number]>,
+    nativeLinks: unknown,
+    globalLinkNames: ReadonlyArray<readonly [string, number]>,
+    allVaultFiles: unknown,
+    allVaultFilesJson = signatureJson(allVaultFiles),
+  ): { signaturePrefix: string; allVaultFilesJson: string; signatureInputsKey: string } {
+    const projectJson = signatureJson(projectSignatureRecord(project));
+    const versionJson = signatureJson(versionBeforeAll);
+    const nativeLinksJson = signatureJson(nativeLinks);
+    const globalLinkNamesJson = signatureJson(globalLinkNames);
+    const signaturePrefix = `[${projectJson},${includeBodies},${versionJson},${nativeLinksJson},${globalLinkNamesJson},`;
+    return {
+      signaturePrefix,
+      allVaultFilesJson,
+      signatureInputsKey: `${signaturePrefix}[],${allVaultFilesJson}]`,
+    };
+  }
+
+  /**
+   * 桌面端优先用 Node 并发读取绕过逐文件 IPC；任何失败（权限、不可读、路径
+   * 不可定位）都回退 Obsidian 读取链，保持既有错误文本与缓存语义。
+   */
+  private directSnapshotReader(): ((file: TFile) => Promise<string>) | undefined {
+    const adapter = (this.vault as unknown as { adapter?: { getFullPath?: (path: string) => string } }).adapter;
+    if (!adapter || typeof adapter.getFullPath !== "function") return undefined;
+    const getFullPath = adapter.getFullPath.bind(adapter);
+    return async (file: TFile) => {
+      let fullPath: string | undefined;
+      try { fullPath = getFullPath(file.path); }
+      catch { fullPath = undefined; }
+      if (!fullPath) return this.vault.cachedRead(file);
+      try {
+        return await readFileUtf8(fullPath, "utf8");
+      } catch {
+        return this.vault.cachedRead(file);
+      }
+    };
   }
 
   /** 读取并解析单个文件；只做文件级派生，不解析跨文件链接，供全量与增量共用。 */
@@ -616,6 +653,7 @@ export class NovelRepository {
     project: ProjectRecord,
     includeBodies: boolean,
     freshReads: boolean,
+    readRaw?: (file: TFile) => Promise<string>,
   ): Promise<ParsedSnapshotFile> {
     let raw: string | undefined;
     let parsed: Record<string, unknown> | null = null;
@@ -627,7 +665,9 @@ export class NovelRepository {
     const versionBefore = file.stat.mtime;
     let cached: SnapshotRawCacheValue | undefined;
     try {
-      raw = includeBodies ? await (freshReads ? this.vault.read(file) : this.vault.cachedRead(file)) : "";
+      raw = includeBodies
+        ? await (readRaw ? readRaw(file) : freshReads ? this.vault.read(file) : this.vault.cachedRead(file))
+        : "";
       if (file.stat.mtime !== versionBefore) {
         throw new Error("读取期间文件发生变化；为避免把旧内容用于写入保护，已要求重新刷新。");
       }
@@ -689,7 +729,7 @@ export class NovelRepository {
       // 并让内容/元数据/正文哈希并发等待，减少逐文件微任务让出。
       const document = detail?.document;
       let strictSafe = Boolean(document);
-      if (document && detail && !detail.audited) {
+      if (document && detail && !detail.audited && !detail.fastValidated) {
         try { parseFrontmatter(consistentRaw); }
         catch { strictSafe = false; }
       }
@@ -703,21 +743,39 @@ export class NovelRepository {
         extractedBodyLinks = this.extractBodyLinkTargetsFromManuscript(manuscript);
       }
       const contentPromise = sha256HexAsync(consistentRaw);
+      // 复用已切分文档定位元数据前缀，避免再次对整篇原文做 splitDocument。
       let metadataPrefixInput: string | undefined;
-      try { metadataPrefixInput = metadataPrefix(consistentRaw); }
-      catch { metadataPrefixInput = undefined; }
-      const metadataPromise = metadataPrefixInput !== undefined ? sha256HexAsync(metadataPrefixInput) : undefined;
+      if (document) {
+        metadataPrefixInput = document.frontmatter === null
+          ? document.bom
+          : consistentRaw.slice(0, document.bom.length + document.contentStart);
+      } else {
+        try { metadataPrefixInput = metadataPrefix(consistentRaw); }
+        catch { metadataPrefixInput = undefined; }
+      }
+      const metadataPromise = metadataPrefixInput === undefined
+        ? undefined
+        : metadataPrefixInput === consistentRaw
+          ? contentPromise
+          : metadataPrefixInput === "" || metadataPrefixInput === "\uFEFF"
+            ? Promise.resolve(metadataPrefixInput === "" ? EMPTY_SHA256 : BOM_SHA256)
+            : sha256HexAsync(metadataPrefixInput);
       const skipBodySha = !chapterLike || !document || !strictSafe;
+      const bodySource = document && document.body.includes("\r")
+        ? document.body.replace(/\r\n?/g, "\n")
+        : document?.body;
       const bodyPromise = skipBodySha
         ? undefined
-        : sha256HexAsync(document!.body.replace(/\r\n?/g, "\n"));
+        : sha256HexAsync(bodySource!);
       const [resolvedContent, resolvedMetadata, resolvedBody] = await Promise.all([
         contentPromise,
         metadataPromise ?? Promise.resolve(undefined),
         bodyPromise ?? Promise.resolve(undefined),
       ]);
       contentSha256 = resolvedContent;
-      metadataSha256 = metadataPrefixInput !== undefined ? resolvedMetadata : resolvedContent;
+      metadataSha256 = metadataPrefixInput === undefined || metadataPrefixInput === consistentRaw
+        ? resolvedContent
+        : resolvedMetadata;
       if (!skipBodySha && resolvedBody !== undefined) bodySha256 = `sha256:${resolvedBody}`;
       // 一次统计后写入原文缓存；后续相同原文不再重复解析/计数/提取链接/哈希。
       this.snapshotRawCache.set(file.path, consistentRaw, {
@@ -1000,9 +1058,25 @@ export class NovelRepository {
     const files = this.snapshotProjectFiles(this.vault.getMarkdownFiles(), project);
     this.snapshotRawCache.retainOnly(new Set(files.map((file) => file.path)));
     const versionBeforeAll = files.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
+    const directRead = includeBodies && !freshReads ? this.directSnapshotReader() : undefined;
+    const previousEntries = directRead ? this.snapshotState?.entries : undefined;
+    // 桌面直读路径：热重载时 stat 完全未变的文件直接复用上次原文，避免重复读盘；
+    // freshReads 与无 adapter 环境仍逐文件读取，保持原有精确原文校验。
+    const readRaw = directRead
+      ? (file: TFile) => {
+        const previous = previousEntries?.get(file.path)?.parsed;
+        const ctime = Number.isFinite(file.stat.ctime) ? file.stat.ctime : undefined;
+        if (previous && previous.raw !== undefined && previous.readError === undefined
+          && previous.mtime === file.stat.mtime && previous.size === file.stat.size
+          && previous.ctime === ctime) {
+          return Promise.resolve(previous.raw);
+        }
+        return directRead(file);
+      }
+      : undefined;
     const parsedOutcomes = await Promise.all(files.map(async (file) => {
       throwIfAborted();
-      const parsed = await this.parseSnapshotFile(file, project, includeBodies, freshReads);
+      const parsed = await this.parseSnapshotFile(file, project, includeBodies, freshReads, readRaw);
       throwIfAborted();
       return { file, parsed };
     }));
@@ -1012,9 +1086,10 @@ export class NovelRepository {
     const globalLinkNames = [...(this.linkNameIndex ?? new Map<string, number>())]
       .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     const allVaultFiles = this.allVaultFilesValue(this.vault.getMarkdownFiles());
-    const signatureInputsKey = signatureJson([
-      projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, [], allVaultFiles,
-    ]);
+    const signatureParts = this.signatureInputsParts(
+      project, includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, allVaultFiles,
+    );
+    const signatureInputsKey = signatureParts.signatureInputsKey;
     // 热全量无变化快速路径：原文/版本/元数据/链接名全部一致时不重建记录、不序列化大签名。
     if (!freshReads && this.snapshotState) {
       const previousState = this.snapshotState;
@@ -1084,9 +1159,18 @@ export class NovelRepository {
     const changes: ChangeRecord[] = [];
     const invalid: VaultSnapshot["invalid"] = [];
     const nativeFallback: Array<[string, Record<string, unknown>]> = [];
+    // 记录分桶与状态条目一次遍历完成，避免再次遍历 outcomes 重建 Map。
+    const entries = new Map<string, FileSnapshotEntry>();
     for (const outcome of outcomes) {
       if (outcome.parsed.usedNativeFallback) nativeFallback.push([outcome.file.path, outcome.parsed.fm]);
       if (outcome.built.invalid) invalid.push(outcome.built.invalid);
+      entries.set(outcome.file.path, {
+        path: outcome.file.path,
+        bucket: outcome.built.bucket,
+        record: outcome.built.record,
+        invalid: outcome.built.invalid,
+        parsed: outcome.parsed,
+      });
       const record = outcome.built.record;
       if (!record) continue;
       switch (outcome.built.bucket) {
@@ -1101,9 +1185,12 @@ export class NovelRepository {
     const signature = allRecordsReused && reuseState
       ? reuseState.signature
       : this.computeSnapshotSignature(
-        project, includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+        signatureParts.signaturePrefix, signatureParts.allVaultFilesJson, nativeFallback,
         chapters, entities, threads, arcs, changes, invalid,
       );
+    const signatureInputsKeyWithFallback = nativeFallback.length === 0
+      ? signatureInputsKey
+      : `${signatureParts.signaturePrefix}${signatureJson(nativeFallback)},${signatureParts.allVaultFilesJson}]`;
     if (!freshReads && this.snapshotResultSignature === signature && this.snapshotResult) {
       // 项目发现可能只更新可选的写入保护哈希；保留旧记录数组与引用。
       const snapshot = { ...this.snapshotResult, project };
@@ -1121,11 +1208,7 @@ export class NovelRepository {
           entries: this.alignEntriesWithSnapshot(outcomes, snapshot),
           order: files.map((file) => file.path),
           signature,
-          signatureInputsKey: nativeFallback.length === 0
-            ? signatureInputsKey
-            : signatureJson([
-              projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
-            ]),
+          signatureInputsKey: signatureInputsKeyWithFallback,
           projectSignature: signatureJson(project),
           snapshot,
         };
@@ -1137,16 +1220,6 @@ export class NovelRepository {
       this.snapshotResultSignature = signature;
       this.snapshotResult = snapshot;
     }
-    const entries = new Map<string, FileSnapshotEntry>();
-    for (const outcome of outcomes) {
-      entries.set(outcome.file.path, {
-        path: outcome.file.path,
-        bucket: outcome.built.bucket,
-        record: outcome.built.record,
-        invalid: outcome.built.invalid,
-        parsed: outcome.parsed,
-      });
-    }
     this.snapshotState = {
       projectPath: project.path,
       folder: project.folder,
@@ -1155,11 +1228,7 @@ export class NovelRepository {
       entries,
       order: files.map((file) => file.path),
       signature,
-      signatureInputsKey: nativeFallback.length === 0
-        ? signatureInputsKey
-        : signatureJson([
-          projectSignatureRecord(project), includeBodies, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
-        ]),
+      signatureInputsKey: signatureInputsKeyWithFallback,
       projectSignature: signatureJson(project),
       snapshot,
     };
@@ -1200,7 +1269,8 @@ export class NovelRepository {
     const currentProjectPaths = new Set(projectFilesBefore.map((file) => file.path));
     // 全库文件签名与后续快照签名复用同一份值，避免重复遍历与序列化。
     const allVaultFiles = this.allVaultFilesValue(allFilesBefore);
-    const vaultSignatureBefore = signatureJson(allVaultFiles);
+    const allVaultFilesJson = signatureJson(allVaultFiles);
+    const vaultSignatureBefore = allVaultFilesJson;
     const versionBeforeAll = projectFilesBefore.map((file) => [file.path, file.stat.mtime, file.stat.size] as const);
 
     // 事件路径 + 当前文件集合/stat 差异共同决定重读集合，caller 漏事件也不会漏更新。
@@ -1225,9 +1295,10 @@ export class NovelRepository {
     const entries = new Map(state.entries);
     const refreshedPaths = new Set<string>();
     const readFresh = Boolean(options.freshReads);
+    const directRead = readFresh ? undefined : this.directSnapshotReader();
     const loadProjectFile = async (file: TFile) => {
       throwIfAborted();
-      const parsed = await this.parseSnapshotFile(file, project, true, readFresh);
+      const parsed = await this.parseSnapshotFile(file, project, true, readFresh, directRead);
       throwIfAborted();
       if (parsed.readError) throw new SnapshotRefreshFallbackError("read-error", parsed.readError);
       const built = this.buildSnapshotRecord(file, parsed, project);
@@ -1317,8 +1388,11 @@ export class NovelRepository {
     const nativeLinks = this.nativeLinksValue(projectFilesBefore);
     const globalLinkNames = [...(this.linkNameIndex ?? new Map<string, number>())]
       .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    const signatureParts = this.signatureInputsParts(
+      project, true, versionBeforeAll, nativeLinks, globalLinkNames, allVaultFiles, allVaultFilesJson,
+    );
     const signature = this.computeSnapshotSignature(
-      project, true, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
+      signatureParts.signaturePrefix, signatureParts.allVaultFilesJson, nativeFallback,
       chapters, entities, threads, arcs, changes, invalid,
     );
     let reusedPaths = 0;
@@ -1353,9 +1427,9 @@ export class NovelRepository {
       entries,
       order: projectFilesBefore.map((file) => file.path),
       signature,
-      signatureInputsKey: signatureJson([
-        projectSignatureRecord(project), true, versionBeforeAll, nativeLinks, globalLinkNames, nativeFallback, allVaultFiles,
-      ]),
+      signatureInputsKey: nativeFallback.length === 0
+        ? signatureParts.signatureInputsKey
+        : `${signatureParts.signaturePrefix}${signatureJson(nativeFallback)},${signatureParts.allVaultFilesJson}]`,
       projectSignature: signatureJson(project),
       snapshot,
     };
