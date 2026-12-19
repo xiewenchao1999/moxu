@@ -187,6 +187,192 @@ export interface FrontmatterReadDetail {
    * parseFrontmatter 的安全警告检查，可直接信任该结果，无需重复解析 YAML。
    */
   audited: boolean;
+  /**
+   * true 表示本次读取已由严格的只读快速解析器验证：仅接受能证明与 parseFm
+   * 结果、错误与警告语义一致的子集；读取方可直接信任安全结论而无需二次解析。
+   */
+  fastValidated?: boolean;
+}
+
+const FAST_UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const FAST_KEY_LINE = /^([^?#[\]{},&*!|>'"%@`][^:]*?)[ \t]*:(?:[ \t]+(.*?))?[ \t]*$/;
+const FAST_LIST_LINE = /^([ \t]*)-(?:[ \t]|$)/;
+const FAST_LIST_ITEM = /^([ \t]*)-(?:[ \t]|$)/;
+
+type FastScalarResult = { ok: true; value: unknown } | { ok: false };
+
+function parseFastQuoted(value: string): FastScalarResult {
+  if (value.startsWith('"')) {
+    // 双引号转义交给审校解析器，避免复刻 YAML 版本差异。
+    if (value.includes("\\") || !/^"(?:[^"\\])*"$/.test(value)) return { ok: false };
+    return { ok: true, value: value.slice(1, -1) };
+  }
+  if (!/^'(?:[^']|'')*'$/.test(value)) return { ok: false };
+  return { ok: true, value: value.slice(1, -1).replace(/''/g, "'") };
+}
+
+/** 只接受可证明与 yaml 核心模式一致的标量；其余形态一律回退 parseFm。 */
+function parseFastScalar(source: string): FastScalarResult {
+  const value = stripYamlComment(source).trim();
+  if (!value || value === "~" || value === "null" || value === "Null" || value === "NULL") {
+    return { ok: true, value: null };
+  }
+  if (value === "[]") return { ok: true, value: [] };
+  if (value === "{}") return { ok: true, value: {} };
+  if (value.startsWith('"') || value.startsWith("'")) return parseFastQuoted(value);
+  if (/^(?:true|false|True|False|TRUE|FALSE)$/.test(value)) {
+    return { ok: true, value: /^true$/i.test(value) };
+  }
+  if (/^-?(?:0|[1-9][0-9]*)$/.test(value)) {
+    if (value === "-0") return { ok: false };
+    const number = Number(value);
+    if (!Number.isSafeInteger(number)) return { ok: false };
+    return { ok: true, value: number };
+  }
+  // YAML 1.2 核心模式不把日期解析为时间对象；其余以数字/符号开头的值回退审校解析器。
+  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return { ok: true, value };
+  if (/^[-+]?[0-9]/.test(value)) return { ok: false };
+  if (/^(?:yes|no|on|off|y|n)$/i.test(value)) return { ok: false };
+  if (/^\./.test(value)) return { ok: false };
+  if (/^[!&*|>%@`\[\]{}#,&?]/.test(value)) return { ok: false };
+  if (/^[-+:]/.test(value)) return { ok: false };
+  if (/[:\[\]{},"'\\#\t\r\n]/.test(value)) return { ok: false };
+  if (/^(?:---|\.\.\.)(?:[ \t]|$)/.test(value)) return { ok: false };
+  return { ok: true, value };
+}
+
+function parseFastFlowList(value: string): FastScalarResult {
+  if (!value.startsWith("[") || !value.endsWith("]")) return { ok: false };
+  const inner = value.slice(1, -1).trim();
+  if (!inner) return { ok: true, value: [] };
+  if (inner.includes("\n") || inner.includes("\r")) return { ok: false };
+  const items: unknown[] = [];
+  let index = 0;
+  while (index < inner.length) {
+    while (index < inner.length && (inner[index] === " " || inner[index] === "\t")) index += 1;
+    if (index >= inner.length) return { ok: false };
+    const start = index;
+    const quote = inner[index];
+    let rawItem: string;
+    if (quote === '"' || quote === "'") {
+      index += 1;
+      let closed = false;
+      while (index < inner.length) {
+        const char = inner[index];
+        if (quote === '"') {
+          if (char === "\\") return { ok: false };
+          if (char === '"') { closed = true; index += 1; break; }
+          index += 1;
+        } else if (char === "'") {
+          if (inner[index + 1] === "'") { index += 2; continue; }
+          closed = true; index += 1; break;
+        } else {
+          index += 1;
+        }
+      }
+      if (!closed) return { ok: false };
+      rawItem = inner.slice(start, index);
+    } else {
+      while (index < inner.length && inner[index] !== ",") {
+        const char = inner[index];
+        if (char === "[" || char === "]" || char === "{" || char === "}" || char === '"' || char === "'") {
+          return { ok: false };
+        }
+        index += 1;
+      }
+      rawItem = inner.slice(start, index).trim();
+      if (!rawItem) return { ok: false };
+    }
+    while (index < inner.length && (inner[index] === " " || inner[index] === "\t")) index += 1;
+    const parsed = parseFastScalar(rawItem);
+    if (!parsed.ok) return { ok: false };
+    items.push(parsed.value);
+    if (index < inner.length) {
+      if (inner[index] !== ",") return { ok: false };
+      index += 1;
+      if (index >= inner.length) return { ok: false };
+    }
+  }
+  return { ok: true, value: items };
+}
+
+/**
+ * 只读快速解析器：仅处理顶层标量、标量列表（flow / block）与空集合；
+ * 任何超出白名单的形态（嵌套、锚点、标签、转义、多行、复杂键、重复键、危险键等）
+ * 返回 undefined，由 parseFm 给出原有错误与警告语义。
+ */
+export function parseFrontmatterFastRead(frontmatter: string): Record<string, unknown> | undefined {
+  if (/\r(?!\n)/.test(frontmatter)) return undefined;
+  const lines = frontmatter.split(/\r?\n/);
+  const result: Record<string, unknown> = {};
+  const seen = new Set<string>();
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim() || /^[ \t]*#/.test(line)) { index += 1; continue; }
+    if (/^[ \t]/.test(line)) return undefined;
+    if (/^-(?:[ \t]|$)/.test(line)) return undefined;
+    const match = FAST_KEY_LINE.exec(line);
+    if (!match) return undefined;
+    const key = match[1].trim();
+    if (!key || seen.has(key) || key === "<<" || key.includes("#") || FAST_UNSAFE_KEYS.has(key)) {
+      return undefined;
+    }
+    const inline = match[2] ?? "";
+    const strippedInline = stripYamlComment(inline).trim();
+    index += 1;
+    if (!strippedInline) {
+      let lookahead = index;
+      while (lookahead < lines.length) {
+        const candidate = lines[lookahead];
+        if (!candidate.trim() || /^[ \t]*#/.test(candidate)) { lookahead += 1; continue; }
+        break;
+      }
+      if (lookahead < lines.length && FAST_LIST_LINE.test(lines[lookahead])) {
+        const firstIndent = /^([ \t]*)/.exec(lines[lookahead])![1];
+        if (firstIndent.includes("\t")) return undefined;
+        const baseIndent = firstIndent.length;
+        const items: unknown[] = [];
+        let cursor = lookahead;
+        while (cursor < lines.length) {
+          const itemLine = lines[cursor];
+          if (!itemLine.trim() || /^[ \t]*#/.test(itemLine)) { cursor += 1; continue; }
+          const indent = /^([ \t]*)/.exec(itemLine)![1];
+          if (indent.includes("\t")) return undefined;
+          if (indent.length < baseIndent) break;
+          if (indent.length > baseIndent) return undefined;
+          const itemMatch = FAST_LIST_ITEM.exec(itemLine);
+          if (!itemMatch) break;
+          let itemText = itemLine.slice(indent.length + 1);
+          if (itemText.startsWith(" ") || itemText.startsWith("\t")) itemText = itemText.slice(1);
+          if (itemText.includes("\t")) return undefined;
+          const parsed = parseFastScalar(itemText);
+          if (!parsed.ok) return undefined;
+          items.push(parsed.value);
+          cursor += 1;
+        }
+        result[key] = items;
+        seen.add(key);
+        index = cursor;
+        continue;
+      }
+      if (lookahead < lines.length && /^[ \t]/.test(lines[lookahead])) return undefined;
+      result[key] = null;
+      seen.add(key);
+      continue;
+    }
+    let parsed: FastScalarResult;
+    if (strippedInline.startsWith("[")) parsed = parseFastFlowList(strippedInline);
+    else if (strippedInline.startsWith("{")) {
+      parsed = strippedInline === "{}" ? { ok: true, value: {} } : { ok: false };
+    } else {
+      parsed = parseFastScalar(inline);
+    }
+    if (!parsed.ok) return undefined;
+    result[key] = parsed.value;
+    seen.add(key);
+  }
+  return result;
 }
 
 /**
@@ -199,15 +385,13 @@ export function parseFrontmatterForReadDetailed(
 ): FrontmatterReadDetail {
   const document = splitDocument(raw);
   if (document.frontmatter === null) {
-    return { document, frontmatter: null, audited: true };
+    return { document, frontmatter: null, audited: true, fastValidated: true };
   }
-  const simpleEntries = simpleScalarEntries(document.frontmatter);
-  if (document.frontmatter.trim() && simpleEntries === undefined) {
-    return { document, frontmatter: parseFm(document.frontmatter).root, audited: true };
-  }
+  const frontmatter = document.frontmatter;
+  const simpleEntries = simpleScalarEntries(frontmatter);
   if (nativeParse && simpleEntries?.length) {
     try {
-      const value: unknown = nativeParse(document.frontmatter);
+      const value: unknown = nativeParse(frontmatter);
       const entries = isPlainObject(value) ? Object.entries(value) : [];
       const sameKeys = isPlainObject(value) && entries.length === simpleEntries.length
         && simpleEntries.every(([key]) => Object.prototype.hasOwnProperty.call(value, key));
@@ -222,13 +406,24 @@ export function parseFrontmatterForReadDetailed(
           } else if (JSON.stringify(actual) !== JSON.stringify(expected)) { safe = false; break; }
         }
       }
-      if (safe && isPlainObject(value)) return { document, frontmatter: value, audited: false };
+      if (safe && isPlainObject(value)) {
+        return {
+          document,
+          frontmatter: value,
+          audited: false,
+          fastValidated: parseFrontmatterFastRead(frontmatter) !== undefined,
+        };
+      }
     } catch {
       // Duplicate keys and malformed YAML are reported by the audited parser
       // below, preserving the plugin's existing diagnostics.
     }
   }
-  return { document, frontmatter: parseFm(document.frontmatter).root, audited: true };
+  const fast = parseFrontmatterFastRead(frontmatter);
+  if (fast !== undefined) {
+    return { document, frontmatter: fast, audited: true, fastValidated: true };
+  }
+  return { document, frontmatter: parseFm(frontmatter).root, audited: true };
 }
 
 export function parseFrontmatterForRead(
